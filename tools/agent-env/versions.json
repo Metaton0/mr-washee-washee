@@ -123,7 +123,7 @@
           ]
         }
       ],
-      "_not": "Kararlarımızla çelişenler alınmadı: build-multiplayer-game (NGO/UGS, biz FishNet), setup-vivox-voice-chat (biz UniVoice), unity-cli ve unity-pipeline (Editor'ü Unity MCP yönetir), new-unity-project ve craft-game-floors (proje kurulumu ve oyun tasarımı repodaki kararlardan gelir). 2D, XR, reklam, IAP, web, bulut servisleri bu oyunda yok."
+      "_not": "Kararlarımızla çelişenler alınmadı: build-multiplayer-game (NGO/UGS, biz FishNet), setup-vivox-voice-chat (sesli sohbet kararı docs/15), unity-cli ve unity-pipeline (Editor'ü Unity MCP yönetir), new-unity-project ve craft-game-floors (proje kurulumu ve oyun tasarımı repodaki kararlardan gelir). 2D, XR, reklam, IAP, web, bulut servisleri bu oyunda yok."
     }
   ]
 }

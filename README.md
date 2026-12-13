@@ -27,6 +27,9 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/11-npc.md](docs/11-npc.md) | NPC'ler: müşteri tipleri, polis işaretleri, hile yöntemleri, CCTV, sepet, çete |
 | [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md) | Görsel stil adayları (karar açık), asset hattı, lisans kuralları |
 | [docs/13-kavga-fizik.md](docs/13-kavga-fizik.md) | Kavga, ragdoll, kırılan eşyalar, fizik senkronu |
+| [docs/14-git-ve-unity.md](docs/14-git-ve-unity.md) | Git LFS, Smart Merge, sahne/prefab çakışma kuralları |
+| [docs/15-sesli-sohbet.md](docs/15-sesli-sohbet.md) | Yakınlık bazlı sesli sohbet (MetaVoiceChat) |
+| [docs/16-baglanti-kopmasi.md](docs/16-baglanti-kopmasi.md) | Host/oyuncu düşmesi, kayıt dağıtımı |
 | [docs/17-gelistirme-ortami.md](docs/17-gelistirme-ortami.md) | Ekip geliştirme ortamı: sabit sürümler, MCP'ler, skill'ler, ajan kurulumu |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).
