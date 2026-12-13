@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/Boot.unity
+    guid: 93742005331bad34396b677a7b58d8bc
+  - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 18d06987b47c9a045acf33afce369573
+  - enabled: 1
+    path: Assets/_Project/Scenes/Lobby.unity
+    guid: c4c574f1aad4f464d84e147a1f3c3797
+  - enabled: 1
+    path: Assets/_Project/Scenes/Venue.unity
+    guid: 056104a9dc967e948a645acfc0351cb9
+  - enabled: 1
+    path: Assets/_Project/Scenes/Venue_Laundromat.unity
+    guid: 75e17100f9a29e04ba02dac3ea6e042e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Venue_BackRoom.unity
+    guid: 36fa58f1b235b2945872910e8cd09e3e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Venue_Bar.unity
+    guid: 96159f05d66c6f140ac999196f3dc529
+  - enabled: 1
+    path: Assets/_Project/Scenes/Venue_Lighting.unity
+    guid: 3aaaeeb68ea5ecb438c7fc4a46ac7f03
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0
