@@ -69,7 +69,7 @@ Kılık yalnızca görünüştür; polisi ele veren işaretlerdir.
 
 - Polis tezgahta 60-90 sn oyalanır, makinesinin başında bekler, sonra çıkar.
 - **Şüphe ≥ 80:** Polisler şifreyi de bilebilir (%50). Artık şifre yetmez, çamaşırhaneci işaretlere bakmak zorunda.
-- **4. gün ilk ziyaret (senaryolu):** Tek polis, **3 işaretli** (öğretici), şifreyi bilmez. Sebebi dünkü kavgadır (onaylı). Çeteye ödendiyse (kavga yoksa) polisin yine gelip gelmeyeceği açık soru; öneri: yine gelir, sebep "mahalle dedikodusu", bar daha düşük başlar.
+- **4. gün ilk ziyaret (senaryolu):** Tek polis, **3 işaretli** (öğretici), şifreyi bilmez. Sebebi dünkü kavgadır (onaylı). **Karar (Ferhat, 2026-12-13):** Çeteye ödendiyse (kavga yoksa) polis yine gelir; sebep "mahalle dedikodusu", bar daha düşük başlar (kavga şüphesi yok).
 
 ## Hileciler
 

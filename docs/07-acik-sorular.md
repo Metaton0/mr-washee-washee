@@ -6,7 +6,6 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 
 - Tek oyunculu mod olacak mı? (Ölçek tablosu 1 oyuncuyu da kapsıyor: [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek).)
 - 6. günden sonraki günler ve olaylar (demo sonrası).
-- 3. gün çeteye ödeme yapıldıysa (kavga olmadıysa) 4. gün polis yine gelir mi? Öneri: [11-npc.md](11-npc.md#sivil-polis).
 - Öde / kavga et seçiminin sonraki günlerde tam olarak neyi dallandırdığı.
 - Geliştirme ağacının demo sonrası kısmı.
 - NPC çalışan işe alma ne zaman açılır, maliyeti nedir?
@@ -16,6 +15,8 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Görsel stil, ses ve asset üretim yolu (Blender mı, çizim mi, hazır kütüphane mi?).
 
 **Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).
+
+**Karar verildi (Ferhat, 2026-12-13):** Geliştirmeler yalnızca temiz parayla; çeteye ödense de 4. gün polis gelir (mahalle dedikodusu); CCTV 4. gün sonu satışa çıkar. Bkz. [10-denge.md](10-denge.md), [11-npc.md](11-npc.md#sivil-polis).
 
 **Karar verildi:** 5'ten az oyuncuda boş roller doldurulmaz, oyun kolaylaşır (Ferhat, 2026-12-13). Bkz. [02-roller.md](02-roller.md#5ten-az-oyuncu).
 

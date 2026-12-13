@@ -21,7 +21,7 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 - Gazinodan gelen her şey (masa, içki, bahşiş, sepet parası) **kirli**.
 - Çamaşırhane geliri **temiz**.
-- **Öneri:** Geliştirmeler yalnızca **temiz** parayla alınır (dükkan, faturalı alışveriş). Haraç ve rüşvet nakit istenir: önce kirliden, yetmezse temizden düşer. Aklamayı anlamlı yapan kural bu.
+- **Karar (Ferhat, 2026-12-13):** Geliştirmeler yalnızca **temiz** parayla alınır (dükkan, faturalı alışveriş). **Öneri:** Haraç ve rüşvet nakit istenir: önce kirliden, yetmezse temizden düşer. Aklamayı anlamlı yapan kural bu.
 
 ### Başlangıç ve gelirler (`EconomyConfig`)
 
@@ -143,9 +143,9 @@ Temiz parayla, gün sonu hesap ekranından sonra.
 | 3. masa | 400 ₺ | 1. gün sonu | +4 koltuk |
 | Yeni çamaşır makinesi | 350 ₺ | 2. gün sonu | +1 makine (çamaşır + aklama) |
 | Dekor parçası (lamba, halı, tablo…) | 50-150 ₺ | 1. gün sonu | Her biri baz mutluluk +2 (toplam en fazla +20); hile tespitçisi yerleştirir |
-| **CCTV** | 900 ₺ | 4. gün sonu (5. gün kullanılır) | 3 kamera: masalar + kapı. Bkz. [11-npc.md](11-npc.md#cctv) |
+| **CCTV** | 900 ₺ | 4. gün sonu (5. gün kullanılır, karar) | 3 kamera: masalar + kapı. Bkz. [11-npc.md](11-npc.md#cctv) |
 
-Onaylı: ilk büyük geliştirme CCTV, 5. gün. **Öneri:** 4. gün sonu ekranında satışa çıkar ki 5. gün oynanırken kullanılsın.
+Onaylı: ilk büyük geliştirme CCTV, 5. gün. **Karar (Ferhat, 2026-12-13):** 4. gün sonu ekranında satışa çıkar, 5. gün oynanırken kullanılır.
 
 ## Demo akışı: beklenen para (5 oyuncu, iyi oyun)
 
