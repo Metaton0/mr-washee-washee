@@ -46,7 +46,6 @@
             "indie-horror-aesthetics",
             "liminal-space-style",
             "mascot-puppet-horror",
-            "psx-horror-style",
             "genre-action-combat",
             "genre-card-party-idle",
             "genre-metroidvania-roguelike",
@@ -63,7 +62,7 @@
           ]
         }
       ],
-      "_not": "meshy-3d: AI ile mesh üretir (ekip kararı: AI mesh yok) ve ücretli API ister. Korku paketleri, genre-* ve Godot/Unreal export bu oyunla ilgisiz; skill listesini şişirip doğru skill'in seçilmesini zorlaştırır."
+      "_not": "meshy-3d: AI ile mesh üretir (ekip kararı: AI mesh yok) ve ücretli API ister. Korku paketleri (psx-horror-style hariç: docs/12'deki retro lo-fi low-poly stil adayı için tutuldu), genre-* ve Godot/Unreal export bu oyunla ilgisiz; skill listesini şişirip doğru skill'in seçilmesini zorlaştırır."
     },
     {
       "name": "awesome-gamedev-agent-skills",

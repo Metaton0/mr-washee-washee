@@ -47,6 +47,7 @@ physics-sim
 pixel-art-style
 procedural-modeling
 prop-artist
+psx-horror-style
 qa-review
 realistic-style
 references

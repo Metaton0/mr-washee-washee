@@ -104,7 +104,7 @@ Hepsi `.agents/skills/` altında, repoya commit'li; kurulum yok, herkes aynı s�
 | Paket | Ne var | Kaynak |
 |---|---|---|
 | Ekip skill'leri | `gorev-al` (issue → PR akışı), `ortam-dogrula` | bu repo |
-| [blender-skills](https://github.com/arjun988/blender-skills) | Blender asset üretimi: modelleme, UV, materyal, retopoloji, LOD, `unity-export`, stiller (70 skill) | MIT |
+| [blender-skills](https://github.com/arjun988/blender-skills) | Blender asset üretimi: modelleme, UV, materyal, retopoloji, LOD, `unity-export`, stiller (71 skill) | MIT |
 | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `router` + Unity (C#, input, physics, navmesh, ScriptableObject, build) + motor bağımsız disiplinler (game feel, AI, kamera, kayıt, UI/UX…) (23 skill) | Apache-2.0 |
 | [Unity resmi skill'leri](https://github.com/Unity-Technologies/skills) | UI, 3D fizik, ışık, NavMesh, yerelleştirme, ses, URP post-process, Project Auditor… (14 skill) | Unity Companion License |
 
