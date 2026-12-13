@@ -30,6 +30,14 @@ Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurall
 
 Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi, "Bitti sayılır" listesi ve bağımlılıklar içerir. Demo görevleri "Demo (1-5. gün)" milestone'unda. Bağımlılıkları kapanmamış bir göreve başlama. `oneri-onayi` etiketli görevde Ferhat'ın onayını bekleyen bir öneri vardır; PR'da bunu belirt.
 
+**Görev alma (claim) zorunlu.** Ayrıntı: [docs/18-ekip-is-akisi.md](docs/18-ekip-is-akisi.md).
+
+- **Issue'da senin kullanıcın dışında bir assignee varsa o göreve başlama**, kullanıcı ısrar etse bile. Kullanıcıya kimin baktığını söyle, issue'ya yorumla sormasını öner.
+- Başlamadan: kullanıcıyı ata (`gh issue edit <no> --add-assignee @me`), tekrar kontrol et (başka biri de atandıysa kendini çıkar, dur), issue'ya "Başladım" yorumu yaz.
+- Branch adı `gorev/<issue-no>-<kisa-ad>`. İlk commit'i hemen push'la.
+- PR açıklaması `.github/pull_request_template.md`'den, ilk satır `Closes #<no>`.
+- `durum:*` etiketlerini elle değiştirme; Action yapar. Yalnızca takıldıysan `durum:takildi` ekle.
+
 1. Görevin hangi **sisteme** ait olduğunu bul ([docs/08-teknik-mimari.md](docs/08-teknik-mimari.md#sistem-listesi-öneri)).
 2. O sistemin klasöründeki `README.md`'yi ve tasarım kaynağındaki dokümanı oku.
 3. Görevin "bitti sayılır" kriterlerini oku. Kriter yoksa sor, kendin uydurma.

@@ -1,0 +1,103 @@
+# 18 · Ekip iş akışı: görev alma, branch, PR
+
+> **Durum:** Görev alma, durum etiketleri, branch adı ve PR kuralları **karar** (Ferhat, 2026-12-13). [Alanlar](#alanlar-kim-neye-bakar) tablosu **öneri**: kişiler belli olunca Ferhat dağıtır.
+
+Amaç: 4 kişi ve her birinin ajanları (Claude Code, Codex, Antigravity) aynı anda çalışsın, iki kişi aynı göreve ya da aynı dosyaya girmesin. Git/Unity tarafındaki çakışma kuralları ayrı: [14-git-ve-unity.md](14-git-ve-unity.md).
+
+## Görevin durumu nerede görünür
+
+Tek kaynak **GitHub issue**'nun kendisidir:
+
+| Ne görürsün | Anlamı |
+|---|---|
+| Atanan kişi yok, etiket yok | Boşta, alınabilir (bağımlılıkları kapalıysa) |
+| **Assignee** + `durum:devam` | Biri ilgileniyor. Başkası **dokunmaz**. |
+| `durum:inceleme` | PR açıldı, review bekliyor |
+| `durum:takildi` | Başlandı ama bir şeye takıldı; issue'daki son yoruma bak |
+| Kapalı | PR merge edildi, bitti |
+
+Issue listesinde sağ sütunda kimin baktığı avatarıyla görünür. Filtreler:
+
+- Boştaki demo görevleri: `is:open no:assignee milestone:"Demo (1-5. gün)"`
+- Benim görevlerim: `is:open assignee:@me`
+- Kim neyle uğraşıyor: `is:open label:durum:devam`
+
+Etiketler bir GitHub Action ile kendiliğinden değişir ([`.github/workflows/gorev-durumu.yml`](../.github/workflows/gorev-durumu.yml)): issue'ya biri atanınca `durum:devam`, `Closes #N` yazan PR açılınca `durum:inceleme`, PR merge edilmeden kapanırsa tekrar `durum:devam`, kimse atanmamış kalırsa etiket kalkar.
+
+## Görev alma (claim)
+
+Elle ya da ajanla aynı adımlar. Ajan bunu `gorev-al` skill'iyle yapar.
+
+1. `gh issue view <no>`: **assignee varsa ve sen değilsen dur.** Başkasının görevi alınmaz; istiyorsan issue'ya yorum yazıp sor.
+2. Bağımlılıklar kapalı mı? Değilse başlama.
+3. Kendine ata: `gh issue edit <no> --add-assignee @me`
+4. Tekrar bak: `gh issue view <no> --json assignees`. Aynı anda başka biri de atanmışsa kendini çıkar (`--remove-assignee @me`) ve dur.
+5. Issue'ya yorum yaz: `Başladım: <isim> (<ajan>). Branch: gorev/<no>-<kisa-ad>`
+6. Branch'i aç ve **ilk commit'i hemen push'la** (taslak PR da açılabilir). Böylece başkaları işin gerçekten yürüdüğünü görür.
+
+Kurallar:
+
+- Bir kişide aynı anda **en fazla 2** açık görev.
+- Bırakıyorsan: kendini çıkar, issue'ya nerede kaldığını yaz.
+- **3 gün** commit ya da yorum yoksa görev "sahipsiz" sayılır: issue'ya sor, 1 gün cevap gelmezse Ferhat görevi boşa çıkarabilir.
+- Takıldıysan `durum:takildi` ekle ve neye takıldığını yaz.
+
+## Branch adı
+
+```
+gorev/<issue-no>-<kisa-ad>
+```
+
+Örnek: `gorev/12-sifre-kontrolu`. Bir branch = bir issue. Küçük kelimeler, Türkçe karakter yok, tire ile. Issue'ya bağlı olmayan iş (doküman düzeltmesi vb.) `duzelt/<kisa-ad>`.
+
+## PR
+
+- PR açıklaması [şablondan](../.github/pull_request_template.md) gelir; ilk satır `Closes #<no>`. Bu satır yoksa issue kapanmaz, etiket değişmez.
+- PR'ı açan kişi issue'nun assignee'si olmalı. Action değilse PR'a uyarı yazar ve kontrol kırmızı olur.
+- Bir PR tek bir issue'yu kapatır, yalnızca o sistemin dosyalarına dokunur.
+- **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir.
+- Merge'den sonra branch silinir.
+
+`main` dalı koruması (PR zorunlu, onay sayısı) Ferhat'ın kararıyla repo ayarlarında açılır; hangi kuralın açık olduğu [Repo ayarları](#repo-ayarları) bölümünde yazar.
+
+## Alanlar: kim neye bakar
+
+> **Öneri:** Her sistemin bir **alan sahibi** olsun. Sahip o alandaki görevleri önce alır ve o sistemlere dokunan PR'ları inceler. Başka alandan görev almak serbest (kendi alanın bloke ise), yine claim edilir. Alanlar, iki kişinin aynı dosyaya olabildiğince az dokunacağı şekilde ayrıldı: her sistem kendi klasöründe ([08](08-teknik-mimari.md#sistem-listesi-öneri)), yani farklı alandaki iki kişi neredeyse hiç aynı dosyayı değiştirmez.
+
+| Alan | Sistemler | Demo görevleri | Kişi |
+|---|---|---|---|
+| **A · Altyapı ve oyuncu** | Shared, Networking, Player, Save, Voice | #2, #3, #4, #6, #25, #36 | ? |
+| **B · Gün ve para** | DayCycle, Economy, UI, Roles, Upgrades, OldMan | #7, #8, #9, #10, #23, #24, #26-#30 | ? |
+| **C · Müşteri ve gazino** | Venue, Customers, Entry, Tables, Cctv, Bar, Baskets | #5, #11, #12, #14, #15, #21, #22 | ? |
+| **D · Kavga ve tehlike** | Combat, Props, Gang, Suspicion, Laundering, Machines | #13, #16, #17, #18, #19, #20, #35 | ? |
+
+Notlar:
+
+- **#2 ve #3 her şeyden önce**, tek kişi yapar. Bitene kadar başka Unity görevi başlamaz (proje ve `Shared` olayları yok).
+- **`Shared`** herkesin kullandığı yer. Yeni olay/arayüz eklemek ayrı, küçük bir PR'dır ve hemen merge edilir; başkaları onu `main`'den çeker. Var olanı değiştirmek A alanının onayıyla olur.
+- **Sahneler:** `Venue_*` sahnelerinin sahibi C alanı. Başka alan sahneye bir şey koyacaksa prefab'ını hazırlar, yerleştirmeyi C yapar ya da issue'da açıkça sahneyi yazar ([14](14-git-ve-unity.md#çakışma-önleme-kuralları)).
+- **Gün görevleri (#26-#30)** her sistemi bir araya getirir, en son yapılır, sırayla (1. gün bitmeden 2. gün başlamaz). Yalnızca `DayDefinition` verisine ve DayCycle klasörüne dokunur; eksik bir şey varsa ilgili sistemin issue'suna yazılır.
+- Kişi sayısı değişirse (5. kişi gelirse) B alanı ikiye bölünür: DayCycle+UI ve Roles+Upgrades+OldMan.
+
+## Proje panosu (isteğe bağlı görünüm)
+
+Issue etiketleri yeter; pano yalnızca toplu bakmak için. Ferhat bir kez kurar (GitHub Project, ücretsiz):
+
+1. Repo > **Projects** > **New project** > **Board** şablonu. Adı: `Mr Washee Washee`.
+2. Sütunlar (Status): `Todo`, `In progress`, `Review`, `Done`.
+3. Project > ⋯ > **Workflows**:
+   - **Auto-add to project**: filtre `is:issue is:open`, repo `mr-washee-washee` > açık.
+   - **Item closed** ve **Pull request merged** > Status `Done`.
+4. Görünüme **Assignees** ve **Labels** alanlarını ekle; kart üstünde kimin baktığı görünür.
+
+`In progress` / `Review` sütununa geçiş elle sürüklenir ya da etiketten okunur (`durum:devam`, `durum:inceleme`); doğru bilgi her zaman issue'dadır.
+
+## Repo ayarları
+
+Ferhat'ın açtığı ayarlar buraya yazılır.
+
+| Ayar | Durum |
+|---|---|
+| Ekip üyeleri collaborator (Write) | Bekliyor: kullanıcı adları Ferhat'tan |
+| `main` koruması | Bekliyor: Ferhat'ın kararı |
+| Merge sonrası branch'i sil | Bekliyor |
