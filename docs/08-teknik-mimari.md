@@ -9,10 +9,9 @@
 - **Ağ kütüphanesi:** Netcode for GameObjects (NGO), şimdilik; tartışmaya açık. Bkz. [09-ag.md](09-ag.md).
 - **Geliştirme biçimi:** Ekibin tamamı işleri **Unity MCP** üzerinden AI ajanlarına yaptırır. Bu yüzden mimarinin ilk amacı şu: **bir ajan tek bir sistemi, diğerlerini bozmadan, tek başına geliştirebilsin.**
 
-## Öneriler
-
-- **Unity sürümü:** Unity 6 LTS, render pipeline **URP**.
-- **Kamera:** Birinci şahıs 3D (konuşuldu, itiraz gelmedi; kesinleşmedi).
+- **Unity sürümü:** Unity 6 LTS, render pipeline **URP** (Ferhat, 2026-12-13).
+- **Kamera:** Birinci şahıs 3D (Ferhat, 2026-12-13).
+- **Steam transport (NGO için):** #4 numaralı görevde seçilip gerekçesiyle yazılır.
 
 ## Temel ilkeler (öneri)
 
