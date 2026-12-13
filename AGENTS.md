@@ -17,6 +17,9 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 - **Teknik kararlar:** [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) ve [docs/09-ag.md](docs/09-ag.md). "Öneri" diye işaretli olanları kesin karar gibi varsayma.
 - **Görsel stil henüz seçilmedi.** Greybox ile çalış; asset satın alma, AI ile üretilmiş asset ekleme, stil kararı verme. Her dış asset [ASSETS.md](ASSETS.md)'ye lisansıyla yazılır. Bkz. [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md).
 - Dokümanlar Türkçe. Terimler için [docs/01-vizyon.md](docs/01-vizyon.md) içindeki sözlüğü kullan (ör. "haraç", "gazino", "kavgacı", "kasiyer").
+- **Ekrana düz metin yazma.** Her metin yerelleştirme tablosundan gelir (Türkçe + İngilizce). Büyük/küçük harf için `ToUpperInvariant()`. Bkz. [docs/20-dil.md](docs/20-dil.md).
+- **Kayıt şekline dikkat.** Kayıtta liste sırası ya da asset GUID'i değil sabit metin id durur; format değişirse `saveVersion` + migration + fixture. Bkz. [docs/19-kayit.md](docs/19-kayit.md).
+- **CI kırmızıysa testi kapatma/silme**, düzelt. Bkz. [docs/24-test-ve-build.md](docs/24-test-ve-build.md).
 
 ## Geliştirme ortamı kuralları
 

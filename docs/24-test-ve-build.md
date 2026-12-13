@@ -1,0 +1,53 @@
+# 24 · Otomatik test ve build (CI)
+
+> **Durum:** Karar (Claude, 2026-12-13). Kurulum için Ferhat'ın bir kez yapacağı adımlar aşağıda. Branch koruması ve PR akışı [18-ekip-is-akisi.md](18-ekip-is-akisi.md) içinde; bu dosya yalnızca CI'ı anlatır.
+
+Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proje derleniyor mu, testler geçiyor mu.
+
+## Araç
+
+- **GitHub Actions + [GameCI](https://game.ci)** (`game-ci/unity-test-runner@v4`, `game-ci/unity-builder@v4`). Ücretsiz, Unity Personal lisansıyla çalışır.
+- Repo herkese açık olduğu için GitHub'ın standart Linux makineleri **ücretsiz ve dakika sınırsız**.
+- Workflow: [.github/workflows/unity-ci.yml](../.github/workflows/unity-ci.yml). Unity projesi henüz yoksa (issue #2) iş kendini atlar.
+
+## Ne çalışır
+
+| Ne zaman | İş | Süre (tahmini) |
+|---|---|---|
+| Her PR ve `main`'e her push | **EditMode testleri** (tüm sistemler) | 5-10 dk (önbellekle) |
+| Her PR ve `main`'e her push | **Derleme kontrolü**: Windows 64-bit build | 10-20 dk |
+| İleride | PlayMode testleri, 2 istemcili ağ testi | — |
+
+- Build çıktısı (zip) PR'ın "Artifacts" kısmından **7 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
+- Test sonuçları PR'a "Checks" olarak düşer. Kırmızıysa PR birleştirilmez.
+
+## Önbellek ve LFS (önemli)
+
+- Unity `Library/` klasörü önbelleklenir; yoksa her iş 20+ dk sürer.
+- **Git LFS bant genişliği ayda 10 GiB** (ücretsiz plan, bkz. [14-git-ve-unity.md](14-git-ve-unity.md)). Her CI işi LFS dosyalarını indirirse bu hızla biter. Bu yüzden LFS dosyaları da önbelleklenir: yalnızca değişen dosyalar indirilir. Bu önbelleği kapatma.
+- Ayın sonunda LFS kotası yaklaşırsa: build işini yalnızca `main`'e push'ta çalıştır, PR'da sadece test.
+
+## Lisans
+
+- Unity Personal lisansı CI'da kullanılabilir. CI için **ayrı, ücretsiz bir Unity hesabı** açılır (ör. ekip ortak e-postası). Kişisel hesap kullanılırsa onun lisans koltuğunu CI işgal eder.
+- Bu hesabın bilgileri yalnızca GitHub **Secrets**'ta durur, repoya ya da dokümana yazılmaz.
+
+## Ferhat'ın bir kez yapacakları
+
+1. CI için bir Unity hesabı aç (ücretsiz).
+2. O hesapla Unity Hub'a gir → Preferences → Licenses → Add → "Get a free personal license".
+3. Lisans dosyasını bul: Windows'ta `C:\ProgramData\Unity\Unity_lic.ulf`.
+4. GitHub'da repo → Settings → Secrets and variables → Actions → "New repository secret", üç tane:
+   - `UNITY_LICENSE`: `.ulf` dosyasının içeriği
+   - `UNITY_EMAIL`: CI hesabının e-postası
+   - `UNITY_PASSWORD`: CI hesabının şifresi
+5. Unity Hub'dan çıkış yap (koltuğu boşaltır).
+
+Kaynak: [GameCI: Activation](https://game.ci/docs/github/activation).
+
+## Ajanlar için kurallar
+
+- PR açmadan önce testleri **yerelde** çalıştır (Unity MCP ile). CI son kontroldür, deneme tahtası değil.
+- CI kırmızıysa önce log'u oku, sonra düzelt. Testi kapatmak, atlamak ya da silmek **yasak**.
+- `.github/workflows/` dosyalarını yalnızca görev açıkça istiyorsa değiştir.
+- Fork'tan gelen PR'larda secret yoktur, CI çalışmaz. Ekip üyeleri repoya doğrudan branch açar.

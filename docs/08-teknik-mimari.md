@@ -11,6 +11,8 @@
 - **Unity sürümü:** Unity 6.3 LTS, tam sürüm `6000.3.30f1` ([17-gelistirme-ortami.md](17-gelistirme-ortami.md)); render pipeline **URP** (Ferhat, 2026-12-13).
 - **Kamera:** Birinci şahıs 3D (Ferhat, 2026-12-13).
 - **Steam transport:** FishySteamworks.
+- **Dil:** Türkçe + İngilizce, Unity Localization (Ferhat, 2026-12-13). Bkz. [20-dil.md](20-dil.md).
+- **CI:** GitHub Actions + GameCI. Bkz. [24-test-ve-build.md](24-test-ve-build.md).
 
 ## Temel ilkeler (öneri)
 
@@ -62,12 +64,12 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Sepetli NPC'ler | `Baskets` | [04](04-sistemler.md#sepetli-npcler) |
 | Geliştirmeler + dekor | `Upgrades` | [04](04-sistemler.md#büyüme) |
 | Yaşlı adam | `OldMan` | [04](04-sistemler.md#yaşlı-adam) |
-| Kayıt | `Save` | [06](06-tekrar-oynanabilirlik.md) |
+| Kayıt | `Save` | [19](19-kayit.md), [06](06-tekrar-oynanabilirlik.md) |
 | Ağ + lobi + bağlantı kopması | `Networking` | [09](09-ag.md), [16](16-baglanti-kopmasi.md) |
 | Sesli sohbet | `Voice` | [15](15-sesli-sohbet.md) |
 | Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
-| Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | — |
-| Arayüz (HUD, şüphe barı, hesap ekranı) | `UI` | — |
+| Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | [21](21-kontroller-ve-arayuz.md) |
+| Arayüz (HUD, şüphe barı, hesap ekranı, defter) | `UI` | [21](21-kontroller-ve-arayuz.md), [20](20-dil.md) |
 
 ## Veri dosyaları (ScriptableObject, öneri)
 
@@ -84,10 +86,9 @@ Başlangıç değerleri: [10-denge.md](10-denge.md). NPC davranışları: [11-np
 
 Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDefinition` dosyası demektir.
 
-## Kayıt (öneri)
+## Kayıt (karar)
 
-- JSON, bir `saveVersion` alanıyla. Demo kaydının tam sürüme taşınması bu sürüm numarasıyla yapılır.
-- Kaydedilenler: gün, kasa, şüphe, alınan geliştirmeler, öde/kavga seçimleri, seed.
+Format, taşınabilirlik kuralları ve dosya yeri: [19-kayit.md](19-kayit.md).
 
 ## İsimlendirme (öneri)
 
@@ -102,5 +103,7 @@ Git LFS, `.gitignore`, Smart Merge ve sahne/prefab çakışma kuralları: [14-gi
 
 ## Ses ve bağlantı
 
+- Müzik ve ses atmosferi: [22-muzik-ve-ses.md](22-muzik-ve-ses.md).
+- Steam (AppID, yayın): [23-steam.md](23-steam.md).
 - Sesli sohbet: [15-sesli-sohbet.md](15-sesli-sohbet.md).
 - Host/oyuncu düşmesi, kayıt dağıtımı: [16-baglanti-kopmasi.md](16-baglanti-kopmasi.md).

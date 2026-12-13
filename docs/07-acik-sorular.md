@@ -12,7 +12,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Yaşlı adamın gizli hikayesi.
 - Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
 - ~~Dövüş sistemi~~ → referans videoya göre tasarlandı. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md)
-- Görsel stil, ses ve asset üretim yolu: tartışmaya açık. Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
+- Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
 
 **Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).
 
@@ -32,7 +32,14 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 - ~~Ağ kütüphanesi~~ → **FishNet + FishySteamworks** (karar, fizik ağırlıklı oyun). Bkz. [09-ag.md](09-ag.md)
 - ~~Oyuncular birbirine vurabilir mi?~~ → **yalnızca itme** (karar). Bkz. [13-kavga-fizik.md](13-kavga-fizik.md#dost-teması)
 - Hedef platform(lar) (Steam dışında)
-- Kayıt sistemi ve demo → tam sürüm kayıt taşıma (öneri: [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri))
+- ~~Kayıt sistemi ve demo → tam sürüm taşıma~~ → **karar**. Bkz. [19-kayit.md](19-kayit.md)
+- ~~Dil~~ → **Türkçe + İngilizce, demodan itibaren** (Ferhat, 2026-12-13). Bkz. [20-dil.md](20-dil.md)
+- ~~Kontroller ve oyun içi arayüz~~ → **karar**. Bkz. [21-kontroller-ve-arayuz.md](21-kontroller-ve-arayuz.md)
+- ~~Demo ne zaman?~~ → **hazır olunca, festivale bağlı değil** (Ferhat, 2026-12-13). Bkz. [23-steam.md](23-steam.md)
+- ~~Otomatik test ve build~~ → **GitHub Actions + GameCI**. Bkz. [24-test-ve-build.md](24-test-ve-build.md)
+- Steamworks kaydı kimin adına (birey/şirket) ve ne zaman ödenecek? (100 $, Ferhat)
+- Müzisyen kim, ne zaman? (Müzik kaynağı karar: önce CC0, sonra müzisyen. Bkz. [22-muzik-ve-ses.md](22-muzik-ve-ses.md))
+- Polis içerideyken müziği kısmak bir mekanik olsun mu?
 - Yayıncı entegrasyonları (ör. izleyici etkileşimi) olacak mı?
 - ~~Unity ile Git düzeni~~ → **karar**. Bkz. [14-git-ve-unity.md](14-git-ve-unity.md)
 - ~~Host düşerse~~ → **oturum biter, kayıt herkeste** (karar). Bkz. [16-baglanti-kopmasi.md](16-baglanti-kopmasi.md)
