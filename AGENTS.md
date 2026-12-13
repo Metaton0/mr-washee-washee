@@ -1,0 +1,50 @@
+# AGENTS.md: AI ajanları için rehber
+
+Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip, birden fazla AI kodlama ajanıyla birlikte çalışır. Bu dosya her ajanın aynı bağlamdan başlaması içindir.
+
+## Önce oku
+
+1. [README.md](README.md): oyunun tek paragraflık özeti
+2. `docs/` klasörü, numara sırasıyla. Oyunun kuralları ve onaylanmış kararlar orada.
+3. [docs/07-acik-sorular.md](docs/07-acik-sorular.md): neyin **henüz kararlaştırılmadığını** buradan öğren.
+
+## Kurallar
+
+- **Tasarım kaynağı `docs/`'tur.** Koddaki davranış ile `docs/` çelişirse, `docs/` doğrudur; çelişkiyi bildir.
+- **Mekanik uydurma.** Dokümanda olmayan bir oyun kuralı gerekiyorsa, onu kendin karara bağlama. `docs/07-acik-sorular.md`'ye soru olarak ekle ya da açıkça **"Öneri:"** diye işaretle.
+- **Onaylanmış fikirleri kaybetme.** Bir tasarımı değiştirirken yalnızca isteneni değiştir; geri kalan onaylı fikirler olduğu gibi kalır.
+- **Teknik kararlar:** [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) ve [docs/09-ag.md](docs/09-ag.md). "Öneri" diye işaretli olanları kesin karar gibi varsayma.
+- Dokümanlar Türkçe. Terimler için [docs/01-vizyon.md](docs/01-vizyon.md) içindeki sözlüğü kullan (ör. "haraç", "gazino", "kavgacı", "kasiyer").
+
+## Doküman yazım kuralları
+
+- Her bilgi tek yerde durur; başka dosyada lazımsa link ver, kopyalama.
+- Onaylanmış karar ile öneri ayrı tutulur. Öneriler `> **Öneri:**` bloğu ile yazılır.
+
+## Unity MCP ile çalışma kuralları
+
+Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurallar birden fazla ajanın aynı projede birbirini bozmadan çalışması içindir.
+
+### Göreve başlamadan
+
+1. Görevin hangi **sisteme** ait olduğunu bul ([docs/08-teknik-mimari.md](docs/08-teknik-mimari.md#sistem-listesi-öneri)).
+2. O sistemin klasöründeki `README.md`'yi ve tasarım kaynağındaki dokümanı oku.
+3. Görevin "bitti sayılır" kriterlerini oku. Kriter yoksa sor, kendin uydurma.
+
+### Çalışırken
+
+- **Yalnızca görevin sistem klasörüne dokun.** Başka bir sistemde değişiklik gerekiyorsa yapma; görev notuna yaz.
+- `Shared/` altındaki arayüz ve olayları değiştirmek başka sistemleri etkiler. Ekleme yapabilirsin, var olanı değiştirme/silme.
+- **Sayıları koda gömme.** Ayarlanabilir her değer ilgili ScriptableObject'te olsun.
+- **Sahneye doğrudan iş yapma.** Prefab oluştur/düzenle; sahneye yalnızca görev açıkça istiyorsa ve yalnızca belirtilen sahnede dokun.
+- `.meta` dosyalarını asla silme ya da elle yeniden oluşturma; asset taşırken Unity içinden (MCP ile) taşı.
+- Mantığı düz C# sınıfında yaz, `MonoBehaviour`/`NetworkBehaviour` yalnızca bağlasın.
+- Oyun durumunu (para, şüphe, gün) yalnızca host değiştirir.
+- Kod isimleri İngilizce, namespace `MrWashee.<Sistem>`.
+
+### Bitirmeden önce
+
+- Unity **Console**'da hata ve yeni uyarı kalmasın (MCP ile kontrol et).
+- Sistemin **EditMode testleri** geçsin; yeni mantık eklediysen testini de ekle.
+- Sistem klasöründeki `README.md`'yi güncelle (yeni olay, yeni veri dosyası vb.).
+- Değişikliği küçük bir commit/PR olarak, görevin adıyla gönder.
