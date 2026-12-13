@@ -25,5 +25,6 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (NGO) |
 | [docs/10-denge.md](docs/10-denge.md) | Sayılar: para, şüphe, rüşvet, haraç, geliştirmeler, oyuncu sayısına göre ölçek |
 | [docs/11-npc.md](docs/11-npc.md) | NPC'ler: müşteri tipleri, polis işaretleri, hile yöntemleri, CCTV, sepet, çete |
+| [docs/17-gelistirme-ortami.md](docs/17-gelistirme-ortami.md) | Ekip geliştirme ortamı: sabit sürümler, MCP'ler, skill'ler, ajan kurulumu |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).

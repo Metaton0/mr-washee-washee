@@ -1,0 +1,25 @@
+# https://github.com/gamedev-skills/awesome-gamedev-agent-skills @ 38c4a0267b7fc7e454a53186992ba30d209f04ac (Apache-2.0)
+# Bu klasörleri elle düzenleme; güncelleme: versions.json + vendor-skills
+router
+unity-animation
+unity-build-pipeline
+unity-build-size
+unity-csharp-scripting
+unity-input-system
+unity-navmesh
+unity-physics
+unity-scriptableobjects
+ai-behavior-trees-utility-ai
+audio-design
+camera-systems
+dialogue-systems
+game-ai
+game-feel
+game-ui-ux
+input-systems
+level-design
+performance-optimization
+physics-tuning
+procedural-gen
+save-systems
+shader-programming

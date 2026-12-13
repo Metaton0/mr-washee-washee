@@ -1,0 +1,130 @@
+{
+  "_not": "Ekibin sabit sürüm listesi. Tek kaynak burası; docs/17-gelistirme-ortami.md ve tools/agent-env/agent_env.py bunu okur. Değiştirmek ekip kararıdır, PR'da belirt.",
+  "exact": {
+    "unity": "6000.3.30f1",
+    "mcp-for-unity-package": "10.3.0",
+    "mcpforunityserver": "10.3.0",
+    "blender": "5.3",
+    "mcp-for-blender": "2.4.1"
+  },
+  "minimum": {
+    "git": "2.45.0",
+    "git-lfs": "3.5.0",
+    "gh": "2.60.0",
+    "uv": "0.11.0",
+    "node": "22.0.0",
+    "claude": "2.1.346",
+    "codex": "0.177.4"
+  },
+  "mcp_servers": [
+    "UnityMCP",
+    "blender"
+  ],
+  "skill_packs": [
+    {
+      "name": "blender-skills",
+      "repo": "https://github.com/arjun988/blender-skills",
+      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
+      "version": "1.3.0",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "sources": [
+        {
+          "path": ".claude/skills",
+          "exclude": [
+            "meshy-3d",
+            "godot-export",
+            "unreal-export",
+            "analog-found-footage-horror",
+            "body-horror-style",
+            "cosmic-eldritch-horror",
+            "dream-weirdcore-style",
+            "folk-horror-style",
+            "horror-style",
+            "indie-horror-aesthetics",
+            "liminal-space-style",
+            "mascot-puppet-horror",
+            "psx-horror-style",
+            "genre-action-combat",
+            "genre-card-party-idle",
+            "genre-metroidvania-roguelike",
+            "genre-narrative-vn",
+            "genre-open-world-sandbox",
+            "genre-puzzle-platformer",
+            "genre-racing-sports",
+            "genre-rpg",
+            "genre-shooter",
+            "genre-soulslike",
+            "genre-stealth",
+            "genre-strategy-sim",
+            "genre-survival"
+          ]
+        }
+      ],
+      "_not": "meshy-3d: AI ile mesh üretir (ekip kararı: AI mesh yok) ve ücretli API ister. Korku paketleri, genre-* ve Godot/Unreal export bu oyunla ilgisiz; skill listesini şişirip doğru skill'in seçilmesini zorlaştırır."
+    },
+    {
+      "name": "awesome-gamedev-agent-skills",
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+      "version": "main 2026-12-07",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "sources": [
+        {
+          "path": "router"
+        },
+        {
+          "path": "skills/unity",
+          "exclude": [
+            "unity-tilemap-2d"
+          ]
+        },
+        {
+          "path": "skills/disciplines",
+          "exclude": [
+            "create-game-assets"
+          ]
+        }
+      ],
+      "_not": "Yalnızca router + Unity + motor bağımsız disiplinler. Diğer motorlar ve türler alınmadı. create-game-assets: AI ile 2D görsel üretim akışı (asset hattımız CC0 + Blender)."
+    },
+    {
+      "name": "unity-official-skills",
+      "repo": "https://github.com/Unity-Technologies/skills",
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "version": "main 2026-12-03",
+      "license": "Unity Companion License",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "sources": [
+        {
+          "path": "skills",
+          "include": [
+            "create-ui",
+            "fix-3d-physics-collisions",
+            "generate-editor-search-query",
+            "initialize-ai-navigation",
+            "light-scene",
+            "localize-unity-project",
+            "optimize-audio",
+            "optimize-text-mesh-pro",
+            "project-auditor-fixes",
+            "route-audio-to-mixer-groups",
+            "shader-graph-create-custom-node",
+            "unity-package-management",
+            "urp-postprocessing",
+            "validate-urp-render-graph-renderer-feature"
+          ]
+        }
+      ],
+      "_not": "Kararlarımızla çelişenler alınmadı: build-multiplayer-game (NGO/UGS, biz FishNet), setup-vivox-voice-chat (biz UniVoice), unity-cli ve unity-pipeline (Editor'ü Unity MCP yönetir), new-unity-project ve craft-game-floors (proje kurulumu ve oyun tasarımı repodaki kararlardan gelir). 2D, XR, reklam, IAP, web, bulut servisleri bu oyunda yok."
+    }
+  ]
+}

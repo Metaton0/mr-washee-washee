@@ -8,7 +8,7 @@
 - **Oyuncu sayısı:** 1-5, internet üzerinden **Steam P2P** (bir oyuncu host olur).
 - **Ağ kütüphanesi:** Netcode for GameObjects (NGO), şimdilik; tartışmaya açık. Bkz. [09-ag.md](09-ag.md).
 - **Geliştirme biçimi:** Ekibin tamamı işleri **Unity MCP** üzerinden AI ajanlarına yaptırır. Bu yüzden mimarinin ilk amacı şu: **bir ajan tek bir sistemi, diğerlerini bozmadan, tek başına geliştirebilsin.**
-- **Unity sürümü:** Unity 6 LTS, render pipeline **URP** (Ferhat, 2026-12-13).
+- **Unity sürümü:** Unity 6.3 LTS, tam sürüm `6000.3.30f1` ([17-gelistirme-ortami.md](17-gelistirme-ortami.md)); render pipeline **URP** (Ferhat, 2026-12-13).
 - **Kamera:** Birinci şahıs 3D (Ferhat, 2026-12-13).
 - **Steam transport (NGO için):** #4 numaralı görevde seçilip gerekçesiyle yazılır.
 
