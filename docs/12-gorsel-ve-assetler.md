@@ -11,7 +11,7 @@ Bu dosya oyunun nasıl görüneceğini ve asset'lerin (model, doku, animasyon, U
 - **Asset satın alma, paralı servis ya da kredi harcama yok.** Önce Ferhat'a sor.
 - **AI ile üretilmiş 3D model, doku, müzik oyuna girmez** (konsept/blockout denemesi hariç, o da repoya girmez). Sebep aşağıda.
 - Repoya giren **her dış asset** [ASSETS.md](../ASSETS.md) tablosuna kaynağı ve lisansıyla yazılır. Lisansı belli olmayan asset eklenmez.
-- Karar bekleyen konular: stil, palet, karakter tasarımı, UI dili, müzik.
+- Karar bekleyen konular: stil, palet, karakter tasarımı, UI dili. (Müzik kaynağı karar verildi: [22-muzik-ve-ses.md](22-muzik-ve-ses.md). UI yerleşimi: [21-kontroller-ve-arayuz.md](21-kontroller-ve-arayuz.md).)
 
 ## Stil adayları (karar bekliyor)
 
@@ -65,7 +65,7 @@ Ortak ders: yayıncı oyunlarında görsel pahalı olmak zorunda değil; fikir, 
 ### Ses ve müzik
 
 - Efektler: **Sonniss GDC Game Audio Bundle** (her yıl bedava, telifsiz, ticari kullanım serbest) ve [Freesound](https://freesound.org) (**yalnızca CC0** filtresiyle).
-- Müzik: gerçek, akustik tını tercih edilir. **Eski gazino şarkıları telifli**, kullanılmaz. Seçenekler: CC0/public-domain enstrümantal ya da bir müzisyenin bizim için çalması.
+- Müzik: gerçek, akustik tını tercih edilir. **Eski gazino şarkıları telifli**, kullanılmaz. **Karar (Ferhat, 2026-12-13):** demoya kadar CC0, tam sürümde bir müzisyen bizim için çalar. Ayrıntı: [22-muzik-ve-ses.md](22-muzik-ve-ses.md).
 
 ## Ajan dostu teknik kurallar
 

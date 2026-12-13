@@ -22,7 +22,7 @@ Steam P2P'de oyunu host taşır (bkz. [09-ag.md](09-ag.md)). Host çıkarsa oyun
 
 ### Kayıt dağıtımı
 
-- Kayıt küçük bir JSON (bkz. [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri)); host onu güvenilir kanaldan istemcilere yollar.
+- Kayıt küçük bir JSON (bkz. [19-kayit.md](19-kayit.md)); host onu güvenilir kanaldan istemcilere yollar.
 - Her kayıtta bir **oturum kimliği** (`runId`), gün numarası ve zaman damgası olur. Aynı `runId`'li kayıtlardan en yenisi geçerlidir. Menüde "Devam et" listesi `runId`'ye göre gruplanır.
 - İstemcinin elindeki kayıt host'unkiyle aynıdır; istemci kaydı değiştirmez, yalnızca saklar.
 - Yeni host kaydı yüklediğinde roller boş başlar, oyuncular lobide rol seçer.

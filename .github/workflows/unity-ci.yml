@@ -1,0 +1,106 @@
+# Unity CI: EditMode testleri + Windows derleme kontrolü.
+# Ayrıntı ve kurulum: docs/24-test-ve-build.md
+name: Unity CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: unity-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+
+jobs:
+  check:
+    name: Unity projesi var mı
+    runs-on: ubuntu-latest
+    outputs:
+      has_project: ${{ steps.p.outputs.has_project }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          if [ -f ProjectSettings/ProjectVersion.txt ]; then
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+            echo "Unity projesi henüz yok (issue #2), CI atlanıyor."
+          fi
+
+  test:
+    name: EditMode testleri
+    needs: check
+    if: needs.check.outputs.has_project == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # LFS bant genişliği sınırlı: dosyaları önbellekten al, yalnızca eksikleri indir.
+      - name: LFS dosya listesi
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+      - run: git lfs pull
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: library-test-
+
+      - uses: game-ci/unity-test-runner@v4
+        id: tests
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: EditMode sonuçları
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-sonuclari
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          retention-days: 7
+
+  build:
+    name: Windows build
+    needs: [check, test]
+    if: needs.check.outputs.has_project == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: LFS dosya listesi
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+      - run: git lfs pull
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: library-win-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: library-win-
+
+      - uses: game-ci/unity-builder@v4
+        with:
+          targetPlatform: StandaloneWindows64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-windows
+          path: build/StandaloneWindows64
+          retention-days: 7

@@ -30,5 +30,11 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/14-git-ve-unity.md](docs/14-git-ve-unity.md) | Git LFS, Smart Merge, sahne/prefab çakışma kuralları |
 | [docs/15-sesli-sohbet.md](docs/15-sesli-sohbet.md) | Yakınlık bazlı sesli sohbet (MetaVoiceChat) |
 | [docs/16-baglanti-kopmasi.md](docs/16-baglanti-kopmasi.md) | Host/oyuncu düşmesi, kayıt dağıtımı |
+| [docs/19-kayit.md](docs/19-kayit.md) | Kayıt formatı, demo → tam sürüm taşıma |
+| [docs/20-dil.md](docs/20-dil.md) | Türkçe + İngilizce, yerelleştirme kuralları |
+| [docs/21-kontroller-ve-arayuz.md](docs/21-kontroller-ve-arayuz.md) | Tuş haritası, defter, CCTV monitörü, kasa, HUD |
+| [docs/22-muzik-ve-ses.md](docs/22-muzik-ve-ses.md) | Müzik kaynağı, gazino ses atmosferi, mixer |
+| [docs/23-steam.md](docs/23-steam.md) | Test AppID 480, Steamworks, demo yolu, mağaza sayfası |
+| [docs/24-test-ve-build.md](docs/24-test-ve-build.md) | GitHub Actions + GameCI: otomatik test ve build |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).
