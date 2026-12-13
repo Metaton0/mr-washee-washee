@@ -23,7 +23,7 @@ Oyun döngüsü kesinleşmeden teknik karar alınmayacak.
 
 **Karar verildi:** 1-5 oyuncu, internet üzerinden P2P (Steam). Bkz. [01-vizyon.md](01-vizyon.md).
 
-- Oyun motoru (öneri: Unity, kesinleşmedi)
+- ~~Oyun motoru~~ → **Unity** (karar verildi; ekip Unity MCP ile AI ajanlarıyla geliştirecek)
 - Görsel stil ve kamera (öneri: birinci şahıs 3D, kesinleşmedi)
 - P2P ağ kütüphanesi
 - Hedef platform(lar) (Steam dışında)
