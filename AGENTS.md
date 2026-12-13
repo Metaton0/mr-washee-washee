@@ -14,7 +14,7 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 - **Mekanik uydurma.** Dokümanda olmayan bir oyun kuralı gerekiyorsa, onu kendin karara bağlama. `docs/07-acik-sorular.md`'ye soru olarak ekle ya da açıkça **"Öneri:"** diye işaretle.
 - **Onaylanmış fikirleri kaybetme.** Bir tasarımı değiştirirken yalnızca isteneni değiştir; geri kalan onaylı fikirler olduğu gibi kalır.
 - **Teknik kararlar henüz alınmadı.** Motor, ağ altyapısı, platform, dil seçilmedi. Bunları varsayma; seçildiğinde bu dosya güncellenecek.
-- Dokümanlar Türkçe. Terimler için [docs/01-vizyon.md](docs/01-vizyon.md) içindeki sözlüğü kullan (ör. "haraç", "gazino", "kas adam").
+- Dokümanlar Türkçe. Terimler için [docs/01-vizyon.md](docs/01-vizyon.md) içindeki sözlüğü kullan (ör. "haraç", "gazino", "kavgacı", "kasiyer").
 
 ## Doküman yazım kuralları
 

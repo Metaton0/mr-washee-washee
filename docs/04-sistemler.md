@@ -4,23 +4,31 @@
 
 - "Eski müşteriler" gazinoya basit bir **şifreyle** girer (ör. "tavşan").
 - Şifre **çamaşırhane tezgahının altında** yazılıdır.
-- Çamaşırhane çalışanı şifreyi söyleyeni içeri yönlendirir.
-- Şifreyi bilmeyen biri ısrar ederse **kas adam** onu dışarı atar.
+- Çamaşırhaneci şifreyi söyleyeni içeri yönlendirir.
+- Şifreyi bilmeyen biri ısrar ederse **kavgacı** onu dışarı atar.
 
 ## Şüphe barı ve polis
 
+- Şüpheyi artıran bilinen etkenler: kavgalar (bkz. demo 4. gün) ve aşırı para aklama.
+
 - **Şüphe barı** 4. günde açılır (o güne kadar gizli).
-- Şüphe yükseldikçe **sivil polisler**, çamaşırhane müşterisi kılığında mekana gelir. Çamaşırhane çalışanının onları okuyabilmesi gerekir.
+- Şüphe yükseldikçe **sivil polisler**, çamaşırhane müşterisi kılığında mekana gelir. Çamaşırhanecinin onları okuyabilmesi gerekir.
 - **Şüphe dolarsa:** Polise de haraç (rüşvet) ödemeye başlarsın.
 - Şüphe yükselmeye devam ettikçe **rüşvet büyür**.
 - **Ödeyemezsen → baskın.** Mekan kapanır. Bu kaybetme durumudur.
+
+## Para aklama (yıkama)
+
+- Gazinodan gelen **kirli para**, kasiyer tarafından çamaşırhane makinelerinde "yıkanıp" **temiz paraya** çevrilir. Oyunun adı buradan.
+- **Aynı anda çok fazla para yıkanırsa şüphe artar.** Kasiyer acele etmekle dikkat çekmemek arasında denge kurar.
+- Makineler hem paravan çamaşırhanenin hem aklamanın aracı olduğu için kasiyer, çamaşırhaneci ile aynı makineleri paylaşır.
 
 ## Çete ve haraç
 
 - Mahallenin çetesi **koruma parası (haraç)** ister.
 - İki seçenek:
   - **Öde:** Para gider, sorun çıkmaz.
-  - **Kavga et:** Büyük bir arbede. Kas adam çeteyle dövüşür.
+  - **Kavga et:** Büyük bir arbede. Kavgacı çeteyle dövüşür.
 - **Kavgayı kaybedersen:** Çete fazladan para alıp gider.
 - Kavga, ertesi gün polisin dikkatini çeker (demo 4. gün).
 - Öde / kavga et seçimi ilerideki günleri **dallandırır** (bkz. [06-tekrar-oynanabilirlik.md](06-tekrar-oynanabilirlik.md)).
@@ -28,7 +36,7 @@
 ## Hileciler ve CCTV
 
 - Bazı oyuncular masalarda **hile** yapar.
-- Salon gözcüsü onları fark edip yakalar.
+- Hile tespitçisi onları fark edip yakalar.
 - **Yakalanmayan hileciler** gün sonunda para cezası olarak yansır.
 - **CCTV** (5. gün ilk büyük geliştirme): masaları kameradan izleme imkanı.
 - Hile yöntemleri her oyunda rastgele değişir.
@@ -50,4 +58,4 @@
 - Başlangıç: çamaşırhanenin arkasında perdeyle ayrılmış **2-3 tahta masa**.
 - Hedef: **dev bir mekan**.
 - Kademeli geliştirmeler: dekor, masalar, makineler, yerleşim, CCTV.
-- İleride çamaşırhane çalışanı yerine NPC işe alınabilir.
+- İleride çamaşırhaneci yerine NPC işe alınabilir.

@@ -16,6 +16,8 @@ Oyun günlere bölünür. Her gün kendi olaylarını getirir (demo günleri iç
 - Gelir kaynakları:
   - **Çamaşırhane** (paravan işten gelen gelir)
   - **Gazino** masaları (otomatik gelir + başında oyuncu varsa bonus)
+  - **Bahşişler** (barmenin içki servisiyle mutlu olan müşteriler)
+- Gazinodan gelen para **kirli**dir; kasiyer makinelerde yıkayarak temize çevirir (bkz. [04-sistemler.md](04-sistemler.md#para-aklama-yıkama)).
 - Gider / kesintiler:
   - **Yakalanmayan hileciler** → para cezası
   - **Haraç** (çeteye ya da polise)

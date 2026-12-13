@@ -11,8 +11,8 @@ Demo kapsamı **ilk 5 gün**. 1-2. günler öğretici (tutorial) işlevi görür
 
 ## 2. gün: İlk sorunlar
 
-- Masada **ilk hileci** → salon gözcüsü yakalar.
-- **Şifresiz biri** içeri girmekte ısrar eder → kas adam dışarı atar.
+- Masada **ilk hileci** → hile tespitçisi yakalar.
+- **Şifresiz biri** içeri girmekte ısrar eder → kavgacı dışarı atar.
 
 ## 3. gün: Çete
 

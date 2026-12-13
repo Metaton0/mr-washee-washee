@@ -13,7 +13,7 @@ Arkadaşlarınla bir çamaşırhaneyi işletiyormuş gibi yapıp, perdenin arkas
 
 ## Oyuncu sayısı ve hedef
 
-- 1-4 oyunculu **co-op**.
+- 1-5 oyunculu **co-op**, internet üzerinden **P2P** bağlantı.
 - **Yayıncı dostu:** kaotik anlar, kavgalar, "sepette para mı var çamaşır mı?" sürprizleri izleyiciye keyif verir.
 - Öncelikli hedef: Türkiye'deki co-op oyun trendi.
 
@@ -24,9 +24,12 @@ Arkadaşlarınla bir çamaşırhaneyi işletiyormuş gibi yapıp, perdenin arkas
 | Çamaşırhane | Paravan işletme, ön taraf |
 | Gazino | Perdenin arkasındaki gizli kumar mekanı |
 | Şifre | Eski müşterilerin gazinoya girmek için söylediği kelime (ör. "tavşan") |
-| Kas adam | Sorun çıkaranları dövüp atan, çeteyle kavga eden rol |
-| Salon gözcüsü | Masalarda hile yapanları yakalayan rol |
-| Çamaşırhane çalışanı | Makinelere bakan, müşteriyi okuyup yönlendiren rol |
+| Çamaşırhaneci | Kapıdaki rol: giriş kontrolü, polisi/çeteyi ilk karşılayan |
+| Kavgacı | Güvenlik; hilecileri ve çeteyi döven rol |
+| Hile tespitçisi | Masalardaki hilecileri yakalayan, gazinoyu dekore eden rol |
+| Kasiyer | Çıkan müşterinin fişini nakite çeviren, kirli parayı makinelerde "yıkayan" rol |
+| Barmen / garson | Masalara içki taşıyan, boş kalan rolü dolduran rol |
+| Aklama | Kirli parayı çamaşır makinelerinde "yıkayıp" temiz paraya çevirmek |
 | Şüphe | Polisin mekandan ne kadar şüphelendiğini gösteren bar |
 | Haraç | Çeteye ya da (şüphe dolunca) polise ödenen para |
 | Baskın | Polisin mekanı basıp kapatması (kaybetme durumu) |

@@ -1,29 +1,43 @@
 # 02 · Roller
 
-Her oyuncu bir rol üstlenir. Roller birbirine ihtiyaç duyacak şekilde tasarlanıyor; co-op'un tadı buradan geliyor.
+Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" var ve roller birbirine ihtiyaç duyar; co-op'un tadı buradan geliyor.
 
-## Kas adam
+## 1. Çamaşırhaneci (kapı)
 
-- Sorun çıkaranları döver ve dışarı atar.
-- Şifreyi bilmeden içeri girmekte ısrar edenleri kapıdan çevirir.
-- Haraç isteyen **çeteyle kavgaya** girer.
-
-## Salon gözcüsü
-
-- Masalarda **hile yapanları** fark eder ve yakalar.
-- İlerleyen günlerde **CCTV** ile masaları kameradan izleyebilir.
-- Yakalanmayan hileciler gün sonunda para cezası olarak yansır (bkz. [03-gun-dongusu.md](03-gun-dongusu.md)).
-
-## Çamaşırhane çalışanı
-
+- **Giriş kontrolü:** Gelen müşteriyi okur. Sıradan çamaşır müşterisi mi, şifreli eski müşteri mi, kılık değiştirmiş polis mi?
+- Şifreyi söyleyeni gazinoya yönlendirir (bkz. [04-sistemler.md](04-sistemler.md#şifre-ve-kapı)).
+- **Polisi ve çeteyi ilk karşılayan** odur.
 - Çamaşır makinelerinin **bakımını** yapar (1. günde makineler bozuk).
-- Gelen **müşteriyi okur**: sıradan çamaşır müşterisi mi, şifreli eski müşteri mi, kılık değiştirmiş polis mi?
-- Müşteriyi doğru yere yönlendirir.
 - İleride bu rol, işe alınan bir **NPC çalışanla** değiştirilebilir.
+
+## 2. Kavgacı (güvenlik)
+
+- Dövüşte güçlü: **hilecileri** ve **çeteyi** dövme konusunda uzman.
+- Sorun çıkaranları ve şifresiz ısrar edenleri dışarı atar.
+- Haraç isteyen çeteyle **kavgaya** girer.
+
+## 3. Hile tespitçisi + dekorcu
+
+- Masalarda **hile yapanları** fark eder ve yakalar; ilerleyen günlerde **CCTV** ile kameradan izler.
+- Yakalanmayan hileciler gün sonunda para cezası olarak yansır.
+- Aynı zamanda **gazinonun dekorasyonunu** yapar.
+- **Kasıtlı gerilim:** Dekor yaparken kameradan gözü kayar, hileci kaçabilir. Bu bilinçli bir tasarım kararı.
+
+## 4. Kasiyer (aklayıcı)
+
+- Gazinodan çıkan müşterinin kazancını / fişini **nakite çevirir**.
+- Kirli parayı **çamaşırhane makinelerinde "yıkayıp"** temiz paraya çevirir.
+- **Aynı anda çok fazla para yıkanırsa şüphe artar.** Kasiyer hem çamaşırhaneciyle (aynı makineler) hem de şüphe sistemiyle bağlı. Ayrıntı: [04-sistemler.md](04-sistemler.md#para-aklama-yıkama).
+
+## 5. Barmen / garson
+
+- Masalara **içki taşır**.
+- İçki alan, mutlu müşteri **daha çok oynar** ve **bahşiş** bırakır.
+- Gerektiğinde **boş kalan bir rolün yerine** geçebilir.
 
 ## Masaya bakmak (herkes)
 
 - Masalar **otomatik** para kazandırır.
 - Bir oyuncu bir masanın başında durup ilgilenirse **bonus gelir** gelir.
 
-> Not: Oyuncu sayısı 4'ten az olduğunda rollerin nasıl dağılacağı henüz kararlaştırılmadı. Bkz. [07-acik-sorular.md](07-acik-sorular.md).
+> Not: 5'ten az oyuncuyla rollerin nasıl dağılacağı henüz tam kararlaştırılmadı. Bkz. [07-acik-sorular.md](07-acik-sorular.md).
