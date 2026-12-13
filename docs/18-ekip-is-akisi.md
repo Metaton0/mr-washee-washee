@@ -1,6 +1,6 @@
 # 18 · Ekip iş akışı: görev alma, branch, PR
 
-> **Durum:** Görev alma, durum etiketleri, branch adı ve PR kuralları **karar** (Ferhat, 2026-12-13). [Alanlar](#alanlar-kim-neye-bakar) tablosu **öneri**: kişiler belli olunca Ferhat dağıtır.
+> **Durum:** Görev alma, durum etiketleri, branch adı ve PR kuralları **karar** (Ferhat, 2026-12-13). [Alanlar](#alanlar-kim-neye-bakar) tablosu **öneri**; alanı herkes kendisi seçer (Ferhat, 2026-12-13).
 
 Amaç: 4 kişi ve her birinin ajanları (Claude Code, Codex, Antigravity) aynı anda çalışsın, iki kişi aynı göreve ya da aynı dosyaya girmesin. Git/Unity tarafındaki çakışma kuralları ayrı: [14-git-ve-unity.md](14-git-ve-unity.md).
 
@@ -71,6 +71,8 @@ Her PR'ı önce bir AI inceler, sonra insan onaylar. AI'nın neye baktığı tek
 ## Alanlar: kim neye bakar
 
 > **Öneri:** Her sistemin bir **alan sahibi** olsun. Sahip o alandaki görevleri önce alır ve o sistemlere dokunan PR'ları inceler. Başka alandan görev almak serbest (kendi alanın bloke ise), yine claim edilir. Alanlar, iki kişinin aynı dosyaya olabildiğince az dokunacağı şekilde ayrıldı: her sistem kendi klasöründe ([08](08-teknik-mimari.md#sistem-listesi-öneri)), yani farklı alandaki iki kişi neredeyse hiç aynı dosyayı değiştirmez.
+
+**Alan seçimi (Ferhat, 2026-12-13):** Herkes istediği alanı kendisi alır. İlk isteyen alır: boş bir alanın "Kişi" sütununa GitHub kullanıcı adını yazan küçük bir PR açar. Bir alanda bir kişi olur; alanı bırakan adını siler.
 
 | Alan | Sistemler | Demo görevleri | Kişi |
 |---|---|---|---|
