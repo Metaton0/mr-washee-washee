@@ -8,7 +8,7 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 
 ## Durum
 
-**Teknik hazırlık.** Demo için oyun döngüsü netleşti. Motor Unity, bağlantı Steam P2P (1-5 oyuncu), ağ kütüphanesi şimdilik NGO. Diğer teknik konular öneri aşamasında.
+**Teknik hazırlık.** Demo için oyun döngüsü netleşti. Motor Unity, bağlantı Steam P2P (1-5 oyuncu), ağ kütüphanesi FishNet (fizik ağırlıklı oyun). Diğer teknik konular öneri aşamasında.
 
 ## Dokümanlar
 
@@ -22,9 +22,10 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/06-tekrar-oynanabilirlik.md](docs/06-tekrar-oynanabilirlik.md) | Rastgelelik, kayıtlar, dallanma, yaşlı adamın hikayesi |
 | [docs/07-acik-sorular.md](docs/07-acik-sorular.md) | Henüz karar verilmemiş konular |
 | [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) | Unity proje yapısı, sistemler, veri, isimlendirme |
-| [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (NGO) |
+| [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (FishNet) |
 | [docs/10-denge.md](docs/10-denge.md) | Sayılar: para, şüphe, rüşvet, haraç, geliştirmeler, oyuncu sayısına göre ölçek |
 | [docs/11-npc.md](docs/11-npc.md) | NPC'ler: müşteri tipleri, polis işaretleri, hile yöntemleri, CCTV, sepet, çete |
 | [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md) | Görsel stil adayları (karar açık), asset hattı, lisans kuralları |
+| [docs/13-kavga-fizik.md](docs/13-kavga-fizik.md) | Kavga, ragdoll, kırılan eşyalar, fizik senkronu |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).

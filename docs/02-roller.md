@@ -15,6 +15,7 @@ Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" va
 - Dövüşte güçlü: **hilecileri** ve **çeteyi** dövme konusunda uzman.
 - Sorun çıkaranları ve şifresiz ısrar edenleri dışarı atar.
 - Haraç isteyen çeteyle **kavgaya** girer.
+- Dövüş ayrıntıları (yumruk, güçlü yumruk, tutup fırlatma): [13-kavga-fizik.md](13-kavga-fizik.md).
 
 ## 3. Hile tespitçisi + dekorcu
 
