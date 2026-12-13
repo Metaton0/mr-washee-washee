@@ -71,3 +71,16 @@ Ayrıntı: [docs/14-git-ve-unity.md](docs/14-git-ve-unity.md). Özet:
 - 50 MB'tan büyük ya da ham kaynak dosyayı (`.psd`, `.blend` kaynak, video) commit'leme; kullanıcıya sor.
 - `ProjectSettings/` ve `Packages/manifest.json`'a yalnızca görev açıkça istiyorsa dokun; PR'da belirt.
 - Çakışmada sahneyi elle birleştirme ve `.meta` GUID'lerini elle değiştirme; durup sor.
+
+## Code Review Rules
+
+Her PR'ı bir AI inceler (Codex otomatik review ve/veya Claude, bkz. [docs/18-ekip-is-akisi.md](docs/18-ekip-is-akisi.md#ai-review)). İnceleyen ajan şunlara bakar; bulduğunu PR'a yorum olarak yazar, kendisi commit atmaz:
+
+- PR açıklamasında `Closes #<no>` var mı; değişiklik o issue'nun "Bitti sayılır" listesini karşılıyor mu.
+- Yalnızca issue'nun sistem klasörüne mi dokunulmuş. `Shared/` içinde var olan bir olay/arayüz değiştirilmiş ya da silinmişse, başka sahnede ya da `ProjectSettings/`, `Packages/manifest.json` içinde gerekçesiz değişiklik varsa işaretle.
+- Koda gömülü oyun sayısı (para, şüphe, süre) varsa işaretle; ScriptableObject'te olmalı.
+- Oyun durumunu (para, şüphe, gün) client değiştiriyorsa işaretle; yalnızca host değiştirir.
+- Asset'i olmayan `.meta`, `.meta`'sı olmayan asset, LFS dışında kalan ikili dosya, 50 MB üstü dosya varsa işaretle.
+- `docs/` ile çelişen davranış ya da dokümanda olmayan yeni oyun kuralı (`Öneri:` diye işaretlenmemişse) varsa işaretle.
+- Yeni mantık için EditMode testi yoksa işaretle.
+- Yorumları Türkçe yaz. Stil tercihleri için yorum yapma; yalnızca hata, kural ihlali ve risk.

@@ -58,6 +58,14 @@ gorev/<issue-no>-<kisa-ad>
 - **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir.
 - Merge'den sonra branch silinir.
 
+### AI review
+
+Her PR'ı önce bir AI inceler, sonra insan onaylar. AI'nın neye baktığı tek yerde: [AGENTS.md > Code Review Rules](../AGENTS.md#code-review-rules). Kurallar oraya yazılır, Codex de Claude da oradan okur.
+
+- **Codex (otomatik, önerilen):** Ferhat Codex ayarlarında (Code review) bu repoyu seçip **Automatic review**'u açar. Her PR'a Codex kendi review'unu yazar. Elle tetiklemek için PR'a `@codex review` yorumu.
+- **Claude (ikinci göz, isteğe bağlı):** [`.github/workflows/ai-inceleme.yml`](../.github/workflows/ai-inceleme.yml) her PR'da Claude'un `code-review` skill'ini çalıştırır, bulduklarını satır yorumu olarak yazar. Ferhat bir kez `claude setup-token` çalıştırıp çıkan token'ı repo **Settings > Secrets and variables > Actions**'a `CLAUDE_CODE_OAUTH_TOKEN` adıyla ekler. Secret yokken iş sessizce atlanır. Kullanım Ferhat'ın Claude aboneliğinden düşer.
+- AI review **onay yerine geçmez**: kırmızı bulgular düzeltilir ya da PR'da neden düzeltilmediği yazılır, sonra bir ekip üyesi onaylar.
+
 `main` dalı koruması (PR zorunlu, onay sayısı) Ferhat'ın kararıyla repo ayarlarında açılır; hangi kuralın açık olduğu [Repo ayarları](#repo-ayarları) bölümünde yazar.
 
 ## Alanlar: kim neye bakar
