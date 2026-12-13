@@ -131,4 +131,4 @@ Onaylı: 3. gün haraç ister, öde ya da kavga et; kaybedersen fazladan alıp g
 - **Seçim:** Tezgahta iki etkileşim: "Öde" / "Defol". Karar ekipçe verilsin diye lider 30 sn bekler ("Düşünün bakalım"); süre dolarsa ödemeyi reddetmiş sayılır.
 - **Kavga:** Adamlar önce kavgacıya, sonra en yakın oyuncuya gider. Makineleri devirebilirler (her devrilen makine bozuk olur → çamaşırhaneci işi).
 - **Ödediyse:** Lider parayı sayar, "Haftaya görüşürüz" der (demo sonrası dallanma için kayda yazılır).
-- Dövüş fiziği Ferhat'ın referans videosuna göre ayrıca tasarlanacak.
+- Dövüş fiziği: [13-kavga-fizik.md](13-kavga-fizik.md).

@@ -6,11 +6,11 @@
 
 - **Motor:** Unity.
 - **Oyuncu sayısı:** 1-5, internet üzerinden **Steam P2P** (bir oyuncu host olur).
-- **Ağ kütüphanesi:** Netcode for GameObjects (NGO), şimdilik; tartışmaya açık. Bkz. [09-ag.md](09-ag.md).
+- **Ağ kütüphanesi:** FishNet (fizik ağırlıklı oyun için; Ferhat, 2026-12-13). Bkz. [09-ag.md](09-ag.md).
 - **Geliştirme biçimi:** Ekibin tamamı işleri **Unity MCP** üzerinden AI ajanlarına yaptırır. Bu yüzden mimarinin ilk amacı şu: **bir ajan tek bir sistemi, diğerlerini bozmadan, tek başına geliştirebilsin.**
 - **Unity sürümü:** Unity 6.3 LTS, tam sürüm `6000.3.30f1` ([17-gelistirme-ortami.md](17-gelistirme-ortami.md)); render pipeline **URP** (Ferhat, 2026-12-13).
 - **Kamera:** Birinci şahıs 3D (Ferhat, 2026-12-13).
-- **Steam transport (NGO için):** #4 numaralı görevde seçilip gerekçesiyle yazılır.
+- **Steam transport:** FishySteamworks.
 
 ## Temel ilkeler (öneri)
 
@@ -52,7 +52,8 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Kapı + şifre | `Entry` | [04](04-sistemler.md#şifre-ve-kapı) |
 | Masalar + hile | `Tables` | [04](04-sistemler.md#hileciler-ve-cctv) |
 | CCTV | `Cctv` | [04](04-sistemler.md#hileciler-ve-cctv) |
-| Kavga / dövüş | `Combat` | [02](02-roller.md) |
+| Kavga / dövüş | `Combat` | [13](13-kavga-fizik.md) |
+| Kırılabilir eşyalar + tamir | `Props` | [13](13-kavga-fizik.md#kırılabilir-eşyalar) |
 | Şüphe + polis + rüşvet + baskın | `Suspicion` | [04](04-sistemler.md#şüphe-barı-ve-polis) |
 | Çete + haraç | `Gang` | [04](04-sistemler.md#çete-ve-haraç) |
 | Para aklama (makineler) | `Laundering` | [04](04-sistemler.md#para-aklama-yıkama) |
@@ -76,8 +77,9 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 - `CheatMethodDefinition`, `UpgradeDefinition`, `RoleDefinition`
 - `TableConfig`, `MachineConfig`, `LaunderingConfig`, `GangConfig`, `PlayerScalingConfig`
 - `TellDefinition`, `CopDisguiseDefinition`
+- `CombatConfig` (vuruş, sersemletme, savurma; bkz. [13](13-kavga-fizik.md)), `BreakablePropDefinition` (kırılma eşiği, tamir bedeli)
 
-Başlangıç değerleri: [10-denge.md](10-denge.md). NPC davranışları: [11-npc.md](11-npc.md).
+Başlangıç değerleri: [10-denge.md](10-denge.md). NPC davranışları: [11-npc.md](11-npc.md). Kavga: [13-kavga-fizik.md](13-kavga-fizik.md).
 
 Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDefinition` dosyası demektir.
 
@@ -91,7 +93,7 @@ Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDef
 - Kod, dosya ve klasör adları **İngilizce**. Dokümanlar Türkçe.
 - Namespace: `MrWashee.<Sistem>` (ör. `MrWashee.Suspicion`).
 - Sınıflar `PascalCase`, private alanlar `_camelCase`.
-- Olaylar geçmiş zaman: `DayEnded`, `CheaterCaught`, `BrawlHappened`.
+- Olaylar geçmiş zaman: `DayEnded`, `CheaterCaught`, `BrawlHappened`, `PropBroken`, `ThrownOut`.
 
 ## Git (öneri)
 
