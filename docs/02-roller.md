@@ -40,4 +40,6 @@ Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" va
 - Masalar **otomatik** para kazandırır.
 - Bir oyuncu bir masanın başında durup ilgilenirse **bonus gelir** gelir.
 
-> Not: 5'ten az oyuncuyla rollerin nasıl dağılacağı henüz tam kararlaştırılmadı. Bkz. [07-acik-sorular.md](07-acik-sorular.md).
+## 5'ten az oyuncu
+
+**Karar (Ferhat, 2026-12-13):** Boş kalan roller **doldurulmaz**; oyun kolaylaşır ve az kişiyle devam eder. Nasıl kolaylaştığı ve boş rolün işine ne olduğu: [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek).

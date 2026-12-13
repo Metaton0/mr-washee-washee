@@ -22,13 +22,13 @@ Demo kapsamı **ilk 5 gün**. 1-2. günler öğretici (tutorial) işlevi görür
 
 ## 4. gün: Polis
 
-- Dünkü kavga yüzünden polis **ilk kez** uğrar.
+- Dünkü kavga yüzünden polis **ilk kez** uğrar. Çeteye ödendiyse de gelir; sebep mahalle dedikodusu (Ferhat, 2026-12-13).
 - **Şüphe barı** açılır.
 
 ## 5. gün: Sepet ve CCTV
 
 - İlk **sepet sürprizi** (para mı, çamaşır mı?).
-- İlk büyük geliştirme: **CCTV**.
+- İlk büyük geliştirme: **CCTV** (4. gün sonu satışa çıkar, 5. gün kullanılır).
 
 ## Yaşlı adam
 
