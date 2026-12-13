@@ -1,6 +1,6 @@
 # 08 · Teknik mimari
 
-> **Durum:** Bu dosyada iki tür bilgi var. **Karar** yazanlar kesinleşti. **Öneri** yazanlar Ferhat onaylayana kadar öneridir; onaylanınca "Karar" olarak işaretlenir.
+> **Durum:** "Kararlar" bölümü kesinleşti. Başlığında **(öneri)** yazan bölümler (klasör yapısı, sistemler, veri, kayıt, isimlendirme, git) ekibin çalışma önerisidir; değişirse burada güncellenir.
 
 ## Kararlar
 
@@ -8,11 +8,9 @@
 - **Oyuncu sayısı:** 1-5, internet üzerinden **Steam P2P** (bir oyuncu host olur).
 - **Ağ kütüphanesi:** Netcode for GameObjects (NGO), şimdilik; tartışmaya açık. Bkz. [09-ag.md](09-ag.md).
 - **Geliştirme biçimi:** Ekibin tamamı işleri **Unity MCP** üzerinden AI ajanlarına yaptırır. Bu yüzden mimarinin ilk amacı şu: **bir ajan tek bir sistemi, diğerlerini bozmadan, tek başına geliştirebilsin.**
-
-## Öneriler
-
-- **Unity sürümü:** Unity 6 LTS, render pipeline **URP**.
-- **Kamera:** Birinci şahıs 3D (konuşuldu, itiraz gelmedi; kesinleşmedi).
+- **Unity sürümü:** Unity 6 LTS, render pipeline **URP** (Ferhat, 2026-12-13).
+- **Kamera:** Birinci şahıs 3D (Ferhat, 2026-12-13).
+- **Steam transport (NGO için):** #4 numaralı görevde seçilip gerekçesiyle yazılır.
 
 ## Temel ilkeler (öneri)
 
@@ -65,6 +63,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Yaşlı adam | `OldMan` | [04](04-sistemler.md#yaşlı-adam) |
 | Kayıt | `Save` | [06](06-tekrar-oynanabilirlik.md) |
 | Ağ + lobi | `Networking` | [09](09-ag.md) |
+| Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | — |
 | Arayüz (HUD, şüphe barı, hesap ekranı) | `UI` | — |
 

@@ -27,6 +27,8 @@ Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurall
 
 ### Göreve başlamadan
 
+Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi, "Bitti sayılır" listesi ve bağımlılıklar içerir. Demo görevleri "Demo (1-5. gün)" milestone'unda. Bağımlılıkları kapanmamış bir göreve başlama. `oneri-onayi` etiketli görevde Ferhat'ın onayını bekleyen bir öneri vardır; PR'da bunu belirt.
+
 1. Görevin hangi **sisteme** ait olduğunu bul ([docs/08-teknik-mimari.md](docs/08-teknik-mimari.md#sistem-listesi-öneri)).
 2. O sistemin klasöründeki `README.md`'yi ve tasarım kaynağındaki dokümanı oku.
 3. Görevin "bitti sayılır" kriterlerini oku. Kriter yoksa sor, kendin uydurma.
@@ -47,4 +49,4 @@ Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurall
 - Unity **Console**'da hata ve yeni uyarı kalmasın (MCP ile kontrol et).
 - Sistemin **EditMode testleri** geçsin; yeni mantık eklediysen testini de ekle.
 - Sistem klasöründeki `README.md`'yi güncelle (yeni olay, yeni veri dosyası vb.).
-- Değişikliği küçük bir commit/PR olarak, görevin adıyla gönder.
+- Değişikliği küçük bir PR olarak gönder; PR açıklamasına `Closes #<issue>` yaz.

@@ -7,6 +7,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - 5'ten az oyuncuyla roller nasıl dağılır? Barmen boş rolü doldurabiliyor; peki 1-3 oyuncuda ne olur, boş roller NPC'ye mi geçer?
 - Tek oyunculu mod olacak mı?
 - 6. günden sonraki günler ve olaylar (demo sonrası).
+- 3. gün çeteye ödeme yapıldıysa (kavga olmadıysa) 4. gün polis yine gelir mi?
 - Öde / kavga et seçiminin sonraki günlerde tam olarak neyi dallandırdığı.
 - Şüphe barını başka neler artırır, neler düşürür? (Kavga ve aşırı aklama dışında.)
 - Rüşvetin artış hızı ve "ödeyemezsen baskın" eşiği.
@@ -24,9 +25,9 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 **Karar verildi:** 1-5 oyuncu, internet üzerinden P2P (Steam). Bkz. [01-vizyon.md](01-vizyon.md).
 
 - ~~Oyun motoru~~ → **Unity** (karar verildi; ekip Unity MCP ile AI ajanlarıyla geliştirecek)
-- Görsel stil ve kamera (öneri: birinci şahıs 3D, kesinleşmedi)
+- ~~Kamera~~ → **birinci şahıs 3D** (karar). Görsel stil hâlâ açık.
 - Ağ kütüphanesi → şimdilik **NGO**, tartışmaya açık (FishNet alternatif). Bkz. [09-ag.md](09-ag.md)
-- NGO için hangi Steam transport'u kullanılacak?
+- NGO için hangi Steam transport'u kullanılacak? (#4 görevinde seçilecek)
 - Hedef platform(lar) (Steam dışında)
 - Kayıt sistemi ve demo → tam sürüm kayıt taşıma (öneri: [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri))
 - Yayıncı entegrasyonları (ör. izleyici etkileşimi) olacak mı?
