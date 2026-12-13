@@ -50,3 +50,15 @@ Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi,
 - Sistemin **EditMode testleri** geçsin; yeni mantık eklediysen testini de ekle.
 - Sistem klasöründeki `README.md`'yi güncelle (yeni olay, yeni veri dosyası vb.).
 - Değişikliği küçük bir PR olarak gönder; PR açıklamasına `Closes #<issue>` yaz.
+
+## Git kuralları (Unity)
+
+Ayrıntı: [docs/14-git-ve-unity.md](docs/14-git-ve-unity.md). Özet:
+
+- Klonladıktan sonra bir kez `tools/git-setup.ps1` (ya da `.sh`) çalıştırılmış olmalı. Çalışmadıysa sahne/prefab birleştirmesi yapma, kullanıcıya söyle.
+- Görev branch'i `main`'den açılır; işe başlamadan `main` çekilir.
+- **Sahneye yalnızca görevde adı geçen sahnede dokun.** Aynı sahneyi değiştiren başka açık görev/PR varsa başlama, bildir.
+- Yeni ikili dosya türü (görsel, model, ses) eklerken `.gitattributes`'ta LFS satırı olduğundan emin ol; yoksa önce onu ekle.
+- 50 MB'tan büyük ya da ham kaynak dosyayı (`.psd`, `.blend` kaynak, video) commit'leme; kullanıcıya sor.
+- `ProjectSettings/` ve `Packages/manifest.json`'a yalnızca görev açıkça istiyorsa dokun; PR'da belirt.
+- Çakışmada sahneyi elle birleştirme ve `.meta` GUID'lerini elle değiştirme; durup sor.

@@ -62,7 +62,8 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Geliştirmeler + dekor | `Upgrades` | [04](04-sistemler.md#büyüme) |
 | Yaşlı adam | `OldMan` | [04](04-sistemler.md#yaşlı-adam) |
 | Kayıt | `Save` | [06](06-tekrar-oynanabilirlik.md) |
-| Ağ + lobi | `Networking` | [09](09-ag.md) |
+| Ağ + lobi + bağlantı kopması | `Networking` | [09](09-ag.md), [16](16-baglanti-kopmasi.md) |
+| Sesli sohbet | `Voice` | [15](15-sesli-sohbet.md) |
 | Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | — |
 | Arayüz (HUD, şüphe barı, hesap ekranı) | `UI` | — |
@@ -93,9 +94,11 @@ Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDef
 - Sınıflar `PascalCase`, private alanlar `_camelCase`.
 - Olaylar geçmiş zaman: `DayEnded`, `CheaterCaught`, `BrawlHappened`.
 
-## Git (öneri)
+## Git (karar)
 
-- Unity ayarları: **Asset Serialization = Force Text**, **Visible Meta Files**.
-- Standart Unity `.gitignore` + büyük dosyalar (doku, ses, model) için **Git LFS**.
-- Sahne çakışmalarını azaltmak için iş **prefab** içinde yapılır; ana sahneye yalnızca prefab yerleştirilir.
-- Her görev kendi branch'inde, küçük PR'larla.
+Git LFS, `.gitignore`, Smart Merge ve sahne/prefab çakışma kuralları: [14-git-ve-unity.md](14-git-ve-unity.md).
+
+## Ses ve bağlantı
+
+- Sesli sohbet: [15-sesli-sohbet.md](15-sesli-sohbet.md).
+- Host/oyuncu düşmesi, kayıt dağıtımı: [16-baglanti-kopmasi.md](16-baglanti-kopmasi.md).

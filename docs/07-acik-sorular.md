@@ -33,3 +33,7 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 - Hedef platform(lar) (Steam dışında)
 - Kayıt sistemi ve demo → tam sürüm kayıt taşıma (öneri: [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri))
 - Yayıncı entegrasyonları (ör. izleyici etkileşimi) olacak mı?
+- ~~Unity ile Git düzeni~~ → **karar**. Bkz. [14-git-ve-unity.md](14-git-ve-unity.md)
+- ~~Host düşerse~~ → **oturum biter, kayıt herkeste** (karar). Bkz. [16-baglanti-kopmasi.md](16-baglanti-kopmasi.md)
+- ~~Sesli sohbet aracı~~ → **UniVoice** (karar). Bkz. [15-sesli-sohbet.md](15-sesli-sohbet.md)
+- NPC'ler oyuncu sesini duysun mu? (ör. polis yanındayken konuşmak şüphe artırır)
