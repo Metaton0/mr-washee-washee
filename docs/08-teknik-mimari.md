@@ -1,0 +1,98 @@
+# 08 · Teknik mimari
+
+> **Durum:** Bu dosyada iki tür bilgi var. **Karar** yazanlar kesinleşti. **Öneri** yazanlar Ferhat onaylayana kadar öneridir; onaylanınca "Karar" olarak işaretlenir.
+
+## Kararlar
+
+- **Motor:** Unity.
+- **Oyuncu sayısı:** 1-5, internet üzerinden **Steam P2P** (bir oyuncu host olur).
+- **Geliştirme biçimi:** Ekibin tamamı işleri **Unity MCP** üzerinden AI ajanlarına yaptırır. Bu yüzden mimarinin ilk amacı şu: **bir ajan tek bir sistemi, diğerlerini bozmadan, tek başına geliştirebilsin.**
+
+## Öneriler
+
+- **Unity sürümü:** Unity 6 LTS, render pipeline **URP**.
+- **Kamera:** Birinci şahıs 3D (konuşuldu, itiraz gelmedi; kesinleşmedi).
+- **Ağ kütüphanesi:** Bkz. [09-ag.md](09-ag.md).
+
+## Temel ilkeler (öneri)
+
+1. **Bir sistem = bir klasör = bir assembly.** Her sistem `Assets/_Project/Systems/<SistemAdı>/` altında yaşar ve kendi `.asmdef` dosyası vardır. Ajan bir göreve başladığında yalnızca o klasöre dokunur.
+2. **Sistemler birbirinin içini bilmez.** İletişim yalnızca `Shared/` altındaki arayüzler (interface) ve olaylar (event) üzerinden olur. Ör. Kavga sistemi Şüphe sistemini doğrudan çağırmaz; `BrawlHappened` olayını yayar, Şüphe sistemi onu dinler.
+3. **Mantık ile Unity ayrı.** Kurallar (para hesabı, şüphe artışı vb.) düz C# sınıflarında durur, `MonoBehaviour`/`NetworkBehaviour` yalnızca bağlar. Böylece mantık Unity açılmadan test edilebilir.
+4. **Sayılar kodda değil, veride.** Tüm ayarlanabilir değerler (gelir, ceza, şüphe hızı, rüşvet artışı) **ScriptableObject** dosyalarında durur. Denge ayarı kod değiştirmeden yapılır.
+5. **Host otoritedir.** Oyun durumunu (para, şüphe, gün) yalnızca host değiştirir; istemciler istek gönderir.
+6. **Rastgelelik tohumludur (seed).** Her oyunun bir seed'i olur; şifre, polis kılıkları, hile yöntemleri ve sepet içerikleri bundan türetilir (bkz. [06-tekrar-oynanabilirlik.md](06-tekrar-oynanabilirlik.md)). Aynı seed aynı oyunu üretir, hata ayıklamak kolaylaşır.
+
+## Klasör yapısı (öneri)
+
+```
+Assets/
+  _Project/
+    Scenes/            Boot, MainMenu, Lobby, Venue
+    Shared/            Ortak arayüzler, olaylar, yardımcılar (MrWashee.Shared)
+    Systems/
+      DayCycle/        Gün başlat/bitir, gün olayları, gün sonu hesap
+        Scripts/  Prefabs/  Data/  Tests/  README.md
+      Economy/
+      ...
+    Art/  Audio/  UI/
+  Plugins/             Üçüncü parti (ağ kütüphanesi, Steamworks)
+```
+
+Her sistem klasöründe kısa bir `README.md` olur: sistem ne yapar, hangi olayları yayar/dinler, hangi ScriptableObject'leri kullanır. Ajan işe oradan başlar.
+
+## Sistem listesi (öneri)
+
+Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
+
+| Sistem | Klasör | Tasarım kaynağı |
+|---|---|---|
+| Gün döngüsü + gün sonu hesap | `DayCycle` | [03](03-gun-dongusu.md), [05](05-demo-gunler.md) |
+| Ekonomi (kasa, kirli/temiz para) | `Economy` | [03](03-gun-dongusu.md) |
+| Roller | `Roles` | [02](02-roller.md) |
+| Müşteri NPC'leri (tipler, yürüme, masaya oturma) | `Customers` | [04](04-sistemler.md) |
+| Kapı + şifre | `Entry` | [04](04-sistemler.md#şifre-ve-kapı) |
+| Masalar + hile | `Tables` | [04](04-sistemler.md#hileciler-ve-cctv) |
+| CCTV | `Cctv` | [04](04-sistemler.md#hileciler-ve-cctv) |
+| Kavga / dövüş | `Combat` | [02](02-roller.md) |
+| Şüphe + polis + rüşvet + baskın | `Suspicion` | [04](04-sistemler.md#şüphe-barı-ve-polis) |
+| Çete + haraç | `Gang` | [04](04-sistemler.md#çete-ve-haraç) |
+| Para aklama (makineler) | `Laundering` | [04](04-sistemler.md#para-aklama-yıkama) |
+| Çamaşır makineleri (bozulma/bakım) | `Machines` | [02](02-roller.md) |
+| Bar + bahşiş | `Bar` | [02](02-roller.md) |
+| Sepetli NPC'ler | `Baskets` | [04](04-sistemler.md#sepetli-npcler) |
+| Geliştirmeler + dekor | `Upgrades` | [04](04-sistemler.md#büyüme) |
+| Yaşlı adam | `OldMan` | [04](04-sistemler.md#yaşlı-adam) |
+| Kayıt | `Save` | [06](06-tekrar-oynanabilirlik.md) |
+| Ağ + lobi | `Networking` | [09](09-ag.md) |
+| Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | — |
+| Arayüz (HUD, şüphe barı, hesap ekranı) | `UI` | — |
+
+## Veri dosyaları (ScriptableObject, öneri)
+
+- `EconomyConfig`: başlangıç sermayesi, masa geliri, oyuncu bonusu, ceza miktarları
+- `SuspicionConfig`: artış/azalış değerleri, eşikler, rüşvet artış hızı, aklama sınırı
+- `DayDefinition`: bir günün olay listesi (Day1…Day5 ayrı dosyalar)
+- `CustomerTypeDefinition`: sıradan müşteri, eski müşteri, sivil polis, hileci, sepetli…
+- `CheatMethodDefinition`, `UpgradeDefinition`, `RoleDefinition`
+
+Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDefinition` dosyası demektir.
+
+## Kayıt (öneri)
+
+- JSON, bir `saveVersion` alanıyla. Demo kaydının tam sürüme taşınması bu sürüm numarasıyla yapılır.
+- Kaydedilenler: gün, kasa, şüphe, alınan geliştirmeler, öde/kavga seçimleri, seed.
+
+## İsimlendirme (öneri)
+
+- Kod, dosya ve klasör adları **İngilizce**. Dokümanlar Türkçe.
+- Namespace: `MrWashee.<Sistem>` (ör. `MrWashee.Suspicion`).
+- Sınıflar `PascalCase`, private alanlar `_camelCase`.
+- Olaylar geçmiş zaman: `DayEnded`, `CheaterCaught`, `BrawlHappened`.
+
+## Git (öneri)
+
+- Unity ayarları: **Asset Serialization = Force Text**, **Visible Meta Files**.
+- Standart Unity `.gitignore` + büyük dosyalar (doku, ses, model) için **Git LFS**.
+- Sahne çakışmalarını azaltmak için iş **prefab** içinde yapılır; ana sahneye yalnızca prefab yerleştirilir.
+- Her görev kendi branch'inde, küçük PR'larla.
