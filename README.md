@@ -23,6 +23,9 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/07-acik-sorular.md](docs/07-acik-sorular.md) | Henüz karar verilmemiş konular |
 | [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) | Unity proje yapısı, sistemler, veri, isimlendirme |
 | [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (FishNet) |
+| [docs/10-denge.md](docs/10-denge.md) | Sayılar: para, şüphe, rüşvet, haraç, geliştirmeler, oyuncu sayısına göre ölçek |
+| [docs/11-npc.md](docs/11-npc.md) | NPC'ler: müşteri tipleri, polis işaretleri, hile yöntemleri, CCTV, sepet, çete |
+| [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md) | Görsel stil adayları (karar açık), asset hattı, lisans kuralları |
 | [docs/13-kavga-fizik.md](docs/13-kavga-fizik.md) | Kavga, ragdoll, kırılan eşyalar, fizik senkronu |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).

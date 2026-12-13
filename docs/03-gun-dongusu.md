@@ -12,6 +12,8 @@ Oyun günlere bölünür. Her gün kendi olaylarını getirir (demo günleri iç
 
 ## Ekonomi
 
+Sayılar (sermaye, gelirler, cezalar, fiyatlar): [10-denge.md](10-denge.md).
+
 - Oyun bir **başlangıç sermayesi** ile başlar.
 - Gelir kaynakları:
   - **Çamaşırhane** (paravan işten gelen gelir)

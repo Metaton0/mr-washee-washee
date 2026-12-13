@@ -59,7 +59,7 @@ Ayakta → (vuruş) → Sendeliyor → (vuruş sayısı doldu ya da güçlü yum
 | Yerde kalma (oyuncu, çeteci vurursa) | 3 sn, sonra kalkar | |
 | Çeteci sersemletmek için | Normal NPC'nin 2 katı vuruş | |
 
-Sayılar bir hissi tarif eder, son ayar oyun testinde yapılır. Denge dokümanı (PR 32, `10-denge.md`) çete kavgasının sonuç kurallarını (90 sn, kazanma/kaybetme) tutar; vuruş sayıları burada.
+Sayılar bir hissi tarif eder, son ayar oyun testinde yapılır. Denge dokümanı ([10-denge.md](10-denge.md#çete-gangconfig)) çete kavgasının sonuç kurallarını (90 sn, kazanma/kaybetme) tutar; vuruş sayıları burada.
 
 ## Dışarı atma
 
@@ -81,7 +81,7 @@ Video 0:12 ve 0:18'deki gibi: fırlayan beden ya da fırlatılan eşya çarptı�
 | Çamaşır makinesi | Hayır, ama **bozulur** (bkz. `Machines`) | Bakım |
 | Kağıt, kartlar, fiş, çamaşır | Kırılmaz, **saçılır** | — |
 
-- Kırılan eşyalar gün sonu hesabında **"Tamir"** satırı olarak çıkar (kirli ya da temiz paradan, bkz. 10-denge).
+- Kırılan eşyalar gün sonu hesabında **"Tamir"** satırı olarak çıkar (kirli ya da temiz paradan, bkz. [10-denge.md](10-denge.md)).
 - Teknik yol: her kırılabilir eşyanın **önceden parçalanmış** (pre-fractured) bir versiyonu olur. Sağlam model kırılınca kapanır, parçalar açılır ve fırlar. Gerçek zamanlı parçalama yok.
 - Enkaz **6 sn** sonra küçülüp kaybolur. Aynı anda en fazla ~40 enkaz parçası.
 
@@ -91,8 +91,8 @@ Kavganın **nerede** olduğu önemli: gazino gizli, çamaşırhane sokaktan gör
 
 | Olay | Şüphe (öneri) |
 |---|---|
-| Büyük arbede (çete kavgası) | +25 (10-denge ile aynı) |
-| Biri dışarı atıldı (sokakta olay) | +2 (10-denge ile aynı) |
+| Büyük arbede (çete kavgası) | +25 ([10-denge](10-denge.md) ile aynı) |
+| Biri dışarı atıldı (sokakta olay) | +2 ([10-denge](10-denge.md) ile aynı) |
 | Kavga **çamaşırhane tarafında** oldu | Her olay ×2 |
 | Çamaşırhane vitrin camı kırıldı | +5 |
 | İçeride **sivil polis** varken kavga | +10 ek |
@@ -103,7 +103,7 @@ Kavga sistemi şüpheyi doğrudan değiştirmez: `BrawlHappened { yer, büyükl�
 
 - Oyuncular "kavga et" derse çeteciler (oyuncu sayısına göre 1-3 kişi) saldırır. Çeteciler normal NPC'den dayanıklıdır ve **oyuncuları da yere düşürür** (3 sn).
 - Mekandaki her şey silahtır: sandalyeler, şişeler, sepetler. Video 0:04'teki koltuk fırlatma anı burada olur.
-- Kazanma: tüm çeteciler sersemletilip **dışarı atılır**. Kaybetme ve süre kuralları: `10-denge.md` (PR 32).
+- Kazanma: tüm çeteciler sersemletilip **dışarı atılır**. Kaybetme ve süre kuralları: [10-denge.md](10-denge.md#çete-gangconfig).
 - Kavga bitince kırılanların hepsi gün sonu tamir satırına yazılır. Kavga etmek bedava değildir; haraç ödemekle kavga arasındaki seçim bu yüzden gerçek bir seçim olur.
 
 ## Bira ve rakı (öneri, barmenle bağ)
@@ -124,7 +124,7 @@ Video 0:08'deki "bira hasarı artırır" fikrinin bizdeki karşılığı:
 - **Kamera sarsıntısı:** küçük ve kısa. Tam ekran flaş yok, göz yorulmaz.
 - **Yumruklar ekranda büyük** (video 0:01), vuruşta öne atılır.
 - **Ragdoll:** savrulan bedenler biraz "hafif" ayarlanır (ör. düşük kütle, yüksek savurma kuvveti) ki uzağa ve komik uçsun.
-- **Vuruş efekti:** küçük bir toz ya da çamaşırhaneye özel **sabun köpüğü** patlaması (öneri; görsel stil kararına bağlı).
+- **Vuruş efekti:** küçük bir toz ya da çamaşırhaneye özel **sabun köpüğü** patlaması (öneri; görsel stil kararına bağlı, bkz. [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md)).
 - **Ses:** tok "pof" vuruşlar, tahta çatırtısı, cam şıngırtısı (CC0).
 
 ## Ağ (öneri)

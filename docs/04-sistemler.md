@@ -1,5 +1,7 @@
 # 04 · Sistemler
 
+Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yöntemleri: [11-npc.md](11-npc.md).
+
 ## Şifre ve kapı
 
 - "Eski müşteriler" gazinoya basit bir **şifreyle** girer (ör. "tavşan").

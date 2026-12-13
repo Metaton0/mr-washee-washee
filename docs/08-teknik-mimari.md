@@ -75,7 +75,11 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 - `DayDefinition`: bir günün olay listesi (Day1…Day5 ayrı dosyalar)
 - `CustomerTypeDefinition`: sıradan müşteri, eski müşteri, sivil polis, hileci, sepetli…
 - `CheatMethodDefinition`, `UpgradeDefinition`, `RoleDefinition`
+- `TableConfig`, `MachineConfig`, `LaunderingConfig`, `GangConfig`, `PlayerScalingConfig`
+- `TellDefinition`, `CopDisguiseDefinition`
 - `CombatConfig` (vuruş, sersemletme, savurma; bkz. [13](13-kavga-fizik.md)), `BreakablePropDefinition` (kırılma eşiği, tamir bedeli)
+
+Başlangıç değerleri: [10-denge.md](10-denge.md). NPC davranışları: [11-npc.md](11-npc.md). Kavga: [13-kavga-fizik.md](13-kavga-fizik.md).
 
 Günler veriyle tanımlanır: yeni bir gün eklemek kod değil, yeni bir `DayDefinition` dosyası demektir.
 
