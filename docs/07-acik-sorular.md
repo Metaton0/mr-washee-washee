@@ -12,7 +12,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Yaşlı adamın gizli hikayesi.
 - Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
 - Dövüş sistemi: Ferhat referans video atacak (fiziğe bakılacak, görsele değil).
-- Görsel stil, ses ve asset üretim yolu (Blender mı, çizim mi, hazır kütüphane mi?).
+- Görsel stil, ses ve asset üretim yolu: tartışmaya açık. Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
 
 **Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).
 
@@ -27,7 +27,8 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 **Karar verildi:** 1-5 oyuncu, internet üzerinden P2P (Steam). Bkz. [01-vizyon.md](01-vizyon.md).
 
 - ~~Oyun motoru~~ → **Unity** (karar verildi; ekip Unity MCP ile AI ajanlarıyla geliştirecek)
-- ~~Kamera~~ → **birinci şahıs 3D** (karar). Görsel stil hâlâ açık.
+- ~~Kamera~~ → **birinci şahıs 3D** (karar).
+- Görsel stil → **tartışmaya açık** (3 aday + asset hattı önerisi). Bkz. [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md)
 - Ağ kütüphanesi → şimdilik **NGO**, tartışmaya açık (FishNet alternatif). Bkz. [09-ag.md](09-ag.md)
 - NGO için hangi Steam transport'u kullanılacak? (#4 görevinde seçilecek)
 - Hedef platform(lar) (Steam dışında)
