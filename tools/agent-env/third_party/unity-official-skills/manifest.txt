@@ -1,0 +1,16 @@
+# https://github.com/Unity-Technologies/skills @ 47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3 (Unity Companion License)
+# Bu klasörleri elle düzenleme; güncelleme: versions.json + vendor-skills
+create-ui
+fix-3d-physics-collisions
+generate-editor-search-query
+initialize-ai-navigation
+light-scene
+localize-unity-project
+optimize-audio
+optimize-text-mesh-pro
+project-auditor-fixes
+route-audio-to-mixer-groups
+shader-graph-create-custom-node
+unity-package-management
+urp-postprocessing
+validate-urp-render-graph-renderer-feature

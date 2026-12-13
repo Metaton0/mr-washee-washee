@@ -1,6 +1,6 @@
 # 24 · Otomatik test ve build (CI)
 
-> **Durum:** Karar (Claude, 2026-12-13). Kurulum için Ferhat'ın bir kez yapacağı adımlar aşağıda. Branch koruması ve PR akışı ekip çalışma düzeni dokümanındadır; bu dosya yalnızca CI'ı anlatır.
+> **Durum:** Karar (Claude, 2026-12-13). Kurulum için Ferhat'ın bir kez yapacağı adımlar aşağıda. Branch koruması ve PR akışı [18-ekip-is-akisi.md](18-ekip-is-akisi.md) içinde; bu dosya yalnızca CI'ı anlatır.
 
 Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proje derleniyor mu, testler geçiyor mu.
 
