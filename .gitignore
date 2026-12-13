@@ -60,3 +60,9 @@ steam_appid.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Gizli bilgiler ve kişisel ajan ayarları
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
