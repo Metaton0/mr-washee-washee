@@ -1,0 +1,13 @@
+# Mr Washee Washee: Codex proje ayarı. Codex bunu yalnızca proje "trusted" ise okur.
+# Sürümler tools/agent-env/versions.json ile aynı olmalı. Değiştirirsen .mcp.json ve
+# tools/agent-env/antigravity-mcp.json dosyalarını da aynı PR'da değiştir.
+
+[mcp_servers.UnityMCP]
+command = "uvx"
+args = ["--from", "mcpforunityserver==10.3.0", "mcp-for-unity", "--transport", "stdio"]
+env = { DISABLE_TELEMETRY = "true" }
+
+[mcp_servers.blender]
+command = "uvx"
+args = ["mcp-for-blender@2.4.1"]
+env = { DISABLE_TELEMETRY = "true" }

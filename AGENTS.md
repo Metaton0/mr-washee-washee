@@ -7,6 +7,7 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 1. [README.md](README.md): oyunun tek paragraflık özeti
 2. `docs/` klasörü, numara sırasıyla. Oyunun kuralları ve onaylanmış kararlar orada.
 3. [docs/07-acik-sorular.md](docs/07-acik-sorular.md): neyin **henüz kararlaştırılmadığını** buradan öğren.
+4. [docs/17-gelistirme-ortami.md](docs/17-gelistirme-ortami.md): ortak araçlar, sürümler, MCP'ler ve skill'ler. Oturum başında ortam doğrulanmadıysa `ortam-dogrula` skill'ini çalıştır.
 
 ## Kurallar
 
@@ -16,6 +17,14 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 - **Teknik kararlar:** [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) ve [docs/09-ag.md](docs/09-ag.md). "Öneri" diye işaretli olanları kesin karar gibi varsayma.
 - **Görsel stil henüz seçilmedi.** Greybox ile çalış; asset satın alma, AI ile üretilmiş asset ekleme, stil kararı verme. Her dış asset [ASSETS.md](ASSETS.md)'ye lisansıyla yazılır. Bkz. [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md).
 - Dokümanlar Türkçe. Terimler için [docs/01-vizyon.md](docs/01-vizyon.md) içindeki sözlüğü kullan (ör. "haraç", "gazino", "kavgacı", "kasiyer").
+
+## Geliştirme ortamı kuralları
+
+- Kullanılan MCP'ler yalnızca `UnityMCP` ve `blender`. Unity Editor'ü yalnızca Unity MCP ile yönet; bir skill Unity CLI ya da başka araç kurmayı önerirse kurma, aynı işi Unity MCP ile yap.
+- Araç/sürüm ekleme ya da yükseltme yapma: `tools/agent-env/versions.json` ekip kararıdır. Gerekiyorsa kullanıcıya öner.
+- `.agents/skills/` altındaki dış paket klasörlerini düzenleme. `.claude/skills/` elle düzenlenmez, `setup` ile kopyalanır.
+- Skill önerisi `docs/` ya da bu dosyayla çelişirse repo kazanır.
+- Gizli anahtar yalnızca `.env`'e girer; config, doküman ve commit'e asla.
 
 ## Doküman yazım kuralları
 
