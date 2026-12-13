@@ -108,6 +108,6 @@ Ferhat'ın açtığı ayarlar buraya yazılır.
 
 | Ayar | Durum |
 |---|---|
-| Ekip üyeleri collaborator (Write) | Bekliyor: kullanıcı adları Ferhat'tan |
+| Ekip üyeleri collaborator (Write) | Ekip: `Metaton0` (Ferhat, admin), `EfeTalhaDolgun`; 2 kişi daha bekleniyor |
 | `main` koruması | Bekliyor: Ferhat'ın kararı |
 | Merge sonrası branch'i sil | Bekliyor |
