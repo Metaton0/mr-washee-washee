@@ -8,7 +8,7 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 
 ## Durum
 
-**Teknik hazırlık.** Demo için oyun döngüsü netleşti. Motor Unity, bağlantı Steam P2P (1-5 oyuncu). Diğer teknik konular öneri aşamasında.
+**Teknik hazırlık.** Demo için oyun döngüsü netleşti. Motor Unity, bağlantı Steam P2P (1-5 oyuncu), ağ kütüphanesi şimdilik NGO. Diğer teknik konular öneri aşamasında.
 
 ## Dokümanlar
 
@@ -22,6 +22,6 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/06-tekrar-oynanabilirlik.md](docs/06-tekrar-oynanabilirlik.md) | Rastgelelik, kayıtlar, dallanma, yaşlı adamın hikayesi |
 | [docs/07-acik-sorular.md](docs/07-acik-sorular.md) | Henüz karar verilmemiş konular |
 | [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) | Unity proje yapısı, sistemler, veri, isimlendirme |
-| [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi önerisi |
+| [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (NGO) |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).

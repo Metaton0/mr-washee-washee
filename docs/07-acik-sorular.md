@@ -25,7 +25,8 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 
 - ~~Oyun motoru~~ → **Unity** (karar verildi; ekip Unity MCP ile AI ajanlarıyla geliştirecek)
 - Görsel stil ve kamera (öneri: birinci şahıs 3D, kesinleşmedi)
-- P2P ağ kütüphanesi (öneri: FishNet, bkz. [09-ag.md](09-ag.md))
+- Ağ kütüphanesi → şimdilik **NGO**, tartışmaya açık (FishNet alternatif). Bkz. [09-ag.md](09-ag.md)
+- NGO için hangi Steam transport'u kullanılacak?
 - Hedef platform(lar) (Steam dışında)
 - Kayıt sistemi ve demo → tam sürüm kayıt taşıma (öneri: [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri))
 - Yayıncı entegrasyonları (ör. izleyici etkileşimi) olacak mı?
