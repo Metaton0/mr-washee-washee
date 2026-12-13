@@ -39,6 +39,14 @@ Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurall
 
 Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi, "Bitti sayılır" listesi ve bağımlılıklar içerir. Demo görevleri "Demo (1-5. gün)" milestone'unda. Bağımlılıkları kapanmamış bir göreve başlama. `oneri-onayi` etiketli görevde Ferhat'ın onayını bekleyen bir öneri vardır; PR'da bunu belirt.
 
+**Görev alma (claim) zorunlu.** Ayrıntı: [docs/18-ekip-is-akisi.md](docs/18-ekip-is-akisi.md).
+
+- **Issue'da senin kullanıcın dışında bir assignee varsa o göreve başlama**, kullanıcı ısrar etse bile. Kullanıcıya kimin baktığını söyle, issue'ya yorumla sormasını öner.
+- Başlamadan: kullanıcıyı ata (`gh issue edit <no> --add-assignee @me`), tekrar kontrol et (başka biri de atandıysa kendini çıkar, dur), issue'ya "Başladım" yorumu yaz.
+- Branch adı `gorev/<issue-no>-<kisa-ad>`. İlk commit'i hemen push'la.
+- PR açıklaması `.github/pull_request_template.md`'den, ilk satır `Closes #<no>`.
+- `durum:*` etiketlerini elle değiştirme; Action yapar. Yalnızca takıldıysan `durum:takildi` ekle.
+
 1. Görevin hangi **sisteme** ait olduğunu bul ([docs/08-teknik-mimari.md](docs/08-teknik-mimari.md#sistem-listesi-öneri)).
 2. O sistemin klasöründeki `README.md`'yi ve tasarım kaynağındaki dokümanı oku.
 3. Görevin "bitti sayılır" kriterlerini oku. Kriter yoksa sor, kendin uydurma.
@@ -72,3 +80,16 @@ Ayrıntı: [docs/14-git-ve-unity.md](docs/14-git-ve-unity.md). Özet:
 - 50 MB'tan büyük ya da ham kaynak dosyayı (`.psd`, `.blend` kaynak, video) commit'leme; kullanıcıya sor.
 - `ProjectSettings/` ve `Packages/manifest.json`'a yalnızca görev açıkça istiyorsa dokun; PR'da belirt.
 - Çakışmada sahneyi elle birleştirme ve `.meta` GUID'lerini elle değiştirme; durup sor.
+
+## Code Review Rules
+
+Her PR'ı bir AI inceler (Codex otomatik review ve/veya Claude, bkz. [docs/18-ekip-is-akisi.md](docs/18-ekip-is-akisi.md#ai-review)). İnceleyen ajan şunlara bakar; bulduğunu PR'a yorum olarak yazar, kendisi commit atmaz:
+
+- PR açıklamasında `Closes #<no>` var mı; değişiklik o issue'nun "Bitti sayılır" listesini karşılıyor mu.
+- Yalnızca issue'nun sistem klasörüne mi dokunulmuş. `Shared/` içinde var olan bir olay/arayüz değiştirilmiş ya da silinmişse, başka sahnede ya da `ProjectSettings/`, `Packages/manifest.json` içinde gerekçesiz değişiklik varsa işaretle.
+- Koda gömülü oyun sayısı (para, şüphe, süre) varsa işaretle; ScriptableObject'te olmalı.
+- Oyun durumunu (para, şüphe, gün) client değiştiriyorsa işaretle; yalnızca host değiştirir.
+- Asset'i olmayan `.meta`, `.meta`'sı olmayan asset, LFS dışında kalan ikili dosya, 50 MB üstü dosya varsa işaretle.
+- `docs/` ile çelişen davranış ya da dokümanda olmayan yeni oyun kuralı (`Öneri:` diye işaretlenmemişse) varsa işaretle.
+- Yeni mantık için EditMode testi yoksa işaretle.
+- Yorumları Türkçe yaz. Stil tercihleri için yorum yapma; yalnızca hata, kural ihlali ve risk.
