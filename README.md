@@ -23,5 +23,6 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/07-acik-sorular.md](docs/07-acik-sorular.md) | Henüz karar verilmemiş konular |
 | [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) | Unity proje yapısı, sistemler, veri, isimlendirme |
 | [docs/09-ag.md](docs/09-ag.md) | Steam P2P ve ağ kütüphanesi (NGO) |
+| [docs/12-gorsel-ve-assetler.md](docs/12-gorsel-ve-assetler.md) | Görsel stil adayları (karar açık), asset hattı, lisans kuralları |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).
