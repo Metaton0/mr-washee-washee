@@ -65,6 +65,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Yaşlı adam | `OldMan` | [04](04-sistemler.md#yaşlı-adam) |
 | Kayıt | `Save` | [06](06-tekrar-oynanabilirlik.md) |
 | Ağ + lobi | `Networking` | [09](09-ag.md) |
+| Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | — |
 | Arayüz (HUD, şüphe barı, hesap ekranı) | `UI` | — |
 

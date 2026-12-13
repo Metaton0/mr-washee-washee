@@ -7,6 +7,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - 5'ten az oyuncuyla roller nasıl dağılır? Barmen boş rolü doldurabiliyor; peki 1-3 oyuncuda ne olur, boş roller NPC'ye mi geçer?
 - Tek oyunculu mod olacak mı?
 - 6. günden sonraki günler ve olaylar (demo sonrası).
+- 3. gün çeteye ödeme yapıldıysa (kavga olmadıysa) 4. gün polis yine gelir mi?
 - Öde / kavga et seçiminin sonraki günlerde tam olarak neyi dallandırdığı.
 - Şüphe barını başka neler artırır, neler düşürür? (Kavga ve aşırı aklama dışında.)
 - Rüşvetin artış hızı ve "ödeyemezsen baskın" eşiği.
