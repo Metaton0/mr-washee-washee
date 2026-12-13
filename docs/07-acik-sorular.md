@@ -4,19 +4,20 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 
 ## Oyun tasarımı
 
-- 5'ten az oyuncuyla roller nasıl dağılır? Barmen boş rolü doldurabiliyor; peki 1-3 oyuncuda ne olur, boş roller NPC'ye mi geçer?
-- Tek oyunculu mod olacak mı?
+- Tek oyunculu mod olacak mı? (Ölçek tablosu 1 oyuncuyu da kapsıyor: [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek).)
 - 6. günden sonraki günler ve olaylar (demo sonrası).
-- 3. gün çeteye ödeme yapıldıysa (kavga olmadıysa) 4. gün polis yine gelir mi?
+- 3. gün çeteye ödeme yapıldıysa (kavga olmadıysa) 4. gün polis yine gelir mi? Öneri: [11-npc.md](11-npc.md#sivil-polis).
 - Öde / kavga et seçiminin sonraki günlerde tam olarak neyi dallandırdığı.
-- Şüphe barını başka neler artırır, neler düşürür? (Kavga ve aşırı aklama dışında.)
-- Rüşvetin artış hızı ve "ödeyemezsen baskın" eşiği.
-- Başlangıç sermayesi, masa gelirleri, ceza miktarları gibi sayılar.
-- Geliştirme ağacının tamamı (CCTV dışındaki geliştirmeler ve sırası).
-- Tek seferde ne kadar para yıkamak şüpheyi artırır?
+- Geliştirme ağacının demo sonrası kısmı.
 - NPC çalışan işe alma ne zaman açılır, maliyeti nedir?
 - Yaşlı adamın gizli hikayesi.
 - Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
+- Dövüş sistemi: Ferhat referans video atacak (fiziğe bakılacak, görsele değil).
+- Görsel stil, ses ve asset üretim yolu (Blender mı, çizim mi, hazır kütüphane mi?).
+
+**Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).
+
+**Karar verildi:** 5'ten az oyuncuda boş roller doldurulmaz, oyun kolaylaşır (Ferhat, 2026-12-13). Bkz. [02-roller.md](02-roller.md#5ten-az-oyuncu).
 
 ## Teknik
 

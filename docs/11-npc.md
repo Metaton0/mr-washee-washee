@@ -1,0 +1,134 @@
+# 11 · NPC'ler: tipler ve davranışlar
+
+> **Durum:** Ferhat NPC yapay zekasını tasarıma bıraktı (2026-12-13). Bu dosyadaki davranışlar, işaretler ve yöntemler **öneri**dir; onaylı kurallar [04-sistemler.md](04-sistemler.md)'de, sayılar [10-denge.md](10-denge.md)'de. Her NPC tipi bir `CustomerTypeDefinition`, her hile yöntemi bir `CheatMethodDefinition`, her polis kılığı bir `CopDisguiseDefinition` dosyasıdır.
+
+## Tasarım ilkesi: işaret (tell)
+
+Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: bir hareket, bir eşya, bir cümle. Kural metin olarak ekrana yazılmaz; oyuncu bakarak öğrenir. Bu, yayın izleyicisinin de "aa polis o!" diye bağırabilmesini sağlar.
+
+- Her işaret ayrı bir veridir (`TellDefinition`: animasyon / eşya / ses / replik).
+- Hangi işaretlerin bu oyunda geçerli olduğu **seed'le** seçilir (onaylı: polis kılıkları ve hile yöntemleri her oyunda değişir).
+- **Gürültü:** Masum NPC'ler de ara sıra tek bir işaret gösterir (%15). Tek işaret şüphelidir, **iki işaret** neredeyse kesindir.
+
+## Ortak NPC davranışı (durum makinesi)
+
+`Gel → Tezgaha yürü → Sırada bekle → Konuş (cümle/şifre) → Yönlendirilmeyi bekle → Hedef (makine / gazino / dışarı) → Çık`
+
+- Yapay zeka yalnızca host'ta çalışır, istemciler görüntüyü senkron alır.
+- Her NPC'nin bir **sabrı** (bekleme mutluluğu, bkz. [10-denge.md](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition)) var. Sabrı biten çıkar.
+- Gün içi geliş sırası `DayDefinition` + seed ile üretilir; senaryolu NPC'ler belli saatlerde gelir.
+
+## Müşteri tipleri
+
+| Tip | Tezgahta ne yapar | Doğru davranış | Yanlış davranışın bedeli |
+|---|---|---|---|
+| **Çamaşır müşterisi** | Torbayı bırakır, "Bir yıkama lütfen" | Boş makineye yönlendir | Gazinoya yollarsan: +3 şüphe, şaşırıp çıkar |
+| **Eski müşteri** | Selamın içinde şifreyi söyler | Gazinoya yönlendir | Çamaşıra yollarsan: kırılır, o gün gelir kaybı |
+| **Israrcı / meraklı** | "Arkada ne var?", şifreyi yanlış ya da yarım söyler | Reddet; ısrar ederse kavgacı dışarı atar | İçeri alırsan +3 şüphe |
+| **Hileci** | Eski müşteri gibi gelir (şifreyi bilir) | Kapıda ayırt edilemez; masada yakalanır | Bkz. [Hileciler](#hileciler) |
+| **Sivil polis** | Çamaşır müşterisi kılığında | Normal müşteri gibi ağırla | Bkz. [Sivil polis](#sivil-polis) |
+| **Sepetli** | Büyük sepeti tezgaha bırakır | Bkz. [Sepetli NPC](#sepetli-npc) | — |
+| **Çete** | Senaryolu, 3. gün | Bkz. [Çete](#çete) | — |
+| **Yaşlı adam** | Senaryolu | Bkz. [04-sistemler.md](04-sistemler.md#yaşlı-adam) | — |
+
+**Israrcı:** Reddedilince %50 gider, %50 bir kez daha ısrar eder, sonra tezgahta oyalanır ve perdeye doğru yürümeye çalışır. Kavgacı dışarı atar (+2 şüphe). 2. gün ilk ısrarcı senaryoludur (onaylı).
+
+**Şifre varyasyonları (öneri):** Eski müşteri şifreyi her seferinde düz söylemez, cümlenin içine koyar ("Bugün tavşan gibi koştum"). Israrcı ise benzer ama yanlış kelime kullanır ("Kedi…", "Tavuk…"). Çamaşırhaneci dinleyerek ayırır.
+
+## Sivil polis
+
+Onaylı: şüphe yükseldikçe çamaşırhane müşterisi kılığında gelir, çamaşırhaneci onları okuyabilmeli.
+
+### Kılıklar (seed'le her oyunda 3'ü seçilir)
+
+Emekli amca · Üniversiteli · Ev hanımı · Kurye · Takım elbiseli memur · Spor kıyafetli genç
+
+Kılık yalnızca görünüştür; polisi ele veren işaretlerdir.
+
+### İşaretler (havuz; her oyunda 5'i geçerli, her polis bunlardan 2'sini gösterir)
+
+| İşaret | Tür | Nasıl görünür |
+|---|---|---|
+| Boş torba | Eşya | Torbada tek bir gömlek var, torba sarkık |
+| Temiz çamaşır | Eşya | Getirdiği çamaşır zaten ütülü ve katlı |
+| Uymayan ayakkabı | Eşya | Kılık ne olursa olsun siyah polis botu |
+| Telsiz cızırtısı | Ses | Yakınına gelince kısa bir cızırtı |
+| Perdeye bakış | Hareket | Makineye değil, perdeye / arka kapıya bakar |
+| Fazla soru | Replik | "Geç saate kadar mı açıksınız?", "Arkada ne var?" |
+| Fiyatı bilmemek | Replik | "Her hafta gelirim" der ama fiyatı sorar |
+| Tezgah altını kollamak | Hareket | Eğilip tezgahın altına bakmaya çalışır (şifre!) |
+
+### Polisle ne olur
+
+| Çamaşırhanecinin hamlesi | Sonuç |
+|---|---|
+| Normal müşteri gibi çamaşırını yıkar | Polis tatmin olup çıkar, **−3 şüphe** |
+| Gazinoya yönlendirir | Polis içeriyi görür, **+20 şüphe** |
+| Kaba reddeder / kavgacı dışarı atar | **+8 şüphe** |
+| Polis çamaşırhanedeyken bir makinede aklama var | Yük başına **+5 şüphe** (kasiyerle iletişim önemli) |
+
+- Polis tezgahta 60-90 sn oyalanır, makinesinin başında bekler, sonra çıkar.
+- **Şüphe ≥ 80:** Polisler şifreyi de bilebilir (%50). Artık şifre yetmez, çamaşırhaneci işaretlere bakmak zorunda.
+- **4. gün ilk ziyaret (senaryolu):** Tek polis, **3 işaretli** (öğretici), şifreyi bilmez. Sebebi dünkü kavgadır (onaylı). Çeteye ödendiyse (kavga yoksa) polisin yine gelip gelmeyeceği açık soru; öneri: yine gelir, sebep "mahalle dedikodusu", bar daha düşük başlar.
+
+## Hileciler
+
+Onaylı: hile yöntemleri her oyunda rastgele değişir, hile tespitçisi yakalar, yakalanmayanlar gün sonu ceza.
+
+### Sıklık
+
+- 2. gün: 1 hileci (senaryolu, öğretici; işareti sık gösterir).
+- 3. günden itibaren: eski müşterilerin **%10'u** hileci (oyuncu sayısı ölçeğiyle, bkz. [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek)).
+
+### Yöntemler (havuz; her oyunda 3'ü seçilir)
+
+| Yöntem | İşaret | Not |
+|---|---|---|
+| Yen içi kart | Her elden sonra el yene gider | Tek kişi |
+| İşaretli kart | İçeride koyu gözlük, kartların arkasına uzun uzun bakar | Tek kişi |
+| Ortaklı işaret | Masadaki iki kişi aynı anda kulağına / burnuna dokunur | **İkisi de** yakalanmalı, biri kaçarsa ceza yine yazılır |
+| Fiş çalma | Kimse bakmazken eli ortadaki fişlere uzanır | Masada oyuncu varken daha az yapar |
+| Masa altı telefon | Masanın altından ekran ışığı | CCTV'de çok net görünür |
+
+### Yakalama kuralı
+
+- Hileci işaretini aralıklarla gösterir: her **8-15 sn**'de bir, **1,5 sn** boyunca.
+- Hile tespitçisi işaretli kişiye **6 m** içinden bakarken işareti görür. Gördükten sonraki **4 sn** içinde etkileşime basarsa yakalar → `CheaterCaught`, +50 ₺ el konan para, kavgacı (ya da kendisi) dışarı çıkarır.
+- **Hileci ama işaret görülmeden suçlandıysa:** İnkar eder, bir şey olmaz; ama dikkatlenir (işaret aralığı iki katına çıkar).
+- **Masumsa:** Haksız suçlama: müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk, +2 şüphe.
+- Bu kural "herkesi suçla" taktiğini cezalandırır ve "dekor yaparken gözün kayar" gerilimini (onaylı) korur.
+
+## CCTV
+
+Onaylı: ilk büyük geliştirme, masaları kameradan izleme.
+
+- Monitör: **3 kamera** (masalar + kapı), aralarında geçiş.
+- Kamerada işaret görülebilir ama görüntü daha bulanık; masa altı telefon ise kamerada daha net.
+- Kameradan işaret görülürse **6 sn** içinde kişi **işaretlenir**. İşaretli kişi 20 sn boyunca herkese parlak görünür; o sürede masadaki herhangi bir oyuncu yakalayabilir.
+- **Kapı kamerası:** Çamaşırhanecinin göremediği anları (polisin tezgah altına eğilmesi) gösterir; hile tespitçisi telsizle uyarabilir. Ekip içi konuşmayı artırır.
+
+## Sepetli NPC
+
+Onaylı: sepetten ya para dolu çıkar ya sadece çamaşır; ilk sepet 5. gün.
+
+- Sepetli tezgaha büyük bir sepet bırakır, bir cümle söyler ("Bunu dikkatli yıkayın"), çıkar; gün sonunda gelip alır.
+- Sepet **tezgahta açılır**: açılış animasyonu yavaş, herkes görebilsin diye çamaşırhanede yapılır (yayın anı).
+
+| İçerik | Demo olasılığı | 6. günden sonra | Sonuç |
+|---|---|---|---|
+| Sadece çamaşır | %55 | %50 | Normal yıkama, ücret 30 ₺ temiz |
+| Para dolu | %45 | %40 | 250-600 ₺ **kirli**; aklanması gerekir |
+| Tuzak (işaretli para) | — | %10 | Para gibi görünür; banknotlarda damga var. Kasiyer inceleyip ayırırsa sorun yok; aklanırsa +10 şüphe |
+
+- **5. gün ilk sepet:** Garanti **para dolu** (iyi sürpriz), miktar seed'le.
+- 5. günde ilk sepetten sonra %30 ihtimalle bir sepetli daha gelir.
+
+## Çete
+
+Onaylı: 3. gün haraç ister, öde ya da kavga et; kaybedersen fazladan alıp giderler.
+
+- **Gelir:** Lider + adamları (sayı oyuncu sayısına göre, [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek)). Çamaşırhaneye girer, lider tezgaha yaslanır, çamaşırhaneciyle konuşur.
+- **Seçim:** Tezgahta iki etkileşim: "Öde" / "Defol". Karar ekipçe verilsin diye lider 30 sn bekler ("Düşünün bakalım"); süre dolarsa ödemeyi reddetmiş sayılır.
+- **Kavga:** Adamlar önce kavgacıya, sonra en yakın oyuncuya gider. Makineleri devirebilirler (her devrilen makine bozuk olur → çamaşırhaneci işi).
+- **Ödediyse:** Lider parayı sayar, "Haftaya görüşürüz" der (demo sonrası dallanma için kayda yazılır).
+- Dövüş fiziği Ferhat'ın referans videosuna göre ayrıca tasarlanacak.
