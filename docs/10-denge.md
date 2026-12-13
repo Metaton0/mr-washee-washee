@@ -132,7 +132,7 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Kazanma | Tüm çeteciler sersemletilip dışarı atılır (90 sn içinde) |
 | Kaybetme | 90 sn dolar ya da tüm savaşan oyuncular yere düşer → 900 ₺ alıp giderler |
 
-Dövüşün kendisi (vuruş, sersemletme, can) Ferhat'ın atacağı referans videoya göre tasarlanacak; burada yalnızca sonuç kuralları var.
+Dövüşün kendisi (vuruş, sersemletme, savurma): [13-kavga-fizik.md](13-kavga-fizik.md). Burada yalnızca sonuç kuralları var.
 
 ## Geliştirmeler (`UpgradeDefinition`)
 
