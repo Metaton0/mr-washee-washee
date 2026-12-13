@@ -27,7 +27,7 @@ Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.m
 - ~~Oyun motoru~~ → **Unity** (karar verildi; ekip Unity MCP ile AI ajanlarıyla geliştirecek)
 - ~~Kamera~~ → **birinci şahıs 3D** (karar). Görsel stil hâlâ açık.
 - ~~Ağ kütüphanesi~~ → **FishNet + FishySteamworks** (karar, fizik ağırlıklı oyun). Bkz. [09-ag.md](09-ag.md)
-- Oyuncular birbirine vurabilir mi? (öneri: yalnızca itme). Bkz. [13-kavga-fizik.md](13-kavga-fizik.md#dost-teması-açık-soru)
+- ~~Oyuncular birbirine vurabilir mi?~~ → **yalnızca itme** (karar). Bkz. [13-kavga-fizik.md](13-kavga-fizik.md#dost-teması)
 - Hedef platform(lar) (Steam dışında)
 - Kayıt sistemi ve demo → tam sürüm kayıt taşıma (öneri: [08-teknik-mimari.md](08-teknik-mimari.md#kayıt-öneri))
 - Yayıncı entegrasyonları (ör. izleyici etkileşimi) olacak mı?

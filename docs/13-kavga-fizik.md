@@ -1,6 +1,6 @@
 # 13 · Kavga ve fizik
 
-> **Durum:** Hissin hedefi **karar** (Ferhat'ın referans videosu, 2026-12-13). Aşağıdaki eylemler, sayılar ve ağ yöntemi **öneri**; değişirse burada güncellenir. Açık soru: oyuncular birbirine vurabilir mi (bkz. [Dost teması](#dost-teması-açık-soru)).
+> **Durum:** Hissin hedefi **karar** (Ferhat'ın referans videosu, 2026-12-13). Aşağıdaki eylemler, sayılar ve ağ yöntemi **öneri**; değişirse burada güncellenir. Dost teması: **yalnızca itme**, karar (Ferhat, 2026-12-13).
 
 ## Referans
 
@@ -114,9 +114,9 @@ Video 0:08'deki "bira hasarı artırır" fikrinin bizdeki karşılığı:
 - Bedeli: kamera hafifçe sallanır, yürüme hafif sapar. Yayın için komik, göz yormayacak kadar hafif.
 - Çete gelmeden kavgacıya bira hazırlamak, barmen için küçük bir takım oyunu anı olur.
 
-## Dost teması (açık soru)
+## Dost teması
 
-Oyuncular birbirine vurabilir mi? Ferhat'a soruldu. Öneri: **yalnızca itme**. Arkadaşını itip sandalyeye düşürebilirsin, ama yumruk takım arkadaşına hasar vermez ve onu sersemletmez. Böylece yayında şaka anı olur, çete kavgasında kazara takım çökmez.
+**Karar (Ferhat, 2026-12-13): yalnızca itme.** Arkadaşını itip sandalyeye düşürebilirsin, ama yumruk takım arkadaşına hasar vermez ve onu sersemletmez. Böylece yayında şaka anı olur, çete kavgasında kazara takım çökmez.
 
 ## His ayarları
 
