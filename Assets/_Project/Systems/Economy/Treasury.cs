@@ -136,6 +136,38 @@ namespace MrWashee.Economy
             RaiseSnapshot();
         }
 
+        /// <summary>
+        /// Host: kayıttan yüklerken bakiyeleri doğrudan ayarlar ve kalemleri sıfırlar. Fark için
+        /// <see cref="MoneyChanged"/> (kalem <see cref="MoneyCategories.SaveLoad"/>) yayınlar, istemcilere
+        /// anlık görüntü gönderir. Yalnızca <see cref="TreasurySaveable"/> çağırır.
+        /// </summary>
+        internal void RestoreBalances(int clean, int dirty)
+        {
+            RequireAuthority();
+            if (clean < 0 || dirty < 0)
+            {
+                throw new ArgumentOutOfRangeException(clean < 0 ? nameof(clean) : nameof(dirty), "Bakiye negatif olamaz.");
+            }
+
+            _accounts.Clear();
+            var dirtyDelta = dirty - DirtyBalance;
+            var cleanDelta = clean - CleanBalance;
+            DirtyBalance = dirty;
+            CleanBalance = clean;
+
+            if (dirtyDelta != 0)
+            {
+                Publish(MoneyKind.Dirty, dirtyDelta, MoneyCategories.SaveLoad);
+            }
+
+            if (cleanDelta != 0)
+            {
+                Publish(MoneyKind.Clean, cleanDelta, MoneyCategories.SaveLoad);
+            }
+
+            RaiseSnapshot();
+        }
+
         public TreasurySnapshot CreateSnapshot() => new TreasurySnapshot(CleanBalance, DirtyBalance, GetLedger());
 
         /// <summary>İstemci: host'tan gelen durumu uygular; bakiye farkı için <see cref="MoneyChanged"/> yayınlar.</summary>
