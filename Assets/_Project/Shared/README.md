@@ -25,6 +25,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
 | `Saving/ISaveBlobSource.cs`          | Host: `Save`'in `Networking`'e verdiği son kayıt baytları.             |
 | `Saving/ISaveBlobStore.cs`           | İstemci: ağdan gelen kaydı saklayan arayüz (`Save` uygular).           |
+| `Saving/ISaveable.cs`                | Kayda katılan sistem: `SaveKey`, `Capture()`, `Restore(JToken)` (docs/19). |
+| `Tests/SaveableTests.cs`             | `ISaveable` gidiş-dönüş, bilinmeyen/eksik alan EditMode testleri.      |
 | `Tests/NetworkEventsTests.cs`        | Ağ olayları ve `PlayerId` EditMode testleri.                           |
 | `Economy/MoneyKind.cs`               | Para türü: `Clean` (temiz) ve `Dirty` (kirli). Sayıları sabit.         |
 | `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
@@ -69,6 +71,14 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `DayEventTriggered` | Güne özel olay zamanı geldi       | `DayNumber`, `EventId`               |
 
 - > **Öneri:** `EventId` sabit metin id'dir (ör. `cheater_arrives`). `DayCycle` anlamını bilmez; kimlik listesi ilgili sistemlerin görevlerinde netleşir.
+
+## Kayıt arayüzü (#25)
+
+Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).
+
+- `SaveKey` sabit metin id'dir (`economy`, `suspicion`, `upgrades`…), yayına çıktıktan sonra değişmez.
+- `Restore` bilinmeyen alanı yok sayar, eksik alanı varsayılanla doldurur; alt nesne hiç yoksa `null` gelir.
+- JSON: `com.unity.nuget.newtonsoft-json` 3.2.2 (`Packages/manifest.json`'da sabit). `Shared` assembly'si `Newtonsoft.Json.dll`'yi otomatik görür; testler `precompiledReferences`'a ekler.
 
 ## Olay sistemi
 
