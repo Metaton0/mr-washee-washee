@@ -3,7 +3,8 @@ using UnityEngine;
 namespace MrWashee.Shared
 {
     /// <summary>
-    /// Açılışta dili seçer ve <see cref="Loc"/>'u bağlar. Sahneye bir kez konur; sahneler arası yaşar.
+    /// Açılışta dili seçer ve <see cref="Loc"/>'u bağlar. İlk kopya sahneler arası yaşar; sahne yeniden yüklenince
+    /// gelen kopya kurulumu atlar ama yok edilmez (o sahnenin düğmeleri onu hedefler).
     /// Steam dili Steam başlatıldığında <see cref="SteamLanguage"/> alanına yazılır (Steam bağlantısı #4'te).
     /// </summary>
     public sealed class LocalizationBootstrap : MonoBehaviour
@@ -17,7 +18,8 @@ namespace MrWashee.Shared
         {
             if (Controller != null)
             {
-                Destroy(gameObject);
+                // Sahne yeniden yüklendi (ör. ana menüye dönüş): kurulum zaten yapılmış, tekrarlanmaz.
+                // Kopya yok edilmez; sahnedeki düğmeler (TR/EN) bu kopyayı hedefler ve statik Controller'a ulaşır.
                 return;
             }
 
