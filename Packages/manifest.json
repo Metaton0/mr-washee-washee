@@ -2,7 +2,6 @@
   "dependencies": {
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0",
     "com.firstgeargames.fishnet": "https://github.com/FirstGearGames/FishNet.git?path=/Assets/FishNet#4.7.4",
-    "com.firstgeargames.fishysteamworks": "https://github.com/FirstGearGames/FishySteamworks.git#4.1.1",
     "com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0",
     "com.unity.ai.navigation": "2.0.17",
     "com.unity.collab-proxy": "2.14.0",

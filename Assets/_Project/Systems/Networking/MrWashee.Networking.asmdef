@@ -2,7 +2,12 @@
     "name": "MrWashee.Networking",
     "rootNamespace": "MrWashee.Networking",
     "references": [
-        "MrWashee.Shared"
+        "MrWashee.Shared",
+        "FishNet.Runtime",
+        "com.rlabrecque.steamworks.net",
+        "Unity.Localization",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
