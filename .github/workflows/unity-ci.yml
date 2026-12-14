@@ -17,6 +17,11 @@ env:
   UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
   UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
 
+# unity-test-runner test sonucunu PR'a "check" olarak yazar; bunun için checks: write gerekir.
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   check:
     name: Unity projesi var mı
