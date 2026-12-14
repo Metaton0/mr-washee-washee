@@ -1,0 +1,19 @@
+{
+  "saveVersion": 1,
+  "gameVersion": "0.1.0",
+  "build": "demo",
+  "runId": "8f1c2d3e4a5b46c7980a1b2c3d4e5f60",
+  "seed": 123456,
+  "day": 3,
+  "createdAtUtc": "2026-12-13T10:00:00Z",
+  "state": {
+    "economy": {
+      "clean": 1350,
+      "dirty": 220
+    },
+    "flags": {
+      "demoCompleted": false
+    }
+  },
+  "checksum": "16541a621c471717c11cd9264dd0d10999242f9249f711cf23727138202ef42b"
+}
