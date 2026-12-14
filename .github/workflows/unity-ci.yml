@@ -39,6 +39,10 @@ jobs:
     needs: check
     if: needs.check.outputs.has_project == 'true'
     runs-on: ubuntu-latest
+    # unity-test-runner sonucu "EditMode sonuçları" check'i olarak yazar; varsayılan token buna izin vermiyor.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
 
@@ -98,6 +102,8 @@ jobs:
       - uses: game-ci/unity-builder@v4
         with:
           targetPlatform: StandaloneWindows64
+          # v4'ün varsayılanı imaj sürümü 3; Unity 6000.3.30f1 için Docker Hub'da yalnızca -4 imajları var.
+          containerRegistryImageVersion: 4
 
       - uses: actions/upload-artifact@v4
         with:
