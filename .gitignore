@@ -67,3 +67,6 @@ desktop.ini
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# CI: workflow LFS önbellek anahtarı için üretir (game-ci builder kirli dalı reddeder)
+.lfs-assets-id
