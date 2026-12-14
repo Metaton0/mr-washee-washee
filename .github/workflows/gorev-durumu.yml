@@ -41,8 +41,14 @@ jobs:
             const pr = context.payload.pull_request;
             const m = (pr.body || '').match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i);
             if (!m) {
+              // Bölünmüş görevin ara PR'ı: "Refs #N" yeterli. Issue kapanmaz, etiketlere dokunulmaz (docs/18).
+              const ref = (pr.body || '').match(/\brefs?\s+#(\d+)/i);
+              if (ref) {
+                core.info(`Ara PR (Refs #${ref[1]}): etiket işlemleri atlandı.`);
+                return;
+              }
               if (context.payload.action !== 'closed' && pr.head.ref.startsWith('gorev/')) {
-                core.setFailed('PR açıklamasında "Closes #<issue>" yok (docs/18-ekip-is-akisi.md).');
+                core.setFailed('PR açıklamasında "Closes #<issue>" (ya da ara PR için "Refs #<issue>") yok (docs/18-ekip-is-akisi.md).');
               }
               return;
             }
