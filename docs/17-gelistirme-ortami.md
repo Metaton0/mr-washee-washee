@@ -10,14 +10,17 @@ Tek kaynak: [`tools/agent-env/versions.json`](../tools/agent-env/versions.json).
 
 ### Birebir aynı olması gerekenler
 
-| Araç | Sürüm | Kurulum |
-|---|---|---|
-| Unity Editor | **6000.3.30f1** (Unity 6.3 LTS, desteği Aralık 2027'ye kadar) | Unity Hub > Installs > Install Editor > Archive > `6000.3.30f1`. Modül: Windows Build Support (IL2CPP). |
-| MCP for Unity (Unity paketi) | **10.3.0** | Proje açılınca `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0`). Proje henüz yoksa issue #2 ekler. |
-| MCP for Unity sunucusu | **mcpforunityserver 10.3.0** | Elle kurulmaz; ajan açılınca `uvx` indirir (config'te sabit). |
-| Blender | **5.3.x** | [blender.org](https://www.blender.org/download/) (yalnızca asset işi yapanlar). |
-| Blender MCP | **mcp-for-blender 2.4.1** | Sunucuyu `uvx` indirir. Blender eklentisi: `uvx mcp-for-blender@2.4.1 setup`, sonra Blender'da N paneli > BlenderMCP > Connect. |
-| Skill paketleri | `versions.json > skill_packs` içindeki commit'ler | Repoda hazır, kurulum yok (bkz. [Skill'ler](#skiller)). |
+| Araç                         | Sürüm                                                         | Kurulum                                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unity Editor                 | **6000.3.30f1** (Unity 6.3 LTS, desteği Aralık 2027'ye kadar) | Unity Hub > Installs > Install Editor > Archive > `6000.3.30f1`. Modül: Windows Build Support (IL2CPP).                                                                                 |
+| MCP for Unity (Unity paketi) | **10.3.0**                                                    | Proje açılınca `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0`). Proje henüz yoksa issue #2 ekler.          |
+| MCP for Unity sunucusu       | **mcpforunityserver 10.3.0**                                  | Elle kurulmaz; ajan açılınca `uvx` indirir (config'te sabit).                                                                                                                           |
+| Blender                      | **5.3.x**                                                     | [blender.org](https://www.blender.org/download/) (yalnızca asset işi yapanlar).                                                                                                         |
+| Blender MCP                  | **mcp-for-blender 2.4.1**                                     | Sunucuyu `uvx` indirir. Blender eklentisi: `uvx mcp-for-blender@2.4.1 setup`, sonra Blender'da N paneli > BlenderMCP > Connect.                                                         |
+| FishNet                      | **4.7.4** (Apache-2.0)                                        | `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/FirstGearGames/FishNet.git?path=/Assets/FishNet#4.7.4`). Elle kurulmaz.                                        |
+| FishySteamworks              | **4.1.1** (BSD-2-Clause)                                      | `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/FirstGearGames/FishySteamworks.git#4.1.1`).                                                                    |
+| Steamworks.NET               | **2025.165.0** (MIT)                                          | `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0`). FishySteamworks buna bağlıdır. |
+| Skill paketleri              | `versions.json > skill_packs` içindeki commit'ler             | Repoda hazır, kurulum yok (bkz. [Skill'ler](#skiller)).                                                                                                                                 |
 
 > **Neden Unity 6.3 LTS, 6.7 LTS değil?** 6.7 LTS 9 Aralık 2026'da çıktı, çok yeni. Kullandığımız Unity skill paketi 6.3 LTS üzerinde doğrulanmış; ağ kütüphanesi ve MCP for Unity de 6.3'te oturmuş durumda. Demo bittikten sonra 6.7'ye geçiş ayrıca konuşulur (Unity 6 içinde yükseltme kolay).
 
@@ -25,16 +28,16 @@ Tek kaynak: [`tools/agent-env/versions.json`](../tools/agent-env/versions.json).
 
 Bunlar kendini güncelleyen araçlar; altına düşme yeter.
 
-| Araç | En az | Kurulum (Windows) | Neden |
-|---|---|---|---|
-| Git | 2.45 | `winget install Git.Git` | |
-| Git LFS | 3.5 | Git for Windows ile gelir; `git lfs version` | Görsel/model/ses dosyaları ([14-git-ve-unity.md](14-git-ve-unity.md)) |
-| GitHub CLI (`gh`) | 2.60 | `winget install GitHub.cli`, sonra `gh auth login` | Ajanlar issue okur, PR açar |
-| uv | 0.11 | `winget install astral-sh.uv` | MCP sunucularını ve kurulum scriptini çalıştırır |
-| Node.js | 22 LTS | `winget install OpenJS.NodeJS.LTS` | Codex kurulumu |
-| Claude Code | 2.1.346 | [code.claude.com](https://code.claude.com/docs/en/setup) yerel kurulum | |
-| Codex CLI | 0.177.4 | `npm install -g @openai/codex` | |
-| Antigravity | güncel | [antigravity.google](https://antigravity.google), otomatik güncelleme açık | |
+| Araç              | En az   | Kurulum (Windows)                                                          | Neden                                                                 |
+| ----------------- | ------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Git               | 2.45    | `winget install Git.Git`                                                   |                                                                       |
+| Git LFS           | 3.5     | Git for Windows ile gelir; `git lfs version`                               | Görsel/model/ses dosyaları ([14-git-ve-unity.md](14-git-ve-unity.md)) |
+| GitHub CLI (`gh`) | 2.60    | `winget install GitHub.cli`, sonra `gh auth login`                         | Ajanlar issue okur, PR açar                                           |
+| uv                | 0.11    | `winget install astral-sh.uv`                                              | MCP sunucularını ve kurulum scriptini çalıştırır                      |
+| Node.js           | 22 LTS  | `winget install OpenJS.NodeJS.LTS`                                         | Codex kurulumu                                                        |
+| Claude Code       | 2.1.346 | [code.claude.com](https://code.claude.com/docs/en/setup) yerel kurulum     |                                                                       |
+| Codex CLI         | 0.177.4 | `npm install -g @openai/codex`                                             |                                                                       |
+| Antigravity       | güncel  | [antigravity.google](https://antigravity.google), otomatik güncelleme açık |                                                                       |
 
 ## Kurulum (her ekip üyesi, bir kez)
 
@@ -64,25 +67,25 @@ Bunlar kendini güncelleyen araçlar; altına düşme yeter.
 
 ## Repodaki ortak ayar dosyaları
 
-| Dosya | Kimin için | İçerik |
-|---|---|---|
-| [`.mcp.json`](../.mcp.json) | Claude Code | UnityMCP + blender |
-| [`.claude/settings.json`](../.claude/settings.json) | Claude Code | Proje MCP'lerini açık tutar |
-| [`.codex/config.toml`](../.codex/config.toml) | Codex | UnityMCP + blender |
-| [`tools/agent-env/antigravity-mcp.json`](../tools/agent-env/antigravity-mcp.json) | Antigravity | `setup` bunu global ayara yazar (Antigravity proje bazlı MCP ayarı okumuyor) |
-| [`AGENTS.md`](../AGENTS.md) | Codex, Antigravity | Ajan kuralları |
-| [`CLAUDE.md`](../CLAUDE.md) | Claude Code | Yalnızca `@AGENTS.md`; kurallar tek yerde |
-| `.agents/skills/` | Codex, Antigravity | Ortak skill'ler (asıl kaynak) |
-| `.claude/skills/` | Claude Code | `.agents/skills/`'in birebir kopyası; elle düzenleme |
+| Dosya                                                                             | Kimin için         | İçerik                                                                       |
+| --------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| [`.mcp.json`](../.mcp.json)                                                       | Claude Code        | UnityMCP + blender                                                           |
+| [`.claude/settings.json`](../.claude/settings.json)                               | Claude Code        | Proje MCP'lerini açık tutar                                                  |
+| [`.codex/config.toml`](../.codex/config.toml)                                     | Codex              | UnityMCP + blender                                                           |
+| [`tools/agent-env/antigravity-mcp.json`](../tools/agent-env/antigravity-mcp.json) | Antigravity        | `setup` bunu global ayara yazar (Antigravity proje bazlı MCP ayarı okumuyor) |
+| [`AGENTS.md`](../AGENTS.md)                                                       | Codex, Antigravity | Ajan kuralları                                                               |
+| [`CLAUDE.md`](../CLAUDE.md)                                                       | Claude Code        | Yalnızca `@AGENTS.md`; kurallar tek yerde                                    |
+| `.agents/skills/`                                                                 | Codex, Antigravity | Ortak skill'ler (asıl kaynak)                                                |
+| `.claude/skills/`                                                                 | Claude Code        | `.agents/skills/`'in birebir kopyası; elle düzenleme                         |
 
 Üç MCP config dosyası **her zaman aynı PR'da birlikte** değişir. `check` farklıysa hata verir.
 
 ## MCP sunucuları
 
-| Ad | Ne yapar | Ne zaman açık olmalı |
-|---|---|---|
+| Ad         | Ne yapar                                                               | Ne zaman açık olmalı                                                           |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `UnityMCP` | Unity Editor'ü yönetir: sahne, prefab, asset, script, Console, testler | Unity işi yaparken Unity açık olmalı; `Window > MCP for Unity` bağlı görünmeli |
-| `blender` | Blender'ı yönetir: model, materyal, dışa aktarım | Yalnızca asset işi; Blender açık ve eklenti bağlı olmalı |
+| `blender`  | Blender'ı yönetir: model, materyal, dışa aktarım                       | Yalnızca asset işi; Blender açık ve eklenti bağlı olmalı                       |
 
 **GitHub için MCP yok:** ajanlar `gh` komutunu kullanır (issue okuma, PR açma). Token config'e girmez, herkes kendi `gh auth login`'i ile çalışır.
 
@@ -101,16 +104,17 @@ Herkesin kendi bilgisayarında başka MCP'ler ve global skill'ler olabilir (Figm
 
 Hepsi `.agents/skills/` altında, repoya commit'li; kurulum yok, herkes aynı sürümü görür.
 
-| Paket | Ne var | Kaynak |
-|---|---|---|
-| Ekip skill'leri | `gorev-al` (issue → PR akışı), `ortam-dogrula` | bu repo |
-| [blender-skills](https://github.com/arjun988/blender-skills) | Blender asset üretimi: modelleme, UV, materyal, retopoloji, LOD, `unity-export`, stiller (71 skill) | MIT |
-| [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `router` + Unity (C#, input, physics, navmesh, ScriptableObject, build) + motor bağımsız disiplinler (game feel, AI, kamera, kayıt, UI/UX…) (23 skill) | Apache-2.0 |
-| [Unity resmi skill'leri](https://github.com/Unity-Technologies/skills) | UI, 3D fizik, ışık, NavMesh, yerelleştirme, ses, URP post-process, Project Auditor… (14 skill) | Unity Companion License |
+| Paket                                                                                          | Ne var                                                                                                                                                 | Kaynak                  |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Ekip skill'leri                                                                                | `gorev-al` (issue → PR akışı), `ortam-dogrula`                                                                                                         | bu repo                 |
+| [blender-skills](https://github.com/arjun988/blender-skills)                                   | Blender asset üretimi: modelleme, UV, materyal, retopoloji, LOD, `unity-export`, stiller (71 skill)                                                    | MIT                     |
+| [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `router` + Unity (C#, input, physics, navmesh, ScriptableObject, build) + motor bağımsız disiplinler (game feel, AI, kamera, kayıt, UI/UX…) (23 skill) | Apache-2.0              |
+| [Unity resmi skill'leri](https://github.com/Unity-Technologies/skills)                         | UI, 3D fizik, ışık, NavMesh, yerelleştirme, ses, URP post-process, Project Auditor… (14 skill)                                                         | Unity Companion License |
 
 Hangi skill'in alındığı, hangisinin neden alınmadığı: `versions.json > skill_packs` (`_not` alanları) ve `tools/agent-env/third_party/<paket>/manifest.txt`.
 
 Kurallar:
+
 - **Dış paketlerin klasörlerini elle düzenleme.** Güncelleme: `versions.json`'da commit'i değiştir, `uv run tools/agent-env/agent_env.py vendor-skills`, sonra `setup`, sonra PR.
 - **Ekip skill'i** eklemek/değiştirmek: `.agents/skills/<ad>/SKILL.md` yaz, `setup` çalıştır (kopyayı `.claude/skills/`'e alır), ikisini birlikte commit'le.
 - Bir skill'in önerisi `docs/` ya da [AGENTS.md](../AGENTS.md) ile çelişirse (ör. başka bir ağ kütüphanesi ya da sesli sohbet aracı önerirse; kararlar [09-ag.md](09-ag.md) ve diğer dokümanlarda) **repo kararları kazanır**.
@@ -124,9 +128,11 @@ Kurallar:
    ```
    `HATA` kalmamalı. `UYARI`lar bilgi içindir (ör. Blender yoksa ve asset işi yapmıyorsan sorun değil).
 2. **MCP bağlantısı** (her ajanda bir kez): Unity'yi projeyle aç, ajana yaz:
+
    > `ortam-dogrula` skill'ini çalıştır.
 
    Ajan Unity Console'u okuyup aktif sahnenin adını söylemeli. Blender açıksa sahnedeki nesneleri listelemeli.
+
 3. Üç ajanda da aynı cevabı alıyorsan ortam hazır.
 
 ## Çalışma akışı (ajanla)
@@ -138,13 +144,13 @@ Kurallar:
 
 ## Sorun giderme
 
-| Belirti | Çözüm |
-|---|---|
-| Ajan `UnityMCP` araçlarını görmüyor | Unity açık mı, `Window > MCP for Unity` bağlı mı? Codex'te proje trusted mı? Ajanı yeniden başlat. |
-| Windows'ta `uvx` bulunamadı | uv kurulduktan sonra terminali/ajanı kapatıp aç. Olmazsa `where uvx` ile tam yolu bul; config'i değiştirme, PATH'i düzelt. |
-| Araçlar iki kez görünüyor | Global ayarda aynı sunucunun eski kopyası var; [Kişisel MCP ve skill'ler](#kişisel-mcp-ve-skilller). |
-| `check`: `.claude/skills` farklı | `setup` çalıştır, değişeni commit'le. |
-| Unity sürümü uyuşmuyor | Projeyi başka sürümle **açma**, Unity yükseltme diyaloğunu onaylama. Doğru sürümü kur. |
+| Belirti                             | Çözüm                                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Ajan `UnityMCP` araçlarını görmüyor | Unity açık mı, `Window > MCP for Unity` bağlı mı? Codex'te proje trusted mı? Ajanı yeniden başlat.                         |
+| Windows'ta `uvx` bulunamadı         | uv kurulduktan sonra terminali/ajanı kapatıp aç. Olmazsa `where uvx` ile tam yolu bul; config'i değiştirme, PATH'i düzelt. |
+| Araçlar iki kez görünüyor           | Global ayarda aynı sunucunun eski kopyası var; [Kişisel MCP ve skill'ler](#kişisel-mcp-ve-skilller).                       |
+| `check`: `.claude/skills` farklı    | `setup` çalıştır, değişeni commit'le.                                                                                      |
+| Unity sürümü uyuşmuyor              | Projeyi başka sürümle **açma**, Unity yükseltme diyaloğunu onaylama. Doğru sürümü kur.                                     |
 
 ## Kaynaklar
 
