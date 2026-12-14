@@ -21,6 +21,9 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `MrWashee.Networking.asmdef` | Sistem assembly'si. Yalnızca `MrWashee.Shared`'a referans verir.                         |
 | `SessionRules.cs`            | Kabul kuralı: oturum dolu mu (varsayılan 5 oyuncu, 6. katılamaz). Düz C#.                |
 | `LobbyFilter.cs`             | Steam lobi aramasında yalnızca bizim lobilerimizi (`game` + `buildId`) seçer. Düz C#.    |
+| `INetworkBackend.cs`         | Taşıma katmanı soyutlaması (istemci bağlandı/ayrıldı, host koptu, reddet). FishNet uygulaması sonraki PR. |
+| `SessionCoordinator.cs`      | Oyuncu listesi: `PlayerId` verir, dolu oturumu reddeder, aynı Steam kimliği dönünce eski `PlayerId`, host kopunca `HostDisconnected`. Düz C#. |
+| `SessionState.cs`            | `Idle`, `Hosting`, `Client`, `Ended`. |
 | `Data/SteamConfig.cs`        | `ScriptableObject`: AppID (480 = Spacewar), `game` anahtarı, `buildId`, en fazla oyuncu. |
 | `Tests/`                     | EditMode testleri (`MrWashee.Networking.Tests`).                                         |
 
