@@ -8,7 +8,7 @@ Ağ, Steam lobisi ve bağlantı kopması. Assembly: `MrWashee.Networking`. Tasar
 
 | Paket           | Sürüm      | Nerede                                                                                 |
 | --------------- | ---------- | -------------------------------------------------------------------------------------- |
-| FishNet         | 4.7.5      | `Packages/manifest.json`, [`versions.json`](../../../../tools/agent-env/versions.json) |
+| FishNet         | 4.7.4      | `Packages/manifest.json`, [`versions.json`](../../../../tools/agent-env/versions.json) |
 | FishySteamworks | 4.1.1      | aynı                                                                                   |
 | Steamworks.NET  | 2025.165.0 | aynı                                                                                   |
 

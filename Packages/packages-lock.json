@@ -18,7 +18,7 @@
       "hash": "aa5fc638d623f56178d50329d9ad8c541a57fe66"
     },
     "com.firstgeargames.fishnet": {
-      "version": "https://github.com/FirstGearGames/FishNet.git?path=/Assets/FishNet#4.7.5",
+      "version": "https://github.com/FirstGearGames/FishNet.git?path=/Assets/FishNet#4.7.4",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -31,7 +31,7 @@
         "com.unity.modules.physics2d": "1.0.0",
         "com.unity.modules.ui": "1.0.0"
       },
-      "hash": "feab0ac48b503dda6db6b9bdebf5161f46850825"
+      "hash": "a2e2c3e12f5f4e18c96e402113e14030ae7849f0"
     },
     "com.firstgeargames.fishysteamworks": {
       "version": "https://github.com/FirstGearGames/FishySteamworks.git#4.1.1",
