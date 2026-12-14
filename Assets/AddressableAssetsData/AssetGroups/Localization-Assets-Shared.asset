@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Shared
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-Assets-Shared
+  m_GUID: 25862f002f6c5d841a7a821392985e6b
+  m_SerializeEntries:
+  - m_GUID: 46a1007f56c5ad6469076e54cf397995
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/OldMan Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 53675d284f0a53a418a4cdf59bfdb12d
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/Dialogue Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6203fe64e00a4d54893613174983d495
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/Ledger Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7a6abbdbbe717bc4e9a76b9fe99e2910
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/Customers Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a417d60caf543aa4fb480088d98b813f
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/Tutorial Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e6b9ef7696cb8334ca0ac2f927c60ffa
+    m_Address: Assets/_Project/Shared/Localization/Data/Tables/UI Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 714095e28263dc04393eea532f12f4cf, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 953895a995f6b9e4dba6274b2ddf955c, type: 2}
+    - {fileID: 11400000, guid: 618b76db9e0b1c94aa9e6b4768377ece, type: 2}
+    - {fileID: 11400000, guid: 7864052a7ebb6b74ba3f15b55430ee18, type: 2}

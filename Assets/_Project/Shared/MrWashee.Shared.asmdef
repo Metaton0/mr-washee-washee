@@ -1,7 +1,9 @@
 {
     "name": "MrWashee.Shared",
     "rootNamespace": "MrWashee.Shared",
-    "references": [],
+    "references": [
+        "Unity.Localization"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
