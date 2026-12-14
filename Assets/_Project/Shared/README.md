@@ -26,6 +26,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Saving/ISaveBlobSource.cs`          | Host: `Save`'in `Networking`'e verdiği son kayıt baytları.             |
 | `Saving/ISaveBlobStore.cs`           | İstemci: ağdan gelen kaydı saklayan arayüz (`Save` uygular).           |
 | `Tests/NetworkEventsTests.cs`        | Ağ olayları ve `PlayerId` EditMode testleri.                           |
+| `Economy/MoneyKind.cs`               | Para türü: `Clean` (temiz) ve `Dirty` (kirli). Sayıları sabit.         |
+| `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
+| `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
 | `Localization/`                      | Yerelleştirme: `Loc.Get`, dil seçimi, tablolar, font. Bkz. `Localization/README.md`. |
 | `Tests/LocalizationTests.cs`         | Dil seçimi, anahtar biçimi ve Türkçe kültür EditMode testleri.         |
 
@@ -41,6 +44,17 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 
 - `ISaveBlobSource` (host tarafı) ve `ISaveBlobStore` (istemci tarafı): `Networking` kaydı yalnızca bayt dizisi olarak taşır, formatı `Save` bilir. Kayda yalnızca host yazar. `Save` bu arayüzleri #25'te uygular.
 - > **Öneri:** İki arayüzün biçimi (tek `byte[]`) docs/16 "Ajanlar için kurallar"dan türetildi; `Save` görevinde (#25) değişmesi gerekirse o görevde güncellenir.
+
+## Ekonomi olayı (#8)
+
+`Economy` yayınlar, diğer sistemler (gün sonu ekranı, UI) dinler:
+
+| Olay           | Ne zaman                                   | Taşıdığı veri                                              |
+| -------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| `MoneyChanged` | Kasadaki temiz ya da kirli bakiye değişti  | `MoneyKind`, `Delta` (gelir +, gider −), `Category`, iki yeni bakiye |
+
+- Tutarlar tam sayı ₺'dir. > **Öneri:** Yarım tutarlar (ör. %50 bonus) `Economy`/`Tables` tarafında yuvarlanır; kural #14'te netleşir.
+- `Category` gün sonu hesabının kalem kimliğidir (sabit metin id, kayıtta bu durur); kimlik listesi `Economy` README'sindedir.
 
 ## Olay sistemi
 
