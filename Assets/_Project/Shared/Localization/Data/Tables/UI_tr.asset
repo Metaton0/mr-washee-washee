@@ -94,6 +94,18 @@ MonoBehaviour:
     m_Localized: "Ana men\xFCye d\xF6n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000001
+    m_Localized: Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000002
+    m_Localized: "Mekan\u0131 gez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000003
+    m_Localized: "\xC7\u0131k"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
