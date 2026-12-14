@@ -31,6 +31,7 @@ namespace MrWashee.Networking.Tests
         {
             Assert.AreEqual("mrwashee", _config.GameKey);
             Assert.AreEqual(5, _config.MaxPlayers);
+            Assert.AreEqual(262144, _config.MaxSaveBytes);
         }
 
         [Test]
