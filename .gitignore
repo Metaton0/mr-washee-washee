@@ -67,3 +67,6 @@ desktop.ini
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# CI: LFS cache anahtarı için üretilen geçici dosya (unity-builder temiz çalışma ağacı ister)
+.lfs-assets-id

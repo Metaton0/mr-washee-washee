@@ -84,6 +84,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # unity-builder sürümü git geçmişinden hesaplar
 
       - name: LFS dosya listesi
         run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
