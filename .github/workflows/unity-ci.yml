@@ -105,6 +105,8 @@ jobs:
       - uses: game-ci/unity-builder@v4
         with:
           targetPlatform: StandaloneWindows64
+          # unity-builder@v4 varsayılanı "3"; 6000.3.30f1 imajları yalnızca "4" ile yayında.
+          containerRegistryImageVersion: '4'
 
       - uses: actions/upload-artifact@v4
         with:
