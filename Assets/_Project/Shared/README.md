@@ -21,6 +21,24 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Random/RunSeed.cs`                  | Oyun tohumu ve sistemlere alt-tohumlu `System.Random` veren servis.    |
 | `Tests/EventBusTests.cs`             | `EventBus` EditMode testleri.                                          |
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
+| `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
+| `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
+| `Saving/ISaveBlobSource.cs`          | Host: `Save`'in `Networking`'e verdiği son kayıt baytları.             |
+| `Saving/ISaveBlobStore.cs`           | İstemci: ağdan gelen kaydı saklayan arayüz (`Save` uygular).           |
+| `Tests/NetworkEventsTests.cs`        | Ağ olayları ve `PlayerId` EditMode testleri.                           |
+
+## Ağ olayları ve kayıt taşıma (#4)
+
+`Networking` bu olayları yayınlar, diğer sistemler dinler ([docs/16](../../../docs/16-baglanti-kopmasi.md)):
+
+| Olay               | Ne zaman                                                          | Taşıdığı veri |
+| ------------------ | ----------------------------------------------------------------- | ------------- |
+| `PlayerJoined`     | Oyuncu katıldı ya da düştükten sonra yeniden katıldı              | `PlayerId`    |
+| `PlayerLeft`       | Host olmayan oyuncu ayrıldı/düştü; oyun sürer, rolü boş kalır     | `PlayerId`    |
+| `HostDisconnected` | İstemcide host bağlantısı koptu; oturum biter, ana menüye dönülür | yok           |
+
+- `ISaveBlobSource` (host tarafı) ve `ISaveBlobStore` (istemci tarafı): `Networking` kaydı yalnızca bayt dizisi olarak taşır, formatı `Save` bilir. Kayda yalnızca host yazar. `Save` bu arayüzleri #25'te uygular.
+- > **Öneri:** İki arayüzün biçimi (tek `byte[]`) docs/16 "Ajanlar için kurallar"dan türetildi; `Save` görevinde (#25) değişmesi gerekirse o görevde güncellenir.
 
 ## Olay sistemi
 
