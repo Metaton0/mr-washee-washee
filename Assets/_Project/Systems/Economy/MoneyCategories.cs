@@ -20,10 +20,13 @@ namespace MrWashee.Economy
         /// <summary>İstemcide host'tan gelen bakiye farkı (gerçek bir kalem değil, yalnızca senkron).</summary>
         public const string Sync = "sync";
 
+        /// <summary>Host'ta kayıttan yükleme: bakiyeler kayıttaki değere getirildi (gerçek bir kalem değil).</summary>
+        public const string SaveLoad = "save_load";
+
         public static readonly string[] All =
         {
             LaundryFee, TableIncome, Drink, Tip, BasketMoney, CaughtCheaterBounty,
-            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Sync
+            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Sync, SaveLoad
         };
     }
 }
