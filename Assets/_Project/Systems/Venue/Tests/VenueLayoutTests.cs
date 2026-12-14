@@ -121,14 +121,13 @@ namespace MrWashee.Venue.Tests
         [TestCase(3f, 6f, 3f, 10f, TestName = "Walkable_ThroughCurtain")]
         public void Walkable(float fromX, float fromZ, float toX, float toZ)
         {
-            var temp = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            var spawned = new List<GameObject>();
+            // Gerçek alt sahneleri aç: kapsül prefab'ların sahnedeki hâlinde yürür.
+            var opened = new List<Scene>();
             try
             {
-                foreach (var name in new[] { "Laundromat", "BackRoom", "Bar" })
+                foreach (var name in new[] { "Venue_Laundromat", "Venue_BackRoom", "Venue_Bar" })
                 {
-                    var go = (GameObject)PrefabUtility.InstantiatePrefab(LoadPrefab(name), temp);
-                    spawned.Add(go);
+                    opened.Add(EditorSceneManager.OpenScene(Scenes + name + ".unity", OpenSceneMode.Additive));
                 }
                 Physics.SyncTransforms();
 
@@ -146,8 +145,7 @@ namespace MrWashee.Venue.Tests
             }
             finally
             {
-                foreach (var go in spawned) Object.DestroyImmediate(go);
-                EditorSceneManager.CloseScene(temp, true);
+                foreach (var scene in opened) EditorSceneManager.CloseScene(scene, true);
             }
         }
 
