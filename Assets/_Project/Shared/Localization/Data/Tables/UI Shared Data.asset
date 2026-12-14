@@ -27,6 +27,70 @@ MonoBehaviour:
     m_Key: menu.language.en
     m_Metadata:
       m_Items: []
+  - m_Id: 3603958833152
+    m_Key: lobby.title.main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496448
+    m_Key: lobby.button.host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496449
+    m_Key: lobby.button.refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496450
+    m_Key: lobby.button.invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496451
+    m_Key: lobby.button.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496452
+    m_Key: lobby.status.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496453
+    m_Key: lobby.status.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496454
+    m_Key: lobby.status.none_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496455
+    m_Key: lobby.status.players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496456
+    m_Key: lobby.list.entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496457
+    m_Key: lobby.error.steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496458
+    m_Key: lobby.error.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496459
+    m_Key: lobby.error.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496460
+    m_Key: lobby.error.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496461
+    m_Key: lobby.host_lost.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496462
+    m_Key: lobby.host_lost.back
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

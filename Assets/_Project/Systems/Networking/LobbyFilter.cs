@@ -12,6 +12,10 @@ namespace MrWashee.Networking
         private readonly string _game;
         private readonly string _buildId;
 
+        public string Game => _game;
+
+        public string BuildId => _buildId;
+
         /// <exception cref="ArgumentException"><paramref name="game"/> ya da <paramref name="buildId"/> boşsa.</exception>
         public LobbyFilter(string game, string buildId)
         {

@@ -30,6 +30,70 @@ MonoBehaviour:
     m_Localized: English
     m_Metadata:
       m_Items: []
+  - m_Id: 3603958833152
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496448
+    m_Localized: Host a lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496449
+    m_Localized: Find lobbies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496450
+    m_Localized: Invite friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496451
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496452
+    m_Localized: Host a lobby or join one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496453
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496454
+    m_Localized: No lobbies found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496455
+    m_Localized: 'Players: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496456
+    m_Localized: '{0} ({1}/{2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496457
+    m_Localized: Steam could not start. Is Steam running?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496458
+    m_Localized: The lobby is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496459
+    m_Localized: Game version mismatch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496460
+    m_Localized: Could not join the lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496461
+    m_Localized: Host connection lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496462
+    m_Localized: Back to main menu
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

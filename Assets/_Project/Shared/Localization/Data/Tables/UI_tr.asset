@@ -30,6 +30,70 @@ MonoBehaviour:
     m_Localized: English
     m_Metadata:
       m_Items: []
+  - m_Id: 3603958833152
+    m_Localized: Lobi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496448
+    m_Localized: Lobi kur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496449
+    m_Localized: Lobileri ara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496450
+    m_Localized: "Arkada\u015F davet et"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496451
+    m_Localized: "Ayr\u0131l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496452
+    m_Localized: "Bir lobi kur ya da kat\u0131l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496453
+    m_Localized: "Ba\u011Flan\u0131l\u0131yor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496454
+    m_Localized: "Lobi bulunamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496455
+    m_Localized: 'Oyuncular: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496456
+    m_Localized: '{0} ({1}/{2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496457
+    m_Localized: "Steam ba\u015Flat\u0131lamad\u0131. Steam a\xE7\u0131k m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496458
+    m_Localized: Lobi dolu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496459
+    m_Localized: "Oyun s\xFCr\xFCm\xFC uyu\u015Fmuyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496460
+    m_Localized: "Lobiye ba\u011Flan\u0131lamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496461
+    m_Localized: "Host ba\u011Flant\u0131s\u0131 koptu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3604059496462
+    m_Localized: "Ana men\xFCye d\xF6n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

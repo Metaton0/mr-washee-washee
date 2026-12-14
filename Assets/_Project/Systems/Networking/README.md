@@ -2,15 +2,15 @@
 
 Ağ, Steam lobisi ve bağlantı kopması. Assembly: `MrWashee.Networking`. Tasarım: [docs/09](../../../../docs/09-ag.md), [docs/16](../../../../docs/16-baglanti-kopmasi.md), [docs/23](../../../../docs/23-steam.md).
 
-> **Durum (#4, 1/3 → 2/3):** Bu klasörde şimdilik paketler ve Unity'den bağımsız mantık var. Lobi sahnesi ve FishNet bağlantısı sonraki PR'da, kayıt baytı taşıma son PR'da gelir.
+> **Durum (#4, 3b):** Oturum çekirdeği, Steam lobisi, FishNet bağlantısı ve greybox `Lobby` sahnesi var. Kayıt baytı taşıma (host → istemci) son PR'da gelir.
 
 ## Paketler (sürümler ekip kararıdır)
 
 | Paket           | Sürüm      | Nerede                                                                                 |
 | --------------- | ---------- | -------------------------------------------------------------------------------------- |
 | FishNet         | 4.7.4      | `Packages/manifest.json`, [`versions.json`](../../../../tools/agent-env/versions.json) |
-| FishySteamworks | 4.1.1      | aynı                                                                                   |
-| Steamworks.NET  | 2025.165.0 | aynı                                                                                   |
+| FishySteamworks | 4.1.1      | Kaynak `Assets/Plugins/FishySteamworks/` (UPM paketi asmdef'siz olduğu için derlenmez), bkz. `README-KAYNAK.md` |
+| Steamworks.NET  | 2025.165.0 | `Packages/manifest.json`                                                               |
 
 Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistirme-ortami.md) tablosu + [ASSETS.md](../../../../ASSETS.md) aynı PR'da.
 
@@ -18,23 +18,38 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 
 | Dosya                        | Ne işe yarar                                                                             |
 | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| `MrWashee.Networking.asmdef` | Sistem assembly'si. Yalnızca `MrWashee.Shared`'a referans verir.                         |
+| `MrWashee.Networking.asmdef` | Sistem assembly'si (`Shared`, FishNet, Steamworks.NET, Localization, TMP, UGUI).         |
 | `SessionRules.cs`            | Kabul kuralı: oturum dolu mu (varsayılan 5 oyuncu, 6. katılamaz). Düz C#.                |
 | `LobbyFilter.cs`             | Steam lobi aramasında yalnızca bizim lobilerimizi (`game` + `buildId`) seçer. Düz C#.    |
-| `INetworkBackend.cs`         | Taşıma katmanı soyutlaması (istemci bağlandı/ayrıldı, host koptu, reddet). FishNet uygulaması sonraki PR. |
+| `INetworkBackend.cs`         | Taşıma katmanı soyutlaması (istemci bağlandı/ayrıldı, host koptu, reddet). FishNet uygulaması `FishNetBackend`. |
 | `SessionCoordinator.cs`      | Oyuncu listesi: `PlayerId` verir, dolu oturumu reddeder, aynı Steam kimliği dönünce eski `PlayerId`, host kopunca `HostDisconnected`. Düz C#. |
 | `SessionState.cs`            | `Idle`, `Hosting`, `Client`, `Ended`. |
 | `Data/SteamConfig.cs`        | `ScriptableObject`: AppID (480 = Spacewar), `game` anahtarı, `buildId`, en fazla oyuncu. |
+| `FishNetBackend.cs`          | `INetworkBackend`'in FishNet uygulaması. Bağlantının Steam kimliğini FishySteamworks adresinden okur; host'un kendi istemcisini saymaz. |
+| `LobbyKeys.cs`, `LobbyInfo.cs`, `LobbyBrowser.cs` | Lobi veri anahtarları, lobi özeti, lobi listesi süzme (oyun/sürüm eşleşmesi, dolu lobiler elenir) ve `+connect_lobby` okuma. Düz C#. |
+| `Steam/SteamManager.cs`      | Steam API'sini başlatır (Steamworks.NET resmî örneği, değiştirilmedi, kamu malı). Sahnede bir tane durur. |
+| `Steam/SteamLobbyService.cs` | Steam lobisi: kur (yalnızca arkadaşlar), davet (Steam arayüzü), katıl, ara. `game`/`buildId` verisi lobiye yazılır, katılırken doğrulanır. |
+| `UI/LobbyController.cs`      | Akışı bağlar: Steam lobisi + FishNet + `SessionCoordinator`. Oturum olaylarını `Bus` (EventBus) üzerinden yayınlar. |
+| `UI/LobbyView.cs`            | Greybox lobi ekranı. Metinler `Loc` ile `UI` tablosundan (`lobby.*`). **Öneri:** düzen geçici, görsel stil seçilince değişir. |
+| `Prefabs/NetworkRoot.prefab` | `NetworkManager` + `TransportManager` + `FishySteamworks` (Peer To Peer). `Lobby` sahnesinde bir örneği var. |
+| `Data/SteamConfig.asset`     | Varsayılan değerler: AppID 480, `game = mrwashee`, `buildId = dev`, 5 oyuncu. |
 | `Tests/`                     | EditMode testleri (`MrWashee.Networking.Tests`).                                         |
 
 ## Veri (ScriptableObject)
 
 - `SteamConfig`: AppID, lobi anahtarı, `buildId`, en fazla oyuncu. Sayılar kodda değil burada. Kök dizindeki `steam_appid.txt` ile **aynı AppID**'yi taşımalı (docs/23). `steam_appid.txt` `.gitignore`'da olduğu için git'e girmez; herkes kendi makinesinde `480` yazan bir dosya oluşturur.
-- `SteamConfig.asset` örneği Unity içinde oluşturulur (`Assets > Create > MrWashee > Networking > Steam Config`), `Data/` klasörüne konur.
+- `SteamConfig.asset` `Data/` klasöründe hazır. Yeni bir tane: `Assets > Create > MrWashee > Networking > Steam Config`.
 
 ## Yayınladığı / dinlediği olaylar
 
-Bu PR'da yok. Sonraki PR: `PlayerJoined`, `PlayerLeft`, `HostDisconnected` yayınlanır ([Shared README](../Shared/README.md)).
+`SessionCoordinator` yayınlar: `PlayerJoined`, `PlayerLeft`, `HostDisconnected` ([Shared README](../../Shared/README.md)). `LobbyController.Bus` bunları taşır; başka sistemler bu `EventBus` örneğini dinler.
+
+## Lobiyi elle denemek
+
+1. Steam açık olsun, kök dizinde `steam_appid.txt` (içinde `480`) bulunsun.
+2. `Lobby` sahnesini aç, Play. "Lobi kur" arkadaşlara açık bir lobi kurar; "Arkadaş davet et" Steam davet penceresini açar.
+3. İkinci Steam hesabı (başka makine/build) "Lobileri ara" ile katılır ya da davetle açılır (`+connect_lobby`).
+4. Host kapanınca istemcide "Host bağlantısı koptu" ekranı çıkar, düğme `MainMenu`'ya döner.
 
 ## Kurallar
 
