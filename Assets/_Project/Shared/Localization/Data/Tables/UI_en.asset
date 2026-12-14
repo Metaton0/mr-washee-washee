@@ -94,6 +94,18 @@ MonoBehaviour:
     m_Localized: Back to main menu
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000001
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000002
+    m_Localized: Explore the venue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000003
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

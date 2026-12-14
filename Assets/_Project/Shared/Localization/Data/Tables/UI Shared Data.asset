@@ -91,6 +91,18 @@ MonoBehaviour:
     m_Key: lobby.host_lost.back
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000001
+    m_Key: menu.main.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000002
+    m_Key: menu.main.explore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7200000000003
+    m_Key: menu.main.quit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
