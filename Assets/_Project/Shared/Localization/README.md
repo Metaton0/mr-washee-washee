@@ -13,7 +13,7 @@ Oyundaki her metnin Türkçe + İngilizce gelmesini sağlayan altyapı. Tasarım
 
 ## Başlangıç dili ve değiştirme
 
-`LocalizationBootstrap` (sahneye bir kez konur, sahneler arası yaşar) açılışta `LanguageController.Initialize` çağırır:
+`LocalizationBootstrap` (ilk kopya sahneler arası yaşar; sahne yeniden yüklenince gelen kopya kurulumu atlar ama yok edilmez, çünkü o sahnenin dil düğmeleri onu hedefler) açılışta `LanguageController.Initialize` çağırır:
 
 1. `PlayerPrefs`'te kayıtlı dil (`language`) varsa o.
 2. Yoksa Steam dili `turkish` ise `tr`, değilse `en` (`LanguageResolver`).
