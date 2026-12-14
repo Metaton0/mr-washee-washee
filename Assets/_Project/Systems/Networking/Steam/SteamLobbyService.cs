@@ -87,6 +87,27 @@ namespace MrWashee.Networking
         public int MemberCount =>
             CurrentLobbyId == 0 ? 0 : SteamMatchmaking.GetNumLobbyMembers(new CSteamID(CurrentLobbyId));
 
+        /// <summary>Bu Steam kimliği şu anki lobinin üyesi mi? Lobi dışından gelen bağlantıları elemek için.</summary>
+        public bool IsMember(ulong steamId)
+        {
+            if (CurrentLobbyId == 0)
+            {
+                return false;
+            }
+
+            var lobby = new CSteamID(CurrentLobbyId);
+            var count = SteamMatchmaking.GetNumLobbyMembers(lobby);
+            for (var i = 0; i < count; i++)
+            {
+                if (SteamMatchmaking.GetLobbyMemberByIndex(lobby, i).m_SteamID == steamId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public void RequestList()
         {
             SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyKeys.Game, _filter.Game, ELobbyComparison.k_ELobbyComparisonEqual);

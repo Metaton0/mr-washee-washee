@@ -165,6 +165,20 @@ namespace MrWashee.Networking.Tests
         }
 
         [Test]
+        public void ClientConnected_FromOutsideTheAllowedSet_IsRejected()
+        {
+            _session.Dispose();
+            _session = new SessionCoordinator(new SessionRules(5), _bus, _backend, key => key == 2001);
+            _session.StartHosting(HostKey);
+
+            _backend.Connect(2002);
+            _backend.Connect(2001);
+
+            Assert.AreEqual(1, _joined.Count);
+            CollectionAssert.AreEqual(new ulong[] { 2002 }, _backend.Rejected);
+        }
+
+        [Test]
         public void ClientConnected_BeforeHosting_IsRejected()
         {
             _backend.Connect(2001);

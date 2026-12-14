@@ -13,6 +13,7 @@ namespace MrWashee.Networking
         private readonly SessionRules _rules;
         private readonly EventBus _bus;
         private readonly INetworkBackend _backend;
+        private readonly Func<ulong, bool> _isAllowed;
         private readonly Dictionary<ulong, PlayerId> _assigned = new Dictionary<ulong, PlayerId>();
         private readonly HashSet<ulong> _active = new HashSet<ulong>();
         private ulong _hostKey;
@@ -27,8 +28,10 @@ namespace MrWashee.Networking
         /// <summary>Oturumdaki oyuncu sayısı (host dahil).</summary>
         public int PlayerCount => State == SessionState.Hosting ? _active.Count + 1 : 0;
 
-        public SessionCoordinator(SessionRules rules, EventBus bus, INetworkBackend backend)
+        /// <param name="isAllowed">Verilirse yalnızca <c>true</c> dönen kimliklerin bağlantısı kabul edilir (ör. Steam lobisi üyesi).</param>
+        public SessionCoordinator(SessionRules rules, EventBus bus, INetworkBackend backend, Func<ulong, bool> isAllowed = null)
         {
+            _isAllowed = isAllowed;
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _backend = backend ?? throw new ArgumentNullException(nameof(backend));
@@ -76,6 +79,7 @@ namespace MrWashee.Networking
         {
             if (State != SessionState.Hosting
                 || key == _hostKey
+                || (_isAllowed != null && !_isAllowed(key))
                 || _active.Contains(key)
                 || !_rules.CanJoin(PlayerCount))
             {

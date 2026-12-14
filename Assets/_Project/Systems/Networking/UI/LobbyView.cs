@@ -124,7 +124,10 @@ namespace MrWashee.Networking
             {
                 var button = Instantiate(_entryTemplate, _listRoot);
                 button.gameObject.SetActive(true);
-                button.GetComponentInChildren<TMP_Text>().text = string.Format(
+                var label = button.GetComponentInChildren<TMP_Text>();
+                // Steam takma adı dışarıdan gelir: zengin metin etiketleriyle arayüz taklit edilemesin.
+                label.richText = false;
+                label.text = string.Format(
                     Loc.Get(LocTables.UI, "lobby.list.entry"), lobby.HostName, lobby.Members, lobby.MaxMembers);
                 var id = lobby.LobbyId;
                 button.onClick.AddListener(() => JoinClicked?.Invoke(id));

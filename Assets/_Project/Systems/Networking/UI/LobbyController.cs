@@ -92,7 +92,7 @@ namespace MrWashee.Networking
         {
             _isHost = _lobby.IsOwner;
             _backend = new FishNetBackend(_networkManager);
-            _session = new SessionCoordinator(_rules, Bus, _backend);
+            _session = new SessionCoordinator(_rules, Bus, _backend, _lobby.IsMember);
 
             var transport = _networkManager.TransportManager.Transport;
             transport.SetClientAddress(hostSteamId.ToString());
