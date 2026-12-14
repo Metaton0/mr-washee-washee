@@ -110,6 +110,13 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
+        public void Capture_WithDayAboveMax_Throws()
+        {
+            Assert.Throws<ArgumentException>(() =>
+                Service().Capture(new SaveMeta(SaveTestData.RunA, 1, SaveFormat.MaxDay + 1, "0.1.0", SaveBuild.Demo)));
+        }
+
+        [Test]
         public void SaveMeta_NewRun_CreatesAValidRunId()
         {
             var meta = SaveMeta.NewRun(42, "0.1.0", SaveBuild.Demo);

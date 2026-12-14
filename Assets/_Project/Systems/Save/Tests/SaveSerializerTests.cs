@@ -155,6 +155,29 @@ namespace MrWashee.Save.Tests
             Assert.AreEqual(SaveReadStatus.Invalid, SaveSerializer.Read(json, SaveBuild.Full).Status);
         }
 
+        [Test]
+        public void Read_WithRunIdFollowedByNewline_IsInvalid()
+        {
+            // .NET'te "$" sondaki "\n"den önce de eşleşir; runId klasör adı olduğu için reddedilmeli.
+            var root = SaveTestData.ParseRoot(SaveSerializer.Serialize(Sample()));
+            root.Remove("checksum");
+            root["runId"] = SaveTestData.RunA + "\n";
+            var json = SaveSerializer.WithChecksum(root).ToString();
+
+            Assert.AreEqual(SaveReadStatus.Invalid, SaveSerializer.Read(json, SaveBuild.Full).Status);
+        }
+
+        [Test]
+        public void Read_WithDayAboveMax_IsInvalid()
+        {
+            var root = SaveTestData.ParseRoot(SaveSerializer.Serialize(Sample()));
+            root.Remove("checksum");
+            root["day"] = SaveFormat.MaxDay + 1;
+            var json = SaveSerializer.WithChecksum(root).ToString();
+
+            Assert.AreEqual(SaveReadStatus.Invalid, SaveSerializer.Read(json, SaveBuild.Full).Status);
+        }
+
         [TestCase(0)]
         [TestCase(-1)]
         public void Read_WithNonPositiveDay_IsInvalid(int day)
@@ -209,6 +232,7 @@ namespace MrWashee.Save.Tests
             Assert.IsTrue(SaveFormat.IsValidRunId(Guid.NewGuid().ToString("N")));
             Assert.IsFalse(SaveFormat.IsValidRunId(Guid.NewGuid().ToString("D")));
             Assert.IsFalse(SaveFormat.IsValidRunId(null));
+            Assert.IsFalse(SaveFormat.IsValidRunId(SaveTestData.RunA + "\n"));
         }
     }
 }

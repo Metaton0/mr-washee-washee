@@ -67,9 +67,9 @@ namespace MrWashee.Save
                 throw new ArgumentException("runId geçersiz.", nameof(meta));
             }
 
-            if (meta.Day < 1)
+            if (!SaveFormat.IsValidDay(meta.Day))
             {
-                throw new ArgumentException("Gün 1'den başlar.", nameof(meta));
+                throw new ArgumentException($"Gün 1..{SaveFormat.MaxDay} aralığında olmalı.", nameof(meta));
             }
 
             if (!SaveBuild.IsKnown(meta.Build))

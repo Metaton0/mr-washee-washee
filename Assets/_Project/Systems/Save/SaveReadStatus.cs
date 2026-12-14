@@ -21,6 +21,9 @@ namespace MrWashee.Save
         Invalid = 5,
 
         /// <summary>Ağdan gelen kayıt boyut sınırını aşıyor.</summary>
-        TooLarge = 6
+        TooLarge = 6,
+
+        /// <summary>Kayıt geçerli ama diske yazılamadı (disk dolu, izin yok…).</summary>
+        WriteFailed = 7
     }
 }

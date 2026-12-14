@@ -131,6 +131,17 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
+        public void StoreReceived_WhenDiskWriteFails_IsRejectedWithoutThrowing()
+        {
+            // Yazma hatası ağ katmanına istisna olarak sızmamalı.
+            _fs.FailNextReplace = true;
+
+            Assert.DoesNotThrow(() => _sync.StoreReceived(Encoding.UTF8.GetBytes(SaveSerializer.Serialize(Sample()))));
+
+            CollectionAssert.AreEqual(new[] { SaveReadStatus.WriteFailed }, _rejected);
+        }
+
+        [Test]
         public void StoreReceived_InvalidUtf8_IsRejected()
         {
             _sync.StoreReceived(new byte[] { 0xC3, 0x28, 0xFF });

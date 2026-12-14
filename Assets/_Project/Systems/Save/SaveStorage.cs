@@ -14,7 +14,7 @@ namespace MrWashee.Save
     /// </summary>
     public sealed class SaveStorage
     {
-        private static readonly Regex DayFile = new Regex(@"^day_(\d{1,9})\.json$", RegexOptions.CultureInvariant);
+        private static readonly Regex DayFile = new Regex(@"\Aday_(\d{1,5})\.json\z", RegexOptions.CultureInvariant);
 
         private readonly string _savesDir;
         private readonly ISaveFileSystem _fs;
@@ -63,9 +63,9 @@ namespace MrWashee.Save
                 throw new ArgumentException("runId geçersiz.", nameof(runId));
             }
 
-            if (day < 1)
+            if (!SaveFormat.IsValidDay(day))
             {
-                throw new ArgumentOutOfRangeException(nameof(day));
+                throw new ArgumentOutOfRangeException(nameof(day), $"Gün 1..{SaveFormat.MaxDay} aralığında olmalı.");
             }
 
             var dir = Join(_savesDir, runId);

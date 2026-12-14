@@ -23,12 +23,13 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 ## Kurallar
 
 - **Kayda yalnızca host yazar** (`SaveService` + `SaveSync.SaveAsHost`). İstemci kaydı değiştirmez; host'tan geleni `StoreReceived` ile saklar.
-- **Ağdan gelen kayıt güvenilmez.** `StoreReceived` boyutu, UTF-8'i, checksum'ı, `saveVersion`'ı ve `runId`'yi (klasör adı olur; `../` engellenir) doğrular; geçmeyen yazılmaz, `Rejected` olayı çalışır.
+- **Ağdan gelen kayıt güvenilmez.** `StoreReceived` boyutu, UTF-8'i, checksum'ı, `saveVersion`'ı, `runId`'yi (klasör adı olur; `../` ve sondaki satır sonu engellenir) ve günü (`1..SaveFormat.MaxDay`; yazma, okuma ve budama aynı sınırı kullanır) doğrular; geçmeyen yazılmaz, `Rejected` olayı çalışır. Disk yazma hatası da istisna değil `Rejected(WriteFailed)` olur.
 - **Format değişirse** (`state` şekli dahil): `SaveFormat.CurrentVersion` +1, `ISaveMigration` (N → N+1) `ProductionMigrations`'a, yeni `Tests/Fixtures/save_v<N+1>.json`. Eski migration ve fixture'lar silinmez; `Fixtures_EveryVersion_LoadsAndMigratesToCurrent` hepsini dener. PR açıklamasında belirtilir (docs/19).
 - **Fixture üretimi:** elle yazma (checksum tutmaz); `SaveSerializer.Serialize` ile üret.
 - **Bilinmeyen alana takılma:** tanınmayan kök alanı ya da `state` anahtarı yok sayılır; kayıtta olmayan sisteme `Restore(null)` gider.
 - > **Öneri:** `checksum` = `checksum` alanı çıkarılmış kökün boşluksuz JSON'unun SHA-256'sı (küçük harf hex). Tutmazsa kayıt bozuk sayılır, yüklenmez ve listede görünmez. Hile koruması değil, bozulma kontrolüdür.
 - > **Öneri:** `runId` küçük harf, tiresiz GUID'dir (`Guid.NewGuid().ToString("N")`, 32 hex).
+- > **Öneri:** Gün üst sınırı `SaveFormat.MaxDay = 99999` (oyunda ulaşılamaz; dosya adı ve budama sınırı).
 - > **Öneri:** Gün sonu hesap ekranı (#10) gelene kadar "hesap onayında kayıt" `DayEnded` ile alınır; ekran gelince onun onayına bağlanır (bağlama PR'ı).
 
 ## Kullanım (host)

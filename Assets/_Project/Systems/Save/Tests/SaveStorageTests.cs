@@ -150,6 +150,28 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
+        public void Write_AtMaxDay_IsListedLoadedAndPruned()
+        {
+            // Yazılabilen her gün okunabilmeli ve budanabilmeli (yazma/okuma sınırı aynı).
+            _storage.Write(File(SaveTestData.RunA, SaveFormat.MaxDay, minutes: 1));
+            for (var day = 1; day <= 3; day++)
+            {
+                _storage.Write(File(SaveTestData.RunA, day, minutes: day + 1));
+            }
+
+            var names = _fs.ListFiles($"{Root}/Saves/{SaveTestData.RunA}").Select(Path.GetFileName).ToArray();
+            CollectionAssert.Contains(names, $"day_{SaveFormat.MaxDay}.json");
+            Assert.AreEqual(3, names.Length);
+        }
+
+        [Test]
+        public void Write_AboveMaxDay_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => _storage.Write(File(SaveTestData.RunA, SaveFormat.MaxDay + 1)));
+            Assert.AreEqual(0, _fs.Files.Count);
+        }
+
+        [Test]
         public void New_WithKeepDaysBelowOne_Throws()
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new SaveStorage(Root, _fs, 0, SaveBuild.Full));

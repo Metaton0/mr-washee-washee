@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Text;
 using MrWashee.Shared;
 
@@ -78,7 +79,15 @@ namespace MrWashee.Save
                 return;
             }
 
-            _storage.WriteText(result.File.RunId, result.File.Day, json);
+            try
+            {
+                _storage.WriteText(result.File.RunId, result.File.Day, json);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
+            {
+                // Ağ katmanına istisna sızmasın; oyun sürer, istemci yalnızca yedeği kaçırır.
+                Rejected?.Invoke(SaveReadStatus.WriteFailed);
+            }
         }
     }
 }

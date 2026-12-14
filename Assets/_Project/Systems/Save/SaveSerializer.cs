@@ -136,7 +136,7 @@ namespace MrWashee.Save
                 return SaveReadResult.Fail(SaveReadStatus.Invalid, "runId geçersiz.");
             }
 
-            if (!TryInt(root["day"], out var day) || day < 1)
+            if (!TryInt(root["day"], out var day) || !SaveFormat.IsValidDay(day))
             {
                 return SaveReadResult.Fail(SaveReadStatus.Invalid, "day geçersiz.");
             }
