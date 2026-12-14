@@ -5,7 +5,10 @@
     "mcp-for-unity-package": "10.3.0",
     "mcpforunityserver": "10.3.0",
     "blender": "5.3",
-    "mcp-for-blender": "2.4.1"
+    "mcp-for-blender": "2.4.1",
+    "fishnet": "4.7.5",
+    "fishysteamworks": "4.1.1",
+    "steamworks-net": "2025.165.0"
   },
   "minimum": {
     "git": "2.45.0",

@@ -1,0 +1,16 @@
+{
+    "name": "MrWashee.Networking",
+    "rootNamespace": "MrWashee.Networking",
+    "references": [
+        "MrWashee.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
