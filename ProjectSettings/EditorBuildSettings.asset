@@ -30,5 +30,7 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Venue_Lighting.unity
     guid: 3aaaeeb68ea5ecb438c7fc4a46ac7f03
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: eb62220ac564a6c4da91c8640eb87b10, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: b9a3f10b6afbf93409e48cde5dcad247, type: 2}
   m_UseUCBPForAssetBundles: 0

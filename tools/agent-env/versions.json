@@ -8,7 +8,8 @@
     "mcp-for-blender": "2.4.1",
     "fishnet": "4.7.4",
     "fishysteamworks": "4.1.1",
-    "steamworks-net": "2025.165.0"
+    "steamworks-net": "2025.165.0",
+    "unity-localization": "1.5.14"
   },
   "minimum": {
     "git": "2.45.0",
