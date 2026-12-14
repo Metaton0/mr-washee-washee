@@ -39,6 +39,10 @@ jobs:
     needs: check
     if: needs.check.outputs.has_project == 'true'
     runs-on: ubuntu-latest
+    # unity-test-runner sonucu "EditMode sonuçları" check'i olarak yazar; varsayılan token buna izin vermiyor.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
 
