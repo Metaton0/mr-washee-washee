@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33fe38ba1128e164b966cd311aeac003, type: 3}
+  m_Name: EconomyConfig
+  m_EditorClassIdentifier: MrWashee.Economy::MrWashee.Economy.EconomyConfig
+  _startingCleanMoney: 1500
+  _laundryFee: 20
+  _tableIncomePerSeatPer10s: 5
+  _attendedTableBonus: 0.5
+  _drinkPrice: 15
+  _tipMin: 10
+  _tipMax: 25
+  _tipMoodThreshold: 70
+  _caughtCheaterBounty: 50
+  _uncaughtCheaterPenalty: 150
