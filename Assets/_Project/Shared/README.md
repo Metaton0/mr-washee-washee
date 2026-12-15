@@ -35,6 +35,10 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
+| `Roles/RoleId.cs`                    | `RoleId` (5 rol, sabit sayılar) ve `RoleIds` (sabit metin id'leri). Bkz. Roles README. |
+| `Roles/IRoleService.cs`              | Kim hangi rolde; barmenin boş role vekilliği (`CanActAs`).            |
+| `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
+| `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Localization/`                      | Yerelleştirme: `Loc.Get`, dil seçimi, tablolar, font. Bkz. `Localization/README.md`. |
 | `Tests/LocalizationTests.cs`         | Dil seçimi, anahtar biçimi ve Türkçe kültür EditMode testleri.         |
