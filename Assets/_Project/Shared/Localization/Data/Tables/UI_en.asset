@@ -126,6 +126,50 @@ MonoBehaviour:
     m_Localized: 'Continue from demo: Day {0} ({1})'
     m_Metadata:
       m_Items: []
+  - m_Id: 397337783349248
+    m_Localized: Day {0} accounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756224
+    m_Localized: No entries today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756225
+    m_Localized: '{0} ({1})   {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756226
+    m_Localized: clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756227
+    m_Localized: dirty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950528
+    m_Localized: "+{0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950529
+    m_Localized: "-{0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950530
+    m_Localized: "Clean cash: {0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950531
+    m_Localized: "Dirty cash: {0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950532
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950533
+    m_Localized: Waiting for the host...
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

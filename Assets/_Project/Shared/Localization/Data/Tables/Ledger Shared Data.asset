@@ -14,7 +14,67 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Ledger
   m_TableCollectionNameGuidString: 6203fe64e00a4d54893613174983d495
-  m_Entries: []
+  m_Entries:
+  - m_Id: 397333744234496
+    m_Key: section.laundry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646528
+    m_Key: section.casino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646529
+    m_Key: section.tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646530
+    m_Key: section.deductions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646531
+    m_Key: section.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646532
+    m_Key: category.laundry_fee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646533
+    m_Key: category.table_income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646534
+    m_Key: category.drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646535
+    m_Key: category.tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646536
+    m_Key: category.basket_money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646537
+    m_Key: category.caught_cheater_bounty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646538
+    m_Key: category.uncaught_cheater_penalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646539
+    m_Key: category.gang_protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646540
+    m_Key: category.police_bribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646541
+    m_Key: category.upgrade
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

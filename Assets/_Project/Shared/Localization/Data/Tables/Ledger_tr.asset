@@ -17,7 +17,67 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 6203fe64e00a4d54893613174983d495, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 397333744234496
+    m_Localized: "\xC7ama\u015F\u0131rhane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646528
+    m_Localized: Gazino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646529
+    m_Localized: "Bah\u015Fi\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646530
+    m_Localized: Kesintiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646531
+    m_Localized: "Di\u011Fer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646532
+    m_Localized: "Y\u0131kama \xFCcreti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646533
+    m_Localized: Masa geliri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646534
+    m_Localized: "\u0130\xE7ki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646535
+    m_Localized: "Bah\u015Fi\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646536
+    m_Localized: "Sepet paras\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646537
+    m_Localized: Yakalanan hileciden el konan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646538
+    m_Localized: "Yakalanmayan hileci cezas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646539
+    m_Localized: "\xC7ete harac\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646540
+    m_Localized: "Polis r\xFC\u015Fveti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646541
+    m_Localized: "Geli\u015Ftirme"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

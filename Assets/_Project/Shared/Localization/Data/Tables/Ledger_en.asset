@@ -17,7 +17,67 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 6203fe64e00a4d54893613174983d495, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 397333744234496
+    m_Localized: Laundromat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646528
+    m_Localized: Casino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646529
+    m_Localized: Tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646530
+    m_Localized: Deductions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646531
+    m_Localized: Other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646532
+    m_Localized: Laundry fees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646533
+    m_Localized: Table income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646534
+    m_Localized: Drinks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646535
+    m_Localized: Tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646536
+    m_Localized: Basket money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646537
+    m_Localized: Seized from caught cheaters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646538
+    m_Localized: Uncaught cheater penalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646539
+    m_Localized: Gang protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646540
+    m_Localized: Police bribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397333882646541
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

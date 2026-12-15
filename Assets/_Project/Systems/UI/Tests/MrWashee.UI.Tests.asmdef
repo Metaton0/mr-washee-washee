@@ -9,7 +9,8 @@
         "MrWashee.Save",
         "MrWashee.Shared",
         "Unity.Localization",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "MrWashee.Economy"
     ],
     "includePlatforms": [
         "Editor"
