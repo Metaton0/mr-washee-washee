@@ -5,13 +5,11 @@ using MrWashee.Shared;
 namespace MrWashee.Save
 {
     /// <summary>
-    /// Otomatik kayıt (docs/16 "Kayıt zamanı"): gün başında (<see cref="DayStarted"/>) o günün, gün sonunda
-    /// (<see cref="DayEnded"/>) ertesi günün başlangıcı olarak kaydeder. Yalnızca host kaydeder; istemcide hiçbir şey yapmaz.
+    /// Otomatik kayıt (docs/16 "Kayıt zamanı"): gün başında (<see cref="DayStarted"/>) o günün, gün sonu hesap
+    /// ekranı onaylanınca (<see cref="DayReportConfirmed"/>) ertesi günün başlangıcı olarak kaydeder. Yalnızca host
+    /// kaydeder; istemcide hiçbir şey yapmaz.
     /// </summary>
-    /// <remarks>
-    /// Öneri: Gün sonu hesap ekranı (#10) gelene kadar "hesap onayında kayıt" <see cref="DayEnded"/> ile alınır.
-    /// Gün ortasında kayıt yoktur.
-    /// </remarks>
+    /// <remarks>Gün ortasında ve gün bitince (<see cref="DayEnded"/>, hesap onaylanmadan) kayıt yoktur.</remarks>
     public sealed class AutoSaver : IDisposable
     {
         private readonly SaveService _service;
@@ -45,7 +43,7 @@ namespace MrWashee.Save
             }
 
             _started = bus.Subscribe<DayStarted>(e => SaveDay(e.DayNumber));
-            _ended = bus.Subscribe<DayEnded>(e => SaveDay(e.DayNumber + 1));
+            _ended = bus.Subscribe<DayReportConfirmed>(e => SaveDay(e.DayNumber + 1));
         }
 
         private void SaveDay(int day)

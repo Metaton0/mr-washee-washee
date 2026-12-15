@@ -55,18 +55,31 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
-        public void DayEnded_OnHost_WritesNextDayStart()
+        public void DayReportConfirmed_OnHost_WritesNextDayStart()
         {
             // docs/16: hesap onayındaki kayıt ertesi günün başlangıcıyla aynı durumdur.
             using (Host())
             {
                 _economy.Dirty = 220;
                 _bus.Publish(new DayEnded(1));
+                _bus.Publish(new DayReportConfirmed(1));
             }
 
             Assert.IsTrue(_fs.FileExists(DayPath(2)));
             Assert.IsFalse(_fs.FileExists(DayPath(1)));
             Assert.AreEqual(220, (int)_storage.LoadLatest(SaveTestData.RunA).File.State["economy"]["dirty"]);
+        }
+
+        [Test]
+        public void DayEnded_BeforeReportIsConfirmed_DoesNotSave()
+        {
+            // Gün sonu kaydı hesap ekranının onayında alınır (#10), gün bitince değil.
+            using (Host())
+            {
+                _bus.Publish(new DayEnded(1));
+            }
+
+            Assert.AreEqual(0, _fs.Files.Count);
         }
 
         [Test]
@@ -91,7 +104,7 @@ namespace MrWashee.Save.Tests
             using (new AutoSaver(_bus, _service, _sync, SaveTestData.Meta(day: 1), isAuthority: false))
             {
                 _bus.Publish(new DayStarted(1));
-                _bus.Publish(new DayEnded(1));
+                _bus.Publish(new DayReportConfirmed(1));
             }
 
             Assert.AreEqual(0, _fs.Files.Count);
@@ -119,11 +132,11 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
-        public void DayEnded_AtMaxDay_DoesNotSave()
+        public void DayReportConfirmed_AtMaxDay_DoesNotSave()
         {
             using (Host())
             {
-                _bus.Publish(new DayEnded(SaveFormat.MaxDay));
+                _bus.Publish(new DayReportConfirmed(SaveFormat.MaxDay));
             }
 
             Assert.AreEqual(0, _fs.Files.Count);
@@ -159,6 +172,7 @@ namespace MrWashee.Save.Tests
                     _bus.Publish(new DayStarted(day));
                     _now = _now.AddMinutes(12);
                     _bus.Publish(new DayEnded(day));
+                    _bus.Publish(new DayReportConfirmed(day));
                 }
             }
 

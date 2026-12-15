@@ -20,7 +20,7 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `SaveRuntime.cs` | Oyun boyunca yaşayan kayıt servisi: depo + `SaveService` + `SaveSync` + menüde seçilen oyun (`StartNew`, `TryContinue`, `ListContinuable`, `RestoreSelected`, `CreateAutoSaver`). Düz C#. |
 | `SaveRuntimeHost.cs` | Unity tarafı: `BootLoader` açılışta `EnsureCreated(saveConfig)` çağırır (`Application.persistentDataPath`, `Application.version`). |
 | `RunSelection.cs` | Seçilen oyun: `Run` (runId, seed, başlanacak gün), `LoadedFile` (devamda), `LastCompletedDay`. |
-| `AutoSaver.cs` | Otomatik kayıt: `DayStarted(N)` → `day_N`, `DayEnded(N)` → `day_N+1` (ertesi günün başı). Yalnızca host. `Saved` / `Failed` olayları. |
+| `AutoSaver.cs` | Otomatik kayıt: `DayStarted(N)` → `day_N`, `DayReportConfirmed(N)` (hesap ekranında host "Devam") → `day_N+1` (ertesi günün başı). Yalnızca host. `Saved` / `Failed` olayları. |
 | `Data/SaveConfig.cs` + `.asset` | Build türü, saklanan gün sayısı (3), ağdan kabul edilen en büyük kayıt (262144 bayt). |
 | `Tests/` | EditMode testleri; `Tests/Fixtures/save_v<N>.json` örnek kayıtları (**silinmez**). |
 
@@ -34,7 +34,7 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 - > **Öneri:** `checksum` = `checksum` alanı çıkarılmış kökün boşluksuz JSON'unun SHA-256'sı (küçük harf hex). Tutmazsa kayıt bozuk sayılır, yüklenmez ve listede görünmez. Hile koruması değil, bozulma kontrolüdür.
 - > **Öneri:** `runId` küçük harf, tiresiz GUID'dir (`Guid.NewGuid().ToString("N")`, 32 hex).
 - > **Öneri:** Gün üst sınırı `SaveFormat.MaxDay = 99999` (oyunda ulaşılamaz; dosya adı ve budama sınırı).
-- > **Öneri:** Gün sonu hesap ekranı (#10) gelene kadar "hesap onayında kayıt" `DayEnded` ile alınır; ekran gelince onun onayına bağlanır (bağlama PR'ı).
+- Gün sonu kaydı hesap ekranının onayıyla (`DayReportConfirmed`, #10) alınır; gün bitince (`DayEnded`) kayıt alınmaz (docs/16).
 
 ## Kullanım (alt düzey, host)
 
