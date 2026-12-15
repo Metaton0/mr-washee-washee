@@ -25,6 +25,8 @@ namespace MrWashee.Networking
         [SerializeField] private Button _inviteButton;
         [SerializeField] private Button _leaveButton;
         [SerializeField] private Button _backToMenuButton;
+        [Tooltip("Lobi menüsünden (lobiye girmeden) ana menüye dönüş. Steam yokken de çalışır.")]
+        [SerializeField] private Button _menuBackButton;
         [SerializeField] private RectTransform _listRoot;
         [SerializeField] private Button _entryTemplate;
 
@@ -45,6 +47,7 @@ namespace MrWashee.Networking
             _inviteButton.onClick.AddListener(() => InviteClicked?.Invoke());
             _leaveButton.onClick.AddListener(() => LeaveClicked?.Invoke());
             _backToMenuButton.onClick.AddListener(() => BackToMenuClicked?.Invoke());
+            _menuBackButton.onClick.AddListener(() => BackToMenuClicked?.Invoke());
             _entryTemplate.gameObject.SetActive(false);
         }
 
@@ -60,6 +63,13 @@ namespace MrWashee.Networking
             _lobbyPanel.SetActive(false);
             _hostLostPanel.SetActive(false);
             SetStatus("lobby.status.idle");
+        }
+
+        /// <summary>Steam yoksa lobi kurma/arama düğmeleri kapanır; geri düğmesi açık kalır.</summary>
+        public void SetSteamAvailable(bool available)
+        {
+            _hostButton.interactable = available;
+            _refreshButton.interactable = available;
         }
 
         public void ShowLobby(bool isHost, int members, int max)

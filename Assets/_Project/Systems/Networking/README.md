@@ -30,6 +30,7 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `Steam/SteamManager.cs`      | Steam API'sini başlatır (Steamworks.NET resmî örneği, değiştirilmedi, kamu malı). Sahnede bir tane durur. |
 | `Steam/SteamLobbyService.cs` | Steam lobisi: kur (yalnızca arkadaşlar), davet (Steam arayüzü), katıl, ara. `game`/`buildId` verisi lobiye yazılır, katılırken doğrulanır. |
 | `UI/LobbyController.cs`      | Akışı bağlar: Steam lobisi + FishNet + `SessionCoordinator`. Oturum olaylarını `Bus` (EventBus) üzerinden yayınlar. |
+| `UI/LobbyEscape.cs`          | Lobi ekranında ESC: lobideysen lobiden çık, değilsen ana menüye dön. Düz C#. Steam yokken de "Ana menüye dön" düğmesi ve ESC çalışır; lobi kur/ara düğmeleri kapanır. |
 | `UI/LobbyView.cs`            | Greybox lobi ekranı. Metinler `Loc` ile `UI` tablosundan (`lobby.*`). **Öneri:** düzen geçici, görsel stil seçilince değişir. |
 | `Prefabs/NetworkRoot.prefab` | `NetworkManager` + `TransportManager` + `FishySteamworks` (Peer To Peer). `Lobby` sahnesinde bir örneği var. |
 | `Data/SteamConfig.asset`     | Varsayılan değerler: AppID 480, `game = mrwashee`, `buildId = dev`, 5 oyuncu. |

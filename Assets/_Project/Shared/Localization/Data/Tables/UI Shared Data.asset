@@ -103,6 +103,10 @@ MonoBehaviour:
     m_Key: menu.main.quit
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000004
+    m_Key: lobby.button.back
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
