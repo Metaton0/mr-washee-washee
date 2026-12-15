@@ -2,7 +2,7 @@
 
 Ağ, Steam lobisi ve bağlantı kopması. Assembly: `MrWashee.Networking`. Tasarım: [docs/09](../../../../docs/09-ag.md), [docs/16](../../../../docs/16-baglanti-kopmasi.md), [docs/23](../../../../docs/23-steam.md).
 
-> **Durum (#4, 3b):** Oturum çekirdeği, Steam lobisi, FishNet bağlantısı ve greybox `Lobby` sahnesi var. Kayıt baytı taşıma (host → istemci) son PR'da gelir.
+> **Durum (#4, 3c):** Oturum çekirdeği, Steam lobisi, FishNet bağlantısı, greybox `Lobby` sahnesi ve kayıt baytı taşıma (host → istemci) var.
 
 ## Paketler (sürümler ekip kararıdır)
 
@@ -33,16 +33,26 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `UI/LobbyView.cs`            | Greybox lobi ekranı. Metinler `Loc` ile `UI` tablosundan (`lobby.*`). **Öneri:** düzen geçici, görsel stil seçilince değişir. |
 | `Prefabs/NetworkRoot.prefab` | `NetworkManager` + `TransportManager` + `FishySteamworks` (Peer To Peer). `Lobby` sahnesinde bir örneği var. |
 | `Data/SteamConfig.asset`     | Varsayılan değerler: AppID 480, `game = mrwashee`, `buildId = dev`, 5 oyuncu. |
+| `Saving/SaveBlobTransfer.cs` | Host `ISaveBlobSource` baytlarını (`PublishLatest`) tüm istemcilere yollar; istemci alıp `ISaveBlobStore`'a kopyasını yazar. Sürüm, boyut ve boş kayıt denetimi; host kendi istemcisine gelen mesajı yok sayar. Düz C#. |
+| `Saving/ISaveBlobChannel.cs`, `Saving/FishNetSaveChannel.cs` | Taşıma soyutlaması ve FishNet uygulaması (`SaveBlobBroadcast`, güvenilir kanal). |
+| `Saving/SaveBlobProtocol.cs`, `Saving/SaveBlobResult.cs` | Mesaj sürümü (`1`) ve sonuç/ret nedenleri. |
 | `Tests/`                     | EditMode testleri (`MrWashee.Networking.Tests`).                                         |
 
 ## Veri (ScriptableObject)
 
-- `SteamConfig`: AppID, lobi anahtarı, `buildId`, en fazla oyuncu. Sayılar kodda değil burada. Kök dizindeki `steam_appid.txt` ile **aynı AppID**'yi taşımalı (docs/23). `steam_appid.txt` `.gitignore`'da olduğu için git'e girmez; herkes kendi makinesinde `480` yazan bir dosya oluşturur.
+- `SteamConfig`: AppID, lobi anahtarı, `buildId`, en fazla oyuncu, en büyük kayıt boyutu (`MaxSaveBytes`, varsayılan 256 KiB). Sayılar kodda değil burada. Kök dizindeki `steam_appid.txt` ile **aynı AppID**'yi taşımalı (docs/23). `steam_appid.txt` `.gitignore`'da olduğu için git'e girmez; herkes kendi makinesinde `480` yazan bir dosya oluşturur.
 - `SteamConfig.asset` `Data/` klasöründe hazır. Yeni bir tane: `Assets > Create > MrWashee > Networking > Steam Config`.
 
 ## Yayınladığı / dinlediği olaylar
 
 `SessionCoordinator` yayınlar: `PlayerJoined`, `PlayerLeft`, `HostDisconnected` ([Shared README](../../Shared/README.md)). `LobbyController.Bus` bunları taşır; başka sistemler bu `EventBus` örneğini dinler.
+
+## Kayıt taşıma (host → istemci)
+
+- Oturum başladıktan sonra `Save` sistemi (#25) `LobbyController.AttachSave(source, store)` çağırır; host her otomatik kayıttan sonra `SaveTransfer.PublishLatest()` çağırır. `Networking` kaydı yalnızca bayt dizisi olarak taşır, formatı bilmez (docs/16).
+- Mesaj: `SaveBlobBroadcast { Version, Data }`, güvenilir kanal, sürüm `1`. Bilinmeyen sürüm, boş ya da `MaxSaveBytes`'tan büyük veri reddedilir (`SaveBlobTransfer.Rejected`).
+- Kayda yalnızca host yazar; istemci aldığı baytların kopyasını saklar. Geç katılan oyuncu bir sonraki kayıtla kaydı alır.
+- > **Öneri:** `PublishLatest` çağrısını kimin ne zaman yapacağı (ör. `Save` bir olay yayınlar) #25'te netleşir; şimdilik elle çağrılır.
 
 ## Lobiyi elle denemek
 

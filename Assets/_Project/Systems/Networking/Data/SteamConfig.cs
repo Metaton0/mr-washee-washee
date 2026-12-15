@@ -23,6 +23,10 @@ namespace MrWashee.Networking
         [Min(1)]
         [SerializeField] private int _maxPlayers = 5;
 
+        [Tooltip("Host'tan istemciye giden kayıt baytlarının en büyük boyutu (bayt). Kayıt küçük bir JSON'dur (docs/16); bundan büyüğü gönderilmez, alınmaz.")]
+        [Min(1)]
+        [SerializeField] private int _maxSaveBytes = 262144;
+
         public uint AppId => _appId;
 
         public string GameKey => _gameKey;
@@ -30,6 +34,8 @@ namespace MrWashee.Networking
         public string BuildId => _buildId;
 
         public int MaxPlayers => _maxPlayers;
+
+        public int MaxSaveBytes => _maxSaveBytes;
 
         public SessionRules CreateRules() => new SessionRules(_maxPlayers);
 

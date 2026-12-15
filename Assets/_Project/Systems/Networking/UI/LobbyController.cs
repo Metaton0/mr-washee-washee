@@ -27,6 +27,7 @@ namespace MrWashee.Networking
         private SessionRules _rules;
         private bool _isHost;
         private IDisposable _hostLostSubscription;
+        private FishNetSaveChannel _saveChannel;
 
         private void Start()
         {
@@ -65,6 +66,8 @@ namespace MrWashee.Networking
         private void OnDestroy()
         {
             _hostLostSubscription?.Dispose();
+            SaveTransfer?.Dispose();
+            _saveChannel?.Dispose();
             _session?.Dispose();
             _backend?.Dispose();
             _lobby?.Dispose();
@@ -112,6 +115,26 @@ namespace MrWashee.Networking
             _view.ShowLobby(_isHost, _lobby.MemberCount, _rules.MaxPlayers);
         }
 
+        /// <summary>
+        /// Oturum açıkken kayıt taşımayı bağlar: host <c>Save</c>'in baytlarını verir, istemci gelen baytları saklar.
+        /// <c>Save</c> sistemi (#25) oturum başladıktan sonra çağırır.
+        /// </summary>
+        public SaveBlobTransfer AttachSave(ISaveBlobSource source, ISaveBlobStore store)
+        {
+            if (_session == null)
+            {
+                throw new InvalidOperationException("Önce bir oturum başlamalı.");
+            }
+
+            SaveTransfer?.Dispose();
+            _saveChannel ??= new FishNetSaveChannel(_networkManager);
+            SaveTransfer = new SaveBlobTransfer(source, store, _saveChannel, _isHost, _config.MaxSaveBytes);
+            return SaveTransfer;
+        }
+
+        /// <summary>Kayıt taşıma; <see cref="AttachSave"/> çağrılana kadar null.</summary>
+        public SaveBlobTransfer SaveTransfer { get; private set; }
+
         private void OnLobbyFailed(LobbyError error)
         {
             _view.ShowMenu();
@@ -151,6 +174,10 @@ namespace MrWashee.Networking
                 _networkManager.ServerManager.StopConnection(true);
             }
 
+            SaveTransfer?.Dispose();
+            _saveChannel?.Dispose();
+            SaveTransfer = null;
+            _saveChannel = null;
             _session?.Dispose();
             _backend?.Dispose();
             _session = null;
