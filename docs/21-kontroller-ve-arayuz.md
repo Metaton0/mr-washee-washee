@@ -70,6 +70,17 @@ Para, saat, görev listesi HUD'da **yok**; bunlar defterde ve kasada.
 
 Ana menü, lobi (rol seçimi), ayarlar ve duraklat menüsü normal ekran arayüzüdür. Ayarlar: dil, fare hassasiyeti, FOV (60-100), ses seviyeleri (müzik, efekt, ortam, sesli sohbet), mikrofon modu, tuş atama, altyazı boyutu.
 
+**Ana menü ve kayıt (karar, Ferhat, 2026-12-14):**
+
+- Kayıt yoksa ana menüde "Oyna" olur.
+- Kayıt varsa ana menüde **"Devam et"** ve **"Yeni oyun"** olur. "Devam et", oyunların `runId`'ye göre listesini açar ([16](16-baglanti-kopmasi.md#kayıt-dağıtımı)). Tam sürümde demo kayıtları "Demodan devam et" olarak görünür ([19](19-kayit.md)).
+- İkisi de oyuncuyu host olarak lobiye götürür.
+- Katılan oyuncular kayıt görmez. Kaydı host seçer, istemcilere kayıt yalnızca yedek olarak gelir ([16](16-baglanti-kopmasi.md#kayıt-dağıtımı)).
+
+> **Öneri:** Listede en yeni 5 oyun görünür (`MainMenuConfig.MaxContinueEntries`). Her satırda gün ve son kayıt saati yazar.
+
+> **Öneri:** Lobi, menüde seçilen oyunla açılınca kendiliğinden host başlatmalı. Şimdilik oyuncu lobide "Lobi kur"a basar. Bu iş `Networking`'e aittir, kendi görevinde yapılır.
+
 ## Erişilebilirlik ve rahatlık
 
 - Tam ekran parlama, sert beyaz flaş yok (Ferhat'ın kuralı).

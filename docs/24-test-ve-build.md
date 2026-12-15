@@ -19,6 +19,7 @@ Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proj
 | İleride | PlayMode testleri, 2 istemcili ağ testi | — |
 
 - Build çıktısı (zip) PR'ın "Artifacts" kısmından **7 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
+- CI, exe'nin yanına `steam_appid.txt` koyar (AppID `SteamConfig.asset`'ten). Böylece indirilen build Steam açıkken lobiyi kurabilir ([23-steam.md](23-steam.md)).
 - Test sonuçları PR'a "Checks" olarak düşer. Kırmızıysa PR birleştirilmez.
 
 ## Önbellek ve LFS (önemli)

@@ -3,6 +3,7 @@ using FishNet.Managing;
 using FishNet.Transporting;
 using MrWashee.Shared;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace MrWashee.Networking
@@ -32,8 +33,10 @@ namespace MrWashee.Networking
         private void Start()
         {
             _view.ShowMenu();
+            _view.BackToMenuClicked += BackToMainMenu;
             if (!SteamManager.Initialized)
             {
+                _view.SetSteamAvailable(false);
                 _view.ShowError(LobbyError.SteamUnavailable);
                 return;
             }
@@ -51,7 +54,6 @@ namespace MrWashee.Networking
             _view.InviteClicked += _lobby.InviteFriends;
             _view.LeaveClicked += Leave;
             _view.JoinClicked += JoinLobby;
-            _view.BackToMenuClicked += BackToMainMenu;
 
             _hostLostSubscription = Bus.Subscribe<HostDisconnected>(_ => OnHostLost());
             Bus.Subscribe<PlayerJoined>(_ => OnMembersChanged());
@@ -60,6 +62,25 @@ namespace MrWashee.Networking
             if (LobbyBrowser.TryGetConnectLobby(Environment.GetCommandLineArgs(), out var lobbyId))
             {
                 JoinLobby(lobbyId);
+            }
+        }
+
+        private void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            {
+                return;
+            }
+
+            var inLobby = _lobby != null && _lobby.CurrentLobbyId != 0;
+            if (LobbyEscape.Resolve(inLobby) == LobbyEscapeAction.LeaveLobby)
+            {
+                Leave();
+            }
+            else
+            {
+                BackToMainMenu();
             }
         }
 

@@ -35,6 +35,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
+| `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Localization/`                      | Yerelleştirme: `Loc.Get`, dil seçimi, tablolar, font. Bkz. `Localization/README.md`. |
 | `Tests/LocalizationTests.cs`         | Dil seçimi, anahtar biçimi ve Türkçe kültür EditMode testleri.         |
 
@@ -73,6 +74,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `DayEventTriggered` | Güne özel olay zamanı geldi       | `DayNumber`, `EventId`               |
 
 - > **Öneri:** `EventId` sabit metin id'dir (ör. `cheater_arrives`). `DayCycle` anlamını bilmez; kimlik listesi ilgili sistemlerin görevlerinde netleşir.
+
+`DayReportConfirmed` (`DayNumber`, biten gün): gün sonu hesap ekranında host "Devam"a bastı. Yayıncı `UI` (yalnızca host); `Save` gün sonu kaydını bununla alır (docs/16).
 
 ## Kayıt arayüzü (#25)
 

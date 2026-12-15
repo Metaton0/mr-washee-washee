@@ -5,7 +5,12 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UnityEngine.UI",
-        "MrWashee.UI"
+        "MrWashee.UI",
+        "MrWashee.Save",
+        "MrWashee.Shared",
+        "Unity.Localization",
+        "Unity.TextMeshPro",
+        "MrWashee.Economy"
     ],
     "includePlatforms": [
         "Editor"

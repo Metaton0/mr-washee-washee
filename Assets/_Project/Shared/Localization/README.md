@@ -10,6 +10,7 @@ Oyundaki her metnin Türkçe + İngilizce gelmesini sağlayan altyapı. Tasarım
 - **Yeni metin:** Türkçe hücreyi yaz, İngilizce çeviriyi aynı PR'da ekle. Çeviri bilinmiyorsa İngilizce hücreye `[TODO] ` ile başlayan geçici metin yaz.
 - **Büyük/küçük harf:** `ToUpperInvariant()` / `ToLowerInvariant()`, karşılaştırma `StringComparison.Ordinal`. (`TextKey.Normalize`, `TextKey.Equals` bunu yapar.)
 - **Font:** Türkçe karakterli (ğüşıİöçĞÜŞÖÇ) TextMeshPro font asset'i `Fonts/NotoSans-Regular SDF.asset` (Noto Sans, OFL). Yeni TMP metinlerde bunu ata.
+- **Atlas Static:** font asset'i Static atlas modundadır; Play modunda ve build'de dosya değişmez. Atlasta ASCII, Türkçe harfler, ₺ ve tablolardaki tüm karakterler var. Tabloya atlasta olmayan bir karakter eklenirse (ör. yeni sembol) atlasa eklenmeli: font asset'i geçici olarak Dynamic'e al, `TryAddCharacters` ile ekle, tekrar Static yap. Eksik karakter ekranda kare olarak görünür.
 
 ## Başlangıç dili ve değiştirme
 

@@ -103,6 +103,70 @@ MonoBehaviour:
     m_Key: menu.main.quit
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000004
+    m_Key: lobby.button.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689059627008
+    m_Key: menu.main.new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640320
+    m_Key: menu.main.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640321
+    m_Key: menu.main.continue_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640322
+    m_Key: menu.main.continue_demo_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397337783349248
+    m_Key: report.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756224
+    m_Key: report.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756225
+    m_Key: report.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756226
+    m_Key: report.kind.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338072756227
+    m_Key: report.kind.dirty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950528
+    m_Key: report.amount.income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950529
+    m_Key: report.amount.expense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950530
+    m_Key: report.balance.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950531
+    m_Key: report.balance.dirty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950532
+    m_Key: report.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397338076950533
+    m_Key: report.waiting_host
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
