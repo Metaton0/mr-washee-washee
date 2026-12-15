@@ -2,7 +2,7 @@
 
 Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrandaki iki yumruk. Assembly: `MrWashee.Player`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md) (tuşlar), [docs/13](../../../../docs/13-kavga-fizik.md) (yumruk hissi, ağ), [docs/09](../../../../docs/09-ag.md) (FishNet tahmini).
 
-> **Durum (#6, ara adım 1):** Kod ve EditMode testleri var. **Henüz yok:** oyuncu prefab'ı, `PlayerConfig.asset`, oyuncu doğurma, `Venue` sahnesinde `PreviewWalker` yerine gerçek oyuncu, tut/fırlat (E ile eşya tutma, sol tıkla fırlatma). Bunlar Unity Editor (Unity MCP) ile sonraki ara adımda gelir; aşağıdaki "Prefab kurulumu" o adımın tarifidir.
+> **Durum (#6, ara adım 2):** Kod, EditMode testleri, `Prefabs/Player.prefab`, `Data/PlayerConfig.asset` ve `Testing/TestInteractableCube.prefab` var; iki prefab FishNet `DefaultPrefabObjects`'te. **Henüz yok:** oyuncu doğurma, `Venue` sahnesinde `PreviewWalker` yerine gerçek oyuncu, tut/fırlat (E ile eşya tutma, sol tıkla fırlatma).
 
 ## İçerik
 
