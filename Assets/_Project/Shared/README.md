@@ -22,6 +22,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/EventBusTests.cs`             | `EventBus` EditMode testleri.                                          |
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
+| `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
 | `Saving/ISaveBlobSource.cs`          | Host: `Save`'in `Networking`'e verdiği son kayıt baytları.             |
 | `Saving/ISaveBlobStore.cs`           | İstemci: ağdan gelen kaydı saklayan arayüz (`Save` uygular).           |

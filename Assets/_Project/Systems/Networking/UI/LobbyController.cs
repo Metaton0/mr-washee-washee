@@ -124,6 +124,7 @@ namespace MrWashee.Networking
             if (_isHost)
             {
                 _session.StartHosting(hostSteamId);
+                Directory = SessionDirectory.For(_session, _backend);
                 transport.SetMaximumClients(_rules.MaxPlayers);
                 _networkManager.ServerManager.StartConnection();
             }
@@ -152,6 +153,12 @@ namespace MrWashee.Networking
             SaveTransfer = new SaveBlobTransfer(source, store, _saveChannel, _isHost, _config.MaxSaveBytes);
             return SaveTransfer;
         }
+
+        /// <summary>
+        /// Host: bağlantı numarası → oturum oyuncusu (<see cref="ISessionDirectory"/>). Oturum yokken ya da istemcide null.
+        /// Player ve Roles bunu istemci isteklerini doğru oyuncuya bağlamak için kullanır.
+        /// </summary>
+        public ISessionDirectory Directory { get; private set; }
 
         /// <summary>Kayıt taşıma; <see cref="AttachSave"/> çağrılana kadar null.</summary>
         public SaveBlobTransfer SaveTransfer { get; private set; }
@@ -203,6 +210,7 @@ namespace MrWashee.Networking
             _backend?.Dispose();
             _session = null;
             _backend = null;
+            Directory = null;
             _lobby.Leave();
         }
 

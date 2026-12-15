@@ -229,5 +229,28 @@ namespace MrWashee.Networking.Tests
             Assert.AreEqual(0, _joined.Count);
             Assert.AreEqual(0, _backend.Rejected.Count);
         }
+
+        [Test]
+        public void TryGetPlayer_HostAndActiveClientsOnly()
+        {
+            _session.StartHosting(HostKey);
+            _backend.Connect(2001);
+
+            Assert.IsTrue(_session.TryGetPlayer(HostKey, out var host));
+            Assert.AreEqual(_session.HostPlayer, host);
+            Assert.IsTrue(_session.TryGetPlayer(2001, out var client));
+            Assert.AreEqual(_joined[0], client);
+
+            _backend.Disconnect(2001);
+            Assert.IsFalse(_session.TryGetPlayer(2001, out _));
+            Assert.IsFalse(_session.TryGetPlayer(9999, out _));
+        }
+
+        [Test]
+        public void TryGetPlayer_NotHosting_False()
+        {
+            _session.StartAsClient();
+            Assert.IsFalse(_session.TryGetPlayer(HostKey, out _));
+        }
     }
 }
