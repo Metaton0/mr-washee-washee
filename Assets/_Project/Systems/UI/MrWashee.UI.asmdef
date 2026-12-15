@@ -6,7 +6,8 @@
         "MrWashee.Save",
         "Unity.Localization",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "MrWashee.Economy"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
