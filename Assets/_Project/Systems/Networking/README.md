@@ -23,6 +23,7 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `LobbyFilter.cs`             | Steam lobi aramasında yalnızca bizim lobilerimizi (`game` + `buildId`) seçer. Düz C#.    |
 | `INetworkBackend.cs`         | Taşıma katmanı soyutlaması (istemci bağlandı/ayrıldı, host koptu, reddet). FishNet uygulaması `FishNetBackend`. |
 | `SessionCoordinator.cs`      | Oyuncu listesi: `PlayerId` verir, dolu oturumu reddeder, aynı Steam kimliği dönünce eski `PlayerId`, host kopunca `HostDisconnected`. Düz C#. |
+| `SessionDirectory.cs`       | `ISessionDirectory` uygulaması (host): FishNet bağlantı numarası → Steam kimliği → `PlayerId`; host'un kendi istemcisi host oyuncusu. `LobbyController.Directory` ile verilir. Düz C#. |
 | `SessionState.cs`            | `Idle`, `Hosting`, `Client`, `Ended`. |
 | `Data/SteamConfig.cs`        | `ScriptableObject`: AppID (480 = Spacewar), `game` anahtarı, `buildId`, en fazla oyuncu. |
 | `FishNetBackend.cs`          | `INetworkBackend`'in FishNet uygulaması. Bağlantının Steam kimliğini FishySteamworks adresinden okur; host'un kendi istemcisini saymaz. |
