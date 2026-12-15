@@ -3,7 +3,10 @@
     "rootNamespace": "MrWashee.Roles",
     "references": [
         "MrWashee.Shared",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "Unity.Localization",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

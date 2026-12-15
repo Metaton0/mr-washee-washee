@@ -214,6 +214,26 @@ MonoBehaviour:
     m_Localized: Host bekleniyor...
     m_Metadata:
       m_Items: []
+  - m_Id: 479302117257216
+    m_Localized: "Oyunu ba\u015Flat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640768
+    m_Localized: "Rol\xFCn\xFC se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640769
+    m_Localized: Sen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640770
+    m_Localized: Oyuncu {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640771
+    m_Localized: "Bu rol dolu, ba\u015Fka bir rol se\xE7."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

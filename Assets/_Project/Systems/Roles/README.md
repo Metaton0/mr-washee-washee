@@ -2,7 +2,7 @@
 
 Lobide rol seçimi ve "kim hangi rolde" sorgusu. Assembly: `MrWashee.Roles`. Tasarım: [docs/02](../../../../docs/02-roller.md) (5 rol), [docs/10](../../../../docs/10-denge.md#oyuncu-sayısına-göre-ölçek) (az oyuncuda ölçek), [docs/16](../../../../docs/16-baglanti-kopmasi.md) (ayrılan/dönen oyuncu).
 
-> **Durum (#7, ara adım 2):** Kurallar, ağ servisi, EditMode testleri, `Data/PlayerScalingConfig.asset`, 5 `RoleDefinition` (`Data/Roles/`) ve `roles.name.*` / `roles.desc.*` metinleri UI tablosunda (TR + EN) var. **Henüz yok:** servisin sahnede/ağda doğması, lobi ekranındaki rol düğmeleri (lobi `Networking` sisteminde; sahibiyle konuşularak bağlanacak).
+> **Durum (#7, son adım):** Kurallar, ağ servisi, EditMode testleri, `Data/PlayerScalingConfig.asset`, 5 `RoleDefinition` (`Data/Roles/`), `roles.*` metinleri UI tablosunda (TR + EN), `Prefabs/RoleService.prefab` (host oturumu açınca Networking'in `SessionServicesConfig`'i ile global doğar) ve `Lobby` sahnesinin lobi panelinde `RolePickerView` (5 rol düğmesi) var. **Henüz yok:** rolün oyundaki yetenekleri (ilgili sistemlerde), barmen vekilliğinin yavaşlık çarpanını uygulayan sistemler.
 
 ## Kurallar
 
@@ -23,6 +23,9 @@ Lobide rol seçimi ve "kim hangi rolde" sorgusu. Assembly: `MrWashee.Roles`. Tas
 | `Data/PlayerScalingConfig.cs` | docs/10 tablosu (1-5 oyuncu) + barmenin vekil çarpanı. Öneri değerler. |
 | `Data/RoleDefinition.cs` | Rolün kimliği ve metin anahtarları (`roles.name.<id>`, `roles.desc.<id>`). |
 | `Network/RoleNetworkService.cs` | FishNet: istemci `RequestRole`/`ReleaseRole` → `ServerRpc` → host karar verir → `SyncDictionary` ile herkese. `IRoleService` her makinede aynı cevabı verir. Reddedilen istemciye `ClaimRejected`. |
+| `Prefabs/RoleService.prefab` | `NetworkObject` + `RoleNetworkService`. `Networking/Data/SessionServicesConfig` listesinde; host oturumu açınca global doğar, lobide ve mekanda yaşar. FishNet `DefaultPrefabObjects`'te. |
+| `UI/RolePickerView.cs` | Lobi panelinde 5 rol düğmesi (uGUI, TMP). Boş rol seçilir; dolu rolün düğmesi kapalı ve sahibi yazar ("Oyuncu N"); kendi rolün vurgulu, basınca bırakılır; reddedilince kısa uyarı (`roles.status.taken`). Servisi sahnede kendisi bulur. |
+| `Logic/RoleSlotView.cs` | Düğme durumu (`Free`/`Mine`/`Taken`), tıklanabilirlik, sahip numarası. Düz C#. |
 | `Tests/` | EditMode testleri. |
 
 Shared'de: `RoleId` (sabit sayılar, ağda bu gider), `RoleIds` (sabit metin id'leri: `laundromat`, `brawler`, `cheat_spotter`, `cashier`, `bartender`), `IRoleService`, `RoleChanged` olayı.
@@ -35,7 +38,9 @@ if (roles.CanActAs(player, RoleId.Cashier)) { /* aklama yapabilir */ }
 var scaling = playerScalingConfig.For(oyuncuSayısı); // müşteri akışı vb.
 ```
 
-- > **Öneri:** `PlayerId` eşlemesi: `Networking` oturum kurulunca `RoleNetworkService.PlayerIdResolver`'a `SessionCoordinator` kimliğini veren fonksiyonu atar; ayrıca `PlayerJoined`/`PlayerLeft` olaylarında host `HandlePlayerJoined`/`HandlePlayerLeft` çağırır. Atanmazsa FishNet bağlantı numarası kullanılır.
+- `PlayerId` eşlemesi: `PlayerIdResolver` atanmadıysa servis kimliği sahnedeki `ISessionDirectoryProvider`'dan (Networking'in `LobbyController`'ı) alır; o da bilmiyorsa FishNet bağlantı numarası. Bağlantı → kimlik eşlemesi de `SyncDictionary` ile istemcilere gider; istemci kendi kimliğini `TryGetLocalPlayer` ile bilir (kendi rolünü vurgulamak için).
+- > **Öneri:** Katılma/ayrılma servis içinde FishNet olaylarından bağlanır: host'ta bağlantı başlangıç sahnelerini yükleyince `PlayerJoined` (eski rolü boşsa geri döner), bağlantı kopunca `PlayerLeft` (rolü boşalır). `HandlePlayerJoined`/`HandlePlayerLeft` dışarıdan çağrılmak için duruyor.
+- > **Öneri:** Lobide sahip adı yerine "Oyuncu N" (N = `PlayerId` + 1, host 1) yazar; Steam adları lobi ekranına bağlanınca değişir.
 - > **Öneri:** Oyuncu sayısı = oturumdaki bağlı oyuncu sayısı (rol seçmemiş olanlar dahil). Çarpanı hangi anda okuyacağı (gün başında) kullanan sistemin işidir.
 
 ## Yayınladığı olaylar
@@ -49,4 +54,4 @@ var scaling = playerScalingConfig.For(oyuncuSayısı); // müşteri akışı vb.
 
 ## Testler
 
-`Tests/` (EditMode): rol asset'leri (5 tanım, her rol bir kez, metinleri UI tablosunda TR ve EN dolu), 5 oyuncu 5 rol, aynı rol iki kişiye verilmez, rol değiştirme, boş roller boş kalır, ayrılan/dönen oyuncu, barmen vekilliği, temizleme, docs/10 çarpanları ve az oyuncuda hiç zorlaşmama.
+`Tests/` (EditMode): rol düğmesi durumu (`RoleSlotViewTests`), rol asset'leri (5 tanım, her rol bir kez, metinleri UI tablosunda TR ve EN dolu), 5 oyuncu 5 rol, aynı rol iki kişiye verilmez, rol değiştirme, boş roller boş kalır, ayrılan/dönen oyuncu, barmen vekilliği, temizleme, docs/10 çarpanları ve az oyuncuda hiç zorlaşmama.
