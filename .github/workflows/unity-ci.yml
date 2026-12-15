@@ -105,6 +105,13 @@ jobs:
           # v4'ün varsayılanı imaj sürümü 3; Unity 6000.3.30f1 için Docker Hub'da yalnızca -4 imajları var.
           containerRegistryImageVersion: 4
 
+      # Steam'li test için exe'nin yanında steam_appid.txt gerekir (docs/23). AppID SteamConfig.asset'ten okunur, burada sayı yok.
+      - name: steam_appid.txt ekle
+        run: |
+          APP_ID=$(grep -oP '^\s*_appId:\s*\K[0-9]+' Assets/_Project/Systems/Networking/Data/SteamConfig.asset)
+          test -n "$APP_ID"
+          echo "$APP_ID" | sudo tee build/StandaloneWindows64/steam_appid.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: build-windows
