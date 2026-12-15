@@ -1,0 +1,17 @@
+{
+    "name": "MrWashee.Roles",
+    "rootNamespace": "MrWashee.Roles",
+    "references": [
+        "MrWashee.Shared",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
