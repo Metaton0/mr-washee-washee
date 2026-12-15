@@ -106,6 +106,10 @@ MonoBehaviour:
     m_Localized: Quit
     m_Metadata:
       m_Items: []
+  - m_Id: 7200000000004
+    m_Localized: Back to main menu
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
