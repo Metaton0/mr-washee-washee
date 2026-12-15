@@ -110,6 +110,22 @@ MonoBehaviour:
     m_Localized: Back to main menu
     m_Metadata:
       m_Items: []
+  - m_Id: 387689059627008
+    m_Localized: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640320
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640321
+    m_Localized: Day {0} ({1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640322
+    m_Localized: 'Continue from demo: Day {0} ({1})'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

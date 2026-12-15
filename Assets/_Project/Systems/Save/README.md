@@ -2,7 +2,7 @@
 
 Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıtımı. Assembly: `MrWashee.Save`. Tasarım: [docs/19](../../../../docs/19-kayit.md) (format, karar), [docs/16](../../../../docs/16-baglanti-kopmasi.md#kayıt-zamanı) (kayıt zamanı ve dağıtımı).
 
-> **Durum (#25, 2/4):** Kayıt çekirdeği burada. Sonraki PR'lar: Economy ve DayCycle'ın `ISaveable` uygulamaları (kendi klasörlerinde), sonra ana menü (devam et / baştan başla) ve otomatik kayıt bağlaması.
+> **Durum (#25):** Kayıt çekirdeği, ana menünün yeni oyun/devam seçimi (`SaveRuntime`) ve otomatik kayıt (`AutoSaver`) var. Economy kayda katılıyor (`TreasurySaveable`). Oyun oturumu (gün sahnesi) kurulunca oturum bu parçaları bağlar; aşağıdaki "Oturum bağlaması" bölümüne bakın.
 
 ## İçerik
 
@@ -17,6 +17,10 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `ISaveFileSystem.cs`, `DiskSaveFileSystem.cs` | Dosya işlemleri soyutlaması ve gerçek disk uygulaması. |
 | `SaveSync.cs` | `Shared.ISaveBlobSource` (host: son kaydın baytları) + `ISaveBlobStore` (istemci: gelen kaydı doğrula ve sakla). |
 | `SaveBuild.cs` | `demo` / `full`; tam sürüm ikisini de açar, demo yalnızca demoyu. |
+| `SaveRuntime.cs` | Oyun boyunca yaşayan kayıt servisi: depo + `SaveService` + `SaveSync` + menüde seçilen oyun (`StartNew`, `TryContinue`, `ListContinuable`, `RestoreSelected`, `CreateAutoSaver`). Düz C#. |
+| `SaveRuntimeHost.cs` | Unity tarafı: `BootLoader` açılışta `EnsureCreated(saveConfig)` çağırır (`Application.persistentDataPath`, `Application.version`). |
+| `RunSelection.cs` | Seçilen oyun: `Run` (runId, seed, başlanacak gün), `LoadedFile` (devamda), `LastCompletedDay`. |
+| `AutoSaver.cs` | Otomatik kayıt: `DayStarted(N)` → `day_N`, `DayEnded(N)` → `day_N+1` (ertesi günün başı). Yalnızca host. `Saved` / `Failed` olayları. |
 | `Data/SaveConfig.cs` + `.asset` | Build türü, saklanan gün sayısı (3), ağdan kabul edilen en büyük kayıt (262144 bayt). |
 | `Tests/` | EditMode testleri; `Tests/Fixtures/save_v<N>.json` örnek kayıtları (**silinmez**). |
 
@@ -32,7 +36,7 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 - > **Öneri:** Gün üst sınırı `SaveFormat.MaxDay = 99999` (oyunda ulaşılamaz; dosya adı ve budama sınırı).
 - > **Öneri:** Gün sonu hesap ekranı (#10) gelene kadar "hesap onayında kayıt" `DayEnded` ile alınır; ekran gelince onun onayına bağlanır (bağlama PR'ı).
 
-## Kullanım (host)
+## Kullanım (alt düzey, host)
 
 ```csharp
 var storage = saveConfig.CreateStorage(Application.persistentDataPath);
@@ -46,9 +50,29 @@ var latest = storage.LoadLatest(runId);
 if (latest.Status == SaveReadStatus.Ok) service.Restore(latest.File);
 ```
 
+## Oturum bağlaması (oyun oturumu kurulunca)
+
+Oyun oturumu (gün sahnesi) henüz yok. Kurulduğunda oturum şu sırayla bağlar:
+
+```csharp
+var save = SaveRuntimeHost.Current;                    // BootLoader kurdu
+var run = save.Selected;                               // ana menüde seçildi (yeni ya da devam)
+var seed = new RunSeed(run.Run.Seed);
+save.Service.Register(new TreasurySaveable(treasury)); // her sistem kendi ISaveable'ını
+if (isHost) save.RestoreSelected();                    // devamda kayıttaki durum
+var transfer = lobby.AttachSave(save.Sync, save.Sync); // Networking: host → istemci baytlar
+var saver = save.CreateAutoSaver(bus, isHost);
+saver.Saved += _ => transfer.PublishLatest();          // her kayıttan sonra istemcilere
+var days = new DayCycleController(bus, isHost, hostPlayer, run.LastCompletedDay);
+// oturum bitince: saver.Dispose(); save.Service.Unregister(...)
+```
+
+- Gün bilgisi kök `day` alanındadır; DayCycle için ayrı `ISaveable` yok (#25'teki karar). Devamda `lastCompletedDay = kayıttaki gün - 1`.
+- Devam edilen kaydı tam sürüm açtıysa sonraki kayıtları tam sürüm yazar (`build: full`); demo onu artık açmaz.
+- Otomatik kayıt oturum olmadan testlerle kanıtlanır: `AutoSaverTests`, `SaveRuntimeTests` ("kaydet → çık → devam et", "host düşünce istemcinin kopyasıyla devam").
+
 ## Henüz yapılmayanlar
 
-- Economy (`economy`) ve DayCycle (gün) `ISaveable` uygulamaları: ayrı PR'lar, kendi klasörlerinde (`Refs #25`).
-- Ana menü "Devam et / Baştan başla", otomatik kayıt (`DayStarted` ve gün sonu), `Application.persistentDataPath` bağlaması: ayrı PR (`Closes #25`).
-- Ağ bağlaması: `SaveSync`'in `Networking`'e verilmesi #51 (kayıt baytı taşıma) merge edilince. `Save`, `Networking` koduna bağımlı değildir; yalnızca `Shared` arayüzlerini uygular.
+- Yukarıdaki oturum bağlaması (gün sahnesi / oturum görevi). `Save`, `Networking` koduna bağımlı değildir; yalnızca `Shared` arayüzlerini uygular.
+- Demo 5. gün sonunda `flags.demoCompleted` (docs/19) ve şüphe, geliştirme, öde/kavga seçimleri: o sistemler kendi `ISaveable`'larını eklediğinde.
 - `companyName`/`productName` kalıcı adları: #59 (kayıt klasörü bunlara bağlı).

@@ -119,6 +119,20 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &870138119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1431402645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9a6a8100d4a45c4bc33e83a840d7641, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.UI::MrWashee.UI.BootLoader
+  _flow: {fileID: 11400000, guid: 563cd3517e774b8fbff1a977618b83ba, type: 2}
+  _saveConfig: {fileID: 11400000, guid: d5ff8bff04ec09e4ea32a7c6978a0551, type: 2}
 --- !u!1 &1431402645
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,19 +150,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &870138119
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1431402645}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e9a6a8100d4a45c4bc33e83a840d7641, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MrWashee.UI::MrWashee.UI.BootLoader
-  _flow: {fileID: 11400000, guid: 563cd3517e774b8fbff1a977618b83ba, type: 2}
 --- !u!4 &1925784660
 Transform:
   m_ObjectHideFlags: 0

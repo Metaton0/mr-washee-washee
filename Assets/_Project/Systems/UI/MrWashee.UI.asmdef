@@ -1,7 +1,13 @@
 {
     "name": "MrWashee.UI",
     "rootNamespace": "MrWashee.UI",
-    "references": [],
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Save",
+        "Unity.Localization",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
