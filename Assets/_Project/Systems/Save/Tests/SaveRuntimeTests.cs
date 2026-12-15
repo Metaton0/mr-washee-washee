@@ -73,6 +73,7 @@ namespace MrWashee.Save.Tests
                 economy.Dirty = 220;
                 flags.Flags["metOldMan"] = true;
                 bus.Publish(new DayEnded(1));
+                bus.Publish(new DayReportConfirmed(1));
             }
 
             // Oyunu kapat, aynı klasörle yeniden aç.
@@ -114,6 +115,7 @@ namespace MrWashee.Save.Tests
             {
                 bus.Publish(new DayStarted(1));
                 bus.Publish(new DayEnded(1));
+                bus.Publish(new DayReportConfirmed(1));
             }
 
             Assert.AreEqual(1, second.ListContinuable().Count);
@@ -136,6 +138,7 @@ namespace MrWashee.Save.Tests
                 saver.Saved += _ => sent = host.Sync.GetLatestSave();
                 bus.Publish(new DayStarted(1));
                 bus.Publish(new DayEnded(1));
+                bus.Publish(new DayReportConfirmed(1));
             }
 
             var clientFs = new MemoryFileSystem();

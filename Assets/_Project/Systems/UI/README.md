@@ -2,7 +2,7 @@
 
 Menüler, HUD, gün sonu hesap ekranı ve defter. Assembly: `MrWashee.UI`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md), metinler [docs/20](../../../../docs/20-dil.md).
 
-> **Durum (#62, #25):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`) ve ana menüde kayıt ("Devam et" / "Yeni oyun") var. HUD ve hesap ekranı (#10) sonra gelir.
+> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD sonra gelir.
 
 ## Açılış akışı
 
@@ -22,15 +22,33 @@ Düğmelerin `OnClick`'i `MainMenuController.OpenLobby / ToggleContinueList / Ex
 | `Menu/BootLoader.cs` | `Boot` sahnesinde; ana menüyü yükler. |
 | `Menu/MainMenuController.cs` | Ana menü düğmelerini sahnelere bağlar; kayda göre "Oyna"/"Yeni oyun" ve "Devam et" listesi; menüye dönünce fareyi serbest bırakır. |
 | `Menu/MainMenuModel.cs`, `Menu/ContinueEntry.cs` | Kayda göre menü: ilk düğme metni, "Devam et" satırları (en yeni önce, demo işareti), satır metni. Düz C#. |
+| `DayReport/DayReportFlow.cs`, `DayReportModel.cs`, `DayReport.cs`, `DayReportLayout.cs` | Gün sonu hesabı akışı ve defter modeli. Düz C#. |
+| `DayReport/DayReportController.cs`, `DayReportView.cs` | Oturuma bağlar / defteri çizer. |
+| `Data/DayReportConfig.cs` + `.asset` | Defter bölümleri, gizli kalemler. |
+| `Prefabs/DayReportBook.prefab` | Greybox defter (ekran üstü). |
 | `Data/MainMenuConfig.cs` + `.asset` | "Devam et" listesinde en fazla oyun (5). |
 | `Data/SceneFlowConfig.cs` | `ScriptableObject`: ana menü, lobi ve mekân önizleme sahnelerinin adları. |
 | `Data/SceneFlowConfig.asset` | Varsayılan: `MainMenu`, `Lobby`, `Venue`. Yeni: `Assets > Create > MrWashee > UI > Scene Flow Config`. |
 | `Tests/` | EditMode: eylem eşlemesi, `Boot` build'de ilk, config'teki sahneler build'de, `Boot`/`MainMenu` bağlantıları ve eksik script yok, menü modeli, kayıt düğmeleri/liste kalıbı bağlantıları. |
 
+## Gün sonu hesabı (#10)
+
+Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md#gün-sonu-hesap-ekranı), [docs/21](../../../../docs/21-kontroller-ve-arayuz.md#gün-sonu-hesabı).
+
+- `DayReportFlow` (düz C#): `DayEnded(N)` gelince defteri açar. Host "Devam"a basınca `DayReportConfirmed(N)` yayınlar ve kapanır; `Save` gün sonu kaydını bununla alır. İstemcide "Devam" yerine "Host bekleniyor" yazar, defter `DayStarted` gelince kapanır. Açıkken `MoneyChanged` gelirse rakamlar yenilenir (istemcide host'un anlık görüntüsü geç gelebilir).
+- `DayReportModel` (düz C#): defteri `TreasurySnapshot`'tan kurar. **Hesap yapmaz:** her satır Economy'nin kalem kaydı (`LedgerLine`, kalem + para türü + gelir/gider), alttaki tutarlar Economy'nin bakiyesi. Yalnızca sıralar ve gruplar. İstemci host'un anlık görüntüsünü uyguladığı için herkes aynı rakamı görür.
+- `DayReportConfig`: bölümler ve sırası, gizlenen kalemler (`sync`, `save_load`), düzende olmayan kalem için "Diğer".
+  > **Öneri:** Varsayılan gruplama: Çamaşırhane (yıkama ücreti), Gazino (masa, içki, sepet parası, yakalanan hileci), Bahşiş, Kesintiler (yakalanmayan hileci, haraç, rüşvet).
+- `DayReportController`, oyun oturumu kurulunca `Bind(bus, treasury, isHost)` ile bağlanır. `DayReportView` çizer, rakam değiştirmez.
+  > **Öneri:** Defter şimdilik ekran üstü greybox (`Prefabs/DayReportBook.prefab`). Masadaki defter ve kameranın inmesi (docs/21) oyun oturumu ve `Player`'ın `IUsableDevice`'ı gelince.
+
+Henüz yok: şüphe durumu ve ertesi günün rüşveti (Suspicion sistemi gelince o sistemin değeriyle), geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra), istemcilerin defteri host onayında kapatması (şimdilik yeni gün başlayınca; ağ bağlaması oturum işinde).
+
 ## Metinler
 
-`UI` tablosu: `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN).
+`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
 
 ## Yayınladığı / dinlediği olaylar
 
-Yok.
+- Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
+- Dinler: `DayEnded`, `DayStarted`, `MoneyChanged` (`DayReportFlow`).
