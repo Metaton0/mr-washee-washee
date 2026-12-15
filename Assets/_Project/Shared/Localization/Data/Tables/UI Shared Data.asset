@@ -107,6 +107,22 @@ MonoBehaviour:
     m_Key: lobby.button.back
     m_Metadata:
       m_Items: []
+  - m_Id: 387689059627008
+    m_Key: menu.main.new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640320
+    m_Key: menu.main.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640321
+    m_Key: menu.main.continue_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640322
+    m_Key: menu.main.continue_demo_entry
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

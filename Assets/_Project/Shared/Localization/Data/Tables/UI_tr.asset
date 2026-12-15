@@ -110,6 +110,22 @@ MonoBehaviour:
     m_Localized: "Ana men\xFCye d\xF6n"
     m_Metadata:
       m_Items: []
+  - m_Id: 387689059627008
+    m_Localized: Yeni oyun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640320
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640321
+    m_Localized: "G\xFCn {0} ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387689491640322
+    m_Localized: "Demodan devam et: G\xFCn {0} ({1})"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
