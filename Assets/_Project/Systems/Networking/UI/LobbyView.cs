@@ -27,6 +27,8 @@ namespace MrWashee.Networking
         [SerializeField] private Button _backToMenuButton;
         [Tooltip("Lobi menüsünden (lobiye girmeden) ana menüye dönüş. Steam yokken de çalışır.")]
         [SerializeField] private Button _menuBackButton;
+        [Tooltip("Lobi panelinde, yalnızca host'ta görünür: mekana geçer.")]
+        [SerializeField] private Button _startButton;
         [SerializeField] private RectTransform _listRoot;
         [SerializeField] private Button _entryTemplate;
 
@@ -38,6 +40,7 @@ namespace MrWashee.Networking
         public event Action InviteClicked;
         public event Action LeaveClicked;
         public event Action BackToMenuClicked;
+        public event Action StartGameClicked;
         public event Action<ulong> JoinClicked;
 
         private void Awake()
@@ -48,6 +51,11 @@ namespace MrWashee.Networking
             _leaveButton.onClick.AddListener(() => LeaveClicked?.Invoke());
             _backToMenuButton.onClick.AddListener(() => BackToMenuClicked?.Invoke());
             _menuBackButton.onClick.AddListener(() => BackToMenuClicked?.Invoke());
+            if (_startButton != null)
+            {
+                _startButton.onClick.AddListener(() => StartGameClicked?.Invoke());
+                _startButton.gameObject.SetActive(false);
+            }
             _entryTemplate.gameObject.SetActive(false);
         }
 
@@ -79,6 +87,25 @@ namespace MrWashee.Networking
             _hostLostPanel.SetActive(false);
             _inviteButton.gameObject.SetActive(isHost);
             SetStatus("lobby.status.players", members, max);
+        }
+
+        /// <summary>"Oyunu başlat" düğmesi: yalnızca host'ta görünür.</summary>
+        public void SetStartAvailable(bool available)
+        {
+            if (_startButton != null)
+            {
+                _startButton.gameObject.SetActive(available);
+            }
+        }
+
+        /// <summary>Mekana geçince lobi ekranı gizlenir; oturum bitince geri gelir.</summary>
+        public void SetVisible(bool visible)
+        {
+            var canvas = GetComponent<Canvas>();
+            if (canvas != null)
+            {
+                canvas.enabled = visible;
+            }
         }
 
         public void UpdateMembers(int members, int max) => SetStatus("lobby.status.players", members, max);

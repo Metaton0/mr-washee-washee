@@ -1,10 +1,11 @@
 using System;
 using FishNet.Managing;
+using FishNet.Managing.Scened;
 using FishNet.Transporting;
 using MrWashee.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
+using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace MrWashee.Networking
 {
@@ -12,12 +13,18 @@ namespace MrWashee.Networking
     /// Lobi akışını bağlar: Steam lobisi, FishNet bağlantısı ve oturum (<see cref="SessionCoordinator"/>).
     /// Mantık düz C# sınıflarında; burası yalnızca birbirine bağlar. Oyun durumunu yalnızca host değiştirir.
     /// </summary>
-    public sealed class LobbyController : MonoBehaviour
+    public sealed class LobbyController : MonoBehaviour, ISessionDirectoryProvider
     {
         [SerializeField] private SteamConfig _config;
         [SerializeField] private NetworkManager _networkManager;
         [SerializeField] private LobbyView _view;
         [SerializeField] private string _mainMenuScene = "MainMenu";
+        [Tooltip("\"Oyunu başlat\" ile tüm oyunculara additive yüklenen mekan sahnesi.")]
+        [SerializeField] private string _venueScene = "Venue";
+        [Tooltip("Host oturumu açınca global doğan ağ servisleri (rol servisi vb.).")]
+        [SerializeField] private SessionServicesConfig _services;
+        [Tooltip("Mekana geçince kapanan lobi kamerası.")]
+        [SerializeField] private Camera _lobbyCamera;
 
         /// <summary>Oturum olaylarının (<c>PlayerJoined</c>, <c>PlayerLeft</c>, <c>HostDisconnected</c>) yayınlandığı yol.</summary>
         public EventBus Bus { get; } = new EventBus();
@@ -29,11 +36,14 @@ namespace MrWashee.Networking
         private bool _isHost;
         private IDisposable _hostLostSubscription;
         private FishNetSaveChannel _saveChannel;
+        private bool _inGame;
+        private bool _cursorWasFree = true;
 
         private void Start()
         {
             _view.ShowMenu();
             _view.BackToMenuClicked += BackToMainMenu;
+            _view.StartGameClicked += StartGame;
             if (!SteamManager.Initialized)
             {
                 _view.SetSteamAvailable(false);
@@ -68,8 +78,22 @@ namespace MrWashee.Networking
         private void Update()
         {
             var keyboard = Keyboard.current;
+            var cursorWasFree = _cursorWasFree;
+            _cursorWasFree = Cursor.lockState != CursorLockMode.Locked;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
             {
+                return;
+            }
+
+            if (_inGame)
+            {
+                // İlk ESC fareyi bırakır (Player); fare serbestken ESC oturumdan çıkar ve ana menüye döner.
+                if (GameStartRules.ShouldLeaveOnEscape(_inGame, cursorWasFree))
+                {
+                    Shutdown();
+                    BackToMainMenu();
+                }
+
                 return;
             }
 
@@ -86,6 +110,7 @@ namespace MrWashee.Networking
 
         private void OnDestroy()
         {
+            UnsubscribeNetwork();
             _hostLostSubscription?.Dispose();
             SaveTransfer?.Dispose();
             _saveChannel?.Dispose();
@@ -120,12 +145,14 @@ namespace MrWashee.Networking
 
             var transport = _networkManager.TransportManager.Transport;
             transport.SetClientAddress(hostSteamId.ToString());
+            _networkManager.SceneManager.OnLoadEnd += OnSceneLoadEnd;
 
             if (_isHost)
             {
                 _session.StartHosting(hostSteamId);
                 Directory = SessionDirectory.For(_session, _backend);
                 transport.SetMaximumClients(_rules.MaxPlayers);
+                _networkManager.ServerManager.OnServerConnectionState += OnServerConnectionState;
                 _networkManager.ServerManager.StartConnection();
             }
             else
@@ -135,6 +162,91 @@ namespace MrWashee.Networking
 
             _networkManager.ClientManager.StartConnection();
             _view.ShowLobby(_isHost, _lobby.MemberCount, _rules.MaxPlayers);
+            _view.SetStartAvailable(_isHost);
+        }
+
+        /// <summary>
+        /// Host: lobiden mekana geçiş. <c>Venue</c> FishNet ile global ve additive yüklenir (lobi sahnesi, oturum ve
+        /// <see cref="LobbyController"/> yaşamaya devam eder); sonradan katılan istemciye de FishNet yükler.
+        /// &gt; Öneri: tasarımda yok; ekip kararı bekleniyor.
+        /// </summary>
+        public void StartGame()
+        {
+            if (!GameStartRules.CanStart(_isHost, _session != null && _networkManager.IsServerStarted, _inGame))
+            {
+                return;
+            }
+
+            _view.SetStartAvailable(false);
+            var load = new SceneLoadData(_venueScene) { ReplaceScenes = ReplaceOption.None };
+            _networkManager.SceneManager.LoadGlobalScenes(load);
+        }
+
+        /// <summary>Oyun mekanda mı (lobi ekranı kapalı)?</summary>
+        public bool InGame => _inGame;
+
+        private void OnServerConnectionState(ServerConnectionStateArgs args)
+        {
+            if (args.ConnectionState == LocalConnectionState.Started)
+            {
+                SessionServices.SpawnAll(_networkManager, _services);
+            }
+        }
+
+        private void OnSceneLoadEnd(SceneLoadEndEventArgs args)
+        {
+            foreach (var scene in args.LoadedScenes)
+            {
+                if (scene.name == _venueScene)
+                {
+                    EnterGame(scene);
+                    return;
+                }
+            }
+        }
+
+        private void EnterGame(UnityEngine.SceneManagement.Scene venue)
+        {
+            if (_inGame)
+            {
+                return;
+            }
+
+            _inGame = true;
+            UnitySceneManager.SetActiveScene(venue);
+            _view.SetVisible(false);
+            if (_lobbyCamera != null)
+            {
+                _lobbyCamera.gameObject.SetActive(false);
+            }
+        }
+
+        private void ExitGameView()
+        {
+            _inGame = false;
+            _view.SetVisible(true);
+            if (_lobbyCamera != null)
+            {
+                _lobbyCamera.gameObject.SetActive(true);
+            }
+        }
+
+        private void UnsubscribeNetwork()
+        {
+            if (_networkManager == null)
+            {
+                return;
+            }
+
+            if (_networkManager.SceneManager != null)
+            {
+                _networkManager.SceneManager.OnLoadEnd -= OnSceneLoadEnd;
+            }
+
+            if (_networkManager.ServerManager != null)
+            {
+                _networkManager.ServerManager.OnServerConnectionState -= OnServerConnectionState;
+            }
         }
 
         /// <summary>
@@ -180,17 +292,20 @@ namespace MrWashee.Networking
         private void Leave()
         {
             Shutdown();
+            ExitGameView();
             _view.ShowMenu();
         }
 
         private void OnHostLost()
         {
             Shutdown();
+            ExitGameView();
             _view.ShowHostLost();
         }
 
         private void Shutdown()
         {
+            UnsubscribeNetwork();
             _backend?.MarkLeaving();
             if (_networkManager.IsClientStarted)
             {
@@ -214,6 +329,6 @@ namespace MrWashee.Networking
             _lobby.Leave();
         }
 
-        private void BackToMainMenu() => SceneManager.LoadScene(_mainMenuScene);
+        private void BackToMainMenu() => UnitySceneManager.LoadScene(_mainMenuScene);
     }
 }
