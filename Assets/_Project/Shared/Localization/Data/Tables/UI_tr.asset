@@ -110,6 +110,50 @@ MonoBehaviour:
     m_Localized: "Ana men\xFCye d\xF6n"
     m_Metadata:
       m_Items: []
+  - m_Id: 393584644747264
+    m_Localized: "\xC7ama\u015F\u0131rhaneci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353600
+    m_Localized: "Kavgac\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353601
+    m_Localized: "Hile tespit\xE7isi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353602
+    m_Localized: Kasiyer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353603
+    m_Localized: Barmen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353604
+    m_Localized: "Kap\u0131da m\xFC\u015Fteriyi okur, \u015Fifreyi bileni gazinoya
+      al\u0131r ve makinelere bakar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353605
+    m_Localized: "Hilecileri, sorun \xE7\u0131karanlar\u0131 ve \xE7eteyi d\xF6verek
+      d\u0131\u015Far\u0131 atar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353606
+    m_Localized: "Masalarda hile yapanlar\u0131 yakalar ve gazinoyu dekore eder."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353607
+    m_Localized: "Fi\u015Fleri nakite \xE7evirir ve kirli paray\u0131 makinelerde
+      y\u0131kar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353608
+    m_Localized: "Masalara i\xE7ki ta\u015F\u0131r ve bo\u015F kalan bir rol\xFCn
+      yerine ge\xE7ebilir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

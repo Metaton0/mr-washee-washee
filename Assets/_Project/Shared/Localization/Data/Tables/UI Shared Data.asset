@@ -107,6 +107,46 @@ MonoBehaviour:
     m_Key: lobby.button.back
     m_Metadata:
       m_Items: []
+  - m_Id: 393584644747264
+    m_Key: roles.name.laundromat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353600
+    m_Key: roles.name.brawler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353601
+    m_Key: roles.name.cheat_spotter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353602
+    m_Key: roles.name.cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353603
+    m_Key: roles.name.bartender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353604
+    m_Key: roles.desc.laundromat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353605
+    m_Key: roles.desc.brawler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353606
+    m_Key: roles.desc.cheat_spotter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353607
+    m_Key: roles.desc.cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353608
+    m_Key: roles.desc.bartender
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -2,7 +2,7 @@
 
 Lobide rol seçimi ve "kim hangi rolde" sorgusu. Assembly: `MrWashee.Roles`. Tasarım: [docs/02](../../../../docs/02-roller.md) (5 rol), [docs/10](../../../../docs/10-denge.md#oyuncu-sayısına-göre-ölçek) (az oyuncuda ölçek), [docs/16](../../../../docs/16-baglanti-kopmasi.md) (ayrılan/dönen oyuncu).
 
-> **Durum (#7, ara adım 1):** Kurallar, ağ servisi ve EditMode testleri var. **Henüz yok:** `RoleDefinition` ve `PlayerScalingConfig` asset dosyaları (Unity'de oluşturulacak), servisin sahnede/ağda doğması, lobi ekranındaki rol düğmeleri (lobi `Networking` sisteminde; sahibiyle konuşularak bağlanacak), `roles.*` metinleri UI tablosunda.
+> **Durum (#7, ara adım 2):** Kurallar, ağ servisi, EditMode testleri, `Data/PlayerScalingConfig.asset`, 5 `RoleDefinition` (`Data/Roles/`) ve `roles.name.*` / `roles.desc.*` metinleri UI tablosunda (TR + EN) var. **Henüz yok:** servisin sahnede/ağda doğması, lobi ekranındaki rol düğmeleri (lobi `Networking` sisteminde; sahibiyle konuşularak bağlanacak).
 
 ## Kurallar
 
@@ -49,4 +49,4 @@ var scaling = playerScalingConfig.For(oyuncuSayısı); // müşteri akışı vb.
 
 ## Testler
 
-`Tests/` (EditMode): 5 oyuncu 5 rol, aynı rol iki kişiye verilmez, rol değiştirme, boş roller boş kalır, ayrılan/dönen oyuncu, barmen vekilliği, temizleme, docs/10 çarpanları ve az oyuncuda hiç zorlaşmama.
+`Tests/` (EditMode): rol asset'leri (5 tanım, her rol bir kez, metinleri UI tablosunda TR ve EN dolu), 5 oyuncu 5 rol, aynı rol iki kişiye verilmez, rol değiştirme, boş roller boş kalır, ayrılan/dönen oyuncu, barmen vekilliği, temizleme, docs/10 çarpanları ve az oyuncuda hiç zorlaşmama.
