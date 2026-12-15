@@ -23,6 +23,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
+| `Players/ISessionDirectoryProvider.cs` | Rehberi veren sahne nesnesi (`LobbyController`) ve `SessionDirectoryLookup` (bul; bilinmeyen bağlantıda bağlantı numarasına düş). Player ve Roles kullanır. Test: `Tests/SessionDirectoryLookupTests.cs`. |
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
 | `Saving/ISaveBlobSource.cs`          | Host: `Save`'in `Networking`'e verdiği son kayıt baytları.             |
 | `Saving/ISaveBlobStore.cs`           | İstemci: ağdan gelen kaydı saklayan arayüz (`Save` uygular).           |
