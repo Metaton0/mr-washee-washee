@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c32d9e3ea63f4e07b757a8dc1d072b4d, type: 3}
+  m_Name: PlayerScalingConfig
+  m_EditorClassIdentifier: MrWashee.Roles::MrWashee.Roles.PlayerScalingConfig
+  _byPlayerCount:
+  - CustomerFlow: 0.5
+    IncidentFrequency: 0.3
+    ExtortionBase: 0.5
+    GangMembers: 1
+  - CustomerFlow: 0.65
+    IncidentFrequency: 0.45
+    ExtortionBase: 0.65
+    GangMembers: 2
+  - CustomerFlow: 0.8
+    IncidentFrequency: 0.6
+    ExtortionBase: 0.8
+    GangMembers: 2
+  - CustomerFlow: 0.9
+    IncidentFrequency: 0.8
+    ExtortionBase: 0.9
+    GangMembers: 3
+  - CustomerFlow: 1
+    IncidentFrequency: 1
+    ExtortionBase: 1
+    GangMembers: 3
+  _bartenderStandInTimeMultiplier: 1.5

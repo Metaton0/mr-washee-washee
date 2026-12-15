@@ -110,6 +110,47 @@ MonoBehaviour:
     m_Localized: Back to main menu
     m_Metadata:
       m_Items: []
+  - m_Id: 393584644747264
+    m_Localized: Laundry Worker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353600
+    m_Localized: Bouncer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353601
+    m_Localized: Cheat Spotter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353602
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353603
+    m_Localized: Bartender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353604
+    m_Localized: Reads customers at the door, lets those who know the password into
+      the casino and maintains the machines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353605
+    m_Localized: Beats up and throws out cheaters, troublemakers and the gang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353606
+    m_Localized: Catches cheaters at the tables and decorates the casino.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353607
+    m_Localized: Cashes out chips and launders dirty money in the machines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393584787353608
+    m_Localized: Serves drinks to the tables and can stand in for an empty role.
+    m_Metadata:
+      m_Items: []
   - m_Id: 387689059627008
     m_Localized: New game
     m_Metadata:
