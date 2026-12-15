@@ -172,6 +172,7 @@ MonoBehaviour:
   _input: {fileID: 4265660011560654128}
   _rightFist: {fileID: 7641877545693680102}
   _leftFist: {fileID: 4478023447304234736}
+  _grabber: {fileID: 3314664018886706687}
 --- !u!1 &1513316943565658776
 GameObject:
   m_ObjectHideFlags: 0
@@ -370,6 +371,7 @@ GameObject:
   - component: {fileID: 5569338804320286621}
   - component: {fileID: 2849254922142697301}
   - component: {fileID: 7722959469112346527}
+  - component: {fileID: 3314664018886706687}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -526,6 +528,7 @@ MonoBehaviour:
   _avatar: {fileID: 7722959469112346527}
   _input: {fileID: 4265660011560654128}
   _view: {fileID: 8692864854923990836}
+  _grabber: {fileID: 3314664018886706687}
 --- !u!114 &7722959469112346527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -549,6 +552,24 @@ MonoBehaviour:
   - {fileID: 685475112079785919}
   _hiddenForOwner:
   - {fileID: 7492598654270719589}
+--- !u!114 &3314664018886706687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734420715272888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 446c957a41cfb484d8650061ee2619ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.PlayerGrabber
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 6362517496208588856}
+  _networkObjectCache: {fileID: 0}
+  _movement: {fileID: 5569338804320286621}
+  _input: {fileID: 4265660011560654128}
+  _view: {fileID: 8692864854923990836}
 --- !u!1 &7522667404728001427
 GameObject:
   m_ObjectHideFlags: 0

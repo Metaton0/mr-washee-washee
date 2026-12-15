@@ -17,6 +17,8 @@ namespace MrWashee.Player
         [SerializeField] private PlayerInputReader _input;
         [Tooltip("Işının çıktığı kamera. Boşsa gözden, bakış yönüne atılır.")]
         [SerializeField] private Transform _view;
+        [Tooltip("Varsa: eşya tutulurken ya da E tutma/bırakma için kullanıldıysa etkileşim yapılmaz.")]
+        [SerializeField] private PlayerGrabber _grabber;
 
         private NetworkObject _focusedObject;
 
@@ -38,7 +40,8 @@ namespace MrWashee.Player
 
             UpdateFocus();
 
-            if (_input.InteractPressedThisFrame && _focusedObject != null)
+            var grabberUsesInteract = _grabber != null && (_grabber.IsHolding || _grabber.HandledInteractThisFrame);
+            if (_input.InteractPressedThisFrame && _focusedObject != null && !grabberUsesInteract)
             {
                 RequestInteract(_focusedObject);
             }
@@ -49,7 +52,7 @@ namespace MrWashee.Player
             var origin = _view != null ? _view.position : _movement.EyePosition;
             var direction = _view != null ? _view.forward : _movement.LookDirection;
 
-            if (Physics.Raycast(origin, direction, out var hit, Config.InteractRange, Config.InteractLayers, QueryTriggerInteraction.Collide)
+            if (PlayerRaycast.TryHit(origin, direction, Config.InteractRange, Config.InteractLayers, QueryTriggerInteraction.Collide, transform, out var hit)
                 && TryGetInteractable(hit.collider, out var nob, out var interactable)
                 && interactable.CanInteract(_avatar.Id))
             {

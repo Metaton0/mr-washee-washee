@@ -46,5 +46,17 @@ namespace MrWashee.Player.Tests
             Assert.Greater(_config.Fists.LungeDuration, 0f);
             Assert.GreaterOrEqual(_config.Fists.ChargedLungeMultiplier, 1f);
         }
+
+        [Test]
+        public void Defaults_GrabIsConsistent()
+        {
+            var grab = _config.Grab;
+            Assert.Greater(grab.GrabRange, 0f);
+            Assert.Greater(grab.MaxMass, 0f);
+            Assert.Greater(grab.ThrowSpeed, 0f);
+            Assert.Greater(grab.BreakDistance, 0f);
+            Assert.LessOrEqual(grab.OwnershipMinTime, grab.OwnershipReturnTime);
+            Assert.That(grab.ThrowMinSpeedFraction, Is.InRange(0f, 1f));
+        }
     }
 }

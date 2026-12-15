@@ -47,6 +47,30 @@ namespace MrWashee.Player
         [SerializeField, Min(0f)] private float _fistChargePullback = 0.15f;
         [SerializeField, Min(1f)] private float _fistChargedLungeMultiplier = 1.8f;
 
+        [Header("Tut / fırlat (öneri, oyun testinde ayarlanır)")]
+        [Tooltip("Eşyayı tutmak için gözden en fazla uzaklık (m).")]
+        [SerializeField, Min(0.1f)] private float _grabRange = 2.2f;
+        [Tooltip("Tutulan eşyanın gözün önündeki uzaklığı (m).")]
+        [SerializeField, Min(0.1f)] private float _holdDistance = 1.2f;
+        [Tooltip("Eşya tutma noktasından bu kadar uzaklaşırsa (takıldı) elden düşer (m).")]
+        [SerializeField, Min(0.1f)] private float _holdBreakDistance = 1.5f;
+        [Tooltip("Tutulabilecek en ağır eşya (kg).")]
+        [SerializeField, Min(0.1f)] private float _maxGrabMass = 40f;
+        [Tooltip("Hafif eşyanın fırlatma hızı (m/sn).")]
+        [SerializeField, Min(0f)] private float _throwSpeed = 12f;
+        [Tooltip("Bu kütleye kadar tam hız; daha ağırı orantılı yavaş (kg).")]
+        [SerializeField, Min(0.1f)] private float _throwReferenceMass = 5f;
+        [Tooltip("En ağır eşyanın bile alacağı en düşük hız oranı.")]
+        [SerializeField, Range(0f, 1f)] private float _throwMinSpeedFraction = 0.35f;
+        [Tooltip("Host'un affettiği fazla fırlatma hızı (oran).")]
+        [SerializeField, Min(0f)] private float _hostThrowTolerance = 0.25f;
+        [Tooltip("Bırakılan eşyanın sahipliği en erken bu süre sonra host'a döner (sn).")]
+        [SerializeField, Min(0f)] private float _ownershipMinTime = 0.5f;
+        [Tooltip("Eşya durmasa da sahiplik bu süre sonunda host'a döner (sn).")]
+        [SerializeField, Min(0f)] private float _ownershipReturnTime = 4f;
+        [Tooltip("Bu hızın altındaki eşya durmuş sayılır (m/sn).")]
+        [SerializeField, Min(0f)] private float _restSpeed = 0.2f;
+
         public float StandingHeight => _standingHeight;
         public float CrouchHeight => _crouchHeight;
         public float StandingEyeHeight => _standingEyeHeight;
@@ -61,5 +85,9 @@ namespace MrWashee.Player
 
         public FistSettings Fists => new FistSettings(
             _fistLungeDistance, _fistLungeDuration, _fistChargeDuration, _fistChargePullback, _fistChargedLungeMultiplier);
+
+        public GrabSettings Grab => new GrabSettings(
+            _grabRange, _holdDistance, _holdBreakDistance, _maxGrabMass, _throwSpeed, _throwReferenceMass,
+            _throwMinSpeedFraction, _hostThrowTolerance, _ownershipMinTime, _ownershipReturnTime, _restSpeed);
     }
 }

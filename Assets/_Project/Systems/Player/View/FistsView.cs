@@ -14,6 +14,8 @@ namespace MrWashee.Player
         [SerializeField] private PlayerInputReader _input;
         [SerializeField] private Transform _rightFist;
         [SerializeField] private Transform _leftFist;
+        [Tooltip("Varsa: eşya tutulurken sol tık yumruk değil fırlatmadır.")]
+        [SerializeField] private PlayerGrabber _grabber;
 
         private readonly FistMotion _motion = new FistMotion();
         private Vector3 _rightRest;
@@ -36,7 +38,8 @@ namespace MrWashee.Player
 
             if (_input != null && _input.IsReading)
             {
-                if (_input.PunchPressedThisFrame)
+                var grabberUsesPunch = _grabber != null && (_grabber.IsHolding || _grabber.HandledPunchThisFrame);
+                if (_input.PunchPressedThisFrame && !grabberUsesPunch)
                 {
                     _motion.BeginCharge();
                 }
