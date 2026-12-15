@@ -2,7 +2,7 @@
 
 Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrandaki iki yumruk. Assembly: `MrWashee.Player`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md) (tuşlar), [docs/13](../../../../docs/13-kavga-fizik.md) (yumruk hissi, ağ), [docs/09](../../../../docs/09-ag.md) (FishNet tahmini).
 
-> **Durum (#6, ara adım 3):** Kod, EditMode testleri, `Prefabs/Player.prefab`, `Data/PlayerConfig.asset`, tut/fırlat altyapısı (`PlayerGrabber`, `GrabbableBody`), deneme prefab'ları (`TestInteractableCube`, `GrabbableCube`) ve `Testing/PlayerSandbox` deneme sahnesi var; prefab'lar FishNet `DefaultPrefabObjects`'te. **Henüz yok:** oyuncu doğurma (`Networking` ile), `Venue` sahnesinde `PreviewWalker` yerine gerçek oyuncu, sersem NPC tutma (`Combat` #16).
+> **Durum (#6, son adım):** Kod, EditMode testleri, `Prefabs/Player.prefab`, `Data/PlayerConfig.asset`, tut/fırlat altyapısı (`PlayerGrabber`, `GrabbableBody`), deneme prefab'ları (`TestInteractableCube`, `GrabbableCube`), `Testing/PlayerSandbox` deneme sahnesi ve oyuncu doğurma (`Spawning/PlayerSpawner`, `Venue` sahnesinde) var; `Venue`'de artık `PreviewWalker` yerine gerçek oyuncu doğuyor. **Henüz yok:** sersem NPC tutma (`Combat` #16).
 
 ## İçerik
 
@@ -27,6 +27,9 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `View/FistsView.cs` | Ekrandaki iki yumruk. Yalnızca görsel; `PunchReleased(charge)` olayını `Combat` (#16) dinler. |
 | `Testing/TestInteractableCube.cs` | Deneme küpü: E → host rengini değiştirir, herkes aynı rengi görür. Oyunun parçası değil. |
 | `Testing/GrabbableCube.prefab` | Tutulup fırlatılabilen greybox deneme küpü (5 kg). |
+| `Spawning/PlayerSpawner.cs` | `Venue` sahnesinde. Yalnızca host'ta: bir bağlantı mekanı yükleyince (FishNet `OnClientPresenceChangeEnd`) `Player` prefab'ını o bağlantıya doğurur, `PlayerAvatar.AssignPlayerId` ile oturum kimliğini verir, çamaşırhanedeki `PlayerSpawn_1..5` noktasına koyar. Ayrılan oyuncunun karakterini FishNet kaldırır; dönen yeniden doğar. |
+| `Spawning/LocalPlaySession.cs` | `Venue` ağ oturumu olmadan açıldıysa ("Mekanı gez", editörde doğrudan Play) `Networking/Prefabs/LocalNetworkRoot` (Tugboat) ile yerel host kurar; aynı `PlayerSpawner` oyuncuyu doğurur. İlk ESC fareyi bırakır, fare serbestken ESC ana menüye döner. Lobiden gelindiyse bir şey yapmaz. |
+| `Logic/SpawnSlots.cs` | Doğma noktası seçimi (düz C#): oyuncu sırası kendi noktasını alır, doluysa ilk boş nokta. |
 | `Testing/PlayerSandbox.unity` + `PlayerSandboxBootstrap.cs` | Deneme sahnesi: Play'e basınca host açılır (Steam yerine Tugboat), oyuncu ve deneme eşyaları doğar. Oyunun parçası değil. |
 | `Tests/` | EditMode testleri (`MrWashee.Player.Tests`). |
 
@@ -44,7 +47,9 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 - Hareket: FishNet client-side prediction. Sahip olan oyuncu girdisini hemen uygular, host aynı girdiyle simüle edip düzeltir. Başka oyuncuların karakteri, girdisi gecikirse son girdiyi 1 tick sürdürür (FishNet örneğindeki yöntem).
 - Bakış (yaw/pitch) her karede yerelde uygulanır, girdiyle host'a gider. Host etkileşim mesafesini buradan ölçer; diğer oyuncular başın yukarı/aşağı dönüşünü görür.
 - Etkileşim: istemci yalnızca istek yollar; oyun durumunu host değiştirir (docs/08).
-- > **Öneri:** `PlayerId` ataması: oyuncuyu doğuran taraf (Networking) host'ta `PlayerAvatar.AssignPlayerId(...)` ile `SessionCoordinator`'ın kimliğini vermeli. Atanmadıysa geçici olarak FishNet bağlantı numarası kullanılır. Doğurma işi #6'nın sonraki adımında `Networking` ile konuşularak bağlanır.
+- `PlayerId` ataması: `PlayerSpawner` host'ta kimliği sahnedeki `ISessionDirectoryProvider`'dan (Networking'in `LobbyController`'ı) alır ve `PlayerAvatar.AssignPlayerId(...)` ile verir. Rehber yoksa (ağsız "Mekanı gez") FishNet bağlantı numarası kullanılır.
+- > **Öneri (doğurma, docs'ta yok):** Oyuncu mekan yüklenince doğar, lobide karakter yoktur. Doğma noktası = oyuncu sırası (`PlayerId`, host 0 → `PlayerSpawn_1`); dolu ise ilk boş nokta. Karakter `Venue` sahnesine taşınıp öyle doğurulur.
+- > **Öneri (ağsız gezinti):** "Mekanı gez" tek kişilik yerel host'tur (Tugboat, Steam yok); oturum ve rol servisi kurulmaz. Önceki lobiden kalmış durmuş `NetworkManager` varsa kaldırılır, yerel yönetici `DontDestroyOnLoad` değildir (ana menüye dönünce kendiliğinden gider).
 
 ## Tut / fırlat
 
@@ -81,4 +86,4 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 
 ## Testler
 
-`Tests/` (EditMode): bakış sınırı ve yaw sarması, hareket (çapraz hız, koş, eğil, zıpla, düşüş sınırı, tavan altında kalkamama, aynı girdi = aynı sonuç), host mesafe doğrulaması, yumruk hareketi, `PlayerConfig` varsayılanları, tutma kuralları (kütle, başkası tutuyor, el noktası, kopma, sahiplik dönüşü), fırlatma hızı ve host doğrulaması, Input Actions dosyasının action adları ve docs/21 tuşları.
+`Tests/` (EditMode): doğma noktası seçimi (`SpawnSlotsTests`), bakış sınırı ve yaw sarması, hareket (çapraz hız, koş, eğil, zıpla, düşüş sınırı, tavan altında kalkamama, aynı girdi = aynı sonuç), host mesafe doğrulaması, yumruk hareketi, `PlayerConfig` varsayılanları, tutma kuralları (kütle, başkası tutuyor, el noktası, kopma, sahiplik dönüşü), fırlatma hızı ve host doğrulaması, Input Actions dosyasının action adları ve docs/21 tuşları.

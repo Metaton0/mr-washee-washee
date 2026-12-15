@@ -9,7 +9,8 @@ Menüler, HUD, gün sonu hesap ekranı ve defter. Assembly: `MrWashee.UI`. Tasar
 | Sahne | Ne olur |
 | ----- | ------- |
 | `Boot` (build'de ilk sahne) | `BootLoader` kayıt servisini kurar (`SaveRuntimeHost.EnsureCreated`) ve `MainMenu`'yü yükler. Açılışta bir kez kurulacak servisler buraya bağlanır. |
-| `MainMenu` | Kayıt yoksa "Oyna", varsa "Devam et" (oyun listesi) + "Yeni oyun" (docs/21, Ferhat'ın kararı). Hepsi seçimi `SaveRuntime`'a yazar ve → `Lobby` (Steam lobisi, #4). "Mekanı gez" → `Venue` (tek kişilik greybox önizleme, #5). "Çık" → oyunu kapatır. Dil düğmeleri (Türkçe/English) olduğu gibi duruyor. |
+| `MainMenu` | Kayıt yoksa "Oyna", varsa "Devam et" (oyun listesi) + "Yeni oyun" (docs/21, Ferhat'ın kararı). Hepsi seçimi `SaveRuntime`'a yazar ve → `Lobby` (Steam lobisi, #4). "Mekanı gez" → `Venue` (tek kişilik; ağ yoksa yerel host kurulur ve Player sisteminin gerçek oyuncusu doğar, #6). Oyunda ilk ESC fareyi bırakır, fare serbestken ESC ana menüye döner. "Çık" → oyunu kapatır. Dil düğmeleri (Türkçe/English) olduğu gibi duruyor. |
+| `Lobby` | Steam lobisi (#4). Host'ta "Oyunu başlat" → `Venue` tüm oyunculara additive yüklenir, lobi ekranı ve kamerası kapanır (Networking README). Lobi panelinde rol düğmeleri (Roles). |
 
 Düğmelerin `OnClick`'i `MainMenuController.OpenLobby / ToggleContinueList / ExploreVenue / Quit`'i çağırır. Liste satırları `ContinueEntryTemplate`'ten kodla kopyalanır; metni kod yazar (gün ve tarih), dil değişince yenilenir. Editörde `MainMenu` doğrudan açılırsa (Boot'suz) kayıt servisi menüde kurulur. **Öneri:** menü düzeni geçici, görsel stil seçilince değişir.
 

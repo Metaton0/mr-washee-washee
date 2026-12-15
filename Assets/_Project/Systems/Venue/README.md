@@ -2,7 +2,7 @@
 
 Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
 
-> **Durum (#5):** Greybox yerleşim, yer işaretleri ve geçici önizleme yürüyücüsü var. Ana menüdeki "Mekanı gez" bu sahneyi açar (#62).
+> **Durum (#5, #6):** Greybox yerleşim ve yer işaretleri var. `Venue` sahnesinde geçici yürüyücü yerine Player sisteminin `PlayerSpawner`'ı duruyor: lobiden "Oyunu başlat" ile gelinince her oyuncuya karakter doğar; ana menüdeki "Mekanı gez" (#62) ağsız açar, yerel host kurulur ve aynı yoldan tek oyuncu doğar.
 
 ## Sahneler ve prefab'lar
 
@@ -10,7 +10,7 @@ Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino od
 
 | Sahne | Prefab | İçerik |
 | ----- | ------ | ------ |
-| `Venue` | `VenueRoot`, `PreviewWalker` | Alt sahne yükleyici; geçici yürüyücü sokakta (0, 0, -2,5), kapıya bakar. |
+| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README). |
 | `Venue_Laundromat` | `Laundromat` | 10 × 8 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m), tezgah, bekleme bankı, arka duvarda perdeli geçiş (1,6 m). |
 | `Venue_BackRoom` | `BackRoom` | 10 × 9 m gazino odası, 3 tahta masa + tabureler. |
 | `Venue_Bar` | `Bar` | Arka odanın sol arka köşesinde bar tezgahı ve raf. |
@@ -34,7 +34,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Önizleme yürüyücüsü (GEÇİCİ)
 
-`Preview/VenuePreviewWalker.cs` + `Prefabs/PreviewWalker.prefab`: ağsız, tek kişilik birinci şahıs gezinti. WASD yürü, Shift koş, fare bak, sol tık fareyi kilitle, ESC ana menü. Gerçek oyuncu kontrolü Player sistemindedir (#6); o gelince `Venue` sahnesinden bu prefab kalkar. Input System'i doğrudan okur (`MrWasheeControls` #6'da gelir).
+`Preview/VenuePreviewWalker.cs` + `Prefabs/PreviewWalker.prefab`: ağsız, tek kişilik birinci şahıs gezinti. **#6'da `Venue` sahnesinden kalktı**; gerçek oyuncu (Player sistemi) doğuyor. Dosyalar silinmedi, kaldırılması ayrı bir karar.
 
 ## Veri (ScriptableObject)
 
@@ -50,4 +50,4 @@ Yok.
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, eksik script yok, alt sahneler build'de, kapı ve perdeden geçilebiliyor, yürüyücü hesapları.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı ve perdeden geçilebiliyor, yürüyücü hesapları.

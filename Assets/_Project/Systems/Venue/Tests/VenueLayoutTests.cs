@@ -76,7 +76,6 @@ namespace MrWashee.Venue.Tests
         [TestCase("Venue_Bar", "Bar")]
         [TestCase("Venue_Lighting", "VenueLights")]
         [TestCase("Venue", "VenueRoot")]
-        [TestCase("Venue", "PreviewWalker")]
         public void Scene_ContainsPrefab(string scene, string prefab)
         {
             WithScene(scene, s =>
@@ -85,6 +84,21 @@ namespace MrWashee.Venue.Tests
                 var found = s.GetRootGameObjects().Any(go =>
                     PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go) == expected);
                 Assert.IsTrue(found, scene + " sahnesinde " + prefab + " örneği yok");
+            });
+        }
+
+        // #6: geçici yürüyücü kalktı; oyuncuyu Player sisteminin PlayerSpawner'ı doğurur (ağsızsa yerel host kurar).
+        [Test]
+        public void VenueScene_HasPlayerSpawner_AndNoPreviewWalker()
+        {
+            WithScene("Venue", s =>
+            {
+                var roots = s.GetRootGameObjects();
+                Assert.IsFalse(roots.Any(go => go.GetComponentInChildren<VenuePreviewWalker>(true) != null), "PreviewWalker sahnede kalmamalı");
+                var spawner = roots.SelectMany(go => go.GetComponentsInChildren<MonoBehaviour>(true))
+                    .FirstOrDefault(c => c != null && c.GetType().Name == "PlayerSpawner");
+                Assert.IsNotNull(spawner, "Venue sahnesinde PlayerSpawner yok");
+                Assert.IsNotNull(new SerializedObject(spawner).FindProperty("_playerPrefab").objectReferenceValue);
             });
         }
 
