@@ -8,10 +8,13 @@ namespace MrWashee.Networking
     /// </summary>
     public static class LocalMultiplayerTest
     {
-        public static LocalTestRole CurrentRole(LocalMultiplayerTestConfig config, bool steamAvailable)
+        public static LocalTestRole CurrentRole(LocalMultiplayerTestConfig config, bool steamAvailable) =>
+            CurrentRole(config != null && config.Enabled, steamAvailable);
+
+        /// <summary>Ayar dosyası olmadan (ör. Player'ın deneme sahnesi): yalnızca açık/kapalı.</summary>
+        public static LocalTestRole CurrentRole(bool enabled, bool steamAvailable)
         {
 #if UNITY_EDITOR
-            var enabled = config != null && config.Enabled;
             return LocalTestRules.Decide(enabled, true, IsMainEditor(), Tags(), steamAvailable);
 #else
             return LocalTestRole.None;
