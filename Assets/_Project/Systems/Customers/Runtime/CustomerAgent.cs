@@ -8,6 +8,7 @@ namespace MrWashee.Customers
     /// <summary>
     /// Ağdaki müşteri kapsülü. Yürüme yalnızca host'ta (<see cref="NavMeshAgent"/>); istemci konumu
     /// <c>NetworkTransform</c>'dan, rengi <see cref="SyncVar{T}"/>'tan alır. Karar vermez: <c>CustomerDirector</c> yönetir.
+    /// Kavga (<c>Combat</c>) yürümeyi <see cref="Suspend"/> ile durdurur, <see cref="Shove"/> ile iter, <see cref="Resume"/> ile sürdürür.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class CustomerAgent : NetworkBehaviour
@@ -15,6 +16,7 @@ namespace MrWashee.Customers
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
+        [Tooltip("Renk verilecek gövde. Boşsa alt nesnelerdeki tüm Renderer'lar boyanır.")]
         [SerializeField] private Renderer _body;
 
         private readonly SyncVar<Color> _color = new SyncVar<Color>(Color.white);
@@ -26,6 +28,12 @@ namespace MrWashee.Customers
 
         /// <summary>Mantıktaki müşteri numarası (yalnızca host).</summary>
         public int CustomerId { get; private set; }
+
+        /// <summary>Müşteri tipinin sabit metin id'si (yalnızca host).</summary>
+        public string TypeId { get; private set; }
+
+        /// <summary>Kavga yüzünden yürümüyor (sendeliyor / yerde). Director bu sırada hedef vermez.</summary>
+        public bool Suspended { get; private set; }
 
         private void Awake()
         {
@@ -41,9 +49,10 @@ namespace MrWashee.Customers
         }
 
         /// <summary>Host, doğurmadan önce: kimlik, renk, hız.</summary>
-        public void Setup(int customerId, Color color, float speed)
+        public void Setup(int customerId, Color color, float speed, string typeId = null)
         {
             CustomerId = customerId;
+            TypeId = typeId;
             _color.Value = color;
             _speed = speed;
             ApplyColor(color);
@@ -72,6 +81,55 @@ namespace MrWashee.Customers
         }
 
         public bool UsesNavMesh => !_fallbackMove;
+
+        /// <summary>Host: yürümeyi durdurur (sendeleme: <paramref name="keepAgent"/> = true; ragdoll: false, ajan kapanır).</summary>
+        public void Suspend(bool keepAgent)
+        {
+            Suspended = true;
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = true;
+                _agent.ResetPath();
+            }
+
+            if (!keepAgent)
+            {
+                _agent.enabled = false;
+            }
+        }
+
+        /// <summary>Host: itme (sendeleme). NavMesh üzerindeyse duvardan geçmez.</summary>
+        public void Shove(Vector3 delta)
+        {
+            delta.y = 0f;
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.Move(delta);
+            }
+            else
+            {
+                transform.position += delta;
+            }
+        }
+
+        /// <summary>Host: verilen yerden (kalktığı yer) son hedefine yürümeyi sürdürür.</summary>
+        public void Resume(Vector3 position)
+        {
+            var destination = _destination;
+            Suspended = false;
+            if (NavMesh.SamplePosition(position, out var hit, 2f, NavMesh.AllAreas))
+            {
+                position = hit.position;
+            }
+
+            Place(position);
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = false;
+            }
+
+            MoveTo(destination);
+        }
 
         public void MoveTo(Vector3 destination)
         {
@@ -124,20 +182,29 @@ namespace MrWashee.Customers
 
         private void ApplyColor(Color color)
         {
-            if (_body == null)
-            {
-                return;
-            }
-
             if (_block == null)
             {
                 _block = new MaterialPropertyBlock();
             }
 
-            _body.GetPropertyBlock(_block);
+            if (_body != null)
+            {
+                Paint(_body, color);
+                return;
+            }
+
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                Paint(r, color);
+            }
+        }
+
+        private void Paint(Renderer r, Color color)
+        {
+            r.GetPropertyBlock(_block);
             _block.SetColor(BaseColorId, color);
             _block.SetColor(ColorId, color);
-            _body.SetPropertyBlock(_block);
+            r.SetPropertyBlock(_block);
         }
     }
 }

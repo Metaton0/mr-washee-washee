@@ -100,6 +100,17 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+## Kavga olayları (#16)
+
+`Combat` (yalnızca host) yayınlar; `Suspicion` dinler, şüpheyi kavga sistemi değiştirmez (docs/13):
+
+| Olay            | Ne zaman                                   | Taşıdığı veri |
+| --------------- | ------------------------------------------ | ------------- |
+| `BrawlHappened` | Bir NPC'ye vuruldu                          | `Area` (`BrawlArea`: çamaşırhane / gazino / sokak), `Size` (1 vuruş, 2 yere düştü, 3 çete), `TargetTypeId` |
+| `ThrownOut`     | Sersem müşteri kapıdan dışarı atıldı        | `CustomerId`, `TypeId` |
+
+- `CustomerLeaveReason`'a eklendi: `ThrownOut` (5), `Assaulted` (6, dövülen sıradan müşteri kalkınca küsüp çıkar).
+
 ## Kayıt arayüzü (#25)
 
 Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).

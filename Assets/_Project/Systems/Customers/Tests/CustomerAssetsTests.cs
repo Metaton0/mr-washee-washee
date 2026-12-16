@@ -13,6 +13,7 @@ namespace MrWashee.Customers.Tests
 
         [TestCase("LaundryCustomer", "laundry", CustomerDestination.Machine)]
         [TestCase("RegularCustomer", "regular", CustomerDestination.Casino)]
+        [TestCase("PersistentCustomer", "persistent", CustomerDestination.Outside)]
         public void TypeAssets_HaveFixedIdsAndDestinations(string file, string id, CustomerDestination destination)
         {
             var type = AssetDatabase.LoadAssetAtPath<CustomerTypeDefinition>(Root + "Data/" + file + ".asset");
@@ -24,17 +25,26 @@ namespace MrWashee.Customers.Tests
             Assert.AreEqual(5f, spec.WaitMoodLossPer10s);
         }
 
-        [TestCase(1, 10, 6)]
-        [TestCase(2, 12, 9)]
-        [TestCase(3, 12, 10)]
-        [TestCase(4, 14, 11)]
-        [TestCase(5, 14, 12)]
-        public void ArrivalConfig_MatchesDocs10Table(int day, int laundry, int regular)
+        [TestCase(1, 10, 6, 1)]
+        [TestCase(2, 12, 9, 2)]
+        [TestCase(3, 12, 10, 2)]
+        [TestCase(4, 14, 11, 3)]
+        [TestCase(5, 14, 12, 3)]
+        public void ArrivalConfig_MatchesDocs10Table(int day, int laundry, int regular, int persistent)
         {
             var config = AssetDatabase.LoadAssetAtPath<CustomerArrivalConfig>(Root + "Data/CustomerArrivalConfig.asset");
             var counts = config.CountsFor(day);
             Assert.AreEqual(laundry, counts.Single(c => c.TypeId == "laundry").Count);
             Assert.AreEqual(regular, counts.Single(c => c.TypeId == "regular").Count);
+            Assert.AreEqual(persistent, counts.Single(c => c.TypeId == "persistent").Count);
+        }
+
+        [Test]
+        public void PersistentCustomer_InsistsHalfTheTime()
+        {
+            var type = AssetDatabase.LoadAssetAtPath<CustomerTypeDefinition>(Root + "Data/PersistentCustomer.asset");
+            Assert.AreEqual(0.5f, type.ToSpec().InsistChance);
+            Assert.IsTrue(type.ToSpec().IsTrespasser);
         }
 
         [Test]

@@ -14,6 +14,12 @@ namespace MrWashee.Customers.Tests
         private static readonly CustomerTypeSpec Regular =
             new CustomerTypeSpec("regular", CustomerDestination.Casino, 50f, 5f, 120f, 180f);
 
+        private static readonly CustomerTypeSpec Pushy =
+            new CustomerTypeSpec("persistent", CustomerDestination.Outside, 50f, 10f, 0f, 0f, insistChance: 1f);
+
+        private static readonly CustomerTypeSpec Polite =
+            new CustomerTypeSpec("curious", CustomerDestination.Outside, 50f, 10f, 0f, 0f, insistChance: 0f);
+
         private EventBus _bus;
         private List<IGameEvent> _events;
         private List<int> _spawned;
@@ -33,7 +39,7 @@ namespace MrWashee.Customers.Tests
 
         private CustomerFlow Create(int machines = 3, int seats = 8, float selfServeDelay = 3f)
         {
-            var flow = new CustomerFlow(_bus, new[] { Laundry, Regular },
+            var flow = new CustomerFlow(_bus, new[] { Laundry, Regular, Pushy, Polite },
                 new CustomerFlowSettings(selfServeDelay, machines, seats), new Random(1));
             flow.Spawned += c => _spawned.Add(c.Id);
             flow.Despawned += c => _despawned.Add(c.Id);
@@ -198,10 +204,99 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
-        public void TypeSpec_RejectsOutsideAndEmptyId()
+        public void TypeSpec_RejectsEmptyId_AllowsOutsideForTrespassers()
         {
             Assert.Throws<ArgumentException>(() => new CustomerTypeSpec("", CustomerDestination.Machine, 50, 5, 1, 2));
-            Assert.Throws<ArgumentException>(() => new CustomerTypeSpec("x", CustomerDestination.Outside, 50, 5, 1, 2));
+            Assert.IsTrue(new CustomerTypeSpec("x", CustomerDestination.Outside, 50, 5, 1, 2).IsTrespasser);
+            Assert.AreEqual(1f, new CustomerTypeSpec("x", CustomerDestination.Outside, 50, 5, 1, 2, 3f).InsistChance);
+        }
+
+        private Customer ArriveAtCounter(CustomerFlow flow, string type)
+        {
+            flow.StartDay(1, Plan((0f, type)));
+            flow.Tick(0.1f, false);
+            var customer = flow.Queue[0];
+            flow.ReportArrived(customer.Id);
+            return customer;
+        }
+
+        [Test]
+        public void Trespasser_WhoDoesNotInsist_LeavesOnFirstRefusal()
+        {
+            var flow = Create();
+            var customer = ArriveAtCounter(flow, "curious");
+            Assert.IsTrue(flow.Route(customer.Id, CustomerDestination.Outside));
+            Assert.AreEqual(CustomerState.Leaving, customer.State);
+            Assert.AreEqual(CustomerLeaveReason.Refused, _events.OfType<CustomerLeft>().Single().Reason);
+        }
+
+        [Test]
+        public void Trespasser_Insists_ThenLingersAtCurtain_ThenLeavesWhenPatienceRunsOut()
+        {
+            var flow = Create();
+            var customer = ArriveAtCounter(flow, "persistent");
+
+            Assert.IsTrue(flow.Route(customer.Id, CustomerDestination.Outside));
+            Assert.AreSame(customer, flow.WaitingCustomer, "ısrar eden tezgahta kalır");
+
+            Assert.IsTrue(flow.Route(customer.Id, CustomerDestination.Outside));
+            Assert.AreEqual(CustomerState.Lingering, customer.State);
+            Assert.AreEqual(CustomerTargetKind.Curtain, customer.Target.Kind);
+            Assert.IsEmpty(flow.Queue);
+
+            flow.Tick(49f, false);
+            Assert.AreEqual(CustomerState.Lingering, customer.State);
+            flow.Tick(2f, false);
+            Assert.AreEqual(CustomerState.Leaving, customer.State);
+            Assert.AreEqual(CustomerLeaveReason.Impatient, _events.OfType<CustomerLeft>().Single().Reason);
+        }
+
+        [Test]
+        public void Trespasser_SelfServiceRefusesToo()
+        {
+            var flow = Create(selfServeDelay: 1f);
+            var customer = ArriveAtCounter(flow, "persistent");
+            flow.Tick(1.1f, true);
+            flow.Tick(1.1f, true);
+            Assert.AreEqual(CustomerState.Lingering, customer.State);
+            Assert.IsTrue(_events.OfType<CustomerRouted>().All(e => e.SelfService && e.Destination == CustomerDestination.Outside));
+        }
+
+        [Test]
+        public void Trespasser_LetIntoCasino_TakesASeat()
+        {
+            var flow = Create();
+            var customer = ArriveAtCounter(flow, "persistent");
+            Assert.IsTrue(flow.Route(customer.Id, CustomerDestination.Casino));
+            Assert.AreEqual(CustomerState.ToDestination, customer.State);
+            Assert.AreEqual(CustomerTargetKind.Seat, customer.Target.Kind);
+        }
+
+        [Test]
+        public void ThrowOut_LeavesWithReason_AndFreesQueue()
+        {
+            var flow = Create();
+            var customer = ArriveAtCounter(flow, "persistent");
+            Assert.IsTrue(flow.ThrowOut(customer.Id));
+            Assert.AreEqual(CustomerState.Leaving, customer.State);
+            Assert.AreEqual(CustomerTargetKind.Exit, customer.Target.Kind);
+            Assert.IsEmpty(flow.Queue);
+            Assert.AreEqual(CustomerLeaveReason.ThrownOut, _events.OfType<CustomerLeft>().Single().Reason);
+            Assert.IsFalse(flow.ThrowOut(customer.Id), "çıkmakta olan yeniden atılmaz");
+        }
+
+        [Test]
+        public void Assaulted_OrdinaryCustomerLeaves_TrespasserComesBack()
+        {
+            var flow = Create();
+            var laundry = ArriveAtCounter(flow, "laundry");
+            Assert.IsTrue(flow.ReportAssaulted(laundry.Id));
+            Assert.AreEqual(CustomerLeaveReason.Assaulted, _events.OfType<CustomerLeft>().Single().Reason);
+
+            var flow2 = Create();
+            var pushy = ArriveAtCounter(flow2, "persistent");
+            Assert.IsFalse(flow2.ReportAssaulted(pushy.Id));
+            Assert.AreEqual(CustomerState.InQueue, pushy.State);
         }
     }
 }

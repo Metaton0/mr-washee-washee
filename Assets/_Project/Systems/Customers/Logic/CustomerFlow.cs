@@ -32,6 +32,9 @@ namespace MrWashee.Customers
         internal float Timer { get; set; }
 
         internal int SlotIndex { get; set; } = -1;
+
+        /// <summary>Israrcı bir kez ısrar etti mi?</summary>
+        public bool Insisted { get; internal set; }
     }
 
     /// <summary>Akışın ayarları (<see cref="CustomerFlowConfig"/>'ten gelir).</summary>
@@ -227,11 +230,13 @@ namespace MrWashee.Customers
             if (destination == CustomerDestination.Outside)
             {
                 Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
-                Leave(customer, CustomerLeaveReason.Refused);
+                Refuse(customer);
                 return true;
             }
 
-            if (destination != customer.Type.Destination)
+            // Israrcıyı içeri almak (docs/11 "İçeri alırsan +3 şüphe"): gazinoda oturur; bedeli Suspicion öder.
+            var letIn = customer.Type.IsTrespasser && destination == CustomerDestination.Casino;
+            if (destination != customer.Type.Destination && !letIn)
             {
                 // Öneri: yanlış yere yollanan müşteri şaşırıp/kırılıp çıkar (docs/11); bedeli ilgili sistemler öder.
                 Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
@@ -255,6 +260,65 @@ namespace MrWashee.Customers
             return true;
         }
 
+        /// <summary>
+        /// Reddedildi. Sıradan müşteri çıkar. Israrcı (docs/11): <see cref="CustomerTypeSpec.InsistChance"/> olasılıkla
+        /// bir kez daha ısrar eder (tezgahta kalır, yeniden reddedilmeli); ikinci retten sonra perdeye yürüyüp oyalanır.
+        /// </summary>
+        private void Refuse(Customer customer)
+        {
+            if (!customer.Type.IsTrespasser)
+            {
+                Leave(customer, CustomerLeaveReason.Refused);
+                return;
+            }
+
+            if (!customer.Insisted)
+            {
+                customer.Insisted = true;
+                if (_random.NextDouble() < customer.Type.InsistChance)
+                {
+                    _frontWait = 0f;
+                    return;
+                }
+
+                Leave(customer, CustomerLeaveReason.Refused);
+                return;
+            }
+
+            RemoveFromQueue(customer);
+            customer.State = CustomerState.Lingering;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.Curtain, 0));
+        }
+
+        /// <summary>Kavga: sersem müşteri kapıdan dışarı atıldı. Sokağa yürüyüp gider.</summary>
+        public bool ThrowOut(int customerId) => ForceLeave(customerId, CustomerLeaveReason.ThrownOut);
+
+        /// <summary>
+        /// Kavga: müşteri dövüldü. Israrcı aldırmaz, geri gelir (docs/13 video 0:26); sıradan müşteri küsüp çıkar (öneri).
+        /// </summary>
+        public bool ReportAssaulted(int customerId)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.Type.IsTrespasser)
+            {
+                return false;
+            }
+
+            return ForceLeave(customerId, CustomerLeaveReason.Assaulted);
+        }
+
+        private bool ForceLeave(int customerId, CustomerLeaveReason reason)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.State == CustomerState.Leaving || customer.State == CustomerState.Gone)
+            {
+                return false;
+            }
+
+            Leave(customer, reason);
+            return true;
+        }
+
         private void Arrive(string typeId)
         {
             if (!_types.TryGetValue(typeId, out var type))
@@ -275,6 +339,14 @@ namespace MrWashee.Customers
             switch (customer.State)
             {
                 case CustomerState.InQueue:
+                    customer.Mood = Math.Max(0f, customer.Mood - customer.Type.WaitMoodLossPer10s * deltaTime / 10f);
+                    if (customer.Mood <= 0f)
+                    {
+                        Leave(customer, CustomerLeaveReason.Impatient);
+                    }
+
+                    break;
+                case CustomerState.Lingering:
                     customer.Mood = Math.Max(0f, customer.Mood - customer.Type.WaitMoodLossPer10s * deltaTime / 10f);
                     if (customer.Mood <= 0f)
                     {

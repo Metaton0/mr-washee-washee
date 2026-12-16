@@ -44,6 +44,8 @@ namespace MrWashee.Customers
 
         [Tooltip("Makine önünde durma mesafesi (m).")]
         [SerializeField, Min(0f)] private float _machineStandOff = 0.9f;
+        [Tooltip("Israrcı perde geçidinin bu kadar önünde (çamaşırhane tarafında) oyalanır (m).")]
+        [SerializeField, Min(0f)] private float _curtainStandOff = 1f;
 
         [Tooltip("Kapının dışında doğma / çıkış noktası, kapıdan sokağa doğru (m).")]
         [SerializeField, Min(0.5f)] private float _streetDistance = 3f;
@@ -73,6 +75,8 @@ namespace MrWashee.Customers
         public PlayerScalingConfig PlayerScaling => _playerScaling;
 
         /// <summary>Günün açık kalma süresi: <see cref="DayDefinition"/>'dan, yoksa yedek değer.</summary>
+        public float CurtainStandOff => _curtainStandOff;
+
         public float OpenSecondsFor(int dayNumber)
         {
             foreach (var day in _dayDefinitions)
