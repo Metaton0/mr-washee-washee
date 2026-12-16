@@ -2,7 +2,9 @@ using MetaVoiceChat;
 using MetaVoiceChat.NetProviders.FishNet;
 using MetaVoiceChat.Output.OnAudioFilterReadVcOutput;
 using NUnit.Framework;
+using MrWashee.Venue;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace MrWashee.Voice.Tests
@@ -61,5 +63,42 @@ namespace MrWashee.Voice.Tests
             Assert.AreEqual(1, player.GetComponentsInChildren<FishNet.Object.NetworkObject>(true).Length,
                 "Ses ayrı bir ağ nesnesi değil, oyuncunun parçası.");
         }
-    }
+    
+        [Test]
+        public void VenueScene_HasControllerAndBoundaryAtTheCurtain()
+        {
+            var laundromat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Systems/Venue/Prefabs/Laundromat.prefab");
+            Transform curtain = null;
+            foreach (var t in laundromat.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == VenueAnchors.CurtainPassage)
+                {
+                    curtain = t;
+                }
+            }
+
+            Assert.IsNotNull(curtain, "Perde yer işareti");
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Venue.unity", OpenSceneMode.Additive);
+            try
+            {
+                VoiceController controller = null;
+                VoiceBoundary boundary = null;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    controller ??= root.GetComponentInChildren<VoiceController>(true);
+                    boundary ??= root.GetComponentInChildren<VoiceBoundary>(true);
+                }
+
+                Assert.IsNotNull(controller, "Venue sahnesinde VoiceController yok");
+                Assert.IsNotNull(new SerializedObject(controller).FindProperty("_config").objectReferenceValue);
+                Assert.IsNotNull(boundary, "Perdede VoiceBoundary yok");
+                Assert.Less(Vector3.Distance(curtain.position, boundary.transform.position), 0.01f, "Sınır perdenin yerinde.");
+                Assert.Greater(Vector3.Dot(curtain.forward, boundary.transform.forward), 0.99f, "+Z gazinoyu gösterir.");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+}
 }

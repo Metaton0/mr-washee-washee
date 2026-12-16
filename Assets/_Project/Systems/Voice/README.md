@@ -23,7 +23,7 @@ Başka sistemler MetaVoiceChat'i doğrudan çağırmaz; `Shared/Voice/IVoiceServ
 ## Kurulum
 
 - `Player.prefab`'ın altında `VoiceRig` alt nesnesi (ağız hizası, kameranın 10 cm altı). Ferhat'ın onayıyla eklendi; oyuncu prefab'ına başka değişiklik yok. Ayrı prefab değil: FishNet ayrı prefab'a kendi `NetworkObject`'ini ekliyor, oyuncunun içinde ikinci ağ nesnesi oluşuyordu. `FishNetNetProvider` oyuncunun `NetworkObject`'ine bağlı.
-- Sahnede (ör. Venue) bir `VoiceController` ve perdenin yerinde `+Z`'si gazinoyu gösteren bir `VoiceBoundary` olmalı. **Henüz sahneye konmadı** (sahne başka görevlerde); ses onlarsız da çalışır, yalnızca perde kısması ve konuşma olayı olmaz.
+- `Venue` sahnesinde `Voice` nesnesi: `VoiceController` ve altında perdenin yerinde (`CurtainPassage`, z = 8) `+Z`'si gazinoyu gösteren `CurtainBoundary` (`VoiceBoundary`). Perde yer işareti taşınırsa test uyarır. Konuşma olayının yayınlanması için oturum kurulunca `VoiceController.Bind(bus)` çağrılmalı; oturum kurulumu henüz sistemleri bağlamıyor.
 - MetaVoiceChat'in asmdef'i yoktu; Voice'un ona referans verebilmesi için `Assets/Plugins/MetaVoiceChat/MetaVoiceChat.asmdef` eklendi (FishySteamworks'teki gibi). Paketin kendi dosyaları değiştirilmedi.
 
 ## Öneriler (onay bekliyor)

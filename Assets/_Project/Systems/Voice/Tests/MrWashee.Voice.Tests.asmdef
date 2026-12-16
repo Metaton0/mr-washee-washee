@@ -6,6 +6,7 @@
         "UnityEditor.TestRunner",
         "MrWashee.Shared",
         "MrWashee.Voice",
+        "MrWashee.Venue",
         "MetaVoiceChat",
         "FishNet.Runtime"
     ],
