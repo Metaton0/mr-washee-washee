@@ -15,7 +15,7 @@ namespace MrWashee.Player
     /// Diğerlerinde gövde kinematiktir, konumu NetworkTransform taşır.
     /// Tutulurken eşya ile oyuncular (tutan ve diğerleri, CharacterController dahil) birbirine çarpmaz, her makinede:
     /// yoksa oyuncu tutulan eşyanın üstüne çıkar, eşya tutma noktasına döndükçe onu havaya taşır.
-    /// Bırakılınca eşya oyunculardan açılınca ya da kısa süre sonra çarpışma geri açılır (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
+    /// Bırakılınca her oyuncuyla çarpışma ayrı açılır: eşya o oyuncudan açılınca ya da kısa süre sonra (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class GrabbableBody : NetworkBehaviour
@@ -32,7 +32,7 @@ namespace MrWashee.Player
         private float _releasedAt = -1f;
         private Vector3 _lastServerPosition;
         private Collider[] _colliders = new Collider[0];
-        private Collider[] _ignoredHolder;
+        private readonly System.Collections.Generic.List<Collider[]> _ignoredPlayers = new System.Collections.Generic.List<Collider[]>();
         private float _holderReleasedAt = -1f;
 
         public float Mass => _body != null ? _body.mass : 0f;
@@ -58,7 +58,7 @@ namespace MrWashee.Player
         private void OnDestroy()
         {
             _holderClientId.OnChange -= OnHolderChanged;
-            SetHolderIgnored(false);
+            RestoreAllPlayers();
         }
 
         public override void OnStartNetwork()
@@ -202,7 +202,7 @@ namespace MrWashee.Player
             ApplyAuthority();
         }
 
-        // ---- Tutan oyuncuyla çarpışma (her makinede) ----
+        // ---- Oyuncularla çarpışma (her makinede) ----
 
         private static GameObject FindHolder(int clientId)
         {
@@ -217,6 +217,7 @@ namespace MrWashee.Player
             return null;
         }
 
+        /// <summary>Tutuş başladı: eşya, tutan dahil sahnedeki tüm oyuncularla çarpışmaz.</summary>
         private void IgnoreHolder(GameObject holder)
         {
             if (holder == null)
@@ -224,45 +225,37 @@ namespace MrWashee.Player
                 return;
             }
 
-            SetHolderIgnored(false);
-            _ignoredHolder = PlayerColliders(holder);
-            _holderReleasedAt = -1f;
-            SetHolderIgnored(true);
-        }
-
-        /// <summary>Sahnedeki tüm oyuncuların collider'ları (tutan dahil; tutan sahnede bulunamasa bile).</summary>
-        private static Collider[] PlayerColliders(GameObject holder)
-        {
-            var list = new System.Collections.Generic.List<Collider>(holder.GetComponentsInChildren<Collider>());
+            RestoreAllPlayers();
+            _ignoredPlayers.Add(holder.GetComponentsInChildren<Collider>());
             foreach (var grabber in FindObjectsByType<PlayerGrabber>(FindObjectsSortMode.None))
             {
                 if (grabber.gameObject != holder)
                 {
-                    list.AddRange(grabber.GetComponentsInChildren<Collider>());
+                    _ignoredPlayers.Add(grabber.GetComponentsInChildren<Collider>());
                 }
             }
 
-            return list.ToArray();
+            foreach (var player in _ignoredPlayers)
+            {
+                SetIgnored(player, true);
+            }
+
+            _holderReleasedAt = -1f;
         }
 
         private void BeginHolderRestore()
         {
-            if (_ignoredHolder != null && _holderReleasedAt < 0f)
+            if (_ignoredPlayers.Count > 0 && _holderReleasedAt < 0f)
             {
                 _holderReleasedAt = Time.time;
             }
         }
 
-        private void SetHolderIgnored(bool ignore)
+        private void SetIgnored(Collider[] player, bool ignore)
         {
-            if (_ignoredHolder == null)
-            {
-                return;
-            }
-
             foreach (var own in _colliders)
             {
-                foreach (var other in _ignoredHolder)
+                foreach (var other in player)
                 {
                     if (own != null && other != null)
                     {
@@ -270,15 +263,20 @@ namespace MrWashee.Player
                     }
                 }
             }
-
-            if (!ignore)
-            {
-                _ignoredHolder = null;
-                _holderReleasedAt = -1f;
-            }
         }
 
-        private bool IsClearOfHolder(float clearance)
+        private void RestoreAllPlayers()
+        {
+            foreach (var player in _ignoredPlayers)
+            {
+                SetIgnored(player, false);
+            }
+
+            _ignoredPlayers.Clear();
+            _holderReleasedAt = -1f;
+        }
+
+        private bool IsClearOf(Collider[] player, float clearance)
         {
             foreach (var own in _colliders)
             {
@@ -289,7 +287,7 @@ namespace MrWashee.Player
 
                 var bounds = own.bounds;
                 bounds.Expand(clearance * 2f);
-                foreach (var other in _ignoredHolder)
+                foreach (var other in player)
                 {
                     if (other != null && other.enabled && bounds.Intersects(other.bounds))
                     {
@@ -301,19 +299,31 @@ namespace MrWashee.Player
             return true;
         }
 
+        /// <summary>Bırakıldıktan sonra her oyuncuyla çarpışma ayrı ayrı açılır: fırlatılan eşya uzaktaki oyuncuya çarpar.</summary>
         private void TickHolderCollision()
         {
-            if (_ignoredHolder == null || _holderReleasedAt < 0f || _config == null)
+            if (_ignoredPlayers.Count == 0 || _holderReleasedAt < 0f || _config == null)
             {
                 return;
             }
 
-            var restore = GrabRules.ShouldRestoreHolderCollision(
-                IsHeld, Time.time - _holderReleasedAt, IsClearOfHolder(_config.HolderCollisionClearance),
-                _config.HolderCollisionRestoreTime);
-            if (restore)
+            var held = IsHeld;
+            var elapsed = Time.time - _holderReleasedAt;
+            for (var i = _ignoredPlayers.Count - 1; i >= 0; i--)
             {
-                SetHolderIgnored(false);
+                var player = _ignoredPlayers[i];
+                var restore = GrabRules.ShouldRestoreHolderCollision(
+                    held, elapsed, IsClearOf(player, _config.HolderCollisionClearance), _config.HolderCollisionRestoreTime);
+                if (restore)
+                {
+                    SetIgnored(player, false);
+                    _ignoredPlayers.RemoveAt(i);
+                }
+            }
+
+            if (_ignoredPlayers.Count == 0)
+            {
+                _holderReleasedAt = -1f;
             }
         }
 
