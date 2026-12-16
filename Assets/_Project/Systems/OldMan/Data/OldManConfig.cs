@@ -10,6 +10,11 @@ namespace MrWashee.OldMan
     {
         [SerializeField] private List<OldManVisitDefinition> _visits = new List<OldManVisitDefinition>();
 
+        [Tooltip("Bir cümle en az bu kadar saniye ekranda kalmadan sonrakine geçilmez (iki oyuncu aynı anda E'ye basarsa cümle atlanmasın).")]
+        [Min(0f)] [SerializeField] private float _minLineSeconds = 0.5f;
+
+        public float MinLineSeconds => _minLineSeconds;
+
         public IReadOnlyList<OldManVisitDefinition> Visits => _visits;
 
         public List<OldManVisitSpec> CreateSpecs()
@@ -27,6 +32,6 @@ namespace MrWashee.OldMan
         }
 
         /// <summary>Host: yaşlı adamı kurar.</summary>
-        public OldManDirector CreateDirector(EventBus bus) => new OldManDirector(CreateSpecs(), bus);
+        public OldManDirector CreateDirector(EventBus bus) => new OldManDirector(CreateSpecs(), bus, _minLineSeconds);
     }
 }

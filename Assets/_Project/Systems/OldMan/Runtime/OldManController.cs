@@ -51,6 +51,8 @@ namespace MrWashee.OldMan
             _subscriptions.Add(bus.Subscribe<OldManLeft>(_ => Despawn()));
         }
 
+        private void Update() => Director?.Tick(Time.deltaTime);
+
         private void OnDestroy() => Unbind();
 
         private void Unbind()

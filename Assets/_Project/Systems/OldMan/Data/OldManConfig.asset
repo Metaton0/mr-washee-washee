@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: MrWashee.OldMan::MrWashee.OldMan.OldManConfig
   _visits:
   - {fileID: 11400000, guid: 31e84e337a8029e4d8dfbbbd39d8e83a, type: 2}
+  _minLineSeconds: 0.5

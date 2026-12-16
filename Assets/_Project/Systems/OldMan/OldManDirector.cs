@@ -24,11 +24,17 @@ namespace MrWashee.OldMan
         private readonly List<string> _notes = new List<string>();
         private readonly Queue<OldManVisitSpec> _pending = new Queue<OldManVisitSpec>();
 
+        private readonly float _minLineSeconds;
+
         private OldManVisitSpec _active;
         private int _day;
+        private float _lineElapsed;
 
-        public OldManDirector(IEnumerable<OldManVisitSpec> visits, EventBus bus)
+        /// <param name="minLineSeconds">Bir cümle en az bu kadar ekranda kalmadan sonraki söylenmez (iki oyuncu aynı anda
+        /// E'ye basınca cümle atlanmasın).</param>
+        public OldManDirector(IEnumerable<OldManVisitSpec> visits, EventBus bus, float minLineSeconds = 0f)
         {
+            _minLineSeconds = Math.Max(0f, minLineSeconds);
             if (visits == null)
             {
                 throw new ArgumentNullException(nameof(visits));
@@ -74,10 +80,10 @@ namespace MrWashee.OldMan
         public IReadOnlyList<string> Notes => _notes;
 
         /// <summary>Host: oyuncu yaşlı adamla konuşur; bir sonraki cümle ya da ziyaretin sonu.</summary>
-        /// <returns>Ziyaret yoksa <c>false</c>.</returns>
+        /// <returns>Ziyaret yoksa ya da cümle henüz yeni söylendiyse (<c>minLineSeconds</c> dolmadıysa) <c>false</c>.</returns>
         public bool Talk(PlayerId actor)
         {
-            if (_active == null)
+            if (_active == null || _lineElapsed < _minLineSeconds)
             {
                 return false;
             }
@@ -90,6 +96,15 @@ namespace MrWashee.OldMan
 
             Finish(actor, fromConversation: true);
             return true;
+        }
+
+        /// <summary>Host: zamanı ilerletir (cümlenin ekranda kaldığı süre).</summary>
+        public void Tick(float deltaSeconds)
+        {
+            if (_active != null && deltaSeconds > 0f)
+            {
+                _lineElapsed += deltaSeconds;
+            }
         }
 
         /// <summary>Kayıttan yükleme: biten ziyaretler ve defterdeki notlar.</summary>
@@ -196,6 +211,7 @@ namespace MrWashee.OldMan
         private void Say(int index)
         {
             ActiveLineIndex = index;
+            _lineElapsed = 0f;
             _bus.Publish(new OldManSpoke(_active.VisitId, index, _active.LineKeys[index]));
         }
 

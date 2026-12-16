@@ -221,5 +221,19 @@ namespace MrWashee.OldMan.Tests
             Assert.IsEmpty(director.CompletedVisitIds);
             CollectionAssert.AreEqual(new[] { "oldman.note.day1" }, director.Notes);
         }
-    }
+    
+        [Test]
+        public void Talk_IgnoredUntilLineShownLongEnough()
+        {
+            _director = new OldManDirector(new[] { Keys() }, _bus, minLineSeconds: 0.5f);
+            _bus.Publish(new DayStarted(1));
+            Assert.AreEqual(0, _director.ActiveLineIndex);
+
+            Assert.IsFalse(_director.Talk(new PlayerId(1)), "Cümle yeni söylendi.");
+            _director.Tick(0.6f);
+            Assert.IsTrue(_director.Talk(new PlayerId(1)));
+            Assert.IsFalse(_director.Talk(new PlayerId(2)), "Aynı anda ikinci basış cümleyi atlatmaz.");
+            Assert.AreEqual(1, _director.ActiveLineIndex);
+        }
+}
 }

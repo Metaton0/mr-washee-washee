@@ -48,7 +48,7 @@ Testler (`OldManAssetsTests`) her ziyaretin metninin iki dilde de olduğunu dene
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
-> **Öneri:** Konuşma, oyuncunun **E** ile cümleleri ilerletmesiyle yürür. Rol fark etmez, herkes konuşabilir. Anahtarı konuşmayı bitiren oyuncu alır.
+> **Öneri:** Konuşma, oyuncunun **E** ile cümleleri ilerletmesiyle yürür. Rol fark etmez, herkes konuşabilir. Anahtarı konuşmayı bitiren oyuncu alır. Bir cümle en az `minLineSeconds` (0,5 sn, `OldManConfig`) ekranda kalmadan sonrakine geçilmez; iki oyuncu aynı anda basarsa cümle atlanmaz.
 
 > **Öneri:** Gün konuşma bitmeden kapanırsa yaşlı adam yine de anahtarı ve notu bırakıp gider (`KeysHandedOver.FromConversation = false`). Böylece hikaye kaybolmaz.
 
