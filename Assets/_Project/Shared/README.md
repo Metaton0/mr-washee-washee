@@ -111,6 +111,20 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - Cümle ve kelime `Customers` tablosunda metin anahtarıdır; ekranda her oyuncu kendi dilinde görür.
 - Yönlendirmenin kendisi yine `CustomerRouted` (Customers) olarak gelir.
 
+## Hile olayları (#15)
+
+`Tables` (yalnızca host) yayınlar (`Events/CheatEvents.cs`):
+
+| Olay                      | Ne zaman                                   | Taşıdığı veri |
+| ------------------------- | ------------------------------------------ | ------------- |
+| `CheaterSignChanged`      | Hileci işaretini gösterdi / bitirdi        | `CustomerId`, `MethodId`, `TableIndex`, `Active` |
+| `CheatAccused`            | Biri masadaki müşteriyi suçladı            | `CustomerId`, `TableIndex`, `Accuser`, `Result` (`CheatAccusationResult`), `MethodId` |
+| `CheaterCaught`           | Hileci yakalandı                           | `CustomerId`, `MethodId`, `TableIndex`, `CaughtBy` |
+| `UncaughtCheatersCounted` | Gün sonu ceza yazıldı                      | `DayNumber`, `Count`, `Paid` |
+
+- Yöntem id'leri sabit metindir (`sleeve_card`, `marked_cards`, `partner_signal`, `chip_theft`, `under_table_phone`; Tables README).
+- `CheatAccusationResult` sayı değerleri kayıt/ağ için sabittir; yeni değer sona eklenir.
+
 ## Kayıt arayüzü (#25)
 
 Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).

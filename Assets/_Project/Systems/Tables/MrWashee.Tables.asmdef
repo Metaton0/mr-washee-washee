@@ -3,7 +3,11 @@
     "rootNamespace": "MrWashee.Tables",
     "references": [
         "MrWashee.Shared",
-        "MrWashee.Economy"
+        "MrWashee.Economy",
+        "MrWashee.Roles",
+        "MrWashee.Customers",
+        "MrWashee.Player",
+        "FishNet.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

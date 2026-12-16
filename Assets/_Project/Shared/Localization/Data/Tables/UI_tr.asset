@@ -250,6 +250,10 @@ MonoBehaviour:
     m_Localized: "Reddet"
     m_Metadata:
       m_Items: []
+  - m_Id: 479302276640772
+    m_Localized: Hileci diye yakala
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
