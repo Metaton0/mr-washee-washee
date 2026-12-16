@@ -1,0 +1,21 @@
+{
+    "name": "MrWashee.Gang",
+    "rootNamespace": "MrWashee.Gang",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "MrWashee.Roles",
+        "MrWashee.Player",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

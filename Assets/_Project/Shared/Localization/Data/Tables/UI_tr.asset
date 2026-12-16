@@ -234,6 +234,14 @@ MonoBehaviour:
     m_Localized: "Bu rol dolu, ba\u015Fka bir rol se\xE7."
     m_Metadata:
       m_Items: []
+  - m_Id: 673805919754476
+    m_Localized: "E \xB7 Harac\u0131 \xF6de"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282358667276819
+    m_Localized: "E \xB7 Defol"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -231,6 +231,14 @@ MonoBehaviour:
     m_Localized: That role is taken, pick another one.
     m_Metadata:
       m_Items: []
+  - m_Id: 673805919754476
+    m_Localized: "E \xB7 Pay protection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282358667276819
+    m_Localized: "E \xB7 Get lost"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

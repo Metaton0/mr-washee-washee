@@ -111,6 +111,21 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 
 - `CustomerLeaveReason`'a eklendi: `ThrownOut` (5), `Assaulted` (6, dövülen sıradan müşteri kalkınca küsüp çıkar).
 
+## Çete olayları (#17)
+
+`Gang` (yalnızca host) yayınlar; UI, Suspicion, Save, Player dinler (`Events/GangEvents.cs`, test `Tests/GangEventsTests.cs`):
+
+| Olay                | Ne zaman                                         | Taşıdığı veri |
+| ------------------- | ------------------------------------------------ | ------------- |
+| `GangArrived`       | Çete geldi, lider tezgahta haraç istiyor          | `EncounterId`, `MemberCount`, `Demand`, `DecisionSeconds` |
+| `GangFightStarted`  | Haraç reddedildi (ya da süre doldu), kavga başladı | `EncounterId`, `MemberCount`, `TimeLimitSeconds` |
+| `GangResolved`      | Karşılaşma bitti                                  | `EncounterId`, `Outcome` (`GangOutcome`: `Paid` 0, `FightWon` 1, `FightLost` 2), `AmountTaken` |
+| `PlayerKnockedDown` | Çeteci bir oyuncuyu yere düşürdü (ölüm yok)       | `Player`, `Seconds` |
+| `PlayerGotUp`       | Yere düşen oyuncu kalktı                          | `Player` |
+
+- `Npc/INpcIdentity.cs`: müşteri olmayan NPC'nin (çeteci) `NpcId` + `TypeId`'si. `Combat` `CustomerAgent`'ı olmayan bedende bunu okur.
+- `PlayerKnockedDown`/`PlayerGotUp`: oyuncunun yerde kalma süresini `Gang` sayar; bedeni yere yatırmak ve girdiyi kapatmak `Player`/`Combat`'ın işi.
+
 ## Kayıt arayüzü (#25)
 
 Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).
