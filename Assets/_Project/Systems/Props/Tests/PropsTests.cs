@@ -162,6 +162,18 @@ namespace MrWashee.Props.Tests
         }
 
         [Test]
+        public void ReportBudget_LimitsPerClientWithinWindow()
+        {
+            var budget = new ImpactReportBudget(2, 1f);
+
+            Assert.IsTrue(budget.TryConsume(1, 0f));
+            Assert.IsTrue(budget.TryConsume(1, 0.1f));
+            Assert.IsFalse(budget.TryConsume(1, 0.2f), "Pencerede üçüncü bildirim reddedilir.");
+            Assert.IsTrue(budget.TryConsume(2, 0.2f), "Başka bağlantının bütçesi ayrı.");
+            Assert.IsTrue(budget.TryConsume(1, 1.05f), "Pencere kayınca yeniden açılır.");
+        }
+
+        [Test]
         public void DebrisQueue_EvictsOldestBeyondCapacity()
         {
             var queue = new DebrisQueue<string>(3);

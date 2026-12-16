@@ -17,3 +17,6 @@ MonoBehaviour:
   _maxDebrisPieces: 40
   _debrisScatterSpeed: 2.5
   _maxReportedImpactSpeed: 20
+  _maxReportDistance: 3
+  _maxReportsPerWindow: 6
+  _reportWindowSeconds: 1

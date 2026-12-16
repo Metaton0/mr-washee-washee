@@ -19,6 +19,7 @@ namespace MrWashee.Props
     public sealed class BreakableProp : NetworkBehaviour
     {
         private static readonly List<BreakableProp> Instances = new List<BreakableProp>();
+        private static ImpactReportBudget _reportBudget;
 
         [SerializeField] private BreakablePropDefinition _definition;
         [SerializeField] private PropsConfig _config;
@@ -82,6 +83,12 @@ namespace MrWashee.Props
             }
 
             Damage.Repair();
+
+            // Eşya bir istemcide simüle ediliyorsa (fırlatılmış/tutuluyor) onun konum güncellemesi tamiri ezmesin.
+            if (_networkObject != null && _networkObject.Owner.IsValid)
+            {
+                _networkObject.RemoveOwnership();
+            }
             if (_body != null && !_body.isKinematic)
             {
                 _body.linearVelocity = Vector3.zero;
@@ -97,6 +104,12 @@ namespace MrWashee.Props
         {
             // NetworkBehaviour.IsSpawned ağ başlamadan NRE verir; NetworkObject'e sorulur.
             if (_definition == null || _networkObject == null || !_networkObject.IsSpawned || _broken.Value)
+            {
+                return;
+            }
+
+            // Enkaz kozmetik (docs/13): parçalar eşya kırmaz, zincirleme kırılma olmaz.
+            if (collision.collider.GetComponentInParent<DebrisPiece>() != null)
             {
                 return;
             }
@@ -126,10 +139,17 @@ namespace MrWashee.Props
         private void ReportImpact(NetworkObject impactor, float speed, Vector3 direction, NetworkConnection sender = null)
         {
             // Bildiren yalnızca kendi simüle ettiği cismi (fırlattığı eşya ya da bu eşyanın kendisi) bildirebilir;
-            // cisim host'un gördüğü konumda eşyaya yakın olmalı. Sekme/sık bildirim PropDamage'in vuruş arası süresiyle sınırlı.
+            // cisim host'un gördüğü konumda eşyaya yakın olmalı. Bağlantı başına bildirim bütçesi var (ImpactReportBudget).
+            // Kalan risk: host temasın gerçekten olduğunu doğrulamaz (fizik istemcide); bkz. README.
             var ownsImpactor = impactor != null && impactor.IsSpawned && sender != null && impactor.Owner == sender;
             var distance = impactor != null ? Vector3.Distance(impactor.transform.position, transform.position) : -1f;
             if (!ImpactReportRules.IsAcceptable(_config != null, ownsImpactor, distance, _config != null ? _config.MaxReportDistance : 0f))
+            {
+                return;
+            }
+
+            _reportBudget ??= new ImpactReportBudget(_config.MaxReportsPerWindow, _config.ReportWindowSeconds);
+            if (!_reportBudget.TryConsume(sender.ClientId, Time.time))
             {
                 return;
             }

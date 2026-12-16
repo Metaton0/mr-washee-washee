@@ -26,6 +26,12 @@ namespace MrWashee.Props
         [Tooltip("İstemcinin bildirdiği çarpmada çarpan cisim eşyaya en çok bu kadar uzak olabilir (m, host'un gördüğü konum).")]
         [Min(0f)] [SerializeField] private float _maxReportDistance = 3f;
 
+        [Tooltip("Bir istemci bu pencerede en çok bu kadar çarpma bildirebilir (sahte bildirimle art arda kırdırmayı sınırlar).")]
+        [Min(0)] [SerializeField] private int _maxReportsPerWindow = 6;
+
+        [Tooltip("Bildirim bütçesinin penceresi (sn).")]
+        [Min(0.1f)] [SerializeField] private float _reportWindowSeconds = 1f;
+
         public float DebrisLifetimeSeconds => _debrisLifetimeSeconds;
 
         public float DebrisShrinkSeconds => _debrisShrinkSeconds;
@@ -37,5 +43,9 @@ namespace MrWashee.Props
         public float MaxReportedImpactSpeed => _maxReportedImpactSpeed;
 
         public float MaxReportDistance => _maxReportDistance;
+
+        public int MaxReportsPerWindow => _maxReportsPerWindow;
+
+        public float ReportWindowSeconds => _reportWindowSeconds;
     }
 }

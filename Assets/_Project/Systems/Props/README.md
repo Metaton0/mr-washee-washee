@@ -52,7 +52,9 @@ Yeni eşya eklemek için kod gerekmez:
 
 > **Öneri:** Hız eşikleri: şişe 3, sandalye 4, cam 5, masa 7 m/sn. Fırlatma hızı 12 m/sn olduğu için fırlatılan sandalye şişeyi ve camı kırar. Masa ancak çok sert çarpmayla kırılır (fırlayan beden). Kütle hesaba katılmıyor, yalnızca hıza bakılıyor.
 
-> **Öneri:** Çarpmayı eşyayı simüle eden makine görür; fırlatan istemci host'a bildirir. Host sahiplik ve mesafe (3 m) doğrular, hızı sınırlar. Bağlantı başına ayrı hız sınırı yok; aynı eşyaya sık bildirim vuruş arası süreyle (0,25 sn) sınırlı.
+> **Öneri:** Çarpmayı eşyayı simüle eden makine görür; fırlatan istemci host'a bildirir. Host sahiplik ve mesafe (3 m) doğrular, hızı sınırlar, bağlantı başına bütçe uygular (1 sn'de en çok 6 bildirim, `ImpactReportBudget`). **Kalan risk:** host temasın gerçekten olduğunu doğrulamaz (fırlatılan cismin fiziği istemcide). Değiştirilmiş bir istemci, sahibi olduğu cismin 3 m yakınındaki eşyayı temassız kırdırabilir; co-op'ta kabul edildi (docs/13 "cömert tolerans").
+
+> **Öneri:** Enkaz kozmetiktir: parçalar eşya kırmaz. Tamirde eşya bir istemcide simüle ediliyorsa sahiplik host'a geri alınır, konum güncellemesi tamiri ezmez.
 
 > **Öneri:** Kırık eşyalar yeni gün başında tamir edilir ve ilk yerlerine döner. Gün içinde kırık kalırlar: çarpıştırıcıları kapalıdır, tutulamazlar.
 
@@ -64,7 +66,7 @@ Yeni eşya eklemek için kod gerekmez:
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `PropDamageRules.cs`, `PropDamage.cs`                    | Kırılma kuralı ve tek eşyanın hasarı (düz C#).                                                                                      |
 | `RepairBill.cs`                                          | Günün tamir hesabı (düz C#, host).                                                                                                  |
-| `ImpactReportRules.cs` | İstemcinin çarpma bildirimini kabul kuralı (düz C#). |
+| `ImpactReportRules.cs`, `ImpactReportBudget.cs` | İstemcinin çarpma bildirimini kabul kuralı ve bağlantı başına bütçe (düz C#). |
 | `DebrisQueue.cs`                                         | Enkaz sınırı (düz C#).                                                                                                              |
 | `Data/BreakablePropDefinition.cs` + `Data/Props/*.asset` | Eşya türleri.                                                                                                                       |
 | `Data/PropsConfig.cs` + `.asset`                         | Enkaz ömrü (6 sn), en fazla parça (40), saçılma hızı, bildirilen en yüksek hız.                                                     |
