@@ -146,3 +146,5 @@ System.Random random = seed.CreateRandom("Tables"); // sistemin kendi dizisi
 ## Testler
 
 Unity > Window > General > Test Runner > EditMode, ya da Unity MCP ile `MrWashee.Shared.Tests` çalıştırılır.
+| `Voice/IVoiceService.cs`             | Sesli sohbet: sustur, sağır, bas-konuş, ses seviyesi, oyuncu susturma, kim konuşuyor (uygulama `Voice`, docs/15). |
+| `Events/VoiceEvents.cs`              | `VoiceSpeakingChanged`: oyuncu konuşmaya başladı/sustu (her makinede yerel, oyun durumu değil). |
