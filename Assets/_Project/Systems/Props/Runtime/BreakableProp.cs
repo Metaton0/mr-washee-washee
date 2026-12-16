@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -107,17 +108,33 @@ namespace MrWashee.Props
             {
                 Impact(speed, direction);
             }
-            else if (SimulatedHere(_body) || SimulatedHere(collision.rigidbody))
+            else if (SimulatedHere(_body))
             {
-                ReportImpact(speed, direction);
+                ReportImpact(_networkObject, speed, direction);
+            }
+            else if (SimulatedHere(collision.rigidbody))
+            {
+                var impactor = collision.rigidbody.GetComponentInParent<NetworkObject>();
+                if (impactor != null)
+                {
+                    ReportImpact(impactor, speed, direction);
+                }
             }
         }
 
         [ServerRpc(RequireOwnership = false)]
-        private void ReportImpact(float speed, Vector3 direction)
+        private void ReportImpact(NetworkObject impactor, float speed, Vector3 direction, NetworkConnection sender = null)
         {
-            var max = _config != null ? _config.MaxReportedImpactSpeed : speed;
-            Impact(Mathf.Clamp(speed, 0f, max), direction);
+            // Bildiren yalnızca kendi simüle ettiği cismi (fırlattığı eşya ya da bu eşyanın kendisi) bildirebilir;
+            // cisim host'un gördüğü konumda eşyaya yakın olmalı. Sekme/sık bildirim PropDamage'in vuruş arası süresiyle sınırlı.
+            var ownsImpactor = impactor != null && impactor.IsSpawned && sender != null && impactor.Owner == sender;
+            var distance = impactor != null ? Vector3.Distance(impactor.transform.position, transform.position) : -1f;
+            if (!ImpactReportRules.IsAcceptable(_config != null, ownsImpactor, distance, _config != null ? _config.MaxReportDistance : 0f))
+            {
+                return;
+            }
+
+            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction);
         }
 
         private void Impact(float speed, Vector3 direction)

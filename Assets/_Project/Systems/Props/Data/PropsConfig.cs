@@ -23,6 +23,9 @@ namespace MrWashee.Props
         [Tooltip("İstemcinin bildirdiği çarpma hızı en çok bu kadar kabul edilir (m/sn).")]
         [Min(0f)] [SerializeField] private float _maxReportedImpactSpeed = 20f;
 
+        [Tooltip("İstemcinin bildirdiği çarpmada çarpan cisim eşyaya en çok bu kadar uzak olabilir (m, host'un gördüğü konum).")]
+        [Min(0f)] [SerializeField] private float _maxReportDistance = 3f;
+
         public float DebrisLifetimeSeconds => _debrisLifetimeSeconds;
 
         public float DebrisShrinkSeconds => _debrisShrinkSeconds;
@@ -32,5 +35,7 @@ namespace MrWashee.Props
         public float DebrisScatterSpeed => _debrisScatterSpeed;
 
         public float MaxReportedImpactSpeed => _maxReportedImpactSpeed;
+
+        public float MaxReportDistance => _maxReportDistance;
     }
 }

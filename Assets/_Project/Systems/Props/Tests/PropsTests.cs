@@ -142,6 +142,26 @@ namespace MrWashee.Props.Tests
         }
 
         [Test]
+        public void ImpactReport_AcceptedOnlyFromOwnerNearby()
+        {
+            Assert.IsTrue(ImpactReportRules.IsAcceptable(true, true, 1f, 3f));
+            Assert.IsFalse(ImpactReportRules.IsAcceptable(true, false, 1f, 3f), "Başkasının cismini bildiremez.");
+            Assert.IsFalse(ImpactReportRules.IsAcceptable(true, true, 10f, 3f), "Uzaktaki cisim çarpamaz.");
+            Assert.IsFalse(ImpactReportRules.IsAcceptable(false, true, 1f, 3f), "Ayar yoksa reddedilir.");
+            Assert.IsFalse(ImpactReportRules.IsAcceptable(true, true, -1f, 3f), "Cisim yoksa reddedilir.");
+        }
+
+        [Test]
+        public void ImpactReport_SpeedIsClamped()
+        {
+            Assert.AreEqual(20f, ImpactReportRules.ClampSpeed(500f, 20f));
+            Assert.AreEqual(8f, ImpactReportRules.ClampSpeed(8f, 20f));
+            Assert.AreEqual(0f, ImpactReportRules.ClampSpeed(-3f, 20f));
+            Assert.AreEqual(0f, ImpactReportRules.ClampSpeed(float.NaN, 20f));
+            Assert.AreEqual(0f, ImpactReportRules.ClampSpeed(8f, 0f));
+        }
+
+        [Test]
         public void DebrisQueue_EvictsOldestBeyondCapacity()
         {
             var queue = new DebrisQueue<string>(3);
