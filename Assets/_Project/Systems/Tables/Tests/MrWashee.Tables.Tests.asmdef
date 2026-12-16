@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "MrWashee.Shared",
         "MrWashee.Economy",
-        "MrWashee.Tables"
+        "MrWashee.Tables",
+        "MrWashee.Roles"
     ],
     "includePlatforms": [
         "Editor"

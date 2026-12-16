@@ -227,6 +227,10 @@ MonoBehaviour:
     m_Key: roles.status.taken
     m_Metadata:
       m_Items: []
+  - m_Id: 479302276640772
+    m_Key: tables.prompt.accuse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

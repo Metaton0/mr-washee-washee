@@ -100,6 +100,20 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+## Hile olayları (#15)
+
+`Tables` (yalnızca host) yayınlar (`Events/CheatEvents.cs`):
+
+| Olay                      | Ne zaman                                   | Taşıdığı veri |
+| ------------------------- | ------------------------------------------ | ------------- |
+| `CheaterSignChanged`      | Hileci işaretini gösterdi / bitirdi        | `CustomerId`, `MethodId`, `TableIndex`, `Active` |
+| `CheatAccused`            | Biri masadaki müşteriyi suçladı            | `CustomerId`, `TableIndex`, `Accuser`, `Result` (`CheatAccusationResult`), `MethodId` |
+| `CheaterCaught`           | Hileci yakalandı                           | `CustomerId`, `MethodId`, `TableIndex`, `CaughtBy` |
+| `UncaughtCheatersCounted` | Gün sonu ceza yazıldı                      | `DayNumber`, `Count`, `Paid` |
+
+- Yöntem id'leri sabit metindir (`sleeve_card`, `marked_cards`, `partner_signal`, `chip_theft`, `under_table_phone`; Tables README).
+- `CheatAccusationResult` sayı değerleri kayıt/ağ için sabittir; yeni değer sona eklenir.
+
 ## Kayıt arayüzü (#25)
 
 Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).

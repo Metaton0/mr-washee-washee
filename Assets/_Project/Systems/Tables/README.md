@@ -2,7 +2,7 @@
 
 Gazino masaları: eski müşteri oturur, masa kirli para üretir, başında oyuncu varsa bonus. Assembly: `MrWashee.Tables`. Tasarım: [docs/02](../../../../docs/02-roller.md#masaya-bakmak-herkes), sayılar: [docs/10](../../../../docs/10-denge.md#para).
 
-> **Durum (#14):** Masa mantığı, ayar dosyası, bağlayıcı ve oyuncu algılayıcı var. Sahneye yerleştirme ve ağ senkronu aşağıda.
+> **Durum (#14, #15):** Masa mantığı, ayar dosyası, bağlayıcı ve oyuncu algılayıcı var. Hileciler (#15): mantık, 5 yöntem, görüş taraması, suçlama noktası ve gün sonu cezası var. Sahneye yerleştirme aşağıda.
 
 ## İçerik
 
@@ -13,6 +13,13 @@ Gazino masaları: eski müşteri oturur, masa kirli para üretir, başında oyun
 | `Data/TableConfig.cs`+`.asset`   | Masa düzeni: başlangıç 2, en fazla 3, masa başına 4 koltuk, 10 sn aralık, oyuncu algılama kutusu.                                              |
 | `Runtime/TablesController.cs`    | Oturuma bağlar (`Bind(bus, treasury, isHost)`), host'ta `Tick`.                                                                                |
 | `Runtime/TableAttendanceZone.cs` | Masanın üstüne konur; host'ta kutuda `CharacterController` (oyuncu) arar, `SetAttended` bildirir.                                              |
+| `Cheating/TableCheating.cs`      | Hileciler (düz C#, host): yöntem seçimi, kim hileci, işaret zamanı, görüldü kaydı, suçlama, gün sonu cezası.                                    |
+| `Cheating/CheatingRules.cs`, `CheatMethod.cs` | Kurallar (düz C#). `CheatingConfig.CreateRules(EconomyConfig)` üretir.                                                            |
+| `Cheating/CheatSight.cs`         | Göz hedefi görüyor mu (mesafe + açı).                                                                                                          |
+| `Data/CheatingConfig.cs`+`.asset` | Hileci sayıları (docs/11): olasılık, işaret aralığı/süresi, yakalama penceresi, görüş. Para `EconomyConfig`'te.                             |
+| `Data/CheatMethodDefinition.cs` + `Data/CheatMethods/*.asset` | 5 yöntem: `sleeve_card`, `marked_cards`, `partner_signal` (ortaklı), `chip_theft`, `under_table_phone`.          |
+| `Runtime/CheatingController.cs`  | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick` ve görüş taraması (oyuncu gözü → işareti açık hileci).              |
+| `Runtime/CheatSuspect.cs`        | Müşteri prefab'ının köküne: masadaki müşteriye E → suçlama. Oturma/işaret durumu `SyncVar` ile herkese; işaret nesnesini açıp kapatır.         |
 | `Tests/`                         | EditMode testleri.                                                                                                                             |
 
 ## Kurallar
@@ -22,11 +29,30 @@ Gazino masaları: eski müşteri oturur, masa kirli para üretir, başında oyun
 - **Bonus yalnızca masa başında oyuncu varken.** Boş masada oyuncu durmak gelir getirmez.
 - Perdeye yönlendirilen müşteri (`CustomerRouted`, `Casino`) açık masalardaki ilk boş koltuğa oturur, `CustomerLeft` ile kalkar. Masalar doluysa oturmaz.
 - `TryAddTable()` geliştirmeyle (Upgrades) bir masa açar; sınır `TableConfig` en fazla masa.
-- > **Öneri:** Koltuk sırası Customers'ınkiyle aynı (masa masa, ilk boş koltuk). Customers koltuk numarasını olayda taşıyınca ona geçilir.
+- Koltuk: `CustomerRouted.SlotIndex` (Customers'ın ayırdığı koltuk) açık ve boşsa o, değilse ilk boş koltuk. Oturunca/kalkınca `CustomerSeated`/`CustomerUnseated` (C# olayı, hile sistemi dinler).
 - > **Öneri:** Oyuncu algılama `CharacterController` ile; müşteriler `NavMeshAgent` kullandığı için sayılmaz.
+
+## Hileciler (#15)
+
+Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/11](../../../../docs/11-npc.md#hileciler). Hepsi host'ta.
+
+- Oyun başında 5 yöntemden **3'ü** tohumla seçilir (`RunSeed`, `tables.cheating`). En az biri tek kişiliktir.
+- **2. gün:** gün olayı `cheater_arrives` bir hileci getirir (masada eski müşteri varsa o, yoksa sıradaki oturan). **3. günden** itibaren oturan her eski müşteri (`regular`) **%10** ihtimalle hileci; oyuncu ölçeği (`PlayerScalingConfig.IncidentFrequency`) ve boş hile tespitçisi (×0,5) ile küçülür.
+- Hileci her **8-15 sn**'de bir **1,5 sn** işaret verir → `CheaterSignChanged`. Ortaklı yöntemde aynı masadan iki kişi aynı anda işaret verir; ikisi de ayrı yakalanmalı. Ortak yoksa tek kişilik yöntem kullanılır.
+- **Görüş:** host her 0,1 sn'de işareti açık hilecilere bakar; suçlayabilen bir oyuncunun gözü **6 m** içinden ve bakış yönünün **20°** içinden görüyorsa "gördü" kaydı düşer.
+- **Suçlama** (`CheatSuspect`, E): yalnızca hile tespitçisi (ya da yerine geçen barmen); rol boşsa herkes (docs/10). Gördükten sonra **4 sn** içinde → yakalandı: +50 ₺ kirli (`caught_cheater_bounty`), `CheaterCaught`. Görmeden → inkar, işaret aralığı ×2. Masum → `SuspicionIncident(FalseCheatAccusation)` (+2 şüphe, Suspicion). Her sonuç `CheatAccused` ile yayınlanır.
+- **Gün sonu:** yakalanmayan her hileci (kaçanlar dahil) **150 ₺** ceza → `Extract(…, uncaught_cheater_penalty)`, defterde Kesintiler'de görünür. `UncaughtCheatersCounted(gün, adet, ödenen)` bilgi olarak yayınlanır.
+- > **Öneri:** Görüş açısı 20° (docs/11'de "bakarken" yazıyor, açı yok).
+- > **Öneri:** Senaryolu (öğretici) hilecinin işaret aralığı ×0,5 (docs/11: "işareti sık gösterir").
+- > **Öneri:** Fiş çalma masada oyuncu varken işaret aralığı ×2 (docs/11: "daha az yapar").
+- > **Öneri:** Barmen yerine geçtiğinde yakalamada yavaşlık yok (suçlama anlık, süre yok).
 
 ## Henüz yapılmayanlar (başka görevler)
 
+- **Customers (müşteri davranışı):** `CheaterCaught` → hileci dışarı çıkar (kavgacı ya da yakalayan götürür); `CheatAccused` `FalseAccusation` → müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk; masada yakalanmamış hileci varken masadakiler −10 (`cheaterTableMoodLoss`, docs/10). Hepsi Customers'ın mutluluk/çıkış mantığında.
+- **2. gün olayı:** `Day2.asset`'e `cheater_arrives` olayı (#27).
+- **CCTV'den işaretleme** (docs/21, #23/#30): `TableCheating.ReportSighting` aynı yoldan çağrılır.
+
 - **Sahne:** `TablesController` ve her `TableSlot_N`'e `TableAttendanceZone` konması (Venue / oturum bağlama).
 - **Ağ:** masa durumu istemciye gerekmiyor (gelir kasadan senkron gelir); oyuncu algılama yalnızca host'ta.
-- Hileciler (#15), bar/içki (#21), masa ekleme düğmesi (Upgrades, #23).
+- Bar/içki (#21), masa ekleme düğmesi (Upgrades, #23).

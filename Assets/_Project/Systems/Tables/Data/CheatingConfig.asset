@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97174860cf96450eb566111b571a7b35, type: 3}
+  m_Name: CheatingConfig
+  m_EditorClassIdentifier: MrWashee.Tables::MrWashee.Tables.CheatingConfig
+  _methodPool:
+  - {fileID: 11400000, guid: ca69ef4f5e50459c8a8267361574744c, type: 2}
+  - {fileID: 11400000, guid: c0412877253a45c596e1bae053e7d7f9, type: 2}
+  - {fileID: 11400000, guid: a607e71fbd77442caaabfe1d6715fecf, type: 2}
+  - {fileID: 11400000, guid: 679a838c757148049c5ce34c3d75ff54, type: 2}
+  - {fileID: 11400000, guid: c688cf1cd23c47d0b368d938a2ef3772, type: 2}
+  _methodsPerRun: 3
+  _eligibleTypeIds:
+  - regular
+  _firstRandomDay: 3
+  _randomChance: 0.1
+  _emptySpotterChanceMultiplier: 0.5
+  _scriptedEventId: cheater_arrives
+  _signIntervalMin: 8
+  _signIntervalMax: 15
+  _signDuration: 1.5
+  _tutorialIntervalMultiplier: 0.5
+  _deniedIntervalMultiplier: 2
+  _catchWindowSeconds: 4
+  _sightRange: 6
+  _sightHalfAngle: 20
+  _sightCheckSeconds: 0.1
+  _sightTargetHeight: 1.1
