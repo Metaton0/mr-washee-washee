@@ -45,6 +45,36 @@ namespace MrWashee.UI.Tests
         }
 
         [Test]
+        public void RepairBillAfterDayEnded_AddsRepairRowToOpenReport()
+        {
+            using (var flow = Flow())
+            using (new RepairPayment(_bus, _treasury))
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+                _bus.Publish(new DayEnded(3));
+
+                // Props tamir hesabını DayEnded'den sonra yayınlar; açık defter yenilenmeli.
+                _bus.Publish(new RepairBillReady(3, 185, 3));
+
+                Assert.AreEqual(3, shown.Day);
+                var repair = 0;
+                foreach (var section in shown.Sections)
+                {
+                    foreach (var row in section.Rows)
+                    {
+                        if (row.Category == MoneyCategories.Repair)
+                        {
+                            repair += row.Expense;
+                        }
+                    }
+                }
+
+                Assert.AreEqual(185, repair);
+            }
+        }
+
+        [Test]
         public void Confirm_OnHost_PublishesDayReportConfirmedAndCloses()
         {
             using (var flow = Flow())

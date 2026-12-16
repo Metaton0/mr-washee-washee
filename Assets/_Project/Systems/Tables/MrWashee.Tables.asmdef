@@ -1,0 +1,21 @@
+{
+    "name": "MrWashee.Tables",
+    "rootNamespace": "MrWashee.Tables",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "MrWashee.Roles",
+        "MrWashee.Customers",
+        "MrWashee.Player",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

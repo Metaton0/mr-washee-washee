@@ -30,6 +30,7 @@ MonoBehaviour:
     - uncaught_cheater_penalty
     - gang_protection
     - police_bribe
+    - repair
   _hidden:
   - sync
   - save_load

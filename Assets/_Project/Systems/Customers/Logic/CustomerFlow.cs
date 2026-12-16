@@ -251,7 +251,7 @@ namespace MrWashee.Customers
             customer.State = CustomerState.ToDestination;
             SetTarget(customer, new CustomerTarget(
                 destination == CustomerDestination.Machine ? CustomerTargetKind.Machine : CustomerTargetKind.Seat, slot));
-            Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
+            Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService, slot));
             return true;
         }
 

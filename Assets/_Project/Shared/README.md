@@ -93,12 +93,37 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | Olay              | Ne zaman                                  | Taşıdığı veri |
 | ----------------- | ----------------------------------------- | ------------- |
 | `CustomerArrived` | Müşteri kapıdan girdi                      | `CustomerId`, `TypeId` |
-| `CustomerRouted`  | Tezgahta yönlendirildi                     | `CustomerId`, `TypeId`, `Destination`, `SelfService` (kapı kendi işledi) |
+| `CustomerRouted`  | Tezgahta yönlendirildi                     | `CustomerId`, `TypeId`, `Destination`, `SelfService` (kapı kendi işledi), `SlotIndex` (ayrılan makine/koltuk sırası; yoksa `NoSlot` = -1) |
 | `CustomerLeft`    | Mekandan çıkmaya başladı                   | `CustomerId`, `TypeId`, `Reason`, `Mood` |
 
 - `TypeId` sabit metin id'dir (`laundry`, `regular`…, Customers README).
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
+
+## Kapı olayı (#12)
+
+`Entry` (yalnızca host) yayınlar:
+
+| Olay            | Ne zaman                                           | Taşıdığı veri |
+| --------------- | -------------------------------------------------- | ------------- |
+| `CustomerSpoke` | Tezgaha varan müşteri cümlesini söyledi            | `CustomerId`, `TypeId`, `LineKey`, `WordKey` (şifre ya da yanlış kelime; yoksa boş), `SaysPassword` |
+
+- Cümle ve kelime `Customers` tablosunda metin anahtarıdır; ekranda her oyuncu kendi dilinde görür.
+- Yönlendirmenin kendisi yine `CustomerRouted` (Customers) olarak gelir.
+
+## Hile olayları (#15)
+
+`Tables` (yalnızca host) yayınlar (`Events/CheatEvents.cs`):
+
+| Olay                      | Ne zaman                                   | Taşıdığı veri |
+| ------------------------- | ------------------------------------------ | ------------- |
+| `CheaterSignChanged`      | Hileci işaretini gösterdi / bitirdi        | `CustomerId`, `MethodId`, `TableIndex`, `Active` |
+| `CheatAccused`            | Biri masadaki müşteriyi suçladı            | `CustomerId`, `TableIndex`, `Accuser`, `Result` (`CheatAccusationResult`), `MethodId` |
+| `CheaterCaught`           | Hileci yakalandı                           | `CustomerId`, `MethodId`, `TableIndex`, `CaughtBy` |
+| `UncaughtCheatersCounted` | Gün sonu ceza yazıldı                      | `DayNumber`, `Count`, `Paid` |
+
+- Yöntem id'leri sabit metindir (`sleeve_card`, `marked_cards`, `partner_signal`, `chip_theft`, `under_table_phone`; Tables README).
+- `CheatAccusationResult` sayı değerleri kayıt/ağ için sabittir; yeni değer sona eklenir.
 
 ## Kayıt arayüzü (#25)
 

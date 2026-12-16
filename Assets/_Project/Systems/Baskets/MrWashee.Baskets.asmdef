@@ -1,0 +1,18 @@
+{
+    "name": "MrWashee.Baskets",
+    "rootNamespace": "MrWashee.Baskets",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
