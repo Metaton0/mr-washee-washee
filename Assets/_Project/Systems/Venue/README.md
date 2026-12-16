@@ -36,6 +36,12 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 `Preview/VenuePreviewWalker.cs` + `Prefabs/PreviewWalker.prefab`: ağsız, tek kişilik birinci şahıs gezinti. **#6'da `Venue` sahnesinden kalktı**; gerçek oyuncu (Player sistemi) doğuyor. Dosyalar silinmedi, kaldırılması ayrı bir karar.
 
+## Deneme küpleri (GEÇİCİ)
+
+`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 1 `TestInteractableCube` (E ile renk değişir, herkes görür) ve 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
+
+> **Öneri:** Geçicidir; gerçek etkileşimli eşyalar ve kırılabilen mobilyalar (#16/#35) gelince `TestProps` kaldırılır.
+
 ## Veri (ScriptableObject)
 
 - `Data/VenueConfig.asset`: alt sahne listesi, ESC ile dönülen sahne, yürüyücünün hız/fare/yerçekimi değerleri. Yeni: `Assets > Create > MrWashee > Venue > Venue Config`.
