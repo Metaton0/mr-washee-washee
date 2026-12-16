@@ -63,6 +63,31 @@ namespace MrWashee.Entry.Tests
             }
         }
 
+        [Test]
+        public void DeskPrefab_IsWired()
+        {
+            var desk = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Systems/Entry/Prefabs/EntryDesk.prefab");
+            Assert.IsNotNull(desk, "EntryDesk.prefab yok.");
+            Assert.IsNotNull(desk.GetComponent<FishNet.Object.NetworkObject>());
+            var controller = desk.GetComponent<EntryController>();
+            Assert.IsNotNull(controller);
+            var so = new SerializedObject(controller);
+            Assert.IsNotNull(so.FindProperty("_config").objectReferenceValue, "EntryConfig atanmamış.");
+            Assert.IsNotNull(so.FindProperty("_speech").objectReferenceValue, "Balon atanmamış.");
+            Assert.IsNotNull(so.FindProperty("_note").objectReferenceValue, "Şifre kağıdı atanmamış.");
+
+            var buttons = desk.GetComponentsInChildren<RouteButton>();
+            CollectionAssert.AreEquivalent(
+                new[] { CustomerDestination.Machine, CustomerDestination.Casino, CustomerDestination.Outside },
+                buttons.Select(b => (CustomerDestination)new SerializedObject(b).FindProperty("_destination").intValue).ToArray());
+            foreach (var button in buttons)
+            {
+                Assert.IsNotNull(button.GetComponent<FishNet.Object.NetworkObject>(), button.name);
+                Assert.IsNotNull(button.GetComponent<UnityEngine.Collider>(), button.name);
+                Assert.AreSame(controller, new SerializedObject(button).FindProperty("_controller").objectReferenceValue, button.name);
+            }
+        }
+
         private static void Check(IEnumerable<string> keys, string table)
         {
             var tr = Table(table + "_tr");
