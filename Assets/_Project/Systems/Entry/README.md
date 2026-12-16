@@ -60,9 +60,13 @@ Yayınlar (host): `CustomerSpoke` ([Shared README](../../Shared/README.md#kapı-
 
 ## Unity'de bağlama (prefab + sahne)
 
-1. `Prefabs/EntryDesk.prefab`: kök `NetworkObject` + `EntryController` (`EntryConfig.asset`). Çocuklar:
-   - `Speech`: `CounterSpeech` + TMP balon (Noto Sans SDF), tezgahın üstünde ~2 m.
-   - `PasswordNote`: `PasswordNote` + küçük TMP metin, tezgahın **altında**, eğilince görünecek yerde.
-   - `RouteMachine`, `RouteCasino`, `RouteRefuse`: her biri kendi `NetworkObject` + `RouteButton` (hedef: `Machine` / `Casino` / `Outside`, ipucu: `entry.prompt.machine` / `entry.prompt.casino` / `entry.prompt.refuse`, `_controller` = kök) + küçük kutu çarpıştırıcı, `PlayerConfig.InteractLayers` içindeki bir katmanda.
-2. `EntryDesk`'i `Venue` sahnesinde tezgaha (`CounterWorker` yer işareti) koy; `EntryController._customers` = sahnedeki `CustomerDirector`.
-3. Play: müşteri tezgaha varınca balonda cümlesi çıkar; tezgah altındaki kağıtta şifre yazar; noktalara bakıp E ile yönlendir.
+Yapıldı (#12):
+
+- `Prefabs/EntryDesk.prefab`: kök `NetworkObject` + `EntryController` (`Data/EntryConfig.asset`). Çocuklar:
+  - `Speech`: `CounterSpeech` + TMP balon (Noto Sans SDF), tezgahın ~2 m üstünde, kameraya döner.
+  - `PasswordNote`: `PasswordNote` + kağıt + küçük TMP metin, tezgahın çalışan tarafında, tezgah üstünün altında (eğilince görünür).
+  - `RouteMachine` (mavi), `RouteCasino` (turuncu), `RouteRefuse` (kırmızı): tezgah üstünde küçük kutular; her biri kendi `NetworkObject` + `RouteButton` + `BoxCollider`, `_controller` = kök.
+- `Venue` sahnesi: `EntryDesk` tezgahta (`Laundromat` > `Counter`, çalışan tarafına bakar); `EntryController._customers` = sahnedeki `CustomerDirector`.
+- `Tests/EntryAssetsTests.DeskPrefab_IsWired`: prefab bağlantılarını denetler.
+
+Dene: `Venue` Play → müşteri tezgaha varınca balonda cümlesi; tezgahın altındaki kağıtta "Şifre: …"; çamaşırhaneci rolüyle kutulara bakıp E. Yanlış yer = müşteri çıkar.
