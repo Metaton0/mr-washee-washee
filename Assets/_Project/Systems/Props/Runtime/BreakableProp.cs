@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+
+namespace MrWashee.Props
+{
+    /// <summary>
+    /// Kırılabilir eşya ([docs/13](../../../../../docs/13-kavga-fizik.md#kırılabilir-eşyalar)). Kırılmaya host karar verir
+    /// (<see cref="PropDamage"/>); kırılınca sağlam model ve çarpıştırıcılar kapanır, her makine kendi enkazını açar.
+    /// </summary>
+    /// <remarks>
+    /// Öneri (ağ): Çarpmayı fiziği gerçekten simüle eden makine görür. Fırlatılan eşya fırlatanın makinesinde simüle
+    /// edildiği için (Player, <c>GrabbableBody</c>) o istemci çarpma hızını host'a bildirir; host sınırlayıp sayar.
+    /// Sekme/çift bildirim <see cref="PropDamageRules.HitCooldownSeconds"/> ile ayıklanır.
+    /// </remarks>
+    public sealed class BreakableProp : NetworkBehaviour
+    {
+        private static readonly List<BreakableProp> Instances = new List<BreakableProp>();
+
+        [SerializeField] private BreakablePropDefinition _definition;
+        [SerializeField] private PropsConfig _config;
+        [Tooltip("Sağlam görünüm ve çarpıştırıcıları taşıyan alt nesne. Kırılınca kapanır.")]
+        [SerializeField] private GameObject _intact;
+        [Tooltip("Önceden parçalanmış kopya (ağ nesnesi değil; parçalarında Rigidbody olur).")]
+        [SerializeField] private GameObject _fracturedPrefab;
+
+        private readonly SyncVar<bool> _broken = new SyncVar<bool>();
+        private PropDamage _damage;
+        private NetworkObject _networkObject;
+        private Rigidbody _body;
+        private RigidbodyConstraints _constraints;
+        private Vector3 _startPosition;
+        private Quaternion _startRotation;
+
+        /// <summary>Host: bir eşya kırıldı (eşya, çarpma yönü). <c>PropsController</c> olay yoluna taşır.</summary>
+        public static event Action<BreakableProp, Vector3> BrokenOnServer;
+
+        /// <summary>Sahnedeki kırılabilir eşyalar.</summary>
+        public static IReadOnlyList<BreakableProp> All => Instances;
+
+        public BreakablePropDefinition Definition => _definition;
+
+        public bool IsBroken => _broken.Value;
+
+        private PropDamage Damage => _damage ??= new PropDamage(_definition.CreateRules());
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+            _networkObject = GetComponent<NetworkObject>();
+            _broken.OnChange += OnBrokenChanged;
+        }
+
+        private void OnEnable() => Instances.Add(this);
+
+        private void OnDisable() => Instances.Remove(this);
+
+        private void OnDestroy() => _broken.OnChange -= OnBrokenChanged;
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            _startPosition = transform.position;
+            _startRotation = transform.rotation;
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            ApplyBroken(_broken.Value);
+        }
+
+        /// <summary>Host: eşyayı tamir eder ve ilk yerine koyar (yeni gün).</summary>
+        public void Repair()
+        {
+            if (!IsServerInitialized)
+            {
+                return;
+            }
+
+            Damage.Repair();
+            if (_body != null && !_body.isKinematic)
+            {
+                _body.linearVelocity = Vector3.zero;
+                _body.angularVelocity = Vector3.zero;
+            }
+
+            transform.SetPositionAndRotation(_startPosition, _startRotation);
+            _broken.Value = false;
+            ApplyBroken(false);
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            // NetworkBehaviour.IsSpawned ağ başlamadan NRE verir; NetworkObject'e sorulur.
+            if (_definition == null || _networkObject == null || !_networkObject.IsSpawned || _broken.Value)
+            {
+                return;
+            }
+
+            var speed = collision.relativeVelocity.magnitude;
+            var direction = collision.relativeVelocity.sqrMagnitude > 0.0001f ? -collision.relativeVelocity.normalized : Vector3.up;
+
+            if (IsServerInitialized)
+            {
+                Impact(speed, direction);
+            }
+            else if (SimulatedHere(_body) || SimulatedHere(collision.rigidbody))
+            {
+                ReportImpact(speed, direction);
+            }
+        }
+
+        [ServerRpc(RequireOwnership = false)]
+        private void ReportImpact(float speed, Vector3 direction)
+        {
+            var max = _config != null ? _config.MaxReportedImpactSpeed : speed;
+            Impact(Mathf.Clamp(speed, 0f, max), direction);
+        }
+
+        private void Impact(float speed, Vector3 direction)
+        {
+            if (_broken.Value || !Damage.RegisterImpact(speed, Time.time))
+            {
+                return;
+            }
+
+            _broken.Value = true;
+            ApplyBroken(true);
+            Shatter(direction);
+            BrokenOnServer?.Invoke(this, direction);
+        }
+
+        [ObserversRpc]
+        private void Shatter(Vector3 direction)
+        {
+            DebrisField.Spawn(_fracturedPrefab, _intact != null ? _intact.transform : transform, direction, _config);
+        }
+
+        private void OnBrokenChanged(bool previous, bool next, bool asServer) => ApplyBroken(next);
+
+        private void ApplyBroken(bool broken)
+        {
+            if (_intact != null)
+            {
+                _intact.SetActive(!broken);
+            }
+
+            if (_body == null)
+            {
+                return;
+            }
+
+            // Çarpıştırıcısı kapanan gövde düşmesin; tamirde eski hali.
+            if (broken)
+            {
+                if (_body.constraints != RigidbodyConstraints.FreezeAll)
+                {
+                    _constraints = _body.constraints;
+                }
+
+                _body.constraints = RigidbodyConstraints.FreezeAll;
+            }
+            else if (_body.constraints == RigidbodyConstraints.FreezeAll)
+            {
+                _body.constraints = _constraints;
+            }
+        }
+
+        private static bool SimulatedHere(Rigidbody body) => body != null && !body.isKinematic;
+    }
+}

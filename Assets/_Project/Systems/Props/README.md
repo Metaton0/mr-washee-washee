@@ -1,0 +1,104 @@
+# Props (Kırılabilir eşyalar)
+
+Fırlayan beden ya da fırlatılan eşya çarptığı şeyi kırar ve etraf dağılır. Kırılanlar gün sonunda tamir bedeli olarak çıkar.
+
+- Assembly: `MrWashee.Props`
+- Tasarım: [docs/13](../../../../docs/13-kavga-fizik.md#kırılabilir-eşyalar)
+- Görev: #35
+
+## Akış
+
+1. **Çarpma algılama.** Bir eşya bir şeye çarptığında çarpma hızına bakılır.
+   - Fiziği host simüle ediyorsa (eşya kimsenin elinde değilse) host doğrudan sayar.
+   - Eşyayı bir istemci fırlattıysa fizik o istemcide simüle edilir (Player, `GrabbableBody`). O istemci çarpma hızını host'a bildirir (`ServerRpc`). Host hızı `maxReportedImpactSpeed` ile sınırlar ve sayar.
+2. **Kırılma kararı (host).** Kararı `PropDamage` verir:
+   - Hız `minImpactSpeed`'in üstündeyse sert vuruş sayılır.
+   - `hitsToBreak` kadar sert vuruş birikince eşya kırılır.
+   - 0,25 sn içindeki ikinci çarpma (sekme ya da çift bildirim) sayılmaz.
+3. **Kırılma (host).**
+   - `_broken` SyncVar'ı açılır.
+   - Sağlam model ve çarpıştırıcılar kapanır.
+   - `PropBroken(id, tür, bedel, yer)` yayınlanır.
+4. **Enkaz (her makinede yerel, ağda senkron yok).**
+   - Her makine önceden parçalanmış kopyayı açar ve parçaları çarpma yönünde fırlatır (`Shatter`, `ObserversRpc`).
+   - Parçalar 6 sn sonra küçülüp kaybolur.
+   - Aynı anda en fazla 40 parça olur; yenisi gelince en eskisi silinir (`DebrisQueue`).
+   - Sonradan katılan oyuncu enkazı görmez, kırık eşyayı kırık görür.
+5. **Tamir hesabı (host).**
+   - `RepairBill` o gün kırılanların bedelini türe göre toplar.
+   - Gün sonunda `RepairBillReady(gün, toplam, adet)` yayınlanır; hesap ekranındaki "Tamir" satırı bundan gelir.
+   - Yeni gün başında hesap sıfırlanır. `PropsController` bütün kırık eşyaları tamir edip ilk yerlerine koyar.
+
+## Eşyalar (`Data/Props/`)
+
+| Eşya                | `typeId`       | Kırılma           | Tamir |
+| ------------------- | -------------- | ----------------- | ----- |
+| Şişe                | `bottle`       | 1 vuruş, ≥ 3 m/sn | 5 ₺   |
+| Sandalye            | `chair`        | 2 vuruş, ≥ 4 m/sn | 30 ₺  |
+| Ahşap gazino masası | `casino_table` | 1 vuruş, ≥ 7 m/sn | 120 ₺ |
+| Vitrin camı         | `shop_window`  | 1 vuruş, ≥ 5 m/sn | 150 ₺ |
+
+Vuruş sayıları ve tamir bedelleri docs/13'ten alındı. Hız eşikleri ise öneridir (aşağıya bakın).
+
+Yeni eşya eklemek için kod gerekmez:
+
+1. `Create > MrWashee > Props > Breakable Prop` ile yeni bir tanım oluştur.
+2. Bir prefab hazırla. Kökte şunlar olur: `NetworkObject`, `Rigidbody` (sabit eşyada kinematik), `BreakableProp`. Altında `Intact` bulunur (görünüm ve çarpıştırıcılar).
+3. Parçalanmış kopyayı hazırla: her parçada `Rigidbody` olur, `NetworkObject` olmaz.
+
+Şişe ve sandalye tutulup fırlatılabilir (Player'ın `GrabbableBody` + `NetworkTransform` düzeni). Masa ve cam yerinde durur.
+
+## Öneriler (tasarımda yok, onay bekliyor)
+
+> **Öneri:** Hız eşikleri: şişe 3, sandalye 4, cam 5, masa 7 m/sn. Fırlatma hızı 12 m/sn olduğu için fırlatılan sandalye şişeyi ve camı kırar. Masa ancak çok sert çarpmayla kırılır (fırlayan beden). Kütle hesaba katılmıyor, yalnızca hıza bakılıyor.
+
+> **Öneri:** Çarpmayı eşyayı simüle eden makine görür; fırlatan istemci host'a bildirir. Host sınırlar ama mesafe doğrulaması yapmaz (co-op, docs/13 "cömert tolerans").
+
+> **Öneri:** Kırık eşyalar yeni gün başında tamir edilir ve ilk yerlerine döner. Gün içinde kırık kalırlar: çarpıştırıcıları kapalıdır, tutulamazlar.
+
+> **Öneri:** Tamir parasının kirli mi temiz mi düşüleceği docs/13 ve docs/10'da açık bırakılmış. Props yalnızca toplamı yayınlar; parayı düşmek Economy'nin işi.
+
+## Dosyalar
+
+| Dosya                                                    | Ne işe yarar                                                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `PropDamageRules.cs`, `PropDamage.cs`                    | Kırılma kuralı ve tek eşyanın hasarı (düz C#).                                                                                      |
+| `RepairBill.cs`                                          | Günün tamir hesabı (düz C#, host).                                                                                                  |
+| `DebrisQueue.cs`                                         | Enkaz sınırı (düz C#).                                                                                                              |
+| `Data/BreakablePropDefinition.cs` + `Data/Props/*.asset` | Eşya türleri.                                                                                                                       |
+| `Data/PropsConfig.cs` + `.asset`                         | Enkaz ömrü (6 sn), en fazla parça (40), saçılma hızı, bildirilen en yüksek hız.                                                     |
+| `Runtime/BreakableProp.cs`                               | Eşya prefab'ının davranışı: çarpma, kırılma, enkaz, tamir.                                                                          |
+| `Runtime/DebrisField.cs`, `Runtime/DebrisPiece.cs`       | Yerel enkaz.                                                                                                                        |
+| `Runtime/PropsController.cs`                             | Olay yolu bağlayıcısı (`Bind(bus, isHost)`): `PropBroken`, `RepairBill`, yeni günde tamir.                                          |
+| `Prefabs/*.prefab`, `Prefabs/Fractured/*.prefab`         | Greybox eşyalar ve parçalanmış kopyaları. FishNet ağ prefab'larını `DefaultPrefabObjects`'e ekledi.                                 |
+| `Testing/PropsSandbox.unity`                             | Deneme sahnesi. Player'ın `PlayerSandbox` sahnesinin kopyasıdır; eşyalar ve bir `PropsController` eklendi. Oyunun parçası değildir. |
+
+## Olaylar (`Shared/Events/PropEvents.cs`)
+
+Bu olayları yalnızca host yayınlar:
+
+- `PropBroken(propId, typeId, repairCost, position)`
+- `RepairBillReady(dayNumber, total, brokenCount)`
+
+Dinlediği olaylar: `DayStarted` (hesabı sıfırlar, tamir eder), `DayEnded` (hesabı yayınlar).
+
+## Nasıl denenir
+
+1. `Testing/PropsSandbox.unity` sahnesini aç ve Play'e bas. Host açılır, oyuncu ve eşyalar doğar.
+2. Sandalyeyi **E** ile tut, şişeye ya da cama sol tıkla fırlat.
+3. İki oyunculu denemek için Multiplayer Play Mode kullan (Player README).
+
+Doğrulama (host, Play Mode, 2026-12-16):
+
+- Sandalye 12 m/sn ile fırlatıldı. Şişeyi ve camı kırdı; iki sert çarpmayla kendisi de kırıldı.
+- Hesap: 5 + 150 + 30 = 185 ₺.
+- 17 enkaz parçası çıktı ve 6 sn sonra kayboldu.
+- `DayStarted` gelince hepsi tamir edilip ilk yerlerine döndü.
+
+## Henüz yapılmayanlar (başka görevler)
+
+- **Sahneye yerleştirme:** `Venue`'deki şişe, sandalye, masa ve camların bu prefab'larla değiştirilmesi, `PropsController.Bind` çağrısı.
+- **Perde:** "Yırtılır" (40 ₺) durumu Venue'deki perdeye bağlı; bu görevde yok.
+- **Saçılan eşyalar:** Kağıt, kart, fiş, çamaşır (kırılmaz, saçılır) bu görevde yok.
+- **Para:** `RepairBillReady` ile kasadan düşme ve hesap ekranında "Tamir" satırı (Economy / UI).
+- **Fırlayan beden:** Ragdoll NPC'nin (Combat, #16) çarpması aynı yoldan sayılır. Ragdoll host'ta simüle edildiği için host doğrudan görür.
