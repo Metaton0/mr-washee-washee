@@ -231,6 +231,22 @@ MonoBehaviour:
     m_Localized: That role is taken, pick another one.
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001000
+    m_Localized: "Password: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001001
+    m_Localized: "Send to a machine"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001002
+    m_Localized: "Let in through the curtain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001003
+    m_Localized: "Turn away"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
