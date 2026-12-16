@@ -100,6 +100,17 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+## Kapı olayı (#12)
+
+`Entry` (yalnızca host) yayınlar:
+
+| Olay            | Ne zaman                                           | Taşıdığı veri |
+| --------------- | -------------------------------------------------- | ------------- |
+| `CustomerSpoke` | Tezgaha varan müşteri cümlesini söyledi            | `CustomerId`, `TypeId`, `LineKey`, `WordKey` (şifre ya da yanlış kelime; yoksa boş), `SaysPassword` |
+
+- Cümle ve kelime `Customers` tablosunda metin anahtarıdır; ekranda her oyuncu kendi dilinde görür.
+- Yönlendirmenin kendisi yine `CustomerRouted` (Customers) olarak gelir.
+
 ## Kayıt arayüzü (#25)
 
 Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>` altına yazar, içini bilmez ([docs/19](../../../docs/19-kayit.md#ajanlar-için-kurallar)).

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25da3eea43404dc089dbd1bec3ede101, type: 3}
+  m_Name: EntryConfig
+  m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.EntryConfig
+  _passwordWordKeys:
+  - entry.word.rabbit
+  - entry.word.turtle
+  - entry.word.lemon
+  - entry.word.daisy
+  - entry.word.watermelon
+  - entry.word.pigeon
+  - entry.word.seagull
+  - entry.word.cumin
+  _decoyWordKeys:
+  - entry.word.cat
+  - entry.word.chicken
+  - entry.word.frog
+  - entry.word.tulip
+  - entry.word.melon
+  - entry.word.crow
+  _typeLines:
+  - _typeId: laundry
+    _words: 0
+    _lineKeys:
+    - entry.laundry.line1
+    - entry.laundry.line2
+    - entry.laundry.line3
+  - _typeId: regular
+    _words: 1
+    _lineKeys:
+    - entry.regular.line1
+    - entry.regular.line2
+    - entry.regular.line3
+    - entry.regular.line4
+  - _typeId: insistent
+    _words: 2
+    _lineKeys:
+    - entry.insistent.line1
+    - entry.insistent.line2
+    - entry.insistent.line3
