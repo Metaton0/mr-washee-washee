@@ -129,6 +129,7 @@ namespace MrWashee.Networking
             _session?.Dispose();
             _backend?.Dispose();
             _lobby?.Dispose();
+            NetworkLoadedScenes.Clear();
         }
 
         private void OnHostClicked()
@@ -257,6 +258,8 @@ namespace MrWashee.Networking
             }
 
             _view.SetStartAvailable(false);
+            // Mekan ağdan yüklenir: içindeki sahne nesneleri istemciye sahneyi yükleyince gösterilir (NetworkLoadedSceneCondition).
+            NetworkLoadedScenes.Mark(_venueScene);
             var load = new SceneLoadData(_venueScene) { ReplaceScenes = ReplaceOption.None };
             _networkManager.SceneManager.LoadGlobalScenes(load);
         }

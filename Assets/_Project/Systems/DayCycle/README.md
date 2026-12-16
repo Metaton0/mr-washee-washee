@@ -2,7 +2,7 @@
 
 Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assembly: `MrWashee.DayCycle`. Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md), [docs/05](../../../../docs/05-demo-gunler.md), [docs/10](../../../../docs/10-denge.md#gün-süresi).
 
-> **Durum (#9):** Gün mantığı, `DayDefinition` ve boş 1. gün var. Ağ senkronu (host → istemci) ve gerçek olay alıcıları (müşteri, hileci, çete) henüz bağlı değil; `SnapshotReady` ağ katmanının, `DayEventTriggered` ilgili sistemlerin bağlanacağı yerdir. Hesap ekranı UI'ı `UI` sistemindedir.
+> **Durum (#9, #101):** Gün mantığı, `DayDefinition`, 1. ve 3. gün var. Oyunda `Session/VenueSession` host'ta `DayCycleController`'ı kurar, `SnapshotReady`'yi istemcilere yollar (istemci `ApplySnapshot`), "Günü bitir" gün düğmesinden gelir (Session README). Hesap ekranı UI'ı `UI` sistemindedir.
 
 ## İçerik
 
@@ -44,7 +44,6 @@ cycle.Tick(Time.deltaTime);
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Ağ bağlaması:** `SnapshotReady` → FishNet yayını, istemcide `ApplySnapshot`; istemcinin "Günü bitir" isteğinin host'a taşınması (`Networking`, #4 sonrası).
 - **Kayıt:** `DayNumber` ve aşamanın kayda yazılması docs/19 ile ayrı görev; kayıttan devam `lastCompletedDay` ile yapılır.
 - **Gün 1-5 `DayDefinition` dosyaları ve olay kimlikleri:** ilgili sistem görevlerinde (docs/05'e göre). Şimdilik yalnızca boş `Day1`.
 - **Hesap ekranı:** `Economy.Treasury.GetLedger()` verisini `UI` gösterir.

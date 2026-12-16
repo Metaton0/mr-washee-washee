@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using FishNet;
 using MrWashee.Customers;
 using MrWashee.Economy;
 using MrWashee.Player;
@@ -33,7 +32,6 @@ namespace MrWashee.Tables
         private CasinoTables _boundTables;
         private float _sightTimer;
         private float _lastRefresh = float.NegativeInfinity;
-        private float _autoBindTimer;
 
         public TableCheating Cheating { get; private set; }
 
@@ -66,11 +64,6 @@ namespace MrWashee.Tables
 
         private void Update()
         {
-            if (Cheating == null && !IsHost)
-            {
-                TryAutoBind();
-            }
-
             if (!IsHost || Cheating == null)
             {
                 return;
@@ -170,46 +163,6 @@ namespace MrWashee.Tables
             }
 
             return _suspects.TryGetValue(customerId, out suspect) && suspect != null;
-        }
-
-        /// <summary>
-        /// Oturum bağlayıcısı <see cref="Bind"/> çağırmadıysa (henüz yok; "Mekanı gez") host kendisi bağlanır:
-        /// olay yolu <c>CustomerDirector.Bus</c>, kasa <c>_economy</c> ile; masalar da bağlı değilse önce onlar.
-        /// </summary>
-        private void TryAutoBind()
-        {
-            _autoBindTimer -= Time.unscaledDeltaTime;
-            if (_autoBindTimer > 0f || _economy == null || _config == null || _tables == null)
-            {
-                return;
-            }
-
-            _autoBindTimer = 1f;
-            var manager = InstanceFinder.NetworkManager;
-            var customers = FindFirstObjectByType<CustomerDirector>();
-            if (manager == null || !manager.IsServerStarted || customers == null || customers.Bus == null)
-            {
-                return;
-            }
-
-            var bus = customers.Bus;
-            var treasury = _economy.CreateTreasury(bus, true);
-            if (_tables.Tables == null)
-            {
-                _tables.Bind(bus, treasury, true);
-            }
-
-            IRoleService roles = null;
-            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
-            {
-                if (behaviour is IRoleService found)
-                {
-                    roles = found;
-                    break;
-                }
-            }
-
-            Bind(bus, treasury, true, RunSeed.CreateNew(), roles);
         }
 
         private float Frequency()

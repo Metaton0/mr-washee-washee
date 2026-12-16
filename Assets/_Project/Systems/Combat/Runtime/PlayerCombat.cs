@@ -35,6 +35,7 @@ namespace MrWashee.Combat
         private IDisposable _knockedSubscription;
         private IDisposable _gotUpSubscription;
         private EventBus _subscribedBus;
+        private CustomerDirector _director;
         private Quaternion _graphicsRest;
 
         public bool IsKnockedDown => _knockedDown.Value;
@@ -120,13 +121,15 @@ namespace MrWashee.Combat
         /// <summary>Host: olayları session bus'ından dinler (bus, CustomerDirector bağlanınca hazır olur).</summary>
         private void EnsureSubscribed()
         {
-            var director = _subscribedBus == null ? FindFirstObjectByType<CustomerDirector>() : null;
-            var bus = director != null ? director.Bus : null;
-            if (bus == null)
+            // Oturum bağlayıcısı director'ı ortak olay yoluna sonradan bağlayabilir: yol değişince yeniden abone ol.
+            _director = _director != null ? _director : FindFirstObjectByType<CustomerDirector>();
+            var bus = _director != null ? _director.Bus : null;
+            if (bus == null || bus == _subscribedBus)
             {
                 return;
             }
 
+            Unsubscribe();
             _subscribedBus = bus;
             _knockedSubscription = bus.Subscribe<PlayerKnockedDown>(OnPlayerKnockedDown);
             _gotUpSubscription = bus.Subscribe<PlayerGotUp>(OnPlayerGotUp);

@@ -27,6 +27,8 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `SessionDirectory.cs`       | `ISessionDirectory` uygulaması (host): FishNet bağlantı numarası → Steam kimliği → `PlayerId`; host'un kendi istemcisi host oyuncusu. `LobbyController.Directory` ile verilir. Düz C#. |
 | `SessionState.cs`            | `Idle`, `Hosting`, `Client`, `Ended`. |
 | `Data/SteamConfig.cs`        | `ScriptableObject`: AppID (480 = Spacewar), `game` anahtarı, `buildId`, en fazla oyuncu. |
+| `Observing/NetworkLoadedSceneCondition.cs` + `Data/NetworkLoadedSceneCondition.asset` | `NetworkRoot` ve `LocalNetworkRoot`'taki `ObserverManager`'ın varsayılan koşulu: ağdan yüklenen sahnenin (`Venue`) nesneleri istemciye, istemci o sahneyi yükleyince gösterilir. Yerel açılan sahneler (lobi, doğrudan `Venue`) herkese açık. |
+| `Observing/NetworkLoadedScenes.cs` | Ağdan yüklenen sahne adları (`StartGame` işaretler, `LobbyController` kapanınca temizlenir). |
 | `FishNetBackend.cs`          | `INetworkBackend`'in FishNet uygulaması. Bağlantının Steam kimliğini FishySteamworks adresinden okur; host'un kendi istemcisini saymaz. |
 | `LobbyKeys.cs`, `LobbyInfo.cs`, `LobbyBrowser.cs` | Lobi veri anahtarları, lobi özeti, lobi listesi süzme (oyun/sürüm eşleşmesi, dolu lobiler elenir) ve `+connect_lobby` okuma. Düz C#. |
 | `Steam/SteamManager.cs`      | Steam API'sini başlatır (Steamworks.NET resmî örneği, değiştirilmedi, kamu malı). Sahnede bir tane durur. |
@@ -66,6 +68,7 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 - Oyuncu karakterlerini Player'ın `PlayerSpawner`'ı doğurur (Player README). Kimliği `LobbyController` verir: `ISessionDirectoryProvider` (Shared) olarak `Directory`.
 - Oyundayken ilk ESC fareyi bırakır (Player), fare serbestken ESC oturumdan çıkar ve ana menüye döner (eski davranış: tek sahne yükleme). Host koparsa lobi ekranı geri gelir ve "Host bağlantısı koptu" görünür.
 - Host oturumu açınca (`ServerManager` başladı) `SessionServicesConfig`'teki servisler global doğar (rol servisi; lobide rol seçimi bunun için).
+- `Venue`'deki sahne ağ nesneleri (gün düğmesi, kapı masası…) istemciye ancak istemci `Venue`'yi yükleyince gönderilir (`NetworkLoadedSceneCondition`, #101). Bu koşul olmadan istemci, sahneyi yüklemeden gelen nesneleri bulamıyor ("SceneId not found") ve bu nesneler istemcide hiç doğmuyordu.
 
 ## Kayıt taşıma (host → istemci)
 

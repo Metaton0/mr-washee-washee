@@ -1,0 +1,31 @@
+{
+    "name": "MrWashee.Session.Tests",
+    "rootNamespace": "MrWashee.Session.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "MrWashee.DayCycle",
+        "MrWashee.Suspicion",
+        "MrWashee.Gang",
+        "MrWashee.Tables",
+        "MrWashee.Session",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

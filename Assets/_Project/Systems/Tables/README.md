@@ -50,7 +50,7 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 ## Unity'de bağlama (#15, yapıldı)
 
 - `Venue` > `Tables`: `TablesController` (`TableConfig`, `EconomyConfig`) + `CheatingController` (`CheatingConfig`, `EconomyConfig`, `TablesController`, `Roles/Data/PlayerScalingConfig`).
-- Bağlama: oturum bağlayıcısı `tablesController.Bind(...)` ve hemen ardından `cheatingController.Bind(bus, treasury, isHost, seed, roles)` çağırırsa o geçerli. Çağırmazsa (henüz yok; "Mekanı gez") `CheatingController` host'ta kendisi bağlanır: olay yolu `CustomerDirector.Bus`, kasa `EconomyConfig` ile; masalar bağlı değilse önce onları bağlar.
+- Bağlama: oturum bağlayıcısı (`Session/VenueSession`, #101) önce `tablesController.Bind(...)`, hemen ardından `cheatingController.Bind(bus, treasury, isHost, seed, roles)` çağırır; kasa oturumun tek kasasıdır. Kendi kendine bağlanma yok.
 - `Customer.prefab` kökünde `CheatSuspect`; `ArmR` altında kapalı sarı küp `CheatSign` → `Sign Indicator`.
 - `Tests/TablesWiringTests`: prefab ve sahne bağlantısı.
 - Dene: host'ta `CustomerDirector.Bus.Publish(new DayEventTriggered(gün, "cheater_arrives"))` → sonraki eski müşteri masada hileci olur; küp yanıp sönerken 6 m içinden bak, E → yakalandı. Gün sonunda yakalanmayan sayısı `UncaughtCheatersCounted` ile cezalanır.
