@@ -14,7 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: OldMan
   m_TableCollectionNameGuidString: 46a1007f56c5ad6469076e54cf397995
-  m_Entries: []
+  m_Entries:
+  - m_Id: 723387658711040
+    m_Key: oldman.keys.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387881009152
+    m_Key: oldman.keys.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397760
+    m_Key: oldman.keys.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397761
+    m_Key: oldman.note.day1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
