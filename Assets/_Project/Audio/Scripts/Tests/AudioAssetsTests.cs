@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.Audio;
 
 namespace MrWashee.Audio.Tests
@@ -54,5 +55,20 @@ namespace MrWashee.Audio.Tests
             Assert.Less(config.CurtainClosedCutoffHz, config.CurtainOpenCutoffHz);
             Assert.Less(config.SilenceDb, 0f);
         }
-    }
+    
+        [TestCase("Audio_Turntable", "Music")]
+        [TestCase("Audio_CounterRadio", "Ambience")]
+        [TestCase("Audio_LaundromatHum", "Ambience")]
+        public void AmbientPrefab_HasLoopingClipOnItsGroup(string prefab, string group)
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Audio/Prefabs/{prefab}.prefab");
+            Assert.IsNotNull(root);
+            var source = root.GetComponentInChildren<AudioSource>(true);
+
+            Assert.IsNotNull(source.clip, "Geçici CC0 klip atanmalı (ASSETS.md).");
+            Assert.IsTrue(source.loop);
+            Assert.AreEqual(group, source.outputAudioMixerGroup.name);
+            Assert.AreEqual(1f, source.spatialBlend, "Dünyada çalar (3D).");
+        }
+}
 }
