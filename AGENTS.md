@@ -40,7 +40,7 @@ Ekip işleri Unity MCP üzerinden AI ajanlarına yaptırır. Aşağıdaki kurall
 
 ### Göreve başlamadan
 
-Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi, "Bitti sayılır" listesi ve bağımlılıklar içerir. Demo görevleri "Demo (1-5. gün)" milestone'unda. Bağımlılıkları kapanmamış bir göreve başlama. `oneri-onayi` etiketli görevde Ferhat'ın onayını bekleyen bir öneri vardır; PR'da bunu belirt.
+Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi, "Bitti sayılır" listesi ve bağımlılıklar içerir. Demo görevleri "Demo (1-5. gün)" milestone'unda. Bağımlılıkları kapanmamış bir göreve başlama. `oneri-onayi` etiketli görevde Ferhat'ın onayını bekleyen bir öneri vardır; PR'da bunu belirt. İstisna: Efe'nin (`EfeTalhaDolgun`) görevlerinde bu onay beklenmez, bkz. [docs/18](docs/18-ekip-is-akisi.md#pr).
 
 **Görev alma (claim) zorunlu.** Ayrıntı: [docs/18-ekip-is-akisi.md](docs/18-ekip-is-akisi.md).
 
