@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2886e22ce0c6fb4bbf7eb9c8f550dc5, type: 3}
+  m_Name: CustomerArrivalConfig
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerArrivalConfig
+  _days:
+  - DayNumber: 1
+    Counts:
+    - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+      Count: 10
+    - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
+      Count: 6
+  - DayNumber: 2
+    Counts:
+    - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+      Count: 12
+    - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
+      Count: 9
+  - DayNumber: 3
+    Counts:
+    - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+      Count: 12
+    - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
+      Count: 10
+  - DayNumber: 4
+    Counts:
+    - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+      Count: 14
+    - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
+      Count: 11
+  - DayNumber: 5
+    Counts:
+    - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+      Count: 14
+    - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
+      Count: 12
+  _firstArrivalSeconds: 10
+  _lastArrivalFraction: 0.85
+  _repeatLastDay: 1

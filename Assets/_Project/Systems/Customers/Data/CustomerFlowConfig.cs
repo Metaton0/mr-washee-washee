@@ -39,7 +39,7 @@ namespace MrWashee.Customers
         [Tooltip("Masa merkezine göre koltuk yerleri (masa başına koltuk = bu listenin boyu; docs/10: 4).")]
         [SerializeField] private Vector3[] _seatOffsets =
         {
-            new Vector3(-0.9f, 0f, 0f), new Vector3(0.9f, 0f, 0f), new Vector3(0f, 0f, -0.9f), new Vector3(0f, 0f, 0.9f),
+            new Vector3(-1.3f, 0f, 0f), new Vector3(1.3f, 0f, 0f), new Vector3(0f, 0f, -1.3f), new Vector3(0f, 0f, 1.3f),
         };
 
         [Tooltip("Makine önünde durma mesafesi (m).")]
