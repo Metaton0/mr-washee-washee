@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using MrWashee.Economy;
+using MrWashee.Shared;
+using NUnit.Framework;
+
+namespace MrWashee.Machines.Tests
+{
+    public class LaundromatMachinesTests
+    {
+        private const int Fee = 20;
+        private const float Wash = 60f;
+        private const float Repair = 8f;
+        private const int StartMoney = 1500;
+
+        private EventBus _bus;
+        private Treasury _treasury;
+        private LaundromatMachines _machines;
+        private List<LaundryWashed> _washed;
+        private List<MachineBroke> _broke;
+        private List<MachineRepaired> _repaired;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _bus = new EventBus();
+            _treasury = new Treasury(StartMoney, _bus, isAuthority: true);
+            _washed = new List<LaundryWashed>();
+            _broke = new List<MachineBroke>();
+            _repaired = new List<MachineRepaired>();
+            _bus.Subscribe<LaundryWashed>(_washed.Add);
+            _bus.Subscribe<MachineBroke>(_broke.Add);
+            _bus.Subscribe<MachineRepaired>(_repaired.Add);
+        }
+
+        [TearDown]
+        public void TearDown() => _machines?.Dispose();
+
+        private static MachineRules Rules(float breakChance = 0f) =>
+            new MachineRules(machineCount: 3, brokenOnFirstDay: 2, Wash, breakChance, Repair, Fee);
+
+        private LaundromatMachines Host(float breakChance = 0f) =>
+            _machines = new LaundromatMachines(Rules(breakChance), _bus, _treasury, isAuthority: true, new Random(1));
+
+        private void Route(int customerId) =>
+            _bus.Publish(new CustomerRouted(customerId, "laundry", CustomerDestination.Machine, selfService: false));
+
+        [Test]
+        public void DayOne_StartsWithTwoBrokenMachines()
+        {
+            var machines = Host();
+
+            _bus.Publish(new DayStarted(1));
+
+            Assert.AreEqual(MachineStatus.Broken, machines.GetStatus(0));
+            Assert.AreEqual(MachineStatus.Broken, machines.GetStatus(1));
+            Assert.AreEqual(MachineStatus.Idle, machines.GetStatus(2));
+            Assert.AreEqual(1, machines.FreeWorkingCount);
+        }
+
+        [Test]
+        public void LaterDays_DoNotResetMachines()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(1));
+
+            _bus.Publish(new DayStarted(2));
+
+            Assert.AreEqual(MachineStatus.Broken, machines.GetStatus(0));
+        }
+
+        [Test]
+        public void RoutedCustomer_WashesOnWorkingMachine_AndPaysCleanFeeWhenDone()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(1));
+
+            Route(7);
+            Assert.AreEqual(MachineStatus.Washing, machines.GetStatus(2));
+
+            machines.Tick(Wash - 1f);
+            Assert.AreEqual(StartMoney, _treasury.CleanBalance, "Yıkama bitmeden ücret yok.");
+
+            machines.Tick(1f);
+            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance);
+            Assert.AreEqual(MachineStatus.Idle, machines.GetStatus(2));
+            Assert.AreEqual(1, _washed.Count);
+            Assert.AreEqual(7, _washed[0].CustomerId);
+            Assert.AreEqual(2, _washed[0].MachineIndex);
+        }
+
+        [Test]
+        public void BrokenMachine_ProducesNoIncome()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(1));
+            Route(1); // tek çalışan makine dolar
+
+            Route(2); // kalan iki makine bozuk
+            machines.Tick(Wash);
+
+            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance);
+            Assert.AreEqual(1, _washed.Count);
+        }
+
+        [Test]
+        public void RepairedMachine_ProducesIncome()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(1));
+            Route(1);
+
+            Assert.IsTrue(machines.TryStartRepair(0, new PlayerId(5)));
+            Assert.AreEqual(MachineStatus.Repairing, machines.GetStatus(0));
+            machines.Tick(Repair);
+            Assert.AreEqual(MachineStatus.Idle, machines.GetStatus(0));
+            Assert.AreEqual(1, _repaired.Count);
+            Assert.AreEqual(new PlayerId(5), _repaired[0].RepairedBy);
+
+            Route(2);
+            machines.Tick(Wash);
+
+            Assert.AreEqual(StartMoney + (2 * Fee), _treasury.CleanBalance);
+        }
+
+        [Test]
+        public void Repair_OnlyOnBrokenMachine()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(1));
+
+            Assert.IsFalse(machines.TryStartRepair(2, new PlayerId(1)));
+            Assert.IsFalse(machines.CanRepair(2));
+            Assert.IsTrue(machines.CanRepair(0));
+        }
+
+        [Test]
+        public void BreakChanceOne_BreaksAfterWash()
+        {
+            var machines = Host(breakChance: 1f);
+            Route(1);
+
+            machines.Tick(Wash);
+
+            Assert.AreEqual(MachineStatus.Broken, machines.GetStatus(0));
+            Assert.AreEqual(1, _broke.Count);
+            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance, "Bozulan yıkamanın ücreti yine alınır.");
+        }
+
+        [Test]
+        public void BreakChanceZero_NeverBreaks()
+        {
+            var machines = Host(breakChance: 0f);
+
+            for (var i = 0; i < 50; i++)
+            {
+                Route(i);
+                machines.Tick(Wash);
+            }
+
+            Assert.AreEqual(0, _broke.Count);
+        }
+
+        [Test]
+        public void SameSeed_SameBreaks()
+        {
+            var a = RunBreaks(seed: 42);
+            var b = RunBreaks(seed: 42);
+
+            CollectionAssert.AreEqual(a, b);
+        }
+
+        [Test]
+        public void CasinoRoute_DoesNotUseMachine()
+        {
+            var machines = Host();
+
+            _bus.Publish(new CustomerRouted(1, "regular", CustomerDestination.Casino, selfService: true));
+
+            Assert.AreEqual(3, machines.FreeWorkingCount);
+        }
+
+        [Test]
+        public void Client_IgnoresEventsAndCannotChange()
+        {
+            _machines = new LaundromatMachines(Rules(), _bus, null, isAuthority: false, null);
+
+            _bus.Publish(new DayStarted(1));
+
+            Assert.AreEqual(MachineStatus.Idle, _machines.GetStatus(0));
+            Assert.Throws<InvalidOperationException>(() => _machines.Tick(1f));
+            Assert.Throws<InvalidOperationException>(() => _machines.TryStartRepair(0, new PlayerId(1)));
+        }
+
+        [Test]
+        public void Client_AppliesSnapshot()
+        {
+            var host = Host();
+            _bus.Publish(new DayStarted(1));
+            using (var client = new LaundromatMachines(Rules(), new EventBus(), null, isAuthority: false, null))
+            {
+                client.ApplySnapshot(host.CreateSnapshot());
+
+                Assert.AreEqual(MachineStatus.Broken, client.GetStatus(0));
+                Assert.AreEqual(MachineStatus.Idle, client.GetStatus(2));
+            }
+        }
+
+        [Test]
+        public void Rules_RejectInvalidValues()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MachineRules(0, 0, Wash, 0f, Repair, Fee));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MachineRules(3, 4, Wash, 0f, Repair, Fee));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MachineRules(3, 2, Wash, 1.5f, Repair, Fee));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MachineRules(3, 2, 0f, 0f, Repair, Fee));
+        }
+
+        private List<int> RunBreaks(int seed)
+        {
+            var bus = new EventBus();
+            var treasury = new Treasury(StartMoney, bus, isAuthority: true);
+            var breaks = new List<int>();
+            bus.Subscribe<MachineBroke>(e => breaks.Add(e.MachineIndex));
+            using (var machines = new LaundromatMachines(Rules(breakChance: 0.3f), bus, treasury, true, new Random(seed)))
+            {
+                for (var i = 0; i < 40; i++)
+                {
+                    bus.Publish(new CustomerRouted(i, "laundry", CustomerDestination.Machine, false));
+                    machines.Tick(Wash);
+                    for (var m = 0; m < machines.Count; m++)
+                    {
+                        machines.TryStartRepair(m, new PlayerId(1));
+                    }
+
+                    machines.Tick(Repair);
+                }
+            }
+
+            return breaks;
+        }
+    }
+}
