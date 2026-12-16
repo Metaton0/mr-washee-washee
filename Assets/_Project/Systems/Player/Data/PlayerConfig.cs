@@ -70,6 +70,10 @@ namespace MrWashee.Player
         [SerializeField, Min(0f)] private float _ownershipReturnTime = 4f;
         [Tooltip("Bu hızın altındaki eşya durmuş sayılır (m/sn).")]
         [SerializeField, Min(0f)] private float _restSpeed = 0.2f;
+        [Tooltip("Bırakılan eşya tutan oyuncudan bu kadar açılınca aralarındaki çarpışma geri açılır (m).")]
+        [SerializeField, Min(0f)] private float _holderCollisionClearance = 0.15f;
+        [Tooltip("Açılmasa da çarpışma bu süre sonunda geri açılır (sn).")]
+        [SerializeField, Min(0f)] private float _holderCollisionRestoreTime = 1.5f;
 
         public float StandingHeight => _standingHeight;
         public float CrouchHeight => _crouchHeight;
@@ -80,6 +84,8 @@ namespace MrWashee.Player
         public float InteractRange => _interactRange;
         public float HostReachTolerance => _hostReachTolerance;
         public LayerMask InteractLayers => _interactLayers;
+        public float HolderCollisionClearance => _holderCollisionClearance;
+        public float HolderCollisionRestoreTime => _holderCollisionRestoreTime;
 
         public MotorSettings Motor => new MotorSettings(_walkSpeed, _runSpeed, _crouchSpeed, _jumpSpeed, _gravity, _maxFallSpeed);
 

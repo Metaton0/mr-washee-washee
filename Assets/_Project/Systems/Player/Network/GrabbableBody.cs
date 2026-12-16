@@ -13,6 +13,9 @@ namespace MrWashee.Player
     /// eşyanın sahibi varsa sahibi, yoksa host. Tutan oyuncuya host sahipliği verir; eşya bırakılıp durunca
     /// ya da süre dolunca sahiplik host'a döner (<see cref="GrabRules.ShouldReturnOwnership"/>).
     /// Diğerlerinde gövde kinematiktir, konumu NetworkTransform taşır.
+    /// Tutulurken eşya ile tutan oyuncu (CharacterController dahil) birbirine çarpmaz, her makinede: yoksa oyuncu
+    /// ayağının altına aldığı eşyanın üstüne çıkar, eşya tutma noktasına döndükçe onu havaya taşır.
+    /// Bırakılınca eşya oyuncudan açılınca ya da kısa süre sonra çarpışma geri açılır (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class GrabbableBody : NetworkBehaviour
@@ -28,6 +31,9 @@ namespace MrWashee.Player
         private bool _releasePending;
         private float _releasedAt = -1f;
         private Vector3 _lastServerPosition;
+        private Collider[] _colliders = new Collider[0];
+        private Collider[] _ignoredHolder;
+        private float _holderReleasedAt = -1f;
 
         public float Mass => _body != null ? _body.mass : 0f;
         public Vector3 Position => _body != null ? _body.position : transform.position;
@@ -45,7 +51,14 @@ namespace MrWashee.Player
                 _body = GetComponent<Rigidbody>();
             }
 
+            _colliders = GetComponentsInChildren<Collider>();
             _holderClientId.OnChange += OnHolderChanged;
+        }
+
+        private void OnDestroy()
+        {
+            _holderClientId.OnChange -= OnHolderChanged;
+            SetHolderIgnored(false);
         }
 
         public override void OnStartNetwork()
@@ -78,6 +91,18 @@ namespace MrWashee.Player
             if (next < 0)
             {
                 _releasePending = false;
+                if (!_heldLocally)
+                {
+                    BeginHolderRestore();
+                }
+            }
+            else
+            {
+                var holder = FindHolder(next);
+                if (holder != null)
+                {
+                    IgnoreHolder(holder);
+                }
             }
 
             ApplyAuthority();
@@ -97,8 +122,9 @@ namespace MrWashee.Player
         // ---- Tutan oyuncunun kendi makinesi ----
 
         /// <summary>Yerel oyuncu E'ye bastı: host cevabını beklemeden eşyayı eline alır.</summary>
-        public void BeginLocalHold()
+        public void BeginLocalHold(GameObject holder)
         {
+            IgnoreHolder(holder);
             _heldLocally = true;
             _releasePending = false;
             ApplyAuthority();
@@ -118,6 +144,7 @@ namespace MrWashee.Player
         {
             _heldLocally = false;
             _releasePending = _holderClientId.Value >= 0;
+            BeginHolderRestore();
             ApplyAuthority();
 
             if (_body != null && !_body.isKinematic)
@@ -175,8 +202,110 @@ namespace MrWashee.Player
             ApplyAuthority();
         }
 
+        // ---- Tutan oyuncuyla çarpışma (her makinede) ----
+
+        private static GameObject FindHolder(int clientId)
+        {
+            foreach (var grabber in FindObjectsByType<PlayerGrabber>(FindObjectsSortMode.None))
+            {
+                if (grabber.OwnerId == clientId)
+                {
+                    return grabber.gameObject;
+                }
+            }
+
+            return null;
+        }
+
+        private void IgnoreHolder(GameObject holder)
+        {
+            if (holder == null)
+            {
+                return;
+            }
+
+            SetHolderIgnored(false);
+            _ignoredHolder = holder.GetComponentsInChildren<Collider>();
+            _holderReleasedAt = -1f;
+            SetHolderIgnored(true);
+        }
+
+        private void BeginHolderRestore()
+        {
+            if (_ignoredHolder != null && _holderReleasedAt < 0f)
+            {
+                _holderReleasedAt = Time.time;
+            }
+        }
+
+        private void SetHolderIgnored(bool ignore)
+        {
+            if (_ignoredHolder == null)
+            {
+                return;
+            }
+
+            foreach (var own in _colliders)
+            {
+                foreach (var other in _ignoredHolder)
+                {
+                    if (own != null && other != null)
+                    {
+                        Physics.IgnoreCollision(own, other, ignore);
+                    }
+                }
+            }
+
+            if (!ignore)
+            {
+                _ignoredHolder = null;
+                _holderReleasedAt = -1f;
+            }
+        }
+
+        private bool IsClearOfHolder(float clearance)
+        {
+            foreach (var own in _colliders)
+            {
+                if (own == null)
+                {
+                    continue;
+                }
+
+                var bounds = own.bounds;
+                bounds.Expand(clearance * 2f);
+                foreach (var other in _ignoredHolder)
+                {
+                    if (other != null && other.enabled && bounds.Intersects(other.bounds))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private void TickHolderCollision()
+        {
+            if (_ignoredHolder == null || _holderReleasedAt < 0f || _config == null)
+            {
+                return;
+            }
+
+            var restore = GrabRules.ShouldRestoreHolderCollision(
+                IsHeld, Time.time - _holderReleasedAt, IsClearOfHolder(_config.HolderCollisionClearance),
+                _config.HolderCollisionRestoreTime);
+            if (restore)
+            {
+                SetHolderIgnored(false);
+            }
+        }
+
         private void Update()
         {
+            TickHolderCollision();
+
             if (!IsServerInitialized || _releasedAt < 0f || _config == null)
             {
                 return;
