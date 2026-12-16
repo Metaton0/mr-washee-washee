@@ -40,6 +40,8 @@ namespace MrWashee.Voice.Tests
             Assert.IsNotNull(output, "v4.3 önerisi: OnAudioFilterReadVcOutput.");
             var mouth = output.GetComponent<AudioSource>();
             Assert.AreEqual(1f, mouth.spatialBlend, "3D yakınlık sesi.");
+            Assert.IsNotNull(mouth.outputAudioMixerGroup, "Ses ayarındaki Voice sürgüsü etkilesin.");
+            Assert.AreEqual("Voice", mouth.outputAudioMixerGroup.name);
             Assert.IsNotNull(output.GetComponent<AudioLowPassFilter>());
 
             var voice = new SerializedObject(rig.GetComponent<PlayerVoice>());
