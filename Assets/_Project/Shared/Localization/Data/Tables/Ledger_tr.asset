@@ -78,6 +78,10 @@ MonoBehaviour:
     m_Localized: "Geli\u015Ftirme"
     m_Metadata:
       m_Items: []
+  - m_Id: 397333882646542
+    m_Localized: Tamir
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

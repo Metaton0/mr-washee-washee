@@ -12,6 +12,7 @@ Kasa: kirli ve temiz para, gelir/gider kalemleri. Assembly: `MrWashee.Economy`. 
 | `TreasurySnapshot.cs`        | Kasanın değişmez kopyası; host'tan istemcilere gider.                                         |
 | `LedgerLine.cs`              | Gün sonu hesabı satırı: kalem, para türü, toplam gelir/gider.                                 |
 | `MoneyCategories.cs`         | Kalem kimlikleri (sabit metin id; kayıtta bu durur, değiştirilmez).                           |
+| `RepairPayment.cs`           | Gün sonu tamir bedeli (Props `RepairBillReady`) → `Extract`, kalem `repair` (host).            |
 | `TreasurySaveable.cs`        | Kasanın kayda katılımı (`Shared.ISaveable`, anahtar `economy`): temiz ve kirli bakiye.         |
 | `Data/EconomyConfig.cs`+`.asset` | Tüm sayılar ([docs/10](../../../../docs/10-denge.md#para) öneri değerleri). Kodda sayı yok. |
 | `Tests/`                     | EditMode testleri.                                                                            |
@@ -25,6 +26,12 @@ Kasa: kirli ve temiz para, gelir/gider kalemleri. Assembly: `MrWashee.Economy`. 
   > **Öneri:** Önce kirli, yetmezse temiz paradan düşer (docs/10'da "öneri" olarak işaretli).
 - Her değişim `MoneyChanged` yayınlar (`Shared`); `Extract` iki türden düştüyse iki olay yayınlar.
 - Kalem satırları tür bazlıdır: aynı kalem hem kirli hem temizden düşerse iki satır olur. `ResetLedger()` yeni gün başında satırları sıfırlar, bakiyeleri korur.
+
+## Tamir bedeli (#35 devamı)
+
+`RepairPayment(bus, treasury)` yalnızca **host'ta** kurulur. Props gün bitince `RepairBillReady(gün, toplam, adet)` yayınlar; `RepairPayment` toplamı `Extract(toplam, "repair")` ile kasadan alır. Hesap defterindeki "Tamir" satırı (Kesintiler bölümü) bu kayıttan gelir; UI hesap yapmaz. Defter `DayEnded` ile açıldıktan sonra gelen `MoneyChanged` onu yeniler, sıra sorun olmaz.
+
+> **Öneri:** Tamir zorunlu kesinti sayılır: haraç ve ceza gibi önce kirli, yetmezse temiz paradan düşer; para yetmezse ne varsa alınır, borç yok. Kirli/temiz sorusu docs/13'te açık.
 
 ## Kayıt (#25)
 

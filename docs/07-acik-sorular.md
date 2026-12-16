@@ -11,6 +11,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - NPC çalışan işe alma ne zaman açılır, maliyeti nedir?
 - Yaşlı adamın gizli hikayesi.
 - Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
+- Gün sonu tamir bedeli kirli mi temiz mi paradan düşer? (Öneri: haraç gibi önce kirli, yetmezse temiz; Economy `RepairPayment` böyle yapıyor. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md).)
 - ~~Dövüş sistemi~~ → referans videoya göre tasarlandı. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md)
 - Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
 
