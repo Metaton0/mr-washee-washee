@@ -30,7 +30,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Spawning/PlayerSpawner.cs` | `Venue` sahnesinde. Yalnızca host'ta: bir bağlantı mekanı yükleyince (FishNet `OnClientPresenceChangeEnd`) `Player` prefab'ını o bağlantıya doğurur, `PlayerAvatar.AssignPlayerId` ile oturum kimliğini verir, çamaşırhanedeki `PlayerSpawn_1..5` noktasına koyar. Ayrılan oyuncunun karakterini FishNet kaldırır; dönen yeniden doğar. |
 | `Spawning/LocalPlaySession.cs` | `Venue` ağ oturumu olmadan açıldıysa ("Mekanı gez", editörde doğrudan Play) `Networking/Prefabs/LocalNetworkRoot` (Tugboat) ile yerel host kurar; aynı `PlayerSpawner` oyuncuyu doğurur. İlk ESC fareyi bırakır, fare serbestken ESC ana menüye döner. Lobiden gelindiyse bir şey yapmaz. |
 | `Logic/SpawnSlots.cs` | Doğma noktası seçimi (düz C#): oyuncu sırası kendi noktasını alır, doluysa ilk boş nokta. |
-| `Testing/PlayerSandbox.unity` + `PlayerSandboxBootstrap.cs` | Deneme sahnesi: Play'e basınca host açılır (Steam yerine Tugboat), oyuncu ve deneme eşyaları doğar. Oyunun parçası değil. |
+| `Testing/PlayerSandbox.unity` + `PlayerSandboxBootstrap.cs` | Deneme sahnesi: Play'e basınca host açılır (Steam yerine Tugboat), oyuncu ve deneme eşyaları doğar. Multiplayer Play Mode'da ana Editor host olur, sanal oyuncular 127.0.0.1'e istemci olarak katılır (`Networking` `LocalMultiplayerTest`); her oyuncu yan yana doğar, eşyalar yalnızca host'ta bir kez doğar. Oyunun parçası değil. |
 | `Tests/` | EditMode testleri (`MrWashee.Player.Tests`). |
 
 ## IInteractable (Shared)

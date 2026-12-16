@@ -5,7 +5,8 @@
         "MrWashee.Shared",
         "FishNet.Runtime",
         "Unity.InputSystem",
-        "MrWashee.Venue"
+        "MrWashee.Venue",
+        "MrWashee.Networking"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
