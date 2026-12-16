@@ -77,7 +77,7 @@ Bunlar kendini güncelleyen araçlar; altına düşme yeter.
 | [`.codex/config.toml`](../.codex/config.toml)                                     | Codex              | UnityMCP + blender                                                           |
 | [`tools/agent-env/antigravity-mcp.json`](../tools/agent-env/antigravity-mcp.json) | Antigravity        | `setup` bunu global ayara yazar (Antigravity proje bazlı MCP ayarı okumuyor) |
 | [`AGENTS.md`](../AGENTS.md)                                                       | Codex, Antigravity | Ajan kuralları                                                               |
-| [`CLAUDE.md`](../CLAUDE.md)                                                       | Claude Code        | Yalnızca `@AGENTS.md`; kurallar tek yerde                                    |
+| [`CLAUDE.md`](../CLAUDE.md)                                                       | Claude Code        | `@AGENTS.md` + CCGS bölümü (Unity, C# ayarlı); kurallar `AGENTS.md`'de       |
 | `.agents/skills/`                                                                 | Codex, Antigravity | Ortak skill'ler (asıl kaynak)                                                |
 | `.claude/skills/`                                                                 | Claude Code        | `.agents/skills/`'in birebir kopyası; elle düzenleme                         |
 
@@ -113,6 +113,7 @@ Hepsi `.agents/skills/` altında, repoya commit'li; kurulum yok, herkes aynı s�
 | [blender-skills](https://github.com/arjun988/blender-skills)                                   | Blender asset üretimi: modelleme, UV, materyal, retopoloji, LOD, `unity-export`, stiller (71 skill)                                                    | MIT                     |
 | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `router` + Unity (C#, input, physics, navmesh, ScriptableObject, build) + motor bağımsız disiplinler (game feel, AI, kamera, kayıt, UI/UX…) (23 skill) | Apache-2.0              |
 | [Unity resmi skill'leri](https://github.com/Unity-Technologies/skills)                         | UI, 3D fizik, ışık, NavMesh, yerelleştirme, ses, URP post-process, Project Auditor… (14 skill)                                                         | Unity Companion License |
+| [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (CCGS)       | Stüdyo akışı: `/start`, `/brainstorm`, `/design-system`, `/sprint-plan`, `/dev-story`, `/code-review`… (78 skill) + 49 ajan, hook, kural (yalnızca Claude Code) | MIT                     |
 
 Hangi skill'in alındığı, hangisinin neden alınmadığı: `versions.json > skill_packs` (`_not` alanları) ve `tools/agent-env/third_party/<paket>/manifest.txt`.
 
@@ -137,6 +138,24 @@ Kurallar:
    Ajan Unity Console'u okuyup aktif sahnenin adını söylemeli. Blender açıksa sahnedeki nesneleri listelemeli.
 
 3. Üç ajanda da aynı cevabı alıyorsan ortam hazır.
+
+## CCGS (Claude Code Game Studios)
+
+Ekip CCGS'yi bu repoda kullanır. Kaynak: [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), sürüm **1.3.0**, commit `abc0de79d6ceb0b5d7aa693945849b3937afbe6a`, MIT.
+
+**Yalnızca Claude Code** kullanır. Codex ve Antigravity CCGS ajanlarını, hook'larını ve komutlarını çalıştırmaz.
+
+| Ne | Nerede | Nasıl güncellenir |
+| --- | --- | --- |
+| 78 skill | `.agents/skills/` ve `.claude/skills/` | `versions.json > skill_packs` (`claude-code-game-studios`), `vendor-skills`, `setup` |
+| 49 ajan, hook, kural, betik, doküman, motor tabloları | `.claude/agents`, `hooks`, `rules`, `scripts`, `docs`, `engines`, `genres`, `statusline.sh` | CCGS'nin yeni commit'inden bu klasörleri kopyala, tek PR'da `versions.json`'daki commit'i de değiştir. Elle düzenleme |
+| Proje ayarı | `project.yaml` (`engine: Unity 6000.3.30f1, C#`) | `/project-settings` |
+| Tasarım ve üretim çıktıları | `design/`, `production/`, `docs/architecture/`, `docs/registry/`, `docs/engine-reference/` | CCGS komutları yazar |
+| Hook ve izinler | `.claude/settings.json` | Hook'lar ve `deny` kuralları herkeste açık |
+
+Çakışma kuralı: CCGS ile [AGENTS.md](../AGENTS.md) ya da bu klasördeki kararlar çelişirse **repo kazanır**. Görev alma, branch ve PR akışı ([18](18-ekip-is-akisi.md)) CCGS'nin sprint komutlarından önce gelir. CCGS komutları yazmadan önce onay sorar; bu bilinçli.
+
+Gereksinim: Git Bash (Windows'ta Git for Windows ile gelir) ve Python 3. Hook'lar bash betiğidir.
 
 ## Çalışma akışı (ajanla)
 

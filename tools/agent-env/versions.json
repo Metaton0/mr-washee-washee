@@ -130,6 +130,22 @@
         }
       ],
       "_not": "Kararlarımızla çelişenler alınmadı: build-multiplayer-game (NGO/UGS, biz FishNet), setup-vivox-voice-chat (sesli sohbet kararı docs/15), unity-cli ve unity-pipeline (Editor'ü Unity MCP yönetir), new-unity-project ve craft-game-floors (proje kurulumu ve oyun tasarımı repodaki kararlardan gelir). 2D, XR, reklam, IAP, web, bulut servisleri bu oyunda yok."
+    },
+    {
+      "name": "claude-code-game-studios",
+      "repo": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "version": "1.3.0",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "sources": [
+        {
+          "path": ".claude/skills"
+        }
+      ],
+      "_not": "Yalnızca skill'ler bu mekanizmayla gelir. Ajanlar, hook'lar, kurallar, betikler ve dokümanlar aynı commit'ten elle kopyalandı (.claude/agents, hooks, rules, scripts, docs, engines, genres, statusline.sh); güncellemek için docs/17 > CCGS."
     }
   ]
 }

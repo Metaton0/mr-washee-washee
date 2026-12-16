@@ -70,3 +70,14 @@ desktop.ini
 
 # CI: workflow LFS önbellek anahtarı için üretir (game-ci builder kirli dalı reddeder)
 .lfs-assets-id
+
+# Claude Code Game Studios (CCGS): yerel ve geçici dosyalar
+.claude/settings.local.json
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
+.claude/agent-memory/
+.claude/worktrees/
+docs/consistency-failures.md

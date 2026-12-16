@@ -28,6 +28,7 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 - `.agents/skills/` altındaki dış paket klasörlerini düzenleme. `.claude/skills/` elle düzenlenmez, `setup` ile kopyalanır.
 - Skill önerisi `docs/` ya da bu dosyayla çelişirse repo kazanır.
 - Gizli anahtar yalnızca `.env`'e girer; config, doküman ve commit'e asla.
+- **CCGS (Claude Code Game Studios):** Yalnızca Claude Code'da çalışır (ajanlar, hook'lar, `/start`, `/brainstorm` vb. komutlar). Codex ve Antigravity bunları kullanmaz, bu dosyadaki kurallar yeter. CCGS ile bu dosya ya da `docs/` çelişirse repo kazanır. `.claude/agents|hooks|rules|scripts|docs` CCGS'den kopyadır, elle düzenleme; güncelleme docs/17 > CCGS.
 
 ## Doküman yazım kuralları
 
