@@ -20,6 +20,7 @@ namespace MrWashee.Player
         private InputAction _crouch;
         private InputAction _interact;
         private InputAction _punch;
+        private InputAction _push;
         private InputAction _pause;
 
         private bool _jumpQueued;
@@ -36,6 +37,8 @@ namespace MrWashee.Player
         public bool InteractPressedThisFrame => IsReading && HasFocus && _interact.WasPressedThisFrame();
         public bool PunchPressedThisFrame => IsReading && HasFocus && _punch.WasPressedThisFrame();
         public bool PunchReleasedThisFrame => IsReading && _punch.WasReleasedThisFrame();
+        /// <summary>İtme (sağ tık, docs/13).</summary>
+        public bool PushPressedThisFrame => IsReading && HasFocus && _push != null && _push.WasPressedThisFrame();
 
         /// <summary>Okumayı başlatır. Yalnızca yerel oyuncunun örneği çağırır.</summary>
         public void Begin()
@@ -58,6 +61,7 @@ namespace MrWashee.Player
             _crouch = _map.FindAction(PlayerActions.Crouch, throwIfNotFound: true);
             _interact = _map.FindAction(PlayerActions.Interact, throwIfNotFound: true);
             _punch = _map.FindAction(PlayerActions.Punch, throwIfNotFound: true);
+            _push = _map.FindAction(PlayerActions.Push, throwIfNotFound: false);
             _pause = _map.FindAction(PlayerActions.Pause, throwIfNotFound: true);
             _map.Enable();
             IsReading = true;

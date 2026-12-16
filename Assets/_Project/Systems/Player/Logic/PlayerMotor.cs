@@ -18,6 +18,16 @@ namespace MrWashee.Player
         public float VerticalVelocity { get; set; }
         public bool IsCrouched { get; set; }
 
+        /// <summary>Dışarıdan gelen yatay itme hızı (kavga: itme, docs/13). Tahminde durumun parçasıdır.</summary>
+        public Vector3 Knockback { get; set; }
+
+        /// <summary>İtme ekler (yalnızca yatay).</summary>
+        public void AddKnockback(Vector3 velocity)
+        {
+            velocity.y = 0f;
+            Knockback += velocity;
+        }
+
         /// <summary>
         /// Bir tick ilerletir ve bu tick'teki yer değiştirmeyi (metre) döndürür.
         /// </summary>
@@ -39,7 +49,10 @@ namespace MrWashee.Player
                 VerticalVelocity = Mathf.Max(VerticalVelocity + settings.Gravity * deltaTime, -settings.MaxFallSpeed);
             }
 
-            return (horizontal + Vector3.up * VerticalVelocity) * deltaTime;
+            var knockback = Knockback;
+            Knockback = Vector3.MoveTowards(Knockback, Vector3.zero, settings.KnockbackDrag * deltaTime);
+
+            return (horizontal + knockback + Vector3.up * VerticalVelocity) * deltaTime;
         }
 
         /// <summary>Eğilme tuşu bırakılınca, yalnızca başın üstü boşsa ayağa kalkar.</summary>

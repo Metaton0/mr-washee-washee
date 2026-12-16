@@ -36,6 +36,9 @@ namespace MrWashee.Player
         /// <summary>Tutulan eşya değişti (yerel). Null = el boş.</summary>
         public event Action<GrabbableBody> HeldChanged;
 
+        /// <summary>Elde vurulacak eşya varken sol tık (yerel). Vuruşu <c>Combat</c> yapar.</summary>
+        public event Action<GrabbableBody> MeleeSwung;
+
         private PlayerConfig Config => _movement.Config;
 
         private Vector3 Eye => _view != null ? _view.position : _movement.EyePosition;
@@ -86,6 +89,12 @@ namespace MrWashee.Player
                 _interactFrame = Time.frameCount;
                 Drop(Vector3.zero, false);
             }
+            else if (_input.PunchPressedThisFrame && _held.IsMeleeWeapon)
+            {
+                // Elde vurulacak eşya: sol tık fırlatmaz, vuruşu Combat yapar (MeleeSwung).
+                _punchFrame = Time.frameCount;
+                MeleeSwung?.Invoke(_held);
+            }
             else if (_input.PunchPressedThisFrame)
             {
                 _punchFrame = Time.frameCount;
@@ -124,8 +133,9 @@ namespace MrWashee.Player
                 return false;
             }
 
-            var nob = hit.collider.GetComponentInParent<NetworkObject>();
-            if (nob == null || !nob.TryGetComponent(out body))
+            // Gövde NetworkObject'in kökünde ya da bir alt nesnesinde (ör. NPC pelvisi) olabilir.
+            body = hit.collider.GetComponentInParent<GrabbableBody>();
+            if (body == null || !body.GrabEnabled)
             {
                 return false;
             }
@@ -180,7 +190,8 @@ namespace MrWashee.Player
             var collider = body.GetComponentInChildren<Collider>();
             var closest = collider != null ? collider.ClosestPoint(eye) : body.transform.position;
 
-            var ok = InteractionReach.IsWithinReach(eye, closest, settings.GrabRange, Config.HostReachTolerance)
+            var ok = body.GrabEnabled
+                && InteractionReach.IsWithinReach(eye, closest, settings.GrabRange, Config.HostReachTolerance)
                 && GrabRules.CanGrab(body.Mass, settings.MaxMass, body.IsHeldByOther(Owner.ClientId))
                 && body.TryServerGrab(Owner);
 

@@ -26,6 +26,14 @@ namespace MrWashee.Player
 
         public FistMotion Motion => _motion;
 
+        private float _frozenFor;
+
+        /// <summary>Vuruş anı donması (hit-stop, docs/13: 50-70 ms): yumruklar kısa süre olduğu yerde kalır.</summary>
+        public void Freeze(float seconds)
+        {
+            _frozenFor = Mathf.Max(_frozenFor, seconds);
+        }
+
         private void Awake()
         {
             _rightRest = _rightFist != null ? _rightFist.localPosition : Vector3.zero;
@@ -52,6 +60,12 @@ namespace MrWashee.Player
                         PunchReleased?.Invoke(charge);
                     }
                 }
+            }
+
+            if (_frozenFor > 0f)
+            {
+                _frozenFor -= Time.deltaTime;
+                return;
             }
 
             _motion.Tick(settings, Time.deltaTime);

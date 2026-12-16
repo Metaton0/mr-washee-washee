@@ -21,6 +21,9 @@ namespace MrWashee.Customers
 
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = agentRadius;
+            // Tabure ve bank gibi alçak mobilyanın üstüne çıkmasın: yalnızca eşik kadar basamak (varsayılan 0,75 m idi).
+            settings.agentClimb = 0.2f;
+            settings.agentHeight = 1.8f;
             var data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
             if (data == null)
             {

@@ -40,6 +40,7 @@ namespace MrWashee.Customers
         private float _testDayTimer = -1f;
         private bool _externalBus;
         private Pose _door;
+        private Pose _curtain = new Pose(new Vector3(0f, 0f, 1000f), Quaternion.identity);
 
         /// <summary>Kapı sistemi (#12) buradan yönlendirir. Host hazır olana kadar <c>null</c>.</summary>
         public ICustomerDesk Desk => _flow;
@@ -61,6 +62,9 @@ namespace MrWashee.Customers
             door = _door;
             return _flow != null;
         }
+
+        /// <summary>Perde geçidi (ileri yönü gazinoya bakar). Kavganın nerede olduğunu ayırmak için.</summary>
+        public Pose Curtain => _curtain;
 
         /// <summary>
         /// Oyunun olay yoluna bağlan: <c>DayStarted</c>/<c>DayEnded</c> dinlenir, müşteri olayları oraya yayınlanır.
@@ -182,6 +186,7 @@ namespace MrWashee.Customers
             if (curtain != null)
             {
                 _spots.SetCurtain(ToPose(curtain), _config.CurtainStandOff);
+                _curtain = ToPose(curtain);
             }
 
             if (!RuntimeNavMesh.Build(_navigationBounds, _agentRadius, ref _navMesh))
