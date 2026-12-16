@@ -251,6 +251,19 @@ MonoBehaviour:
     m_Localized: Call out cheater
     m_Metadata:
       m_Items: []
+  - m_Id: 806701912530944
+    m_Localized: Raided!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051840
+    m_Localized: "On day {0} the police bribe of {1} \u20BA couldn't be paid. The
+      venue has been shut down."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051841
+    m_Localized: Back to main menu
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

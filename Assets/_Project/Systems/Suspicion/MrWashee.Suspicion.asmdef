@@ -3,6 +3,10 @@
     "rootNamespace": "MrWashee.Suspicion",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Economy",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

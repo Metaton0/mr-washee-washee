@@ -29,3 +29,28 @@ MonoBehaviour:
   _watchedFrom: 20
   _tailedFrom: 50
   _hotFrom: 80
+  _bribeBase: 250
+  _bribePerExcess: 5
+  _bribeEndsBelow: 80
+  _copDisguiseIds:
+  - retired_uncle
+  - student
+  - housewife
+  - courier
+  - suit_clerk
+  - tracksuit_youth
+  _copSignIds:
+  - empty_bag
+  - clean_laundry
+  - police_boots
+  - radio_static
+  - curtain_glance
+  - too_many_questions
+  - unknown_price
+  - counter_peek
+  _copDisguisesPerRun: 3
+  _copValidSignsPerRun: 5
+  _copSignsPerCop: 2
+  _copScriptedSigns: 3
+  _copsPerLevel: 0000000001000000020000000300000003000000
+  _copPasswordChanceWhenHot: 0.5
