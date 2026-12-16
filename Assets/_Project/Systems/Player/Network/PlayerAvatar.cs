@@ -32,6 +32,15 @@ namespace MrWashee.Player
         [Server]
         public void AssignPlayerId(PlayerId id) => _playerId.Value = id.Value;
 
+        /// <summary>
+        /// Kamera ve ses dinleyici, sahibi belli olana kadar kapalı başlar; yoksa doğduğu ilk karelerde
+        /// sahnede birden çok AudioListener/kamera olur (host'ta "2 audio listeners" uyarısı).
+        /// </summary>
+        private void Awake()
+        {
+            SetOwnerOnly(false);
+        }
+
         public override void OnStartClient()
         {
             base.OnStartClient();
@@ -55,21 +64,7 @@ namespace MrWashee.Player
 
         private void ApplyOwnership(bool isLocal)
         {
-            foreach (var component in _ownerOnlyComponents)
-            {
-                if (component != null)
-                {
-                    component.enabled = isLocal;
-                }
-            }
-
-            foreach (var go in _ownerOnlyObjects)
-            {
-                if (go != null)
-                {
-                    go.SetActive(isLocal);
-                }
-            }
+            SetOwnerOnly(isLocal);
 
             foreach (var r in _hiddenForOwner)
             {
@@ -93,6 +88,25 @@ namespace MrWashee.Player
             else
             {
                 _input.End();
+            }
+        }
+
+        private void SetOwnerOnly(bool isLocal)
+        {
+            foreach (var component in _ownerOnlyComponents)
+            {
+                if (component != null)
+                {
+                    component.enabled = isLocal;
+                }
+            }
+
+            foreach (var go in _ownerOnlyObjects)
+            {
+                if (go != null)
+                {
+                    go.SetActive(isLocal);
+                }
             }
         }
     }
