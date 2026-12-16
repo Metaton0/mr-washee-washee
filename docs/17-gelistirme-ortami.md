@@ -22,6 +22,7 @@ Tek kaynak: [`tools/agent-env/versions.json`](../tools/agent-env/versions.json).
 | Steamworks.NET               | **2025.165.0** (MIT)                                          | `Packages/manifest.json`'dan otomatik gelir (git URL `https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0`). FishySteamworks buna bağlıdır. |
 | Unity Localization           | **1.5.14** (Unity Companion License)                          | `Packages/manifest.json`'dan otomatik gelir. docs/20. |
 | Newtonsoft JSON (Unity)      | **3.2.2** (`com.unity.nuget.newtonsoft-json`)                 | `Packages/manifest.json`'dan otomatik gelir. Kayıt formatı (docs/19). |
+| Multiplayer Play Mode        | **2.0.2** (`com.unity.multiplayer.playmode`, Unity Companion License) | `Packages/manifest.json`'dan otomatik gelir. Yalnızca Editor: iki oyuncuyu build almadan dener (Networking README). |
 | Skill paketleri              | `versions.json > skill_packs` içindeki commit'ler             | Repoda hazır, kurulum yok (bkz. [Skill'ler](#skiller)).                                                                                                                                 |
 
 > **Neden Unity 6.3 LTS, 6.7 LTS değil?** 6.7 LTS 9 Aralık 2026'da çıktı, çok yeni. Kullandığımız Unity skill paketi 6.3 LTS üzerinde doğrulanmış; ağ kütüphanesi ve MCP for Unity de 6.3'te oturmuş durumda. Demo bittikten sonra 6.7'ye geçiş ayrıca konuşulur (Unity 6 içinde yükseltme kolay).

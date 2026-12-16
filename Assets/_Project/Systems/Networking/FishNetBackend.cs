@@ -21,11 +21,24 @@ namespace MrWashee.Networking
         public event Action<ulong> ClientDisconnected;
         public event Action HostConnectionLost;
 
-        public FishNetBackend(NetworkManager manager)
+        private readonly bool _keyByConnectionId;
+
+        /// <param name="keyByConnectionId">
+        /// Yerel denemede (Tugboat, Steam yok) adres Steam kimliği değildir; anahtar bağlantı numarasından üretilir
+        /// (<see cref="LocalTestRules.KeyFor"/>).
+        /// </param>
+        public FishNetBackend(NetworkManager manager, bool keyByConnectionId = false)
         {
+            _keyByConnectionId = keyByConnectionId;
             _manager = manager ?? throw new ArgumentNullException(nameof(manager));
             _manager.ServerManager.OnRemoteConnectionState += OnRemoteConnectionState;
             _manager.ClientManager.OnClientConnectionState += OnClientConnectionState;
+            if (_keyByConnectionId)
+            {
+                // Yerel denemede host'un kendi istemcisi de Tugboat bağlantısıdır; "yerel istemci" olduğu bağlantı
+                // başlarken değil, başlangıç sahnelerini yükleyince kesinleşir. Katılma o anda sayılır.
+                _manager.SceneManager.OnClientLoadedStartScenes += OnClientLoadedStartScenes;
+            }
         }
 
         /// <summary>Bilerek ayrılıyoruz: bağlantının kapanması "host koptu" sayılmaz.</summary>
@@ -45,7 +58,7 @@ namespace MrWashee.Networking
             // Henüz haritalanmamış bağlantı: adrese göre bul.
             foreach (var connection in _manager.ServerManager.Clients.Values)
             {
-                if (TryGetKey(connection, out var key) && key == platformId)
+                if (TryGetKey(connection, _keyByConnectionId, out var key) && key == platformId)
                 {
                     connection.Disconnect(true);
                     return;
@@ -70,13 +83,34 @@ namespace MrWashee.Networking
 
             _manager.ServerManager.OnRemoteConnectionState -= OnRemoteConnectionState;
             _manager.ClientManager.OnClientConnectionState -= OnClientConnectionState;
+            if (_keyByConnectionId && _manager.SceneManager != null)
+            {
+                _manager.SceneManager.OnClientLoadedStartScenes -= OnClientLoadedStartScenes;
+            }
+        }
+
+        private void OnClientLoadedStartScenes(NetworkConnection connection, bool asServer)
+        {
+            if (!asServer || connection.IsLocalClient || _keyByConnection.ContainsKey(connection.ClientId))
+            {
+                return;
+            }
+
+            var key = LocalTestRules.KeyFor(connection.ClientId);
+            _keyByConnection[connection.ClientId] = key;
+            ClientConnected?.Invoke(key);
         }
 
         private void OnRemoteConnectionState(NetworkConnection connection, RemoteConnectionStateArgs args)
         {
             if (args.ConnectionState == RemoteConnectionState.Started)
             {
-                if (connection.IsLocalClient || !TryGetKey(connection, out var key))
+                if (_keyByConnectionId)
+                {
+                    return; // OnClientLoadedStartScenes'te sayılır.
+                }
+
+                if (connection.IsLocalClient || !TryGetKey(connection, _keyByConnectionId, out var key))
                 {
                     return;
                 }
@@ -107,8 +141,14 @@ namespace MrWashee.Networking
             HostConnectionLost?.Invoke();
         }
 
-        private static bool TryGetKey(NetworkConnection connection, out ulong key)
+        private static bool TryGetKey(NetworkConnection connection, bool byConnectionId, out ulong key)
         {
+            if (byConnectionId)
+            {
+                key = LocalTestRules.KeyFor(connection.ClientId);
+                return true;
+            }
+
             key = 0;
             var address = connection.GetAddress();
             return !string.IsNullOrEmpty(address) && ulong.TryParse(address, out key) && key != 0;

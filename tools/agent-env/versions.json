@@ -10,7 +10,8 @@
     "fishysteamworks": "4.1.1",
     "steamworks-net": "2025.165.0",
     "unity-localization": "1.5.14",
-    "newtonsoft-json": "3.2.2"
+    "newtonsoft-json": "3.2.2",
+    "unity-multiplayer-playmode": "2.0.2"
   },
   "minimum": {
     "git": "2.45.0",

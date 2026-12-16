@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using FishNet.Managing;
 using FishNet.Managing.Scened;
 using FishNet.Transporting;
@@ -25,6 +26,8 @@ namespace MrWashee.Networking
         [SerializeField] private SessionServicesConfig _services;
         [Tooltip("Mekana geçince kapanan lobi kamerası.")]
         [SerializeField] private Camera _lobbyCamera;
+        [Tooltip("Yalnızca Editor: Steam'siz yerel çok oyunculu deneme (Multiplayer Play Mode). Build'de etkisiz.")]
+        [SerializeField] private LocalMultiplayerTestConfig _localTest;
 
         /// <summary>Oturum olaylarının (<c>PlayerJoined</c>, <c>PlayerLeft</c>, <c>HostDisconnected</c>) yayınlandığı yol.</summary>
         public EventBus Bus { get; } = new EventBus();
@@ -37,6 +40,7 @@ namespace MrWashee.Networking
         private IDisposable _hostLostSubscription;
         private FishNetSaveChannel _saveChannel;
         private bool _inGame;
+        private LocalTestRole _localRole;
         private bool _cursorWasFree = true;
 
         private void Start()
@@ -44,6 +48,14 @@ namespace MrWashee.Networking
             _view.ShowMenu();
             _view.BackToMenuClicked += BackToMainMenu;
             _view.StartGameClicked += StartGame;
+            _localRole = LocalMultiplayerTest.CurrentRole(_localTest, SteamManager.Initialized);
+            if (_localRole != LocalTestRole.None)
+            {
+                Debug.Log($"[LobbyController] Yerel çok oyunculu deneme: {_localRole} ({_localTest.Address}:{_localTest.Port}, Tugboat).", this);
+                StartCoroutine(StartLocalSession());
+                return;
+            }
+
             if (!SteamManager.Initialized)
             {
                 _view.SetSteamAvailable(false);
@@ -97,7 +109,7 @@ namespace MrWashee.Networking
                 return;
             }
 
-            var inLobby = _lobby != null && _lobby.CurrentLobbyId != 0;
+            var inLobby = (_lobby != null && _lobby.CurrentLobbyId != 0) || (_localRole != LocalTestRole.None && _session != null);
             if (LobbyEscape.Resolve(inLobby) == LobbyEscapeAction.LeaveLobby)
             {
                 Leave();
@@ -162,6 +174,73 @@ namespace MrWashee.Networking
 
             _networkManager.ClientManager.StartConnection();
             _view.ShowLobby(_isHost, _lobby.MemberCount, _rules.MaxPlayers);
+            _view.SetStartAvailable(_isHost);
+        }
+
+        /// <summary>
+        /// Editor'de yerel deneme: Lobby'deki Steam'li yöneticinin yerine Tugboat'lu olanı koyar; host oturumu açar ya da
+        /// istemci olarak 127.0.0.1'e (host açılana kadar yeniden deneyerek) katılır. Sonrası Steam akışıyla aynı.
+        /// </summary>
+        private IEnumerator StartLocalSession()
+        {
+            _view.SetStatus("lobby.status.connecting");
+            if (_localTest.LocalNetworkRoot != null)
+            {
+                // FishNet aynı anda iki yöneticiye izin vermez: eskisini hemen kaldır, Tugboat'lu olanı koy.
+                DestroyImmediate(_networkManager.gameObject);
+                _networkManager = Instantiate(_localTest.LocalNetworkRoot).GetComponent<NetworkManager>();
+            }
+
+            _rules = _config.CreateRules();
+            _isHost = _localRole == LocalTestRole.Host;
+            var transport = _networkManager.TransportManager.Transport;
+            transport.SetClientAddress(_localTest.Address);
+            transport.SetPort(_localTest.Port);
+            _networkManager.SceneManager.OnLoadEnd += OnSceneLoadEnd;
+
+            if (_isHost)
+            {
+                _backend = new FishNetBackend(_networkManager, keyByConnectionId: true);
+                _session = new SessionCoordinator(_rules, Bus, _backend);
+                _session.StartHosting(LocalTestRules.HostKey);
+                Directory = SessionDirectory.For(_session, _backend);
+                transport.SetMaximumClients(_rules.MaxPlayers);
+                _networkManager.ServerManager.OnServerConnectionState += OnServerConnectionState;
+                _networkManager.ServerManager.StartConnection();
+                _networkManager.ClientManager.StartConnection();
+            }
+            else
+            {
+                // Host henüz dinlemiyorsa Tugboat denemesi kendiliğinden durur; o zaman yeniden denenir.
+                // Süren bir denemeyi kesmemek için yalnızca istemci "Stopped" olduğunda yeniden başlatılır.
+                var attempts = 1;
+                _networkManager.ClientManager.StartConnection();
+                while (!_networkManager.IsClientStarted)
+                {
+                    yield return new WaitForSecondsRealtime(1f);
+                    if (_networkManager.IsClientStarted || transport.GetConnectionState(false) != LocalConnectionState.Stopped)
+                    {
+                        continue;
+                    }
+
+                    if (!LocalTestRules.ShouldRetry(attempts++, _localTest.ConnectAttempts))
+                    {
+                        _view.ShowError(LobbyError.Failed);
+                        yield break;
+                    }
+
+                    _networkManager.ClientManager.StartConnection();
+                }
+
+                _backend = new FishNetBackend(_networkManager, keyByConnectionId: true);
+                _session = new SessionCoordinator(_rules, Bus, _backend);
+                _session.StartAsClient();
+            }
+
+            _hostLostSubscription = Bus.Subscribe<HostDisconnected>(_ => OnHostLost());
+            Bus.Subscribe<PlayerJoined>(_ => OnMembersChanged());
+            Bus.Subscribe<PlayerLeft>(_ => OnMembersChanged());
+            _view.ShowLobby(_isHost, _isHost ? _session.PlayerCount : 1, _rules.MaxPlayers);
             _view.SetStartAvailable(_isHost);
         }
 
@@ -283,6 +362,16 @@ namespace MrWashee.Networking
 
         private void OnMembersChanged()
         {
+            if (_lobby == null)
+            {
+                if (_session != null && _isHost)
+                {
+                    _view.UpdateMembers(_session.PlayerCount, _rules.MaxPlayers);
+                }
+
+                return;
+            }
+
             if (_lobby.CurrentLobbyId != 0)
             {
                 _view.UpdateMembers(_lobby.MemberCount, _rules.MaxPlayers);
@@ -326,7 +415,7 @@ namespace MrWashee.Networking
             _session = null;
             _backend = null;
             Directory = null;
-            _lobby.Leave();
+            _lobby?.Leave();
         }
 
         private void BackToMainMenu() => UnitySceneManager.LoadScene(_mainMenuScene);

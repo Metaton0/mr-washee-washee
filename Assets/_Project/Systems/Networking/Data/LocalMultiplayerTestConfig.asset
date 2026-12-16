@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af1dca4c5f8de4a43a77bf28c9bfa0ce, type: 3}
+  m_Name: LocalMultiplayerTestConfig
+  m_EditorClassIdentifier: MrWashee.Networking::MrWashee.Networking.LocalMultiplayerTestConfig
+  _enabled: 1
+  _address: 127.0.0.1
+  _port: 7770
+  _connectAttempts: 15
+  _localNetworkRoot: {fileID: 2351284203796762061, guid: 52cc874eab464804eb317ba5c2b7e646, type: 3}

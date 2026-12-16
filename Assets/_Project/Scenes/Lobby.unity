@@ -360,6 +360,7 @@ MonoBehaviour:
   _venueScene: Venue
   _services: {fileID: 11400000, guid: e10b22950c79ac241a26cfed0ca7ecd1, type: 2}
   _lobbyCamera: {fileID: 1784879822}
+  _localTest: {fileID: 11400000, guid: 2ff05ce64eebd394394da540a5d73656, type: 2}
 --- !u!4 &90833482
 Transform:
   m_ObjectHideFlags: 0

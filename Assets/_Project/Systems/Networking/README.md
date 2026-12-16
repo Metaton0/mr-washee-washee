@@ -11,6 +11,7 @@ Ağ, Steam lobisi ve bağlantı kopması. Assembly: `MrWashee.Networking`. Tasar
 | FishNet         | 4.7.4      | `Packages/manifest.json`, [`versions.json`](../../../../tools/agent-env/versions.json) |
 | FishySteamworks | 4.1.1      | Kaynak `Assets/Plugins/FishySteamworks/` (UPM paketi asmdef'siz olduğu için derlenmez), bkz. `README-KAYNAK.md` |
 | Steamworks.NET  | 2025.165.0 | `Packages/manifest.json`                                                               |
+| Multiplayer Play Mode | 2.0.2 | `Packages/manifest.json`; yalnızca Editor (yerel iki oyuncu denemesi) |
 
 Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistirme-ortami.md) tablosu + [ASSETS.md](../../../../ASSETS.md) aynı PR'da.
 
@@ -42,6 +43,9 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `Saving/SaveBlobTransfer.cs` | Host `ISaveBlobSource` baytlarını (`PublishLatest`) tüm istemcilere yollar; istemci alıp `ISaveBlobStore`'a kopyasını yazar. Sürüm, boyut ve boş kayıt denetimi; host kendi istemcisine gelen mesajı yok sayar. Düz C#. |
 | `Saving/ISaveBlobChannel.cs`, `Saving/FishNetSaveChannel.cs` | Taşıma soyutlaması ve FishNet uygulaması (`SaveBlobBroadcast`, güvenilir kanal). |
 | `Saving/SaveBlobProtocol.cs`, `Saving/SaveBlobResult.cs` | Mesaj sürümü (`1`) ve sonuç/ret nedenleri. |
+| `LocalTest/LocalTestRole.cs` | `LocalTestRules.Decide`: bu Editor yerel denemede host mu, istemci mi, hiçbiri mi; yeniden deneme sınırı; Tugboat bağlantı anahtarı (`KeyFor`). Düz C#. |
+| `LocalTest/LocalMultiplayerTest.cs` | MPPM'den "ana Editor mü / etiketler" bilgisini okuyup `Decide`'a verir. Build'de her zaman `None` (`#if UNITY_EDITOR`); MPPM paketi yoksa `MRWASHEE_MPPM` tanımlanmaz, ana Editor varsayılır. |
+| `Data/LocalMultiplayerTestConfig.cs` + `.asset` | Açık/kapalı, adres `127.0.0.1`, port `7770`, bağlanma deneme sayısı, `LocalNetworkRoot` prefab'ı. `Lobby` sahnesindeki `LobbyController._localTest`. |
 | `Tests/`                     | EditMode testleri (`MrWashee.Networking.Tests`).                                         |
 
 ## Veri (ScriptableObject)
@@ -76,6 +80,20 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 2. `Lobby` sahnesini aç, Play. "Lobi kur" arkadaşlara açık bir lobi kurar; "Arkadaş davet et" Steam davet penceresini açar.
 3. İkinci Steam hesabı (başka makine/build) "Lobileri ara" ile katılır ya da davetle açılır (`+connect_lobby`).
 4. Host kapanınca istemcide "Host bağlantısı koptu" ekranı çıkar, düğme `MainMenu`'ya döner.
+
+## İki oyuncuyu Editor'de denemek (Multiplayer Play Mode, Steam'siz)
+
+> **Öneri:** Tasarımda yok; build almadan denemek için Ferhat'ın onayıyla eklendi. Kararlar:
+> - Yalnızca Editor'de çalışır; build'de kod yolu kapalı (`LocalMultiplayerTest.CurrentRole` build'de `None`), Steam akışı değişmez.
+> - Ana Editor **host**, sanal oyuncular **istemci** (Tugboat, `127.0.0.1:7770`). Ana Editor'de Steam açıksa (Steam başlatılabildiyse) Steam akışı korunur; o zaman yerel deneme için ana Editor'e MPPM'de `Host` etiketi verilir. `Host`/`Client` etiketi her durumda kazanır.
+> - Steam kimliği olmadığı için oyuncu anahtarı bağlantı numarasından üretilir (`LocalTestRules.KeyFor`); katılma, bağlantı başlangıç sahnelerini yükleyince sayılır (host'un kendi istemcisi sayılmaz).
+> - Kapatmak için `LocalMultiplayerTestConfig.asset` > `Enabled` kapalı.
+
+1. **Window > Multiplayer > Multiplayer Play Mode**. **Player 2**'yi işaretle (ilk açılış bir-iki dakika sürer).
+2. Steam açıksa ana Editor satırında etiket olarak **Host** seç (etiket listesi `ProjectSettings/VirtualProjectsConfig.json`'da). Steam kapalıysa gerek yok.
+3. `Lobby` sahnesini aç, **Play**. Ana Editor'de Console'da `Yerel çok oyunculu deneme: Host`, Player 2'de `... Client` yazar; lobide "Oyuncular: 2/5" görünür.
+4. Her pencerede ayrı rol seç; host'ta **Oyunu başlat**. İki karakter `Venue`'da `PlayerSpawn_1`/`PlayerSpawn_2`'de doğar, birbirini görür.
+5. Bitirince Play'i durdur. Sanal oyuncular kodu ve sahneyi ana projeden okur (salt okunur); değişiklikleri ana Editor'de yap.
 
 ## Kurallar
 
