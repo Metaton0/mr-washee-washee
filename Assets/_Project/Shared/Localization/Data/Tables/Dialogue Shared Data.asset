@@ -14,7 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Dialogue
   m_TableCollectionNameGuidString: 53675d284f0a53a418a4cdf59bfdb12d
-  m_Entries: []
+  m_Entries:
+  - m_Id: 494775977064300
+    m_Key: gang.leader.demand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 239607782404700
+    m_Key: gang.leader.fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197696760494393
+    m_Key: gang.leader.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127186806928275
+    m_Key: gang.leader.took
+    m_Metadata:
+      m_Items: []
+  - m_Id: 744459542415757
+    m_Key: gang.leader.beaten
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

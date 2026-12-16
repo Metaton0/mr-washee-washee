@@ -247,6 +247,14 @@ MonoBehaviour:
     m_Key: tables.prompt.accuse
     m_Metadata:
       m_Items: []
+  - m_Id: 673805919754476
+    m_Key: gang.prompt.pay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282358667276819
+    m_Key: gang.prompt.refuse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

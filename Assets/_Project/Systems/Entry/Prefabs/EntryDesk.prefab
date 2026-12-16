@@ -239,18 +239,19 @@ MonoBehaviour:
   <AssetPathHash>k__BackingField: 0
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 0}
-    Scale: {x: 0, y: 0, z: 0}
-    IsValid: 0
-  <IsNested>k__BackingField: 0
+    Position: {x: 0, y: 1.17, z: 0.05}
+    Rotation: {x: 0, y: 0, z: 0, w: 1}
+    Scale: {x: 0.18, y: 0.1, z: 0.18}
+    IsValid: 1
+  <IsNested>k__BackingField: 1
   WasActiveDuringEdit: 1
   WasActiveDuringEdit_Set1: 1
-  <ComponentIndex>k__BackingField: 0
+  <ComponentIndex>k__BackingField: 2
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours: []
-  InitializedParentNetworkBehaviour: {fileID: 0}
+  NetworkBehaviours:
+  - {fileID: 2989164358774798061}
+  InitializedParentNetworkBehaviour: {fileID: 2887084005272933341}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
   RuntimeChildNetworkBehaviours: []
@@ -260,7 +261,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: 0
+  _initializedTimestamp: -8584041674923315281
 --- !u!114 &2989164358774798061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -273,9 +274,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4432fc4cba9f4ecf8f4f1d5fa37bf80e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.RouteButton
-  _componentIndexCache: 255
+  _componentIndexCache: 0
   _addedNetworkObject: {fileID: 2269124550233654306}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 2269124550233654306}
   _controller: {fileID: 5706010735943446191}
   _destination: 1
   _promptKey: entry.prompt.casino
@@ -609,18 +610,19 @@ MonoBehaviour:
   <AssetPathHash>k__BackingField: 0
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 0}
-    Scale: {x: 0, y: 0, z: 0}
-    IsValid: 0
-  <IsNested>k__BackingField: 0
+    Position: {x: -0.35, y: 1.17, z: 0.05}
+    Rotation: {x: 0, y: 0, z: 0, w: 1}
+    Scale: {x: 0.18, y: 0.1, z: 0.18}
+    IsValid: 1
+  <IsNested>k__BackingField: 1
   WasActiveDuringEdit: 1
   WasActiveDuringEdit_Set1: 1
-  <ComponentIndex>k__BackingField: 0
+  <ComponentIndex>k__BackingField: 1
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours: []
-  InitializedParentNetworkBehaviour: {fileID: 0}
+  NetworkBehaviours:
+  - {fileID: 1499190901786155283}
+  InitializedParentNetworkBehaviour: {fileID: 2887084005272933341}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
   RuntimeChildNetworkBehaviours: []
@@ -630,7 +632,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: 0
+  _initializedTimestamp: -8584041674923315281
 --- !u!114 &1499190901786155283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -643,9 +645,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4432fc4cba9f4ecf8f4f1d5fa37bf80e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.RouteButton
-  _componentIndexCache: 255
+  _componentIndexCache: 0
   _addedNetworkObject: {fileID: 2337063850908502001}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 2337063850908502001}
   _controller: {fileID: 5706010735943446191}
   _destination: 0
   _promptKey: entry.prompt.machine
@@ -798,18 +800,19 @@ MonoBehaviour:
   <AssetPathHash>k__BackingField: 0
   SceneId: 0
   SerializedTransformProperties:
-    Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 0}
-    Scale: {x: 0, y: 0, z: 0}
-    IsValid: 0
-  <IsNested>k__BackingField: 0
+    Position: {x: 0.35, y: 1.17, z: 0.05}
+    Rotation: {x: 0, y: 0, z: 0, w: 1}
+    Scale: {x: 0.18, y: 0.1, z: 0.18}
+    IsValid: 1
+  <IsNested>k__BackingField: 1
   WasActiveDuringEdit: 1
   WasActiveDuringEdit_Set1: 1
-  <ComponentIndex>k__BackingField: 0
+  <ComponentIndex>k__BackingField: 3
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours: []
-  InitializedParentNetworkBehaviour: {fileID: 0}
+  NetworkBehaviours:
+  - {fileID: 1356740517450446521}
+  InitializedParentNetworkBehaviour: {fileID: 2887084005272933341}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
   RuntimeChildNetworkBehaviours: []
@@ -819,7 +822,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: 0
+  _initializedTimestamp: -8584041674923315281
 --- !u!114 &1356740517450446521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -832,9 +835,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4432fc4cba9f4ecf8f4f1d5fa37bf80e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.RouteButton
-  _componentIndexCache: 255
+  _componentIndexCache: 0
   _addedNetworkObject: {fileID: 3348950680653708486}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 3348950680653708486}
   _controller: {fileID: 5706010735943446191}
   _destination: 2
   _promptKey: entry.prompt.refuse
@@ -884,9 +887,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccb333554a074b32bae00111f1e690eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.PasswordNote
-  _componentIndexCache: 255
+  _componentIndexCache: 2
   _addedNetworkObject: {fileID: 4256632639634190948}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 4256632639634190948}
   _text: {fileID: 8796637322692659185}
 --- !u!1 &8019827707649310794
 GameObject:
@@ -1080,6 +1083,7 @@ GameObject:
   - component: {fileID: 8416800546331317414}
   - component: {fileID: 4256632639634190948}
   - component: {fileID: 5706010735943446191}
+  - component: {fileID: 2887084005272933341}
   m_Layer: 0
   m_Name: EntryDesk
   m_TagString: Untagged
@@ -1137,24 +1141,30 @@ MonoBehaviour:
   _spectatorInterpolation: 2
   _enableTeleport: 0
   _teleportThreshold: 1
-  <PrefabId>k__BackingField: 65535
+  <PrefabId>k__BackingField: 0
   <SpawnableCollectionId>k__BackingField: 0
   <AssetPathHash>k__BackingField: 506606441097725268
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 0}
-    Scale: {x: 0, y: 0, z: 0}
-    IsValid: 0
+    Rotation: {x: 0, y: 0, z: 0, w: 1}
+    Scale: {x: 1, y: 1, z: 1}
+    IsValid: 1
   <IsNested>k__BackingField: 0
   WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 0
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours: []
+  NetworkBehaviours:
+  - {fileID: 2887084005272933341}
+  - {fileID: 3154957603139196079}
+  - {fileID: 8096735372633051123}
   InitializedParentNetworkBehaviour: {fileID: 0}
-  InitializedNestedNetworkObjects: []
+  InitializedNestedNetworkObjects:
+  - {fileID: 2337063850908502001}
+  - {fileID: 2269124550233654306}
+  - {fileID: 3348950680653708486}
   RuntimeParentNetworkBehaviour: {fileID: 0}
   RuntimeChildNetworkBehaviours: []
   _isNetworked: 1
@@ -1163,7 +1173,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: 0
+  _initializedTimestamp: -8584041674923315281
 --- !u!114 &5706010735943446191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1181,6 +1191,21 @@ MonoBehaviour:
   _speech: {fileID: 3154957603139196079}
   _note: {fileID: 8096735372633051123}
   _roleLookupInterval: 1
+--- !u!114 &2887084005272933341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8119931841771396645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a6a39c46bf52104ba8efe3100bce3f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Object.EmptyNetworkBehaviour
+  _componentIndexCache: 0
+  _addedNetworkObject: {fileID: 4256632639634190948}
+  _networkObjectCache: {fileID: 4256632639634190948}
 --- !u!1 &8575558775609893971
 GameObject:
   m_ObjectHideFlags: 0
@@ -1226,7 +1251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b10ca80e2ec4717876b1dcd612129e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Entry::MrWashee.Entry.CounterSpeech
-  _componentIndexCache: 255
+  _componentIndexCache: 1
   _addedNetworkObject: {fileID: 4256632639634190948}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 4256632639634190948}
   _bubble: {fileID: 7288100391823478099}

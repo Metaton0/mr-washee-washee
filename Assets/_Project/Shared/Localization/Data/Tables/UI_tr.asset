@@ -131,13 +131,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 393584787353604
-    m_Localized: "Kap\u0131da m\xFC\u015Fteriyi okur, \u015Fifreyi bileni gazinoya
-      al\u0131r ve makinelere bakar."
+    m_Localized: "Kap\u0131da m\xFC\u015Fteriyi okur, \u015Fifreyi bileni gazinoya al\u0131r ve makinelere bakar."
     m_Metadata:
       m_Items: []
   - m_Id: 393584787353605
-    m_Localized: "Hilecileri, sorun \xE7\u0131karanlar\u0131 ve \xE7eteyi d\xF6verek
-      d\u0131\u015Far\u0131 atar."
+    m_Localized: "Hilecileri, sorun \xE7\u0131karanlar\u0131 ve \xE7eteyi d\xF6verek d\u0131\u015Far\u0131 atar."
     m_Metadata:
       m_Items: []
   - m_Id: 393584787353606
@@ -145,13 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 393584787353607
-    m_Localized: "Fi\u015Fleri nakite \xE7evirir ve kirli paray\u0131 makinelerde
-      y\u0131kar."
+    m_Localized: "Fi\u015Fleri nakite \xE7evirir ve kirli paray\u0131 makinelerde y\u0131kar."
     m_Metadata:
       m_Items: []
   - m_Id: 393584787353608
-    m_Localized: "Masalara i\xE7ki ta\u015F\u0131r ve bo\u015F kalan bir rol\xFCn
-      yerine ge\xE7ebilir."
+    m_Localized: "Masalara i\xE7ki ta\u015F\u0131r ve bo\u015F kalan bir rol\xFCn yerine ge\xE7ebilir."
     m_Metadata:
       m_Items: []
   - m_Id: 387689059627008
@@ -247,11 +243,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 912000000001003
-    m_Localized: "Reddet"
+    m_Localized: Reddet
     m_Metadata:
       m_Items: []
   - m_Id: 479302276640772
     m_Localized: Hileci diye yakala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 673805919754476
+    m_Localized: "E \xB7 Harac\u0131 \xF6de"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282358667276819
+    m_Localized: "E \xB7 Defol"
     m_Metadata:
       m_Items: []
   references:
