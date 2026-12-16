@@ -1,0 +1,17 @@
+{
+    "name": "MrWashee.Suspicion",
+    "rootNamespace": "MrWashee.Suspicion",
+    "references": [
+        "MrWashee.Shared",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

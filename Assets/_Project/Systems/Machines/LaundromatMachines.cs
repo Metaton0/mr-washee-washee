@@ -1,0 +1,305 @@
+using System;
+using System.Collections.Generic;
+using MrWashee.Economy;
+using MrWashee.Shared;
+
+namespace MrWashee.Machines
+{
+    /// <summary>
+    /// Paravan çamaşırhanenin makineleri, düz C# ([docs/02](../../../../docs/02-roller.md#1-çamaşırhaneci-kapı),
+    /// [docs/10](../../../../docs/10-denge.md#çamaşır-makineleri-ve-aklama-machineconfig-launderingconfig)).
+    /// Yalnızca host (<c>isAuthority</c>) değiştirir ve olay dinler; istemci <see cref="ApplySnapshot"/> uygular.
+    /// </summary>
+    /// <remarks>
+    /// Akış (host): tezgahta makineye yönlendirilen müşteri (<see cref="CustomerRouted"/>) boş ve çalışan bir makineye
+    /// alınır, yıkama süresi dolunca ücret kasaya (temiz) girer, <see cref="LaundryWashed"/> yayınlanır, sonra
+    /// bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
+    /// çamaşırhaneci tamir edince tekrar çalışır.
+    /// </remarks>
+    public sealed class LaundromatMachines : ILaundryMachines, IDisposable
+    {
+        private sealed class Machine
+        {
+            public MachineStatus Status;
+            public float Remaining;
+            public int CustomerId;
+            public PlayerId Repairer;
+        }
+
+        private readonly MachineRules _rules;
+        private readonly EventBus _bus;
+        private readonly Treasury _treasury;
+        private readonly bool _isAuthority;
+        private readonly Random _random;
+        private readonly Machine[] _machines;
+        private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+
+        /// <param name="treasury">Host'ta ücretin gireceği kasa; istemcide <c>null</c> olabilir.</param>
+        /// <param name="random">Bozulma zarı (<c>RunSeed.Derive("Machines")</c> ile kurulur; testte sabit tohum).</param>
+        public LaundromatMachines(MachineRules rules, EventBus bus, Treasury treasury, bool isAuthority, Random random)
+        {
+            _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            _bus = bus ?? throw new ArgumentNullException(nameof(bus));
+            _isAuthority = isAuthority;
+
+            if (_isAuthority)
+            {
+                _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
+                _random = random ?? throw new ArgumentNullException(nameof(random));
+            }
+
+            _machines = new Machine[rules.MachineCount];
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                _machines[i] = new Machine { Status = MachineStatus.Idle };
+            }
+
+            if (_isAuthority)
+            {
+                _subscriptions.Add(_bus.Subscribe<DayStarted>(OnDayStarted));
+                _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnCustomerRouted));
+            }
+        }
+
+        /// <summary>Her değişiklikten sonra (host'ta) ağ katmanının istemcilere yollaması için.</summary>
+        public event Action<MachineStatus[]> SnapshotReady;
+
+        public int Count => _machines.Length;
+
+        public int FreeWorkingCount
+        {
+            get
+            {
+                var count = 0;
+                foreach (var machine in _machines)
+                {
+                    if (machine.Status == MachineStatus.Idle)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public MachineStatus GetStatus(int machineIndex) => Get(machineIndex).Status;
+
+        public bool IsWorking(int machineIndex)
+        {
+            var status = Get(machineIndex).Status;
+            return status == MachineStatus.Idle || status == MachineStatus.Washing;
+        }
+
+        public bool IsFree(int machineIndex) => Get(machineIndex).Status == MachineStatus.Idle;
+
+        /// <summary>Kalan yıkama ya da tamir süresi (sn); diğer durumlarda 0.</summary>
+        public float GetRemainingSeconds(int machineIndex) => Get(machineIndex).Remaining;
+
+        /// <summary>
+        /// Host: boş ve çalışan ilk makinede müşterinin yıkamasını başlatır. Yer yoksa <c>false</c> (gelir yok).
+        /// </summary>
+        public bool TryStartWash(int customerId, out int machineIndex)
+        {
+            RequireAuthority();
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                if (_machines[i].Status != MachineStatus.Idle)
+                {
+                    continue;
+                }
+
+                _machines[i].Status = MachineStatus.Washing;
+                _machines[i].Remaining = _rules.WashCycleSeconds;
+                _machines[i].CustomerId = customerId;
+                machineIndex = i;
+                RaiseSnapshot();
+                return true;
+            }
+
+            machineIndex = -1;
+            return false;
+        }
+
+        /// <summary>Bu makine şu an tamire başlanabilir mi (bozuk mu)?</summary>
+        public bool CanRepair(int machineIndex) => Get(machineIndex).Status == MachineStatus.Broken;
+
+        /// <summary>
+        /// Host: bozuk makinenin tamirini başlatır; <see cref="MachineRules.RepairSeconds"/> sonra çalışır.
+        /// Rol kontrolü (çamaşırhaneci) çağıran bağlayıcının işidir.
+        /// </summary>
+        public bool TryStartRepair(int machineIndex, PlayerId actor)
+        {
+            RequireAuthority();
+            var machine = Get(machineIndex);
+            if (machine.Status != MachineStatus.Broken)
+            {
+                return false;
+            }
+
+            machine.Repairer = actor;
+            if (_rules.RepairSeconds <= 0f)
+            {
+                FinishRepair(machineIndex, machine);
+                return true;
+            }
+
+            machine.Status = MachineStatus.Repairing;
+            machine.Remaining = _rules.RepairSeconds;
+            RaiseSnapshot();
+            return true;
+        }
+
+        /// <summary>Host: zamanı ilerletir (yıkama ve tamir).</summary>
+        public void Tick(float deltaSeconds)
+        {
+            RequireAuthority();
+            if (!(deltaSeconds > 0f))
+            {
+                return;
+            }
+
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                var machine = _machines[i];
+                if (machine.Status != MachineStatus.Washing && machine.Status != MachineStatus.Repairing)
+                {
+                    continue;
+                }
+
+                machine.Remaining -= deltaSeconds;
+                if (machine.Remaining > 0f)
+                {
+                    continue;
+                }
+
+                machine.Remaining = 0f;
+                if (machine.Status == MachineStatus.Washing)
+                {
+                    FinishWash(i, machine);
+                }
+                else
+                {
+                    FinishRepair(i, machine);
+                }
+            }
+        }
+
+        /// <summary>İstemci: host'tan gelen durumları uygular.</summary>
+        public void ApplySnapshot(MachineStatus[] statuses)
+        {
+            if (_isAuthority)
+            {
+                throw new InvalidOperationException("Host kendi makinelerine anlık görüntü uygulamaz.");
+            }
+
+            if (statuses == null || statuses.Length != _machines.Length)
+            {
+                throw new ArgumentException("Makine sayısı uyuşmuyor.", nameof(statuses));
+            }
+
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                _machines[i].Status = statuses[i];
+            }
+        }
+
+        public MachineStatus[] CreateSnapshot()
+        {
+            var statuses = new MachineStatus[_machines.Length];
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                statuses[i] = _machines[i].Status;
+            }
+
+            return statuses;
+        }
+
+        public void Dispose()
+        {
+            foreach (var subscription in _subscriptions)
+            {
+                subscription.Dispose();
+            }
+
+            _subscriptions.Clear();
+        }
+
+        private void OnDayStarted(DayStarted e)
+        {
+            if (e.DayNumber != 1)
+            {
+                return;
+            }
+
+            // 1. gün: ilk BrokenOnFirstDay makine bozuk, gerisi boşta başlar (docs/02, docs/10).
+            for (var i = 0; i < _machines.Length; i++)
+            {
+                var machine = _machines[i];
+                machine.Remaining = 0f;
+                machine.CustomerId = 0;
+                machine.Status = i < _rules.BrokenOnFirstDay ? MachineStatus.Broken : MachineStatus.Idle;
+            }
+
+            RaiseSnapshot();
+        }
+
+        private void OnCustomerRouted(CustomerRouted e)
+        {
+            if (e.Destination == CustomerDestination.Machine)
+            {
+                TryStartWash(e.CustomerId, out _);
+            }
+        }
+
+        private void FinishWash(int index, Machine machine)
+        {
+            var customerId = machine.CustomerId;
+            machine.CustomerId = 0;
+            machine.Status = MachineStatus.Idle;
+
+            if (_rules.LaundryFee > 0)
+            {
+                _treasury.Earn(MoneyKind.Clean, _rules.LaundryFee, MoneyCategories.LaundryFee);
+            }
+
+            _bus.Publish(new LaundryWashed(index, customerId));
+
+            if (_random.NextDouble() < _rules.BreakChancePerCycle)
+            {
+                machine.Status = MachineStatus.Broken;
+                _bus.Publish(new MachineBroke(index));
+            }
+
+            RaiseSnapshot();
+        }
+
+        private void FinishRepair(int index, Machine machine)
+        {
+            machine.Status = MachineStatus.Idle;
+            machine.Remaining = 0f;
+            _bus.Publish(new MachineRepaired(index, machine.Repairer));
+            RaiseSnapshot();
+        }
+
+        private Machine Get(int machineIndex)
+        {
+            if (machineIndex < 0 || machineIndex >= _machines.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(machineIndex));
+            }
+
+            return _machines[machineIndex];
+        }
+
+        private void RaiseSnapshot() => SnapshotReady?.Invoke(CreateSnapshot());
+
+        private void RequireAuthority()
+        {
+            if (!_isAuthority)
+            {
+                throw new InvalidOperationException("Makineleri yalnızca host değiştirir.");
+            }
+        }
+    }
+}

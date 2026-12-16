@@ -1,0 +1,48 @@
+using MrWashee.Economy;
+using MrWashee.Shared;
+using UnityEngine;
+
+namespace MrWashee.Machines
+{
+    /// <summary>
+    /// Makine sayıları ([docs/10](../../../../../docs/10-denge.md#çamaşır-makineleri-ve-aklama-machineconfig-launderingconfig)).
+    /// Başlangıç değerleri docs/10'dan (öneri); ayar burada yapılır, kodda sayı yoktur. Yıkama ücreti
+    /// <see cref="EconomyConfig.LaundryFee"/>'den gelir.
+    /// </summary>
+    /// <remarks>
+    /// Öneri: docs/10 makine sayısını ve 1. gün bozukları <c>DayDefinition</c>'a yazıyor; DayCycle'a dokunmamak için
+    /// şimdilik burada. Günlere göre değişmesi gerekince DayDefinition'a taşınır.
+    /// </remarks>
+    [CreateAssetMenu(fileName = "MachineConfig", menuName = "MrWashee/Machines/Machine Config")]
+    public sealed class MachineConfig : ScriptableObject
+    {
+        [Tooltip("Mekandaki makine sayısı (Venue'daki MachineSlot_1..N).")]
+        [Min(1)] [SerializeField] private int _machineCount = 3;
+
+        [Tooltip("1. gün bozuk başlayan makine sayısı.")]
+        [Min(0)] [SerializeField] private int _brokenOnFirstDay = 2;
+
+        [Tooltip("Yıkama süresi (sn).")]
+        [Min(1f)] [SerializeField] private float _washCycleSeconds = 60f;
+
+        [Tooltip("Her yıkamadan sonra bozulma şansı (0-1).")]
+        [Range(0f, 1f)] [SerializeField] private float _breakChancePerCycle = 0.08f;
+
+        [Tooltip("Tamir süresi (sn).")]
+        [Min(0f)] [SerializeField] private float _repairSeconds = 8f;
+
+        public int MachineCount => _machineCount;
+        public int BrokenOnFirstDay => _brokenOnFirstDay;
+        public float WashCycleSeconds => _washCycleSeconds;
+        public float BreakChancePerCycle => _breakChancePerCycle;
+        public float RepairSeconds => _repairSeconds;
+
+        public MachineRules CreateRules(EconomyConfig economy) => new MachineRules(
+            _machineCount, Mathf.Min(_brokenOnFirstDay, _machineCount), _washCycleSeconds, _breakChancePerCycle, _repairSeconds,
+            economy != null ? economy.LaundryFee : 0);
+
+        /// <summary>Makineleri kurar. Bozulma zarı oyunun tohumundan (<c>"Machines"</c> alt dizisi).</summary>
+        public LaundromatMachines CreateMachines(EconomyConfig economy, EventBus bus, Treasury treasury, bool isAuthority, RunSeed seed) =>
+            new LaundromatMachines(CreateRules(economy), bus, treasury, isAuthority, new System.Random(seed.Derive("Machines")));
+    }
+}

@@ -93,7 +93,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | Olay              | Ne zaman                                  | Taşıdığı veri |
 | ----------------- | ----------------------------------------- | ------------- |
 | `CustomerArrived` | Müşteri kapıdan girdi                      | `CustomerId`, `TypeId` |
-| `CustomerRouted`  | Tezgahta yönlendirildi                     | `CustomerId`, `TypeId`, `Destination`, `SelfService` (kapı kendi işledi) |
+| `CustomerRouted`  | Tezgahta yönlendirildi                     | `CustomerId`, `TypeId`, `Destination`, `SelfService` (kapı kendi işledi), `SlotIndex` (ayrılan makine/koltuk sırası; yoksa `NoSlot` = -1) |
 | `CustomerLeft`    | Mekandan çıkmaya başladı                   | `CustomerId`, `TypeId`, `Reason`, `Mood` |
 
 - `TypeId` sabit metin id'dir (`laundry`, `regular`…, Customers README).

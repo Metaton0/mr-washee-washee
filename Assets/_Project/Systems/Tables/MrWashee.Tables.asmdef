@@ -1,0 +1,17 @@
+{
+    "name": "MrWashee.Tables",
+    "rootNamespace": "MrWashee.Tables",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

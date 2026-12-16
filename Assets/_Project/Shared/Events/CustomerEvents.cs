@@ -31,13 +31,31 @@ namespace MrWashee.Shared
         /// <summary>Kapı kendi mi işledi (çamaşırhaneci yok / yönlendiren sistem yok)?</summary>
         public bool SelfService { get; }
 
+        /// <summary>
+        /// Müşteriye ayrılan yer; yoksa (dışarı, yanlış yönlendirme) <see cref="NoSlot"/>.
+        /// <see cref="CustomerDestination.Machine"/>: makine sırası (<c>MachineSlot_1..</c>, 0'dan).
+        /// <see cref="CustomerDestination.Casino"/>: koltuk sırası, masa masa (<c>TableSlot_1..</c> sırasıyla),
+        /// her masada <c>CustomerFlowConfig</c>'teki koltuk sayısı kadar: <c>masa * koltukSayısı + koltuk</c>.
+        /// </summary>
+        public int SlotIndex { get; }
+
+        /// <summary>Ayrılmış yer yok.</summary>
+        public const int NoSlot = -1;
+
         /// <exception cref="ArgumentException"><paramref name="typeId"/> boşsa.</exception>
         public CustomerRouted(int customerId, string typeId, CustomerDestination destination, bool selfService)
+            : this(customerId, typeId, destination, selfService, NoSlot)
+        {
+        }
+
+        /// <exception cref="ArgumentException"><paramref name="typeId"/> boşsa.</exception>
+        public CustomerRouted(int customerId, string typeId, CustomerDestination destination, bool selfService, int slotIndex)
         {
             CustomerId = customerId;
             TypeId = CustomerEventRules.RequireTypeId(typeId);
             Destination = destination;
             SelfService = selfService;
+            SlotIndex = slotIndex < 0 ? NoSlot : slotIndex;
         }
     }
 

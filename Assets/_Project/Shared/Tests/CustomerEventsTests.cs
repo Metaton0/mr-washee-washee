@@ -15,6 +15,12 @@ namespace MrWashee.Shared.Tests
             var routed = new CustomerRouted(3, "laundry", CustomerDestination.Machine, selfService: true);
             Assert.AreEqual(CustomerDestination.Machine, routed.Destination);
             Assert.IsTrue(routed.SelfService);
+            Assert.AreEqual(CustomerRouted.NoSlot, routed.SlotIndex);
+
+            var seated = new CustomerRouted(4, "regular", CustomerDestination.Casino, false, 5);
+            Assert.AreEqual(5, seated.SlotIndex);
+            Assert.AreEqual(CustomerRouted.NoSlot,
+                new CustomerRouted(4, "regular", CustomerDestination.Casino, false, -7).SlotIndex);
 
             var left = new CustomerLeft(3, "laundry", CustomerLeaveReason.Impatient, 0f);
             Assert.AreEqual(CustomerLeaveReason.Impatient, left.Reason);
