@@ -61,7 +61,7 @@ namespace MrWashee.Player
             {
                 _interactFrame = Time.frameCount;
                 SetHeld(body);
-                body.BeginLocalHold();
+                body.BeginLocalHold(gameObject);
                 RequestGrab(body);
             }
         }

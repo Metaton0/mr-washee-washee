@@ -25,6 +25,20 @@ namespace MrWashee.Player
         }
 
         /// <summary>
+        /// Tutan oyuncu ile eşya arasındaki çarpışma tutarken kapalıdır (eşya oyuncuyu taşıyamasın). Bırakılınca
+        /// eşya oyuncudan açılınca ya da süre dolunca geri açılır; hâlâ tutuluyorsa hiç açılmaz.
+        /// </summary>
+        public static bool ShouldRestoreHolderCollision(bool stillHeld, float secondsSinceRelease, bool separated, float restoreTime)
+        {
+            if (stillHeld)
+            {
+                return false;
+            }
+
+            return separated || secondsSinceRelease >= restoreTime;
+        }
+
+        /// <summary>
         /// Bırakılan/fırlatılan eşyanın sahipliği host'a dönsün mü? En erken <see cref="GrabSettings.OwnershipMinTime"/>
         /// sonra, eşya durduysa döner; durmasa da <see cref="GrabSettings.OwnershipReturnTime"/> dolunca döner.
         /// </summary>

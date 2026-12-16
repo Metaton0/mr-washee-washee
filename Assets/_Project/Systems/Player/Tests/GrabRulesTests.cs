@@ -75,6 +75,25 @@ namespace MrWashee.Player.Tests
         }
 
         [Test]
+        public void ShouldRestoreHolderCollision_WhileHeld_Never()
+        {
+            Assert.IsFalse(GrabRules.ShouldRestoreHolderCollision(true, 10f, true, 1.5f));
+        }
+
+        [Test]
+        public void ShouldRestoreHolderCollision_ReleasedButOverlapping_WaitsForTimeout()
+        {
+            Assert.IsFalse(GrabRules.ShouldRestoreHolderCollision(false, 0.5f, false, 1.5f));
+            Assert.IsTrue(GrabRules.ShouldRestoreHolderCollision(false, 1.5f, false, 1.5f));
+        }
+
+        [Test]
+        public void ShouldRestoreHolderCollision_ReleasedAndSeparated_True()
+        {
+            Assert.IsTrue(GrabRules.ShouldRestoreHolderCollision(false, 0f, true, 1.5f));
+        }
+
+        [Test]
         public void ShouldReturnOwnership_Timeout_TrueEvenIfMoving()
         {
             Assert.IsTrue(GrabRules.ShouldReturnOwnership(4f, 10f, Settings()));
