@@ -207,6 +207,26 @@ MonoBehaviour:
     m_Key: report.waiting_host
     m_Metadata:
       m_Items: []
+  - m_Id: 479302117257216
+    m_Key: lobby.button.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640768
+    m_Key: roles.picker.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640769
+    m_Key: roles.picker.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640770
+    m_Key: roles.picker.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640771
+    m_Key: roles.status.taken
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

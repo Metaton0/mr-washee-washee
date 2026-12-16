@@ -211,6 +211,26 @@ MonoBehaviour:
     m_Localized: Waiting for the host...
     m_Metadata:
       m_Items: []
+  - m_Id: 479302117257216
+    m_Localized: Start game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640768
+    m_Localized: Pick your role
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640769
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640770
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640771
+    m_Localized: That role is taken, pick another one.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

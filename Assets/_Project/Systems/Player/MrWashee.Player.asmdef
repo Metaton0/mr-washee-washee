@@ -4,7 +4,8 @@
     "references": [
         "MrWashee.Shared",
         "FishNet.Runtime",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "MrWashee.Venue"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

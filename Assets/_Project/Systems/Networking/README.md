@@ -2,7 +2,7 @@
 
 Ağ, Steam lobisi ve bağlantı kopması. Assembly: `MrWashee.Networking`. Tasarım: [docs/09](../../../../docs/09-ag.md), [docs/16](../../../../docs/16-baglanti-kopmasi.md), [docs/23](../../../../docs/23-steam.md).
 
-> **Durum (#4, 3c):** Oturum çekirdeği, Steam lobisi, FishNet bağlantısı, greybox `Lobby` sahnesi ve kayıt baytı taşıma (host → istemci) var.
+> **Durum (#4, 3c; #6/#7 son adım):** Oturum çekirdeği, Steam lobisi, FishNet bağlantısı, greybox `Lobby` sahnesi, kayıt baytı taşıma (host → istemci), oturum rehberi (`SessionDirectory`), lobiden mekana geçiş ("Oyunu başlat") ve oturum servisleri (`SessionServicesConfig`: rol servisi) var.
 
 ## Paketler (sürümler ekip kararıdır)
 
@@ -31,6 +31,10 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `Steam/SteamManager.cs`      | Steam API'sini başlatır (Steamworks.NET resmî örneği, değiştirilmedi, kamu malı). Sahnede bir tane durur. |
 | `Steam/SteamLobbyService.cs` | Steam lobisi: kur (yalnızca arkadaşlar), davet (Steam arayüzü), katıl, ara. `game`/`buildId` verisi lobiye yazılır, katılırken doğrulanır. |
 | `UI/LobbyController.cs`      | Akışı bağlar: Steam lobisi + FishNet + `SessionCoordinator`. Oturum olaylarını `Bus` (EventBus) üzerinden yayınlar. |
+| `GameStartRules.cs`          | "Oyunu başlat" kimde/ne zaman çalışır; oyundayken ESC kuralı. Düz C#. |
+| `Data/SessionServicesConfig.cs` + `.asset` | Host oturumu açınca global doğan ağ servisleri. Varsayılan: Roles'un `RoleService.prefab`'ı. Yeni: `Assets > Create > MrWashee > Networking > Session Services Config`. |
+| `SessionServices.cs`         | Listeyi host'ta `SetIsGlobal(true)` ile doğurur. |
+| `Prefabs/LocalNetworkRoot.prefab` | Ağsız "Mekanı gez" için yerel `NetworkManager` (Tugboat, `DontDestroyOnLoad` kapalı). Player'ın `LocalPlaySession`'ı kullanır; aynı `DefaultPrefabObjects`. |
 | `UI/LobbyEscape.cs`          | Lobi ekranında ESC: lobideysen lobiden çık, değilsen ana menüye dön. Düz C#. Steam yokken de "Ana menüye dön" düğmesi ve ESC çalışır; lobi kur/ara düğmeleri kapanır. |
 | `UI/LobbyView.cs`            | Greybox lobi ekranı. Metinler `Loc` ile `UI` tablosundan (`lobby.*`). **Öneri:** düzen geçici, görsel stil seçilince değişir. |
 | `Prefabs/NetworkRoot.prefab` | `NetworkManager` + `TransportManager` + `FishySteamworks` (Peer To Peer). `Lobby` sahnesinde bir örneği var. |
@@ -48,6 +52,16 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 ## Yayınladığı / dinlediği olaylar
 
 `SessionCoordinator` yayınlar: `PlayerJoined`, `PlayerLeft`, `HostDisconnected` ([Shared README](../../Shared/README.md)). `LobbyController.Bus` bunları taşır; başka sistemler bu `EventBus` örneğini dinler.
+
+## Lobiden mekana geçiş (#6)
+
+> **Öneri:** Tasarımda yok; bu akış Ferhat'ın "Efe'nin kararını beklemeye gerek yok" onayıyla öneri olarak kuruldu.
+
+- Lobi panelinde yalnızca host'ta **"Oyunu başlat"** (`lobby.button.start`). `LobbyController.StartGame()` `Venue` sahnesini FishNet `SceneManager.LoadGlobalScenes` ile **global ve additive** (`ReplaceOption.None`) yükler: `Lobby` sahnesi, oturum, Steam lobisi ve `LobbyController` yaşamaya devam eder.
+- Her makinede yükleme bitince (`OnLoadEnd`) `Venue` aktif sahne olur, lobi ekranı (`LobbyView.SetVisible(false)`) ve lobi kamerası kapanır. Sonradan katılan oyuncuya FishNet global sahneyi kendisi yükler; aynı yoldan mekana girer.
+- Oyuncu karakterlerini Player'ın `PlayerSpawner`'ı doğurur (Player README). Kimliği `LobbyController` verir: `ISessionDirectoryProvider` (Shared) olarak `Directory`.
+- Oyundayken ilk ESC fareyi bırakır (Player), fare serbestken ESC oturumdan çıkar ve ana menüye döner (eski davranış: tek sahne yükleme). Host koparsa lobi ekranı geri gelir ve "Host bağlantısı koptu" görünür.
+- Host oturumu açınca (`ServerManager` başladı) `SessionServicesConfig`'teki servisler global doğar (rol servisi; lobide rol seçimi bunun için).
 
 ## Kayıt taşıma (host → istemci)
 

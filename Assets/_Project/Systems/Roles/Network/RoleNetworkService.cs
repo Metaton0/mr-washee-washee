@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Connection;
+using FishNet.Managing.Server;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using FishNet.Transporting;
 using MrWashee.Shared;
 
 namespace MrWashee.Roles
@@ -17,12 +19,15 @@ namespace MrWashee.Roles
         /// <summary>Oyuncu kimliği → rol (sayı). Yalnızca host yazar.</summary>
         private readonly SyncDictionary<int, int> _roles = new SyncDictionary<int, int>();
 
+        /// <summary>FishNet bağlantı numarası → oyuncu kimliği. İstemci kendi kimliğini buradan bilir. Yalnızca host yazar.</summary>
+        private readonly SyncDictionary<int, int> _connectionPlayers = new SyncDictionary<int, int>();
+
         private readonly RoleAssignments _assignments = new RoleAssignments();
         private readonly List<RoleId> _empty = new List<RoleId>();
 
         /// <summary>
-        /// Bağlantıdan oturumdaki oyuncu kimliği. > Öneri: <c>Networking</c> oturum kurulunca
-        /// <c>SessionCoordinator</c>'ın kimliğini veren bir fonksiyon atar; atanmazsa FishNet bağlantı numarası kullanılır.
+        /// Bağlantıdan oturumdaki oyuncu kimliği. Atanmazsa sahnedeki <see cref="ISessionDirectoryProvider"/>
+        /// (Networking'in <c>LobbyController</c>'ı) kullanılır; o da yoksa FishNet bağlantı numarası.
         /// </summary>
         public Func<NetworkConnection, PlayerId> PlayerIdResolver { get; set; }
 
@@ -59,12 +64,62 @@ namespace MrWashee.Roles
         {
             _assignments.Changed += OnAssignmentChanged;
             _roles.OnChange += OnRolesChanged;
+            _connectionPlayers.OnChange += OnRolesChanged;
         }
 
         private void OnDestroy()
         {
             _assignments.Changed -= OnAssignmentChanged;
             _roles.OnChange -= OnRolesChanged;
+            _connectionPlayers.OnChange -= OnRolesChanged;
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            ServerManager.OnRemoteConnectionState += OnRemoteConnectionState;
+            SceneManager.OnClientLoadedStartScenes += OnClientLoadedStartScenes;
+            foreach (var connection in ServerManager.Clients.Values)
+            {
+                if (connection.LoadedStartScenes(true))
+                {
+                    OnClientLoadedStartScenes(connection, true);
+                }
+            }
+        }
+
+        public override void OnStopServer()
+        {
+            base.OnStopServer();
+            if (ServerManager != null)
+            {
+                ServerManager.OnRemoteConnectionState -= OnRemoteConnectionState;
+            }
+
+            if (SceneManager != null)
+            {
+                SceneManager.OnClientLoadedStartScenes -= OnClientLoadedStartScenes;
+            }
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            RolesUpdated?.Invoke();
+        }
+
+        /// <summary>Bu makinedeki oyuncunun kimliği; host henüz bildirmediyse false.</summary>
+        public bool TryGetLocalPlayer(out PlayerId player)
+        {
+            player = default;
+            var local = ClientManager != null ? ClientManager.Connection : null;
+            if (local == null || !local.IsValid || !_connectionPlayers.TryGetValue(local.ClientId, out var value))
+            {
+                return false;
+            }
+
+            player = new PlayerId(value);
+            return true;
         }
 
         public RoleId GetRole(PlayerId player) => _roles.TryGetValue(player.Value, out var role) ? (RoleId)role : RoleId.None;
@@ -132,12 +187,49 @@ namespace MrWashee.Roles
 
         private PlayerId Resolve(NetworkConnection connection)
         {
+            PlayerId player;
             if (PlayerIdResolver != null)
             {
-                return PlayerIdResolver(connection);
+                player = PlayerIdResolver(connection);
+            }
+            else if (connection == null)
+            {
+                return new PlayerId(-1);
+            }
+            else
+            {
+                player = SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), connection.ClientId);
             }
 
-            return new PlayerId(connection != null ? connection.ClientId : -1);
+            if (connection != null && IsServerInitialized &&
+                (!_connectionPlayers.TryGetValue(connection.ClientId, out var known) || known != player.Value))
+            {
+                _connectionPlayers[connection.ClientId] = player.Value;
+            }
+
+            return player;
+        }
+
+        /// <summary>Host: oyuncu bağlandı ya da döndü; kimliği kaydedilir, eski rolü boşsa geri verilir (docs/16).</summary>
+        private void OnClientLoadedStartScenes(NetworkConnection connection, bool asServer)
+        {
+            if (asServer)
+            {
+                _assignments.PlayerJoined(Resolve(connection));
+            }
+        }
+
+        /// <summary>Host: oyuncu ayrıldı; rolü boşalır.</summary>
+        private void OnRemoteConnectionState(NetworkConnection connection, RemoteConnectionStateArgs args)
+        {
+            if (args.ConnectionState != RemoteConnectionState.Stopped ||
+                !_connectionPlayers.TryGetValue(connection.ClientId, out var value))
+            {
+                return;
+            }
+
+            _connectionPlayers.Remove(connection.ClientId);
+            _assignments.PlayerLeft(new PlayerId(value));
         }
 
         private void OnAssignmentChanged(RoleChanged change)
