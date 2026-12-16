@@ -53,6 +53,14 @@ namespace MrWashee.Networking
             }
         }
 
+        /// <summary>Host: bu bağlantı host'un kendi istemcisi mi?</summary>
+        public bool IsLocalClient(int connectionId) =>
+            _manager.ServerManager.Clients.TryGetValue(connectionId, out var connection) && connection.IsLocalClient;
+
+        /// <summary>Host: bağlantının platform (Steam) kimliği.</summary>
+        public bool TryGetPlatformId(int connectionId, out ulong platformId) =>
+            _keyByConnection.TryGetValue(connectionId, out platformId);
+
         public void Dispose()
         {
             if (_manager == null)

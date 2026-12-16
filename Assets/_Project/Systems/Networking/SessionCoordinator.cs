@@ -40,6 +40,26 @@ namespace MrWashee.Networking
             _backend.HostConnectionLost += OnHostConnectionLost;
         }
 
+        /// <summary>
+        /// Host: platform kimliği (Steam) oturumda hangi oyuncu? Host'un kendisi de dahil; yalnızca şu an bağlı olanlar.
+        /// </summary>
+        public bool TryGetPlayer(ulong platformId, out PlayerId player)
+        {
+            player = default;
+            if (State != SessionState.Hosting)
+            {
+                return false;
+            }
+
+            if (platformId == _hostKey)
+            {
+                player = HostPlayer;
+                return true;
+            }
+
+            return _active.Contains(platformId) && _assigned.TryGetValue(platformId, out player);
+        }
+
         public void StartHosting(ulong hostPlatformId)
         {
             if (State != SessionState.Idle)
