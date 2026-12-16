@@ -47,12 +47,20 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - > **Öneri:** Fiş çalma masada oyuncu varken işaret aralığı ×2 (docs/11: "daha az yapar").
 - > **Öneri:** Barmen yerine geçtiğinde yakalamada yavaşlık yok (suçlama anlık, süre yok).
 
+## Unity'de bağlama (#15, yapıldı)
+
+- `Venue` > `Tables`: `TablesController` (`TableConfig`, `EconomyConfig`) + `CheatingController` (`CheatingConfig`, `EconomyConfig`, `TablesController`, `Roles/Data/PlayerScalingConfig`).
+- Bağlama: oturum bağlayıcısı `tablesController.Bind(...)` ve hemen ardından `cheatingController.Bind(bus, treasury, isHost, seed, roles)` çağırırsa o geçerli. Çağırmazsa (henüz yok; "Mekanı gez") `CheatingController` host'ta kendisi bağlanır: olay yolu `CustomerDirector.Bus`, kasa `EconomyConfig` ile; masalar bağlı değilse önce onları bağlar.
+- `Customer.prefab` kökünde `CheatSuspect`; `ArmR` altında kapalı sarı küp `CheatSign` → `Sign Indicator`.
+- `Tests/TablesWiringTests`: prefab ve sahne bağlantısı.
+- Dene: host'ta `CustomerDirector.Bus.Publish(new DayEventTriggered(gün, "cheater_arrives"))` → sonraki eski müşteri masada hileci olur; küp yanıp sönerken 6 m içinden bak, E → yakalandı. Gün sonunda yakalanmayan sayısı `UncaughtCheatersCounted` ile cezalanır.
+
 ## Henüz yapılmayanlar (başka görevler)
 
 - **Customers (müşteri davranışı):** `CheaterCaught` → hileci dışarı çıkar (kavgacı ya da yakalayan götürür); `CheatAccused` `FalseAccusation` → müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk; masada yakalanmamış hileci varken masadakiler −10 (`cheaterTableMoodLoss`, docs/10). Hepsi Customers'ın mutluluk/çıkış mantığında.
 - **2. gün olayı:** `Day2.asset`'e `cheater_arrives` olayı (#27).
 - **CCTV'den işaretleme** (docs/21, #23/#30): `TableCheating.ReportSighting` aynı yoldan çağrılır.
 
-- **Sahne:** `TablesController` ve her `TableSlot_N`'e `TableAttendanceZone` konması (Venue / oturum bağlama).
+- **Sahne:** her `TableSlot_N`'e `TableAttendanceZone` konması (krupiye/masa başı takibi).
 - **Ağ:** masa durumu istemciye gerekmiyor (gelir kasadan senkron gelir); oyuncu algılama yalnızca host'ta.
 - Bar/içki (#21), masa ekleme düğmesi (Upgrades, #23).

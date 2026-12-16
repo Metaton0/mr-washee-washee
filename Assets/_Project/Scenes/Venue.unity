@@ -839,6 +839,69 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1829539029
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1829539032}
+  - component: {fileID: 1829539031}
+  - component: {fileID: 1829539030}
+  m_Layer: 0
+  m_Name: Tables
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1829539030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829539029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b1810e2009e433395ba5a19c485be49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Tables::MrWashee.Tables.CheatingController
+  _config: {fileID: 11400000, guid: ac176aedd8f0483688b2100b9be462f0, type: 2}
+  _economy: {fileID: 11400000, guid: 251bb92bf586b984dbb049fadc862a2d, type: 2}
+  _tables: {fileID: 1829539031}
+  _playerScaling: {fileID: 11400000, guid: 5c6961090e44b1a439b9ae8e315404a8, type: 2}
+--- !u!114 &1829539031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829539029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e4dc982728ed5648a510e4ff4e27616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Tables::MrWashee.Tables.TablesController
+  _config: {fileID: 11400000, guid: 387cf177eaa9c5c43913e72b019a29ec, type: 2}
+  _economy: {fileID: 11400000, guid: 251bb92bf586b984dbb049fadc862a2d, type: 2}
+--- !u!4 &1829539032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829539029}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1893962867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1020,3 +1083,4 @@ SceneRoots:
   - {fileID: 370396363}
   - {fileID: 1596596661}
   - {fileID: 369830257}
+  - {fileID: 1829539032}
