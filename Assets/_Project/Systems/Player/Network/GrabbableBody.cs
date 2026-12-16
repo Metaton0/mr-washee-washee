@@ -13,9 +13,9 @@ namespace MrWashee.Player
     /// eşyanın sahibi varsa sahibi, yoksa host. Tutan oyuncuya host sahipliği verir; eşya bırakılıp durunca
     /// ya da süre dolunca sahiplik host'a döner (<see cref="GrabRules.ShouldReturnOwnership"/>).
     /// Diğerlerinde gövde kinematiktir, konumu NetworkTransform taşır.
-    /// Tutulurken eşya ile tutan oyuncu (CharacterController dahil) birbirine çarpmaz, her makinede: yoksa oyuncu
-    /// ayağının altına aldığı eşyanın üstüne çıkar, eşya tutma noktasına döndükçe onu havaya taşır.
-    /// Bırakılınca eşya oyuncudan açılınca ya da kısa süre sonra çarpışma geri açılır (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
+    /// Tutulurken eşya ile oyuncular (tutan ve diğerleri, CharacterController dahil) birbirine çarpmaz, her makinede:
+    /// yoksa oyuncu tutulan eşyanın üstüne çıkar, eşya tutma noktasına döndükçe onu havaya taşır.
+    /// Bırakılınca eşya oyunculardan açılınca ya da kısa süre sonra çarpışma geri açılır (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class GrabbableBody : NetworkBehaviour
@@ -225,9 +225,24 @@ namespace MrWashee.Player
             }
 
             SetHolderIgnored(false);
-            _ignoredHolder = holder.GetComponentsInChildren<Collider>();
+            _ignoredHolder = PlayerColliders(holder);
             _holderReleasedAt = -1f;
             SetHolderIgnored(true);
+        }
+
+        /// <summary>Sahnedeki tüm oyuncuların collider'ları (tutan dahil; tutan sahnede bulunamasa bile).</summary>
+        private static Collider[] PlayerColliders(GameObject holder)
+        {
+            var list = new System.Collections.Generic.List<Collider>(holder.GetComponentsInChildren<Collider>());
+            foreach (var grabber in FindObjectsByType<PlayerGrabber>(FindObjectsSortMode.None))
+            {
+                if (grabber.gameObject != holder)
+                {
+                    list.AddRange(grabber.GetComponentsInChildren<Collider>());
+                }
+            }
+
+            return list.ToArray();
         }
 
         private void BeginHolderRestore()
