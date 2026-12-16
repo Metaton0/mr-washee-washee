@@ -49,7 +49,7 @@ Aşağıdakiler dokümanda net değil, bu yüzden öneri olarak uygulandı.
 | `BasketEventIds.cs`               | Gün olayı kimliği: `basket_arrives`.                                                                                                        |
 | `Data/BasketConfig.cs` + `.asset` | Ayarlar (ScriptableObject).                                                                                                                 |
 | `Runtime/BasketsController.cs` | MonoBehaviour. `Bind(bus, treasury, isHost, seed, before)` çağrılır; mantık ve doğurma yalnızca host'ta. Gelen sepet için `_counterSpot`'ta `Basket` prefab'ını ağ nesnesi olarak doğurur, gün sonunda kaldırır. |
-| `Runtime/BasketInteractable.cs` | `NetworkBehaviour` + `IInteractable`; **E** ile açar. Durum (kapalı / açılıyor / açık) ve içerik host'tan `SyncVar` ile gelir; açılırken nabız gibi atar, sonra içeriğin rengini alır. `PlayerInteractor` etkileşimi `NetworkObject` üzerinde aradığı için ikisi aynı nesnede. |
+| `Runtime/BasketInteractable.cs` | `NetworkBehaviour` + `IInteractable`; **E** ile açar. Durum ve görünen içerik tek `SyncVar`'da (kapalı / açılıyor / çamaşır / para) host'tan gelir; işaretli para istemciye "para" diye gider, tuzak bilgisi host'ta kalır; açılırken nabız gibi atar, sonra içeriğin rengini alır. `PlayerInteractor` etkileşimi `NetworkObject` üzerinde aradığı için ikisi aynı nesnede. |
 | `Prefabs/Basket.prefab` | Greybox sepet: `NetworkObject` + `BasketInteractable` + çarpıştırıcı. FishNet `DefaultPrefabObjects`'e ekledi. |
 
 ## Olaylar (`Shared/Events/BasketEvents.cs`)

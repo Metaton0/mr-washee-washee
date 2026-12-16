@@ -11,16 +11,19 @@ namespace MrWashee.Baskets
     /// </summary>
     /// <remarks>
     /// Oyuncunun etkileşimi (<c>PlayerInteractor</c>) <see cref="NetworkObject"/> üzerindeki <see cref="IInteractable"/>'ı bulur
-    /// ve odağı istemcide seçer: bu yüzden sepet host'ta doğan bir ağ nesnesidir, durumu (kapalı / açılıyor / açık, içerik)
+    /// ve odağı istemcide seçer: bu yüzden sepet host'ta doğan bir ağ nesnesidir, durumu (kapalı / açılıyor / açık: çamaşır ya da para)
     /// host'tan <see cref="SyncVar{T}"/> ile gelir. Açma kararı host'ta, <see cref="BasketCounter"/>'da.
     /// Öneri: Sepeti tezgahtaki herhangi bir oyuncu açabilir (docs/11'de kim açar yazmıyor).
     /// </remarks>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class BasketInteractable : NetworkBehaviour, IInteractable
     {
+        // Görünüm tek değerde: durum ile içerik ayrı SyncVar olsaydı istemcide sırayla gelip yanlış renk verebilirdi.
+        // İşaretli para istemciye "para" diye gider; tuzak bilgisi yalnızca host'ta (docs/11: dışarıdan aynı görünür).
         private const byte Closed = 0;
         private const byte Opening = 1;
-        private const byte Opened = 2;
+        private const byte OpenedLaundry = 2;
+        private const byte OpenedMoney = 3;
 
         [SerializeField] private Renderer _renderer;
         [SerializeField] private string _promptKey = "player.prompt.use";
@@ -31,7 +34,6 @@ namespace MrWashee.Baskets
         [Min(1f)] [SerializeField] private float _openingScale = 1.25f;
 
         private readonly SyncVar<byte> _state = new SyncVar<byte>(Closed);
-        private readonly SyncVar<byte> _content = new SyncVar<byte>();
         private readonly SyncVar<float> _openSeconds = new SyncVar<float>(1f);
 
         private BasketsController _controller;
@@ -91,9 +93,9 @@ namespace MrWashee.Baskets
         /// <summary>Host: içerik ortaya çıktı.</summary>
         public void ShowContent(BasketContent content)
         {
-            _content.Value = (byte)content;
-            _state.Value = Opened;
-            ApplyState(Opened, animate: false);
+            var view = content == BasketContent.Laundry ? OpenedLaundry : OpenedMoney;
+            _state.Value = view;
+            ApplyState(view, animate: false);
         }
 
         private void OnStateChanged(byte previous, byte next, bool asServer) => ApplyState(next, animate: true);
@@ -108,10 +110,10 @@ namespace MrWashee.Baskets
 
             _openingElapsed = -1f;
             transform.localScale = _baseScale;
-            if (state == Opened && _renderer != null)
+            if ((state == OpenedLaundry || state == OpenedMoney) && _renderer != null)
             {
                 // İşaretli para da para gibi görünür (docs/11); fark kasiyer incelemesinde.
-                var color = (BasketContent)_content.Value == BasketContent.Laundry ? _laundryColor : _moneyColor;
+                var color = state == OpenedLaundry ? _laundryColor : _moneyColor;
                 _block ??= new MaterialPropertyBlock();
                 _renderer.GetPropertyBlock(_block);
                 _block.SetColor("_BaseColor", color);
