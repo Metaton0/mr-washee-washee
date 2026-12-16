@@ -31,6 +31,18 @@ namespace MrWashee.Customers
 
         public int SeatCount => _seats.Count;
 
+        /// <summary>Perde önü (<c>CurtainPassage</c>, çamaşırhane tarafı). Kurulmadıysa tezgah.</summary>
+        public Vector3 Curtain { get; private set; }
+
+        /// <summary>Perde geçidi; ısrarcı <paramref name="standOff"/> m önünde (çamaşırhane tarafında) durur.</summary>
+        public void SetCurtain(Pose passage, float standOff)
+        {
+            Curtain = passage.position - Flat(passage.forward) * standOff;
+            _hasCurtain = true;
+        }
+
+        private bool _hasCurtain;
+
         /// <summary>Makine yeri (<c>MachineSlot_N</c>); müşteri ön yüzünde <paramref name="standOff"/> m durur.</summary>
         public void AddMachine(Pose slot, float standOff) => _machines.Add(slot.position + Flat(slot.forward) * standOff);
 
@@ -61,6 +73,8 @@ namespace MrWashee.Customers
                     return Pick(_machines, target.Index);
                 case CustomerTargetKind.Seat:
                     return Pick(_seats, target.Index);
+                case CustomerTargetKind.Curtain:
+                    return _hasCurtain ? Curtain : QueueSlot(0);
                 default:
                     return Street;
             }

@@ -39,6 +39,8 @@ namespace MrWashee.Customers
         private IRoleService _roles;
         private float _testDayTimer = -1f;
         private bool _externalBus;
+        private Pose _door;
+        private Pose _curtain = new Pose(new Vector3(0f, 0f, 1000f), Quaternion.identity);
 
         /// <summary>Kapı sistemi (#12) buradan yönlendirir. Host hazır olana kadar <c>null</c>.</summary>
         public ICustomerDesk Desk => _flow;
@@ -47,6 +49,22 @@ namespace MrWashee.Customers
         public EventBus Bus => _bus;
 
         public CustomerFlow Flow => _flow;
+
+        /// <summary>Kavga: sersem müşteri kapıdan atıldı (yalnızca host).</summary>
+        public bool ThrowOut(int customerId) => _flow != null && _flow.ThrowOut(customerId);
+
+        /// <summary>Kavga: müşteri dövüldü (yalnızca host). Sıradan müşteri küsüp çıkar, ısrarcı geri gelir.</summary>
+        public bool ReportAssaulted(int customerId) => _flow != null && _flow.ReportAssaulted(customerId);
+
+        /// <summary>Kapının konumu ve içeri bakan yönü (dışarı atma bölgesi için). Akış kurulmadıysa false.</summary>
+        public bool TryGetDoor(out Pose door)
+        {
+            door = _door;
+            return _flow != null;
+        }
+
+        /// <summary>Perde geçidi (ileri yönü gazinoya bakar). Kavganın nerede olduğunu ayırmak için.</summary>
+        public Pose Curtain => _curtain;
 
         /// <summary>
         /// Oyunun olay yoluna bağlan: <c>DayStarted</c>/<c>DayEnded</c> dinlenir, müşteri olayları oraya yayınlanır.
@@ -143,6 +161,7 @@ namespace MrWashee.Customers
             }
 
             var door = laundromat.Find(VenueAnchors.EntranceDoor);
+            _door = ToPose(door);
             var counter = laundromat.Find(VenueAnchors.CounterCustomer);
             _spots = new CustomerSpots(ToPose(counter), _config.QueueSpacing, ToPose(door), _config.StreetDistance);
             for (var i = 1; i <= _config.MachineSlots; i++)
@@ -161,6 +180,13 @@ namespace MrWashee.Customers
                 {
                     _spots.AddTable(table.position, _config.SeatOffsets);
                 }
+            }
+
+            var curtain = laundromat.Find(VenueAnchors.CurtainPassage);
+            if (curtain != null)
+            {
+                _spots.SetCurtain(ToPose(curtain), _config.CurtainStandOff);
+                _curtain = ToPose(curtain);
             }
 
             if (!RuntimeNavMesh.Build(_navigationBounds, _agentRadius, ref _navMesh))
@@ -232,7 +258,7 @@ namespace MrWashee.Customers
             var agent = Instantiate(_config.CustomerPrefab, position, Quaternion.identity);
             UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
             _types.TryGetValue(customer.Type.Id, out var type);
-            agent.Setup(customer.Id, type != null ? type.GreyboxColor : Color.white, type != null ? type.WalkSpeed : 1.4f);
+            agent.Setup(customer.Id, type != null ? type.GreyboxColor : Color.white, type != null ? type.WalkSpeed : 1.4f, customer.Type.Id);
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);
             _agents[customer.Id] = agent;
@@ -260,6 +286,11 @@ namespace MrWashee.Customers
                     continue;
                 }
 
+                if (agent.Suspended)
+                {
+                    continue;
+                }
+
                 if (!_sentTargets.TryGetValue(customer.Id, out var sent) || !sent.Equals(customer.Target))
                 {
                     _sentTargets[customer.Id] = customer.Target;
@@ -272,7 +303,7 @@ namespace MrWashee.Customers
             // Ayrı döngü: ReportArrived listeyi değiştirebilir.
             foreach (var customer in new List<Customer>(_flow.Customers))
             {
-                if (!customer.AtTarget && _agents.TryGetValue(customer.Id, out var agent) && agent != null &&
+                if (!customer.AtTarget && _agents.TryGetValue(customer.Id, out var agent) && agent != null && !agent.Suspended &&
                     _sentTargets.TryGetValue(customer.Id, out var sent) && sent.Equals(customer.Target) &&
                     agent.HasArrived(_config.ArriveDistance))
                 {

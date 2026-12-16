@@ -16,6 +16,8 @@ namespace MrWashee.Customers
         Leaving = 3,
         /// <summary>Mekandan çıktı; ağdan kaldırılır.</summary>
         Gone = 4,
+        /// <summary>Israrcı: ikinci kez reddedildi, gitmiyor; perdeye yürüyüp orada oyalanır (docs/11). Sabrı bitince gider.</summary>
+        Lingering = 5,
     }
 
     /// <summary>Müşterinin yürüdüğü yer.</summary>
@@ -29,6 +31,8 @@ namespace MrWashee.Customers
         Seat = 2,
         /// <summary>Sokak (çıkış).</summary>
         Exit = 3,
+        /// <summary>Perde önü (ısrarcının oyalandığı yer).</summary>
+        Curtain = 4,
     }
 
     /// <summary>Müşterinin şu anki hedefi.</summary>

@@ -100,6 +100,16 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+## Kavga olayları (#16)
+
+`Combat` (yalnızca host) yayınlar; `Suspicion` dinler, şüpheyi kavga sistemi değiştirmez (docs/13):
+
+Olaylar `SuspicionEvents.cs`'te (#18): `BrawlHappened(BrawlScale, LocationId)` her vuruşta `Small` ile, `ThrownOut(NpcId)` kapıdan atılınca.
+`CombatEvents.cs` yalnızca yardımcıları tutar: `BrawlArea` + `BrawlAreas.ToLocationId` (`laundromat` / `casino` / `street`)
+ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
+
+- `CustomerLeaveReason`'a eklendi: `ThrownOut` (5), `Assaulted` (6, dövülen sıradan müşteri kalkınca küsüp çıkar).
+
 ## Kapı olayı (#12)
 
 `Entry` (yalnızca host) yayınlar:

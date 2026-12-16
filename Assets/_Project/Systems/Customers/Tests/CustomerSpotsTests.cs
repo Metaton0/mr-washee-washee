@@ -36,6 +36,15 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void Curtain_StandsOnLaundromatSide_OrFallsBackToCounter()
+        {
+            var spots = Create();
+            AssertNear(spots.QueueSlot(0), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Curtain, 0)));
+            spots.SetCurtain(new Pose(new Vector3(3f, 0f, 8f), Quaternion.identity), 1f);
+            AssertNear(new Vector3(3f, 0f, 7f), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Curtain, 0)));
+        }
+
+        [Test]
         public void UnknownSlot_FallsBackToStreet()
         {
             var spots = Create();

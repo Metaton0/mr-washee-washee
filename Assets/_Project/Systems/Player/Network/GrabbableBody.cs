@@ -23,6 +23,8 @@ namespace MrWashee.Player
         [SerializeField] private Rigidbody _body;
         [Tooltip("Sahipliğin host'a dönüş süreleri buradan okunur.")]
         [SerializeField] private PlayerConfig _config;
+        [Tooltip("Elde vurulacak eşya (sopa, şişe): tutarken sol tık fırlatmaz, vurur (docs/13). Vuruşu Combat yapar.")]
+        [SerializeField] private bool _isMeleeWeapon;
 
         /// <summary>Tutan oyuncunun bağlantı numarası; -1 = kimse tutmuyor. Yalnızca host değiştirir.</summary>
         private readonly SyncVar<int> _holderClientId = new SyncVar<int>(-1);
@@ -38,6 +40,36 @@ namespace MrWashee.Player
         public float Mass => _body != null ? _body.mass : 0f;
         public Vector3 Position => _body != null ? _body.position : transform.position;
         public int HolderClientId => _holderClientId.Value;
+
+        public bool IsMeleeWeapon => _isMeleeWeapon;
+
+        private bool _grabEnabled = true;
+        private bool _physicsEnabled = true;
+
+        /// <summary>
+        /// Şu an tutulabilir mi? Ör. NPC gövdesi yalnızca sersemken (yerde) tutulur (<c>Combat</c> ayarlar, her makinede).
+        /// </summary>
+        public bool GrabEnabled
+        {
+            get => _grabEnabled;
+            set => _grabEnabled = value;
+        }
+
+        /// <summary>
+        /// Fizik açık mı? Kapalıyken gövde her makinede kinematiktir (ör. ayaktaki NPC'nin pelvisi; ragdoll'da açılır).
+        /// </summary>
+        public bool PhysicsEnabled
+        {
+            get => _physicsEnabled;
+            set
+            {
+                _physicsEnabled = value;
+                ApplyAuthority();
+            }
+        }
+
+        /// <summary>Gövdenin fiziğini bu makine mi simüle ediyor (sahibi ya da sahipsizken host)?</summary>
+        public bool SimulatesPhysics => IsController && !IsHeld && _physicsEnabled;
 
         /// <summary>Başka biri (verilen bağlantı dışında) tutuyor mu?</summary>
         public bool IsHeldByOther(int clientId) => _holderClientId.Value >= 0 && _holderClientId.Value != clientId;
@@ -116,7 +148,7 @@ namespace MrWashee.Player
                 return;
             }
 
-            _body.isKinematic = !IsController || IsHeld;
+            _body.isKinematic = !IsController || IsHeld || !_physicsEnabled;
         }
 
         // ---- Tutan oyuncunun kendi makinesi ----

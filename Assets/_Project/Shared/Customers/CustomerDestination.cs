@@ -27,5 +27,9 @@ namespace MrWashee.Shared
         Misrouted = 3,
         /// <summary>Gün bitti.</summary>
         DayEnded = 4,
+        /// <summary>Sersemletilip kapıdan dışarı atıldı (<c>Combat</c>, docs/13).</summary>
+        ThrownOut = 5,
+        /// <summary>Dövüldü (sersemletildi ya da yere düştü), kalkınca küsüp çıktı (öneri, docs/13).</summary>
+        Assaulted = 6,
     }
 }
