@@ -176,6 +176,30 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void Routed_CarriesReservedSlot_AndNoSlotWhenSentOutside()
+        {
+            var flow = Create(selfServeDelay: 0f);
+            flow.StartDay(1, Plan((0f, "regular"), (0f, "regular"), (0f, "laundry")));
+            flow.Tick(0f, false);
+
+            for (var i = 0; i < 2; i++)
+            {
+                var front = flow.Queue[0];
+                flow.ReportArrived(front.Id);
+                Assert.IsTrue(flow.Route(front.Id, CustomerDestination.Casino));
+            }
+
+            var last = flow.Queue[0];
+            flow.ReportArrived(last.Id);
+            Assert.IsTrue(flow.Route(last.Id, CustomerDestination.Outside));
+
+            var routed = _events.OfType<CustomerRouted>().ToArray();
+            Assert.AreEqual(0, routed[0].SlotIndex);
+            Assert.AreEqual(1, routed[1].SlotIndex);
+            Assert.AreEqual(CustomerRouted.NoSlot, routed[2].SlotIndex);
+        }
+
+        [Test]
         public void NoFreeMachine_CustomerKeepsWaiting()
         {
             var flow = Create(machines: 0, selfServeDelay: 0f);

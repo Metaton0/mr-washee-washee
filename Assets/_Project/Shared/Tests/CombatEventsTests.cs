@@ -6,28 +6,18 @@ namespace MrWashee.Shared.Tests
     public sealed class CombatEventsTests
     {
         [Test]
-        public void BrawlHappened_CarriesData_AndDefaultsUnknownType()
+        public void BrawlAreas_MapToLocationIds()
         {
-            var brawl = new BrawlHappened(BrawlArea.Laundromat, 2, "persistent");
-            Assert.AreEqual(BrawlArea.Laundromat, brawl.Area);
-            Assert.AreEqual(2, brawl.Size);
-            Assert.AreEqual("persistent", brawl.TargetTypeId);
-            Assert.AreEqual("unknown", new BrawlHappened(BrawlArea.Casino, 1, null).TargetTypeId);
+            Assert.AreEqual("laundromat", BrawlAreas.ToLocationId(BrawlArea.Laundromat));
+            Assert.AreEqual("casino", BrawlAreas.ToLocationId(BrawlArea.Casino));
+            Assert.AreEqual("street", BrawlAreas.ToLocationId(BrawlArea.Street));
         }
 
         [Test]
-        public void BrawlHappened_ZeroSize_Throws()
+        public void NpcKey_CombinesTypeAndId()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BrawlHappened(BrawlArea.Street, 0, "x"));
-        }
-
-        [Test]
-        public void ThrownOut_CarriesData_AndRejectsEmptyType()
-        {
-            var thrown = new ThrownOut(7, "persistent");
-            Assert.AreEqual(7, thrown.CustomerId);
-            Assert.AreEqual("persistent", thrown.TypeId);
-            Assert.Throws<ArgumentException>(() => new ThrownOut(1, ""));
+            Assert.AreEqual("gang_5", BrawlAreas.NpcKey("gang", 5));
+            Assert.AreEqual("npc_3", BrawlAreas.NpcKey(null, 3));
         }
 
         [Test]

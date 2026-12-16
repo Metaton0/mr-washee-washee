@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using System;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using MrWashee.Customers;
 using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
@@ -23,9 +26,43 @@ namespace MrWashee.Combat
         [SerializeField] private PlayerAvatar _avatar;
         [SerializeField] private CombatFeel _feel;
 
+        [Tooltip("Yere düşünce yatırılacak görsel (Graphics). Boşsa yalnızca girdi kapanır.")]
+        [SerializeField] private Transform _graphics;
+
+        /// <summary>Oyuncu yerde mi (#17 çeteci vuruşu: <see cref="PlayerKnockedDown"/>). Host yazar, herkes okur.</summary>
+        private readonly SyncVar<bool> _knockedDown = new SyncVar<bool>(false);
+
+        private IDisposable _knockedSubscription;
+        private IDisposable _gotUpSubscription;
+        private EventBus _subscribedBus;
+        private Quaternion _graphicsRest;
+
+        public bool IsKnockedDown => _knockedDown.Value;
+
         private float _lastLocalAttack = -10f;
         private float _lastServerAttack = -10f;
         private IRoleService _roles;
+
+        private void Awake()
+        {
+            _knockedDown.OnChange += OnKnockedDownChanged;
+            if (_graphics != null)
+            {
+                _graphicsRest = _graphics.localRotation;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _knockedDown.OnChange -= OnKnockedDownChanged;
+            Unsubscribe();
+        }
+
+        public override void OnStopServer()
+        {
+            base.OnStopServer();
+            Unsubscribe();
+        }
 
         public override void OnStartClient()
         {
@@ -62,6 +99,11 @@ namespace MrWashee.Combat
 
         private void Update()
         {
+            if (IsServerInitialized)
+            {
+                EnsureSubscribed();
+            }
+
             if (!IsOwner || _input == null || !_input.IsReading)
             {
                 return;
@@ -70,6 +112,71 @@ namespace MrWashee.Combat
             if (_input.PushPressedThisFrame && (_grabber == null || !_grabber.IsHolding))
             {
                 Attack(HitKind.Push, 0f, null);
+            }
+        }
+
+        // ---- Yere düşme (#17 çeteci vuruşu) ----
+
+        /// <summary>Host: olayları session bus'ından dinler (bus, CustomerDirector bağlanınca hazır olur).</summary>
+        private void EnsureSubscribed()
+        {
+            var director = _subscribedBus == null ? FindFirstObjectByType<CustomerDirector>() : null;
+            var bus = director != null ? director.Bus : null;
+            if (bus == null)
+            {
+                return;
+            }
+
+            _subscribedBus = bus;
+            _knockedSubscription = bus.Subscribe<PlayerKnockedDown>(OnPlayerKnockedDown);
+            _gotUpSubscription = bus.Subscribe<PlayerGotUp>(OnPlayerGotUp);
+        }
+
+        private void Unsubscribe()
+        {
+            _knockedSubscription?.Dispose();
+            _gotUpSubscription?.Dispose();
+            _knockedSubscription = null;
+            _gotUpSubscription = null;
+            _subscribedBus = null;
+        }
+
+        private void OnPlayerKnockedDown(PlayerKnockedDown e)
+        {
+            if (_avatar != null && e.Player.Equals(_avatar.Id))
+            {
+                _knockedDown.Value = true;
+            }
+        }
+
+        private void OnPlayerGotUp(PlayerGotUp e)
+        {
+            if (_avatar != null && e.Player.Equals(_avatar.Id))
+            {
+                _knockedDown.Value = false;
+            }
+        }
+
+        private void OnKnockedDownChanged(bool previous, bool next, bool asServer)
+        {
+            if (asServer && IsClientInitialized)
+            {
+                return; // Host: istemci tarafı çağrısı uygular.
+            }
+
+            if (_input != null && IsOwner)
+            {
+                _input.Blocked = next;
+            }
+
+            if (_graphics != null)
+            {
+                _graphics.localRotation = next ? _graphicsRest * Quaternion.Euler(-90f, 0f, 0f) : _graphicsRest;
+            }
+
+            if (_feel != null && IsOwner)
+            {
+                _feel.SetDowned(next);
             }
         }
 
@@ -89,6 +196,11 @@ namespace MrWashee.Combat
 
         private void Attack(HitKind kind, float heldSeconds, GrabbableBody item)
         {
+            if (_knockedDown.Value)
+            {
+                return;
+            }
+
             var role = RoleSettings();
             if (Time.time - _lastLocalAttack < role.CooldownSeconds)
             {
@@ -165,7 +277,7 @@ namespace MrWashee.Combat
         [ServerRpc]
         private void RequestHit(NetworkObject target, HitKind kind, float heldSeconds, GrabbableBody item)
         {
-            if (target == null || !target.IsSpawned || target == NetworkObject || _config == null)
+            if (target == null || !target.IsSpawned || target == NetworkObject || _config == null || _knockedDown.Value)
             {
                 return;
             }
@@ -210,8 +322,28 @@ namespace MrWashee.Combat
                 {
                     // Önce sahipliği geri al: tutan istemci despawn'dan sonra bu nesne için paket göndermesin.
                     item.ServerReclaim();
-                    ServerManager.Despawn(item.NetworkObject);
+                    StartCoroutine(DespawnBroken(item.NetworkObject));
                 }
+            }
+        }
+
+        /// <summary>Kırılan eşya: önce gizlenir, sahiplik değişikliği istemcilere ulaştıktan sonra despawn olur.</summary>
+        private System.Collections.IEnumerator DespawnBroken(NetworkObject item)
+        {
+            foreach (var r in item.GetComponentsInChildren<Renderer>())
+            {
+                r.enabled = false;
+            }
+
+            foreach (var c in item.GetComponentsInChildren<Collider>())
+            {
+                c.enabled = false;
+            }
+
+            yield return new WaitForSeconds(0.25f);
+            if (item != null && item.IsSpawned)
+            {
+                ServerManager.Despawn(item);
             }
         }
 
@@ -275,6 +407,8 @@ namespace MrWashee.Combat
             _avatar = avatar;
             _feel = feel;
         }
+
+        public void EditorSetGraphics(Transform graphics) => _graphics = graphics;
 #endif
     }
 }

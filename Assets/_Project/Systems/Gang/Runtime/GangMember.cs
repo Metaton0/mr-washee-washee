@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Object;
+using MrWashee.Combat;
 using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
@@ -26,6 +27,8 @@ namespace MrWashee.Gang
         private GangConfig _config;
         private Func<PlayerId, bool> _isBrawler;
         private Vector3? _exit;
+        private Vector3? _thrownExit;
+        private CombatBody _body;
         private float _cooldown;
         private float _retarget;
         private PlayerId _target;
@@ -41,8 +44,19 @@ namespace MrWashee.Gang
             _director = director;
             _config = config;
             _isBrawler = isBrawler ?? (_ => false);
+            _cooldown = config != null ? config.AttackCooldownSeconds : 0f; // Kavga başlar başlamaz vurmasın, oyuncu tepki verebilsin.
             _agent = _agent != null ? _agent : GetComponent<NavMeshAgent>();
+            _body = GetComponent<CombatBody>();
+            if (_agent != null && IsServerInitialized)
+            {
+                // Prefab'da kapalı (istemcide NavMesh yok); yürütmeyi yalnızca host yapar.
+                _agent.enabled = true;
+                _agent.Warp(transform.position);
+            }
         }
+
+        /// <summary>Dışarı atılan çeteci kalkınca kavgaya dönmez, buraya yürür.</summary>
+        public void SetThrownExit(Vector3 exit) => _thrownExit = exit;
 
         /// <summary>Host: kavga bitti, çıkışa yürü.</summary>
         public void Leave(Vector3 exit) => _exit = exit;
@@ -52,6 +66,16 @@ namespace MrWashee.Gang
             if (!IsServerInitialized || _director == null || _config == null || _agent == null || !_agent.enabled || !_agent.isOnNavMesh)
             {
                 return;
+            }
+
+            if (_body != null && _body.Incapacitated)
+            {
+                return; // Sendeleme / yerde: Combat yönetir.
+            }
+
+            if (!_exit.HasValue && _thrownExit.HasValue && _director.WasThrownOut(BrawlAreas.NpcKey(TypeId, NpcId)))
+            {
+                _exit = _thrownExit;
             }
 
             if (_exit.HasValue)

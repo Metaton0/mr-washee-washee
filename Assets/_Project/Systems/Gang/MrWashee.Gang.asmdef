@@ -6,6 +6,8 @@
         "MrWashee.Economy",
         "MrWashee.Roles",
         "MrWashee.Player",
+        "MrWashee.Combat",
+        "MrWashee.Customers",
         "FishNet.Runtime",
         "Unity.TextMeshPro"
     ],

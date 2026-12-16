@@ -25,6 +25,8 @@ namespace MrWashee.Combat
         private readonly SyncVar<CombatState> _state = new SyncVar<CombatState>(CombatState.Standing);
 
         private readonly Combatant _logic = new Combatant();
+        private INpcIdentity _identity;
+        private UnityEngine.AI.NavMeshAgent _navAgent;
         private CustomerDirector _director;
         private Vector3 _shoveVelocity;
         private float _shoveLeft;
@@ -39,6 +41,8 @@ namespace MrWashee.Combat
         private void Awake()
         {
             _state.OnChange += OnStateChanged;
+            _identity = GetComponent<INpcIdentity>();
+            _navAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
             if (_grab != null)
             {
                 _grab.PhysicsEnabled = false;
@@ -98,7 +102,7 @@ namespace MrWashee.Combat
             {
                 case HitEffect.Shove:
                 case HitEffect.Stagger:
-                    _agent?.Suspend(true);
+                    SuspendWalking(true);
                     var shoveTime = Mathf.Max(0.05f, settings.StaggerSeconds * 0.5f);
                     _shoveVelocity = flat * (result.ShoveDistance / shoveTime);
                     _shoveLeft = shoveTime;
@@ -115,7 +119,7 @@ namespace MrWashee.Combat
                 case HitEffect.Knockdown:
                     if (!wasDown)
                     {
-                        _agent?.Suspend(false);
+                        SuspendWalking(false);
                         _shoveLeft = 0f;
                         _pushRecoverLeft = 0f;
                         _state.Value = CombatState.Down;
@@ -133,7 +137,7 @@ namespace MrWashee.Combat
 
             if (result.Damaging)
             {
-                Publish(new BrawlHappened(AreaOf(transform.position), result.Effect == HitEffect.Knockdown ? 2 : 1, TypeId));
+                Publish(new BrawlHappened(BrawlScale.Small, BrawlAreas.ToLocationId(AreaOf(transform.position))));
                 if (!_reportedAssault && _agent != null && Director() != null)
                 {
                     _reportedAssault = true;
@@ -152,9 +156,9 @@ namespace MrWashee.Combat
             }
 
             var dt = Time.deltaTime;
-            if (_shoveLeft > 0f && _agent != null)
+            if (_shoveLeft > 0f)
             {
-                _agent.Shove(_shoveVelocity * dt);
+                Shove(_shoveVelocity * dt);
                 _shoveLeft -= dt;
             }
 
@@ -163,7 +167,7 @@ namespace MrWashee.Combat
                 _pushRecoverLeft -= dt;
                 if (_pushRecoverLeft <= 0f && _logic.State == CombatState.Standing)
                 {
-                    _agent?.Resume(transform.position);
+                    ResumeWalking();
                 }
             }
 
@@ -180,7 +184,7 @@ namespace MrWashee.Combat
             {
                 case CombatTransition.Recovered:
                     _state.Value = CombatState.Standing;
-                    _agent?.Resume(transform.position);
+                    ResumeWalking();
                     break;
                 case CombatTransition.StartedGettingUp:
                     StandUpWhereTheBodyLies();
@@ -188,7 +192,7 @@ namespace MrWashee.Combat
                     break;
                 case CombatTransition.StoodUp:
                     _state.Value = CombatState.Standing;
-                    _agent?.Resume(transform.position);
+                    ResumeWalking();
                     break;
             }
         }
@@ -231,9 +235,17 @@ namespace MrWashee.Combat
             }
 
             _thrownOut = true;
-            if (_agent != null && _director.ThrowOut(_agent.CustomerId))
+            if (_agent != null)
             {
-                Publish(new ThrownOut(_agent.CustomerId, TypeId));
+                if (_director.ThrowOut(_agent.CustomerId))
+                {
+                    Publish(new ThrownOut(BrawlAreas.NpcKey(TypeId, _agent.CustomerId)));
+                }
+            }
+            else if (_identity != null)
+            {
+                // Müşteri olmayan NPC (ör. çeteci, #17): akışta kaydı yok, olayı yalnızca Combat yayınlar.
+                Publish(new ThrownOut(BrawlAreas.NpcKey(TypeId, _identity.NpcId)));
             }
         }
 
@@ -247,7 +259,84 @@ namespace MrWashee.Combat
             return CombatRules.AreaOf(position, door, _director.Curtain);
         }
 
-        private string TypeId => _agent != null && !string.IsNullOrEmpty(_agent.TypeId) ? _agent.TypeId : "unknown";
+        private string TypeId
+        {
+            get
+            {
+                if (_agent != null && !string.IsNullOrEmpty(_agent.TypeId))
+                {
+                    return _agent.TypeId;
+                }
+
+                return _identity != null && !string.IsNullOrEmpty(_identity.TypeId) ? _identity.TypeId : "unknown";
+            }
+        }
+
+        // ---- Yürüyüş: müşteride CustomerAgent, diğer NPC'lerde (çeteci) doğrudan NavMeshAgent ----
+
+        private bool _navSuspended;
+
+        private void SuspendWalking(bool keepAgent)
+        {
+            if (_agent != null)
+            {
+                _agent.Suspend(keepAgent);
+                return;
+            }
+
+            if (_navAgent == null || !_navAgent.enabled)
+            {
+                return;
+            }
+
+            _navSuspended = true;
+            if (_navAgent.isOnNavMesh)
+            {
+                _navAgent.isStopped = true;
+                _navAgent.velocity = Vector3.zero;
+            }
+
+            if (!keepAgent)
+            {
+                _navAgent.enabled = false;
+            }
+        }
+
+        private void Shove(Vector3 delta)
+        {
+            if (_agent != null)
+            {
+                _agent.Shove(delta);
+            }
+            else if (_navAgent != null && _navAgent.enabled && _navAgent.isOnNavMesh)
+            {
+                _navAgent.Move(delta);
+            }
+        }
+
+        private void ResumeWalking()
+        {
+            if (_agent != null)
+            {
+                _agent.Resume(transform.position);
+                return;
+            }
+
+            if (_navAgent == null || !_navSuspended)
+            {
+                return;
+            }
+
+            _navSuspended = false;
+            _navAgent.enabled = true;
+            if (_navAgent.isOnNavMesh || _navAgent.Warp(transform.position))
+            {
+                _navAgent.isStopped = false;
+            }
+        }
+
+        /// <summary>Kavga yüzünden yürüyemiyor (sendeliyor, yerde, kalkıyor). NPC'nin kendi yapay zekâsı bu sırada hedef vermemeli.</summary>
+        public bool Incapacitated => _state.Value != CombatState.Standing || _shoveLeft > 0f;
 
         private CustomerDirector Director()
         {

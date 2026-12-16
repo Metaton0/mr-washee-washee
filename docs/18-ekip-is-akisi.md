@@ -55,7 +55,8 @@ gorev/<issue-no>-<kisa-ad>
 - PR açıklaması [şablondan](../.github/pull_request_template.md) gelir; ilk satır `Closes #<no>`. Bu satır yoksa issue kapanmaz, etiket değişmez.
 - PR'ı açan kişi issue'nun assignee'si olmalı. Action değilse PR'a uyarı yazar ve kontrol kırmızı olur.
 - Bir PR tek bir issue'yu kapatır, yalnızca o sistemin dosyalarına dokunur.
-- **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir.
+- **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir (istisna: aşağıdaki madde).
+- **Efe kendi kararını verir (Ferhat, 2026-12-16):** `EfeTalhaDolgun` kendi görevlerinde Ferhat'ın onayını beklemez. CI yeşilse kendi PR'ını kendisi birleştirir. Görevindeki açık sorulara ve `Öneri:` maddelerine (`oneri-onayi` dahil) kendisi karar verir ve kararı ilgili README'ye ya da PR'a yazar.
 - Merge'den sonra branch silinir.
 
 ### AI review

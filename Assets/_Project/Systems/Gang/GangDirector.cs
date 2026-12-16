@@ -12,8 +12,8 @@ namespace MrWashee.Gang
     /// <remarks>
     /// Akış: <see cref="DayEventTriggered"/> (<c>gang_arrives</c>, 3. gün) → <see cref="GangArrived"/>, lider bekler.
     /// <see cref="Pay"/> → haraç kasadan alınır (<see cref="MoneyCategories.GangProtection"/>), <see cref="GangOutcome.Paid"/>.
-    /// <see cref="Refuse"/> ya da bekleme süresi dolar → <see cref="GangFightStarted"/> + <see cref="BrawlHappened"/> (büyüklük 3).
-    /// Kavgada tüm çeteciler dışarı atılırsa (<see cref="ThrownOut"/>, tip <c>gang</c>) kazanılır; süre dolar ya da
+    /// <see cref="Refuse"/> ya da bekleme süresi dolar → <see cref="GangFightStarted"/> + <see cref="BrawlHappened"/> (<see cref="BrawlScale.Major"/>).
+    /// Kavgada tüm çeteciler dışarı atılırsa (<see cref="ThrownOut"/>, kimlik <c>gang_&lt;id&gt;</c>) kazanılır; süre dolar ya da
     /// savaşan oyuncuların hepsi aynı anda yerdeyse kaybedilir, çete fazladan parayı alıp gider.
     /// Sonuç kayda yazılır; aynı karşılaşma bir daha gelmez.
     /// </remarks>
@@ -26,7 +26,7 @@ namespace MrWashee.Gang
         private readonly Func<int, GangScale> _scaleFor;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly Dictionary<string, GangOutcome> _outcomes = new Dictionary<string, GangOutcome>(StringComparer.Ordinal);
-        private readonly HashSet<int> _thrownOut = new HashSet<int>();
+        private readonly HashSet<string> _thrownOut = new HashSet<string>();
         private readonly HashSet<PlayerId> _fighters = new HashSet<PlayerId>();
         private readonly Dictionary<PlayerId, float> _downLeft = new Dictionary<PlayerId, float>();
         private readonly Dictionary<PlayerId, int> _hits = new Dictionary<PlayerId, int>();
@@ -70,6 +70,9 @@ namespace MrWashee.Gang
         public float TimeLeft => Phase == GangPhase.Deciding || Phase == GangPhase.Fighting ? _timer : 0f;
 
         public int ThrownOutCount => _thrownOut.Count;
+
+        /// <summary>Bu kavgada dışarı atıldı mı (<c>ThrownOut</c> kimliği, ör. <c>gang_12</c>).</summary>
+        public bool WasThrownOut(string npcId) => npcId != null && _thrownOut.Contains(npcId);
 
         /// <summary>Bitmiş karşılaşmalar ve sonuçları (kayıtta tutulur, ileride dallanma için).</summary>
         public IReadOnlyDictionary<string, GangOutcome> Outcomes => _outcomes;
@@ -237,12 +240,13 @@ namespace MrWashee.Gang
 
         private void OnThrownOut(ThrownOut e)
         {
-            if (Phase != GangPhase.Fighting || !string.Equals(e.TypeId, _settings.MemberTypeId, StringComparison.Ordinal))
+            var prefix = _settings.MemberTypeId + "_";
+            if (Phase != GangPhase.Fighting || e.NpcId == null || !e.NpcId.StartsWith(prefix, StringComparison.Ordinal))
             {
                 return;
             }
 
-            _thrownOut.Add(e.CustomerId);
+            _thrownOut.Add(e.NpcId);
             if (_thrownOut.Count >= _scale.Members)
             {
                 Resolve(GangOutcome.FightWon, 0);
@@ -285,7 +289,7 @@ namespace MrWashee.Gang
             }
 
             _bus.Publish(new GangFightStarted(_settings.EncounterId, _scale.Members, _settings.FightTimeLimitSeconds));
-            _bus.Publish(new BrawlHappened(BrawlArea.Laundromat, 3, _settings.MemberTypeId));
+            _bus.Publish(new BrawlHappened(BrawlScale.Major, BrawlAreas.LaundromatId));
         }
 
         private void TickDownPlayers(float deltaSeconds)

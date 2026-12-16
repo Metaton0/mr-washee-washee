@@ -17,7 +17,24 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 46a1007f56c5ad6469076e54cf397995, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 723387658711040
+    m_Localized: Welcome, kid. This place is yours now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387881009152
+    m_Localized: Here, the keys. A few of the machines are broken, have a look.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397760
+    m_Localized: And don't forget the tables behind the curtain. The password is
+      under the counter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397761
+    m_Localized: Check the broken machines. Get the tables behind the curtain ready.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

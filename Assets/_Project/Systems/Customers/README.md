@@ -23,6 +23,8 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Prefabs/Customer.prefab` | Greybox kapsül (1,8 m) + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `CustomerAgent`. `DefaultPrefabObjects`'e FishNet ekledi. |
 | `Tests/` | EditMode testleri: plan, durum makinesi, sıra, mutluluk, self servis, konumlar, asset'ler, `Venue`'de director. |
 
+Israrcı müşteri (`PersistentCustomer.asset`, tip `persistent`, #16): şifresi yok, dışarı yönlendirilince `InsistChance` ile ısrar eder; ikinci retten sonra perde önünde dolanır (`Lingering`). Kavgacı onu yere serip kapıdan atar (`ThrowOut`, `CustomerLeaveReason.ThrownOut`). Dövülen sıradan müşteri kalkınca küsüp çıkar (`Assaulted`).
+
 Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Create > MrWashee > Customers > Customer Type`) ve `CustomerArrivalConfig`'te adet satırı.
 
 ## Akış (docs/11)
@@ -38,6 +40,8 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 ## Olaylar (Shared)
 
 Yayınlar (yalnızca host): `CustomerArrived`, `CustomerRouted`, `CustomerLeft` ([Shared README](../../Shared/README.md#müşteri-olayları-ve-tezgah-11)). Dinler: `DayStarted`, `DayEnded`.
+
+`CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
 Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri).
 

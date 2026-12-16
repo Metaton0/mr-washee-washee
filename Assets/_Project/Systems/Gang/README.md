@@ -53,11 +53,16 @@ Anahtar `gang`: `{ "outcomes": { "day3_harac": "paid" | "fight_won" | "fight_los
 Yayınlar (`Shared/Events/GangEvents.cs`): `GangArrived`, `GangFightStarted`, `GangResolved`, `PlayerKnockedDown`, `PlayerGotUp`; ayrıca `BrawlHappened` (büyüklük 3).
 Dinler: `DayEventTriggered`, `DayEnded`, `ThrownOut`, `PlayerJoined`, `PlayerLeft`.
 
-## Henüz yapılmayanlar (başka sistemler / Unity bağlaması)
+## Unity'de bağlama (yapıldı)
 
-- **Prefab'lar** (Unity'de): `GangLeader` (kapsül + `NetworkObject` + `GangChoiceTarget` Refuse + TMP balon), `GangPayEnvelope` (küçük kutu + `NetworkObject` + collider + `GangChoiceTarget` Pay), `GangMember` (Customer benzeri kapsül + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `GangMember` + Combat'ın `CombatBody`/`Ragdoll`/`GrabbableBody`). Üçü `DefaultPrefabObjects`'e eklenir.
-- **Combat (#16):** `CombatBody` şu an `CustomerAgent` ister. Çeteci için `CustomerAgent` yoksa `INpcIdentity`'den id/tip alıp `ThrownOut`'u yine yayınlamalı; `NavMeshAgent`'ı sendeleme/ragdoll sırasında durdurmalı. Çeteci daha dayanıklı (docs/13) ayarı Combat'ın.
-- **Player/Combat:** `PlayerKnockedDown` gelince oyuncunun girdisini kapatıp bedeni yere yatırmalı, `PlayerGotUp` ile kaldırmalı.
-- **DayCycle:** `Day3.asset` içine `gang_arrives` olayı, açılıştan 240 sn sonra.
+- `Prefabs/GangLeader` (koyu kırmızı kapsül + `GangChoiceTarget` Refuse + TMP balon), `GangPayEnvelope` (zarf + `GangChoiceTarget` Pay), `GangMember` (Customer prefab'ından: `CombatBody`/`Ragdoll`/pelvis `GrabbableBody`, `CustomerAgent` yerine `GangMember`; `NavMeshAgent` prefab'da kapalı, host `Setup`'ta açar). Üçü `DefaultPrefabObjects`'te.
+- `DayCycle/Data/Day3.asset`: `gang_arrives`, açılıştan 240 sn sonra.
+- `Venue`: `GangController` + `LeaderSpot` (tezgah önü), `PaySpot` (tezgah üstü), `MemberSpot_1..3` (kapı içi), `ExitSpot` (kapı dışı).
+- Bağlama: oturum bağlayıcısı `Bind` çağırırsa o geçerli. Çağırmazsa (henüz yok; "Mekanı gez") host kendisi bağlanır: olay yolu `CustomerDirector.Bus`, kasa `_economy` (`EconomyConfig`) ile kurulur.
+- Combat uyumu: `ThrownOut` kimliği `gang_<id>` (`BrawlAreas.NpcKey`), kavga `BrawlHappened(BrawlScale.Major, "laundromat")`. Dışarı atılan çeteci kalkınca kavgaya dönmez, `ExitSpot`'a yürür. Sendelerken/yerdeyken yürümez.
+- Dene (host): `GangController.Director.Arrive()` → zarfa E (öde) ya da lidere E (defol) → güçlü yumrukla hepsini kapıdan at / herkes yere düşerse kayıp.
+
+## Henüz yapılmayanlar
+
 - **Machines:** "Makineleri devirebilirler" (docs/11) henüz yok.
-- **Sahne:** `GangController` Venue'ya, `_leaderSpot`/`_paySpot`/`_memberSpots`/`_exitSpot` noktalarıyla; `Bind` oturum bağlama göreviyle.
+- **Oturum bağlayıcısı:** tek `Treasury`'yi tüm sistemlere veren ortak `Bind` henüz yok (şimdilik her sistem kendi kasasını kurar).

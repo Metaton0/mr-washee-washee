@@ -117,6 +117,10 @@ namespace MrWashee.Combat
                 {
                     body.transform.localPosition = _localPoses[i].position;
                     body.transform.localRotation = _localPoses[i].rotation;
+
+                    // Bekleyen bir MovePosition / fizik pozu transform'u bir sonraki adımda geri yazmasın.
+                    body.position = body.transform.position;
+                    body.rotation = body.transform.rotation;
                 }
 
                 if (!body.isKinematic)

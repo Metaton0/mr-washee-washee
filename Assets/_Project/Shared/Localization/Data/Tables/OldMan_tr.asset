@@ -17,7 +17,24 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 46a1007f56c5ad6469076e54cf397995, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 723387658711040
+    m_Localized: "Ho\u015F geldin evlat. Bu d\xFCkkan art\u0131k sizin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387881009152
+    m_Localized: "Al, anahtarlar. Makinelerin birka\xE7\u0131 bozuk, bir g\xF6z at\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397760
+    m_Localized: "Perdenin arkas\u0131ndaki masalar\u0131 da unutmay\u0131n. \u015Eifre
+      tezgah\u0131n alt\u0131nda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 723387889397761
+    m_Localized: "Bozuk makinelere bak. Perdenin arkas\u0131ndaki masalar\u0131 haz\u0131rla."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

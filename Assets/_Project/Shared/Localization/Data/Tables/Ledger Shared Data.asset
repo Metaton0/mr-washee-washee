@@ -75,6 +75,10 @@ MonoBehaviour:
     m_Key: category.upgrade
     m_Metadata:
       m_Items: []
+  - m_Id: 397333882646542
+    m_Key: category.repair
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

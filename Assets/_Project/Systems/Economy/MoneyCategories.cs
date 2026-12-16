@@ -17,6 +17,9 @@ namespace MrWashee.Economy
         public const string PoliceBribe = "police_bribe";
         public const string Upgrade = "upgrade";
 
+        /// <summary>Gün sonu tamir bedeli: o gün kırılan eşyalar (Props, <c>RepairBillReady</c>).</summary>
+        public const string Repair = "repair";
+
         /// <summary>İstemcide host'tan gelen bakiye farkı (gerçek bir kalem değil, yalnızca senkron).</summary>
         public const string Sync = "sync";
 
@@ -26,7 +29,7 @@ namespace MrWashee.Economy
         public static readonly string[] All =
         {
             LaundryFee, TableIncome, Drink, Tip, BasketMoney, CaughtCheaterBounty,
-            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Sync, SaveLoad
+            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Repair, Sync, SaveLoad
         };
     }
 }

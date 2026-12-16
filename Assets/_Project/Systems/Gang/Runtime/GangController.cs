@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FishNet;
 using FishNet.Managing;
+using MrWashee.Customers;
 using MrWashee.Economy;
 using MrWashee.Player;
 using MrWashee.Shared;
@@ -37,6 +38,9 @@ namespace MrWashee.Gang
         [Tooltip("Çetenin çıkıp gittiği yer (kapı dışı).")]
         [SerializeField] private Transform _exitSpot;
 
+        [Tooltip("Oturum bağlayıcısı Bind çağırmadıysa (ör. Mekanı gez) host kendi bağlanır: olay yolu CustomerDirector'dan, kasa bundan.")]
+        [SerializeField] private EconomyConfig _economy;
+
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private readonly List<GangMember> _members = new List<GangMember>();
@@ -46,6 +50,7 @@ namespace MrWashee.Gang
         private GangChoiceTarget _pay;
         private IRoleService _roles;
         private float _despawnLeft = -1f;
+        private float _autoBindTimer;
 
         /// <summary>Host'ta çete mantığı; istemcide null.</summary>
         public GangDirector Director { get; private set; }
@@ -77,6 +82,11 @@ namespace MrWashee.Gang
 
         private void Update()
         {
+            if (Director == null)
+            {
+                TryAutoBind();
+            }
+
             Director?.Tick(Time.deltaTime);
             if (_despawnLeft >= 0f)
             {
@@ -86,6 +96,35 @@ namespace MrWashee.Gang
                     DespawnAll();
                 }
             }
+        }
+
+        private void TryAutoBind()
+        {
+            _autoBindTimer -= Time.unscaledDeltaTime;
+            if (_autoBindTimer > 0f || _economy == null)
+            {
+                return;
+            }
+
+            _autoBindTimer = 1f;
+            _manager = _manager != null ? _manager : InstanceFinder.NetworkManager;
+            var customers = FindFirstObjectByType<CustomerDirector>();
+            if (_manager == null || !_manager.IsServerStarted || customers == null || customers.Bus == null)
+            {
+                return;
+            }
+
+            IRoleService roles = null;
+            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (behaviour is IRoleService found)
+                {
+                    roles = found;
+                    break;
+                }
+            }
+
+            Bind(customers.Bus, _economy.CreateTreasury(customers.Bus, true), roles, true);
         }
 
         private void OnDestroy() => Unbind();
@@ -135,8 +174,13 @@ namespace MrWashee.Gang
             {
                 var spot = _memberSpots.Length > 0 ? _memberSpots[i % _memberSpots.Length] : transform;
                 var member = Instantiate(_memberPrefab, spot.position, spot.rotation);
-                member.Setup(Director, _config, IsBrawler);
                 Spawn(member.gameObject);
+                member.Setup(Director, _config, IsBrawler);
+                if (_exitSpot != null)
+                {
+                    member.SetThrownExit(_exitSpot.position);
+                }
+
                 _members.Add(member);
             }
         }

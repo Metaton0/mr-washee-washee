@@ -100,8 +100,8 @@ namespace MrWashee.Gang.Tests
             Assert.AreEqual(GangPhase.Fighting, _gang.Phase);
             Assert.AreEqual(90f, _events.OfType<GangFightStarted>().Single().TimeLimitSeconds);
             var brawl = _events.OfType<BrawlHappened>().Single();
-            Assert.AreEqual(3, brawl.Size);
-            Assert.AreEqual("gang", brawl.TargetTypeId);
+            Assert.AreEqual(BrawlScale.Major, brawl.Scale);
+            Assert.AreEqual(BrawlAreas.LaundromatId, brawl.LocationId);
             Assert.IsFalse(_gang.Pay(A), "Kavga başladıktan sonra ödenemez.");
         }
 
@@ -123,12 +123,12 @@ namespace MrWashee.Gang.Tests
             ArriveOnDay3();
             _gang.Refuse(A);
 
-            _bus.Publish(new ThrownOut(10, "gang"));
-            _bus.Publish(new ThrownOut(10, "gang"));
-            _bus.Publish(new ThrownOut(11, "persistent"));
+            _bus.Publish(new ThrownOut("gang_10"));
+            _bus.Publish(new ThrownOut("gang_10"));
+            _bus.Publish(new ThrownOut("persistent_11"));
             Assert.AreEqual(GangPhase.Fighting, _gang.Phase, "Aynı çeteci iki kez sayılmaz, müşteri sayılmaz.");
 
-            _bus.Publish(new ThrownOut(12, "gang"));
+            _bus.Publish(new ThrownOut("gang_12"));
 
             Assert.AreEqual(GangOutcome.FightWon, Resolved().Outcome);
             Assert.AreEqual(0, Resolved().AmountTaken);
