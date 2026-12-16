@@ -1,0 +1,407 @@
+using System;
+using System.Collections.Generic;
+using MrWashee.Shared;
+
+namespace MrWashee.Customers
+{
+    /// <summary>Bir müşterinin mantık tarafı. <see cref="CustomerFlow"/> tutar.</summary>
+    public sealed class Customer
+    {
+        internal Customer(int id, CustomerTypeSpec type)
+        {
+            Id = id;
+            Type = type;
+            Mood = type.BaseMood;
+            Target = new CustomerTarget(CustomerTargetKind.QueueSlot, 0);
+        }
+
+        public int Id { get; }
+
+        public CustomerTypeSpec Type { get; }
+
+        public CustomerState State { get; internal set; }
+
+        public CustomerTarget Target { get; internal set; }
+
+        /// <summary>Hedefine vardı mı (yürüme bitti)?</summary>
+        public bool AtTarget { get; internal set; }
+
+        /// <summary>Mutluluk 0-100 (docs/10).</summary>
+        public float Mood { get; internal set; }
+
+        internal float Timer { get; set; }
+
+        internal int SlotIndex { get; set; } = -1;
+    }
+
+    /// <summary>Akışın ayarları (<see cref="CustomerFlowConfig"/>'ten gelir).</summary>
+    public readonly struct CustomerFlowSettings
+    {
+        /// <summary>Kapı kendi işlerken sıranın başındaki müşteri kaç saniye sonra geçer (öneri).</summary>
+        public float SelfServeDelaySeconds { get; }
+
+        public int MachineCount { get; }
+
+        public int SeatCount { get; }
+
+        public CustomerFlowSettings(float selfServeDelaySeconds, int machineCount, int seatCount)
+        {
+            SelfServeDelaySeconds = Math.Max(0f, selfServeDelaySeconds);
+            MachineCount = Math.Max(0, machineCount);
+            SeatCount = Math.Max(0, seatCount);
+        }
+    }
+
+    /// <summary>
+    /// Gün içi müşteri akışı (yalnızca host): plana göre gelir, tezgah önünde sıraya girer, yönlendirilir,
+    /// hedefte bekler, çıkar. Sabrı biten çıkar. Yürümeyi bilmez: hedefi verir, Unity tarafı yürütüp
+    /// <see cref="ReportArrived"/> der. Düz C#; <c>CustomerDirector</c> bağlar.
+    /// </summary>
+    public sealed class CustomerFlow : ICustomerDesk
+    {
+        private readonly EventBus _bus;
+        private readonly Dictionary<string, CustomerTypeSpec> _types = new Dictionary<string, CustomerTypeSpec>();
+        private readonly CustomerFlowSettings _settings;
+        private readonly Random _random;
+        private readonly List<Customer> _customers = new List<Customer>();
+        private readonly List<Customer> _queue = new List<Customer>();
+        private readonly SlotPool _machines;
+        private readonly SlotPool _seats;
+        private List<PlannedArrival> _plan = new List<PlannedArrival>();
+        private int _nextArrival;
+        private int _nextId = 1;
+        private float _frontWait;
+
+        public CustomerFlow(EventBus bus, IEnumerable<CustomerTypeSpec> types, CustomerFlowSettings settings, Random random)
+        {
+            _bus = bus ?? throw new ArgumentNullException(nameof(bus));
+            _random = random ?? throw new ArgumentNullException(nameof(random));
+            if (types == null)
+            {
+                throw new ArgumentNullException(nameof(types));
+            }
+
+            foreach (var type in types)
+            {
+                _types[type.Id] = type;
+            }
+
+            _settings = settings;
+            _machines = new SlotPool(settings.MachineCount);
+            _seats = new SlotPool(settings.SeatCount);
+        }
+
+        /// <summary>Yeni müşteri ağda doğsun (kapıda).</summary>
+        public event Action<Customer> Spawned;
+
+        /// <summary>Müşteri çıktı, ağdan kaldırılsın.</summary>
+        public event Action<Customer> Despawned;
+
+        public bool DayRunning { get; private set; }
+
+        public int DayNumber { get; private set; }
+
+        /// <summary>Gün başından beri geçen süre (sn).</summary>
+        public float Elapsed { get; private set; }
+
+        public IReadOnlyList<Customer> Customers => _customers;
+
+        public IReadOnlyList<Customer> Queue => _queue;
+
+        public int RemainingArrivals => _plan.Count - _nextArrival;
+
+        public int FreeMachines => _machines.FreeCount;
+
+        public int FreeSeats => _seats.FreeCount;
+
+        /// <inheritdoc />
+        public bool ExternalRouting { get; set; }
+
+        public void StartDay(int dayNumber, IReadOnlyList<PlannedArrival> plan)
+        {
+            if (DayRunning)
+            {
+                EndDay();
+            }
+
+            DayNumber = dayNumber;
+            DayRunning = true;
+            Elapsed = 0f;
+            _plan = plan != null ? new List<PlannedArrival>(plan) : new List<PlannedArrival>();
+            _nextArrival = 0;
+            _frontWait = 0f;
+        }
+
+        /// <summary>Gün bitti: içerideki herkes çıkar (öneri: hesap ekranı açılırken mekan boşalır).</summary>
+        public void EndDay()
+        {
+            DayRunning = false;
+            foreach (var customer in _customers.ToArray())
+            {
+                if (customer.State != CustomerState.Leaving && customer.State != CustomerState.Gone)
+                {
+                    Leave(customer, CustomerLeaveReason.DayEnded);
+                }
+
+                Remove(customer);
+            }
+
+            _plan.Clear();
+            _nextArrival = 0;
+            _machines.Clear();
+            _seats.Clear();
+        }
+
+        /// <param name="selfService">Kapı kendi mi işlesin (çamaşırhaneci yok ya da yönlendiren sistem yok)?</param>
+        public void Tick(float deltaTime, bool selfService)
+        {
+            if (deltaTime < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(deltaTime));
+            }
+
+            if (DayRunning)
+            {
+                Elapsed += deltaTime;
+                while (_nextArrival < _plan.Count && _plan[_nextArrival].Time <= Elapsed)
+                {
+                    Arrive(_plan[_nextArrival].TypeId);
+                    _nextArrival++;
+                }
+            }
+
+            foreach (var customer in _customers.ToArray())
+            {
+                TickCustomer(customer, deltaTime);
+            }
+
+            TickFront(deltaTime, selfService);
+        }
+
+        /// <summary>Unity tarafı: müşteri şu anki hedefine vardı.</summary>
+        public void ReportArrived(int customerId)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.AtTarget)
+            {
+                return;
+            }
+
+            customer.AtTarget = true;
+            switch (customer.State)
+            {
+                case CustomerState.ToDestination:
+                    customer.State = CustomerState.AtDestination;
+                    customer.Timer = NextServiceSeconds(customer.Type);
+                    break;
+                case CustomerState.Leaving:
+                    Remove(customer);
+                    break;
+            }
+        }
+
+        /// <inheritdoc />
+        public bool TryGetWaitingCustomer(out int customerId, out string customerTypeId)
+        {
+            var front = WaitingCustomer;
+            customerId = front?.Id ?? 0;
+            customerTypeId = front?.Type.Id;
+            return front != null;
+        }
+
+        /// <summary>Sıranın başında, tezgaha varmış ve yönlendirilmeyi bekleyen müşteri.</summary>
+        public Customer WaitingCustomer =>
+            _queue.Count > 0 && _queue[0].AtTarget && _queue[0].State == CustomerState.InQueue ? _queue[0] : null;
+
+        /// <inheritdoc />
+        public bool Route(int customerId, CustomerDestination destination) => Route(customerId, destination, false);
+
+        private bool Route(int customerId, CustomerDestination destination, bool selfService)
+        {
+            var customer = WaitingCustomer;
+            if (customer == null || customer.Id != customerId)
+            {
+                return false;
+            }
+
+            if (destination == CustomerDestination.Outside)
+            {
+                Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
+                Leave(customer, CustomerLeaveReason.Refused);
+                return true;
+            }
+
+            if (destination != customer.Type.Destination)
+            {
+                // Öneri: yanlış yere yollanan müşteri şaşırıp/kırılıp çıkar (docs/11); bedeli ilgili sistemler öder.
+                Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
+                Leave(customer, CustomerLeaveReason.Misrouted);
+                return true;
+            }
+
+            var pool = destination == CustomerDestination.Machine ? _machines : _seats;
+            var slot = pool.Reserve(customer.Id);
+            if (slot < 0)
+            {
+                return false;
+            }
+
+            RemoveFromQueue(customer);
+            customer.SlotIndex = slot;
+            customer.State = CustomerState.ToDestination;
+            SetTarget(customer, new CustomerTarget(
+                destination == CustomerDestination.Machine ? CustomerTargetKind.Machine : CustomerTargetKind.Seat, slot));
+            Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
+            return true;
+        }
+
+        private void Arrive(string typeId)
+        {
+            if (!_types.TryGetValue(typeId, out var type))
+            {
+                return;
+            }
+
+            var customer = new Customer(_nextId++, type) { State = CustomerState.InQueue };
+            _customers.Add(customer);
+            _queue.Add(customer);
+            customer.Target = new CustomerTarget(CustomerTargetKind.QueueSlot, _queue.Count - 1);
+            Publish(new CustomerArrived(customer.Id, type.Id));
+            Spawned?.Invoke(customer);
+        }
+
+        private void TickCustomer(Customer customer, float deltaTime)
+        {
+            switch (customer.State)
+            {
+                case CustomerState.InQueue:
+                    customer.Mood = Math.Max(0f, customer.Mood - customer.Type.WaitMoodLossPer10s * deltaTime / 10f);
+                    if (customer.Mood <= 0f)
+                    {
+                        Leave(customer, CustomerLeaveReason.Impatient);
+                    }
+
+                    break;
+                case CustomerState.AtDestination:
+                    customer.Timer -= deltaTime;
+                    if (customer.Timer <= 0f)
+                    {
+                        Leave(customer, CustomerLeaveReason.Served);
+                    }
+
+                    break;
+            }
+        }
+
+        private void TickFront(float deltaTime, bool selfService)
+        {
+            var front = WaitingCustomer;
+            if (front == null)
+            {
+                _frontWait = 0f;
+                return;
+            }
+
+            if (!selfService)
+            {
+                _frontWait = 0f;
+                return;
+            }
+
+            _frontWait += deltaTime;
+            if (_frontWait >= _settings.SelfServeDelaySeconds && Route(front.Id, front.Type.Destination, true))
+            {
+                _frontWait = 0f;
+            }
+        }
+
+        private void Leave(Customer customer, CustomerLeaveReason reason)
+        {
+            RemoveFromQueue(customer);
+            ReleaseSlot(customer);
+            customer.State = CustomerState.Leaving;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.Exit, 0));
+            Publish(new CustomerLeft(customer.Id, customer.Type.Id, reason, customer.Mood));
+        }
+
+        private void Remove(Customer customer)
+        {
+            RemoveFromQueue(customer);
+            ReleaseSlot(customer);
+            customer.State = CustomerState.Gone;
+            if (_customers.Remove(customer))
+            {
+                Despawned?.Invoke(customer);
+            }
+        }
+
+        private void ReleaseSlot(Customer customer)
+        {
+            if (customer.SlotIndex < 0)
+            {
+                return;
+            }
+
+            if (customer.Target.Kind == CustomerTargetKind.Machine)
+            {
+                _machines.Release(customer.SlotIndex);
+            }
+            else if (customer.Target.Kind == CustomerTargetKind.Seat)
+            {
+                _seats.Release(customer.SlotIndex);
+            }
+
+            customer.SlotIndex = -1;
+        }
+
+        private void RemoveFromQueue(Customer customer)
+        {
+            var index = _queue.IndexOf(customer);
+            if (index < 0)
+            {
+                return;
+            }
+
+            _queue.RemoveAt(index);
+            if (index == 0)
+            {
+                _frontWait = 0f;
+            }
+
+            // Arkadakiler bir yer öne geçer.
+            for (var i = index; i < _queue.Count; i++)
+            {
+                SetTarget(_queue[i], new CustomerTarget(CustomerTargetKind.QueueSlot, i));
+            }
+        }
+
+        private static void SetTarget(Customer customer, CustomerTarget target)
+        {
+            if (customer.Target.Equals(target))
+            {
+                return;
+            }
+
+            customer.Target = target;
+            customer.AtTarget = false;
+        }
+
+        private float NextServiceSeconds(CustomerTypeSpec type) =>
+            type.ServiceSecondsMin + (float)_random.NextDouble() * (type.ServiceSecondsMax - type.ServiceSecondsMin);
+
+        private Customer Find(int id)
+        {
+            foreach (var customer in _customers)
+            {
+                if (customer.Id == id)
+                {
+                    return customer;
+                }
+            }
+
+            return null;
+        }
+
+        private void Publish<T>(T gameEvent) where T : struct, IGameEvent => _bus.Publish(gameEvent);
+    }
+}
