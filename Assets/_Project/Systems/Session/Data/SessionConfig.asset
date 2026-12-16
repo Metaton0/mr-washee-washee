@@ -16,5 +16,6 @@ MonoBehaviour:
   _suspicion: {fileID: 11400000, guid: 5313eea3f5527ff499c26b02559c2c64, type: 2}
   _days:
   - {fileID: 11400000, guid: 7ae0945ad221c0641b15ca213cf6fd49, type: 2}
+  - {fileID: 11400000, guid: 552082b0af7a5aa4d99c7270d6eb23da, type: 2}
   - {fileID: 11400000, guid: 2f07763f5550a064483b20222755292c, type: 2}
   _defaultOpenSeconds: 720
