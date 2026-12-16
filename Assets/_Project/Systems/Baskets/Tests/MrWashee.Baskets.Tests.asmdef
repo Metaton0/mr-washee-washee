@@ -6,6 +6,7 @@
         "UnityEditor.TestRunner",
         "MrWashee.Shared",
         "MrWashee.Economy",
+        "FishNet.Runtime",
         "MrWashee.Baskets"
     ],
     "includePlatforms": [

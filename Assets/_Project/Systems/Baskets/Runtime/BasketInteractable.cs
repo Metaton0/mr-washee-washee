@@ -1,15 +1,27 @@
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Baskets
 {
     /// <summary>
-    /// Tezgahtaki sepet (greybox): E → açılış başlar. Açılış sırasında yavaşça büyür (herkes görsün), açılınca içeriğe
-    /// göre renk alır. Görünüm geçici; görsel stil seçilince değişir.
+    /// Tezgahtaki sepet (greybox, ağ nesnesi): E → açılış başlar. Açılış sırasında yavaşça büyür (herkes görsün), açılınca
+    /// içeriğe göre renk alır. Görünüm geçici; görsel stil seçilince değişir.
     /// </summary>
-    /// <remarks>Öneri: Sepeti tezgahtaki herhangi bir oyuncu açabilir (docs/11'de kim açar yazmıyor).</remarks>
-    public sealed class BasketInteractable : MonoBehaviour, IInteractable
+    /// <remarks>
+    /// Oyuncunun etkileşimi (<c>PlayerInteractor</c>) <see cref="NetworkObject"/> üzerindeki <see cref="IInteractable"/>'ı bulur
+    /// ve odağı istemcide seçer: bu yüzden sepet host'ta doğan bir ağ nesnesidir, durumu (kapalı / açılıyor / açık, içerik)
+    /// host'tan <see cref="SyncVar{T}"/> ile gelir. Açma kararı host'ta, <see cref="BasketCounter"/>'da.
+    /// Öneri: Sepeti tezgahtaki herhangi bir oyuncu açabilir (docs/11'de kim açar yazmıyor).
+    /// </remarks>
+    [RequireComponent(typeof(NetworkObject))]
+    public sealed class BasketInteractable : NetworkBehaviour, IInteractable
     {
+        private const byte Closed = 0;
+        private const byte Opening = 1;
+        private const byte Opened = 2;
+
         [SerializeField] private Renderer _renderer;
         [SerializeField] private string _promptKey = "player.prompt.use";
         [SerializeField] private Color _laundryColor = new Color(0.55f, 0.75f, 0.95f);
@@ -18,46 +30,93 @@ namespace MrWashee.Baskets
         [Tooltip("Açılış sırasında ulaşılan ölçek çarpanı.")]
         [Min(1f)] [SerializeField] private float _openingScale = 1.25f;
 
+        private readonly SyncVar<byte> _state = new SyncVar<byte>(Closed);
+        private readonly SyncVar<byte> _content = new SyncVar<byte>();
+        private readonly SyncVar<float> _openSeconds = new SyncVar<float>(1f);
+
         private BasketsController _controller;
         private int _basketId;
         private Vector3 _baseScale;
-        private float _openingDuration;
         private float _openingElapsed = -1f;
+        private MaterialPropertyBlock _block;
 
         public string PromptKey => _promptKey;
 
+        /// <summary>Host'ta bu sepetin numarası.</summary>
+        public int BasketId => _basketId;
+
+        /// <summary>Host'tan gelen durum: henüz açılmadı.</summary>
+        public bool IsClosed => _state.Value == Closed;
+
+        private void Awake()
+        {
+            _baseScale = transform.localScale;
+            _state.OnChange += OnStateChanged;
+        }
+
+        private void OnDestroy() => _state.OnChange -= OnStateChanged;
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            ApplyState(_state.Value, animate: false);
+        }
+
+        /// <summary>Host: sepeti mantıktaki numarasına bağlar.</summary>
         public void Setup(BasketsController controller, int basketId)
         {
             _controller = controller;
             _basketId = basketId;
-            _baseScale = transform.localScale;
         }
 
-        public bool CanInteract(PlayerId actor) =>
-            _controller != null && _controller.Counter != null && _controller.Counter.CanOpen(_basketId);
+        public bool CanInteract(PlayerId actor) => _state.Value == Closed;
 
         public void Interact(PlayerId actor)
         {
-            if (CanInteract(actor))
+            var counter = _controller != null ? _controller.Counter : null;
+            if (IsServerInitialized && counter != null && counter.CanOpen(_basketId))
             {
-                _controller.Counter.TryOpen(_basketId);
+                counter.TryOpen(_basketId);
             }
         }
 
+        /// <summary>Host: açılış başladı.</summary>
         public void ShowOpening(float durationSeconds)
         {
-            _openingDuration = Mathf.Max(0.01f, durationSeconds);
-            _openingElapsed = 0f;
+            _openSeconds.Value = Mathf.Max(0.01f, durationSeconds);
+            _state.Value = Opening;
+            ApplyState(Opening, animate: true);
         }
 
+        /// <summary>Host: içerik ortaya çıktı.</summary>
         public void ShowContent(BasketContent content)
         {
+            _content.Value = (byte)content;
+            _state.Value = Opened;
+            ApplyState(Opened, animate: false);
+        }
+
+        private void OnStateChanged(byte previous, byte next, bool asServer) => ApplyState(next, animate: true);
+
+        private void ApplyState(byte state, bool animate)
+        {
+            if (state == Opening)
+            {
+                _openingElapsed = animate ? 0f : -1f;
+                return;
+            }
+
             _openingElapsed = -1f;
             transform.localScale = _baseScale;
-            if (_renderer != null)
+            if (state == Opened && _renderer != null)
             {
                 // İşaretli para da para gibi görünür (docs/11); fark kasiyer incelemesinde.
-                _renderer.material.color = content == BasketContent.Laundry ? _laundryColor : _moneyColor;
+                var color = (BasketContent)_content.Value == BasketContent.Laundry ? _laundryColor : _moneyColor;
+                _block ??= new MaterialPropertyBlock();
+                _renderer.GetPropertyBlock(_block);
+                _block.SetColor("_BaseColor", color);
+                _block.SetColor("_Color", color);
+                _renderer.SetPropertyBlock(_block);
             }
         }
 
@@ -69,8 +128,13 @@ namespace MrWashee.Baskets
             }
 
             _openingElapsed += Time.deltaTime;
-            var t = Mathf.Clamp01(_openingElapsed / _openingDuration);
+            var t = Mathf.Clamp01(_openingElapsed / Mathf.Max(0.01f, _openSeconds.Value));
             transform.localScale = _baseScale * Mathf.Lerp(1f, _openingScale, Mathf.Sin(t * Mathf.PI));
+            if (t >= 1f)
+            {
+                _openingElapsed = -1f;
+                transform.localScale = _baseScale;
+            }
         }
     }
 }

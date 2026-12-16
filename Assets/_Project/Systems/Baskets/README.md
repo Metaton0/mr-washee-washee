@@ -48,8 +48,9 @@ Aşağıdakiler dokümanda net değil, bu yüzden öneri olarak uygulandı.
 | `BasketCounter.cs`                | Tezgah mantığı, düz C#, yalnızca host'ta çalışır.                                                                                           |
 | `BasketEventIds.cs`               | Gün olayı kimliği: `basket_arrives`.                                                                                                        |
 | `Data/BasketConfig.cs` + `.asset` | Ayarlar (ScriptableObject).                                                                                                                 |
-| `Runtime/BasketsController.cs`    | MonoBehaviour. `Bind(bus, treasury, isHost, seed, before)` çağrılır. Gelen sepet için `_counterSpot`'ta bir `BasketInteractable` oluşturur. |
-| `Runtime/BasketInteractable.cs`   | `IInteractable`; **E** ile açar. Açılırken nabız gibi atar, sonra içeriğin rengini alır.                                                    |
+| `Runtime/BasketsController.cs` | MonoBehaviour. `Bind(bus, treasury, isHost, seed, before)` çağrılır; mantık ve doğurma yalnızca host'ta. Gelen sepet için `_counterSpot`'ta `Basket` prefab'ını ağ nesnesi olarak doğurur, gün sonunda kaldırır. |
+| `Runtime/BasketInteractable.cs` | `NetworkBehaviour` + `IInteractable`; **E** ile açar. Durum (kapalı / açılıyor / açık) ve içerik host'tan `SyncVar` ile gelir; açılırken nabız gibi atar, sonra içeriğin rengini alır. `PlayerInteractor` etkileşimi `NetworkObject` üzerinde aradığı için ikisi aynı nesnede. |
+| `Prefabs/Basket.prefab` | Greybox sepet: `NetworkObject` + `BasketInteractable` + çarpıştırıcı. FishNet `DefaultPrefabObjects`'e ekledi. |
 
 ## Olaylar (`Shared/Events/BasketEvents.cs`)
 
@@ -67,7 +68,7 @@ Aşağıdakiler dokümanda net değil, bu yüzden öneri olarak uygulandı.
 - **Sepetli müşteri tipi:** NPC'nin kapıdan girmesi, sepeti bırakması, bir cümle söylemesi ve gün sonunda geri gelmesi Customers sisteminin işi. NPC sepeti bıraktığında ya `basket_arrives` yayınlanabilir ya da `BasketCounter.Deliver()` çağrılabilir.
 - **Kasiyer (#20):** `MarkedMoneyToday` ve `BasketContent.MarkedMoney` tuzak paranın ayrılması için kullanılmalı. Aklanırsa +10 şüphe eklenir (Suspicion, #18).
 - **Kayıt:** `DeliveredCount` kayıtta tutulmalı ve controller'a `before` olarak verilmeli. Böylece kayıttan yüklenen oyunda "ilk sepet para" kuralı ikinci kez işlemez.
-- **Ağ:** Açılış ve içerik şu an yalnızca host'ta. Client'larda gösterim için olayların ağdan aktarılması gerekiyor.
+- **Ağ:** Sepet ağ nesnesi; açılış durumu ve içerik istemcilere gider. Kasa ve sepet sayısı host'ta (Economy / Save senkronu ayrı).
 
 ## Testler
 
