@@ -17,7 +17,103 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 7a6abbdbbe717bc4e9a76b9fe99e2910, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 912000000000000
+    m_Localized: "rabbit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000001
+    m_Localized: "turtle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000002
+    m_Localized: "lemon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000003
+    m_Localized: "daisy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000004
+    m_Localized: "watermelon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000005
+    m_Localized: "pigeon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000006
+    m_Localized: "seagull"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000007
+    m_Localized: "cumin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000008
+    m_Localized: "cat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000009
+    m_Localized: "chicken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000010
+    m_Localized: "frog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000011
+    m_Localized: "tulip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000012
+    m_Localized: "melon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000013
+    m_Localized: "crow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000014
+    m_Localized: "One wash, please."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000015
+    m_Localized: "Can I get this bag washed?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000016
+    m_Localized: "Is one of the machines free?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000017
+    m_Localized: "Hey boss, ran here like a {0} today."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000018
+    m_Localized: "Evening. Real {0} weather today, huh?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000019
+    m_Localized: "Boss, I'm here about the {0} thing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000020
+    m_Localized: "Is our {0} still in the back?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000021
+    m_Localized: "What's in the back? {0}... right?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000022
+    m_Localized: "Uh... {0}? Let me in too."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000023
+    m_Localized: "They told me \"{0}\". Can I go in the back?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

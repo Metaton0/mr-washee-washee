@@ -227,6 +227,22 @@ MonoBehaviour:
     m_Key: roles.status.taken
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001000
+    m_Key: entry.note.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001001
+    m_Key: entry.prompt.machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001002
+    m_Key: entry.prompt.casino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001003
+    m_Key: entry.prompt.refuse
+    m_Metadata:
+      m_Items: []
   - m_Id: 479302276640772
     m_Key: tables.prompt.accuse
     m_Metadata:
