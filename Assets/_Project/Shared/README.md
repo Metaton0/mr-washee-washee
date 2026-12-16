@@ -42,6 +42,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
+| `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
+| `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
+| `Events/CustomerEvents.cs`           | `CustomerArrived`, `CustomerRouted`, `CustomerLeft` (#11). Test: `Tests/CustomerEventsTests.cs`. |
 | `Localization/`                      | Yerelleştirme: `Loc.Get`, dil seçimi, tablolar, font. Bkz. `Localization/README.md`. |
 | `Tests/LocalizationTests.cs`         | Dil seçimi, anahtar biçimi ve Türkçe kültür EditMode testleri.         |
 
@@ -82,6 +85,20 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - > **Öneri:** `EventId` sabit metin id'dir (ör. `cheater_arrives`). `DayCycle` anlamını bilmez; kimlik listesi ilgili sistemlerin görevlerinde netleşir.
 
 `DayReportConfirmed` (`DayNumber`, biten gün): gün sonu hesap ekranında host "Devam"a bastı. Yayıncı `UI` (yalnızca host); `Save` gün sonu kaydını bununla alır (docs/16).
+
+## Müşteri olayları ve tezgah (#11)
+
+`Customers` (yalnızca host) yayınlar; ekonomi, şüphe, kapı ve masa sistemleri dinler:
+
+| Olay              | Ne zaman                                  | Taşıdığı veri |
+| ----------------- | ----------------------------------------- | ------------- |
+| `CustomerArrived` | Müşteri kapıdan girdi                      | `CustomerId`, `TypeId` |
+| `CustomerRouted`  | Tezgahta yönlendirildi                     | `CustomerId`, `TypeId`, `Destination`, `SelfService` (kapı kendi işledi) |
+| `CustomerLeft`    | Mekandan çıkmaya başladı                   | `CustomerId`, `TypeId`, `Reason`, `Mood` |
+
+- `TypeId` sabit metin id'dir (`laundry`, `regular`…, Customers README).
+- `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
+- > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
 ## Kayıt arayüzü (#25)
 

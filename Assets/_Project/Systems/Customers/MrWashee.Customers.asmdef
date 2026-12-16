@@ -1,0 +1,20 @@
+{
+    "name": "MrWashee.Customers",
+    "rootNamespace": "MrWashee.Customers",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Venue",
+        "MrWashee.Roles",
+        "MrWashee.DayCycle",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
