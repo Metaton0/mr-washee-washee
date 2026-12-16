@@ -71,6 +71,8 @@ namespace MrWashee.Customers
         /// &gt; Öneri: ortak olay yolunu veren sistem (DayCycle ağ bağlaması) gelince o çağırır; o zamana kadar
         /// director kendi yolunu kullanır ve Editor'de test günü başlatır.
         /// </summary>
+        private ILaundryMachines _laundryMachines;
+
         public void Bind(EventBus bus, RunSeed? seed = null)
         {
             if (bus == null || bus == _bus)
@@ -88,6 +90,22 @@ namespace MrWashee.Customers
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
         }
+
+        /// <summary>
+        /// Host: makinelerin durumu (Machines). Bağlanınca bozuk ya da tamirdeki makineye müşteri gönderilmez.
+        /// Oturum bağlayıcısı çağırır.
+        /// </summary>
+        public void UseMachines(ILaundryMachines machines)
+        {
+            _laundryMachines = machines;
+            if (_flow != null)
+            {
+                _flow.MachineAvailable = MachineAvailable;
+            }
+        }
+
+        private bool MachineAvailable(int index) =>
+            _laundryMachines == null || index >= _laundryMachines.Count || _laundryMachines.IsWorking(index);
 
         public void StartDay(int dayNumber)
         {
@@ -208,6 +226,7 @@ namespace MrWashee.Customers
             _flow = new CustomerFlow(_bus, specs,
                 new CustomerFlowSettings(_config.SelfServeDelaySeconds, _spots.MachineCount, _spots.SeatCount),
                 _seed.CreateRandom(SeedSystemId + "/service"));
+            _flow.MachineAvailable = MachineAvailable;
             _flow.Spawned += SpawnAgent;
             _flow.Despawned += DespawnAgent;
 

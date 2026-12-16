@@ -222,6 +222,14 @@ namespace MrWashee.Session
             foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))
             {
                 machines.Bind(bus, treasury, isHost, seed, roles);
+                if (isHost)
+                {
+                    // Müşteriler bozuk ya da tamirdeki makineye gönderilmez; yıkama yönlendirilen makinede başlar.
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.UseMachines(machines.Machines);
+                    }
+                }
             }
 
             foreach (var baskets in FindObjectsByType<BasketsController>(FindObjectsSortMode.None))

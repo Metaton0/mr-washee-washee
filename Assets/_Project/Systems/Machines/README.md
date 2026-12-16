@@ -16,6 +16,11 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen). "Tamir edilebilir" durumu host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
 
+## Sahnede (#26)
+
+- `Venue`'de `Machines` (`MachinesController`) ve `LaundryMachine_1..3` (`Prefabs/LaundryMachine.prefab`, çamaşırhanedeki ilk üç makinenin üstünde). Prefab: `NetworkObject` + `LaundryMachineInteractable` + makineden biraz büyük çarpıştırıcı (bakınca önce bu vurulur) + bozukken yanan kırmızı levha (`BrokenSign`). İpucu `machines.prompt.repair` ("E · Tamir et").
+- Oturum bağlayıcısı `Bind` eder ve makineleri Customers'a verir (`CustomerDirector.UseMachines`): bozuk ya da tamirdeki makineye müşteri gönderilmez, çalışan makine yoksa çamaşır müşterisi sırada bekler. Yıkama müşterinin gönderildiği makinede başlar (`CustomerRouted.SlotIndex`).
+
 ## Olaylar
 
 Dinlenen (host): `DayStarted` (1. gün: ilk 2 makine bozuk), `CustomerRouted` (`Destination == Machine` → boş ve çalışan ilk makinede yıkama başlar).
@@ -32,7 +37,6 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Customers entegrasyonu:** Customers şu an makine doluluğunu kendi `SlotPool`'unda tutuyor ve bozuk makineyi bilmiyor. Makineye yönlendirilip boş/çalışan makine bulamayan müşteri yıkanmaz (gelir yok). Customers `ILaundryMachines.FreeWorkingCount`'a bakarak yönlendirirse tutarlı olur (Customers sahibi).
 - **Şüphe:** "Normal çamaşır müşterisi hizmet aldı −0,5" için `LaundryWashed` sonrası `SuspicionIncident` yayını, #18 (`SuspicionEvents`) `main`'e girince eklenecek.
-- **Sahne:** `MachinesController` ve `LaundryMachineInteractable`'ın Venue makinelerine konması. `PlayerInteractor` etkileşimi çarpıştırıcının üstündeki `NetworkObject`'te aradığı için `LaundryMachineInteractable` makinenin `NetworkObject`'iyle **aynı nesnede** olmalı; ağ senkronu (`SnapshotReady` → FishNet).
+- **Makine durumunun istemciye taşınması:** istemci yalnızca "tamir edilebilir" bilgisini (`SyncVar`) alır; yıkıyor/boş durumu (`SnapshotReady`) henüz gitmiyor (istemcide gösteren bir şey yok).
 - **Aklama** (#20) makineyi `ILaundryMachines` üzerinden ayırır.

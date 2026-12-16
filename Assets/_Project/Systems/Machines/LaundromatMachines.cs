@@ -99,9 +99,22 @@ namespace MrWashee.Machines
         /// <summary>
         /// Host: boş ve çalışan ilk makinede müşterinin yıkamasını başlatır. Yer yoksa <c>false</c> (gelir yok).
         /// </summary>
-        public bool TryStartWash(int customerId, out int machineIndex)
+        public bool TryStartWash(int customerId, out int machineIndex) => TryStartWash(customerId, -1, out machineIndex);
+
+        /// <summary>
+        /// Yıkamayı başlatır; <paramref name="preferredIndex"/> (müşterinin yönlendirildiği makine) boş ve çalışıyorsa o makinede,
+        /// değilse boş ve çalışan ilk makinede.
+        /// </summary>
+        public bool TryStartWash(int customerId, int preferredIndex, out int machineIndex)
         {
             RequireAuthority();
+            if (preferredIndex >= 0 && preferredIndex < _machines.Length && _machines[preferredIndex].Status == MachineStatus.Idle)
+            {
+                StartWash(preferredIndex, customerId);
+                machineIndex = preferredIndex;
+                return true;
+            }
+
             for (var i = 0; i < _machines.Length; i++)
             {
                 if (_machines[i].Status != MachineStatus.Idle)
@@ -109,16 +122,21 @@ namespace MrWashee.Machines
                     continue;
                 }
 
-                _machines[i].Status = MachineStatus.Washing;
-                _machines[i].Remaining = _rules.WashCycleSeconds;
-                _machines[i].CustomerId = customerId;
+                StartWash(i, customerId);
                 machineIndex = i;
-                RaiseSnapshot();
                 return true;
             }
 
             machineIndex = -1;
             return false;
+        }
+
+        private void StartWash(int index, int customerId)
+        {
+            _machines[index].Status = MachineStatus.Washing;
+            _machines[index].Remaining = _rules.WashCycleSeconds;
+            _machines[index].CustomerId = customerId;
+            RaiseSnapshot();
         }
 
         /// <summary>Bu makine şu an tamire başlanabilir mi (bozuk mu)?</summary>
@@ -248,7 +266,7 @@ namespace MrWashee.Machines
         {
             if (e.Destination == CustomerDestination.Machine)
             {
-                TryStartWash(e.CustomerId, out _);
+                TryStartWash(e.CustomerId, e.SlotIndex, out _);
             }
         }
 
