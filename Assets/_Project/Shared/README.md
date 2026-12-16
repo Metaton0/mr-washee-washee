@@ -104,10 +104,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 
 `Combat` (yalnızca host) yayınlar; `Suspicion` dinler, şüpheyi kavga sistemi değiştirmez (docs/13):
 
-| Olay            | Ne zaman                                   | Taşıdığı veri |
-| --------------- | ------------------------------------------ | ------------- |
-| `BrawlHappened` | Bir NPC'ye vuruldu                          | `Area` (`BrawlArea`: çamaşırhane / gazino / sokak), `Size` (1 vuruş, 2 yere düştü, 3 çete), `TargetTypeId` |
-| `ThrownOut`     | Sersem müşteri kapıdan dışarı atıldı        | `CustomerId`, `TypeId` |
+Olaylar `SuspicionEvents.cs`'te (#18): `BrawlHappened(BrawlScale, LocationId)` her vuruşta `Small` ile, `ThrownOut(NpcId)` kapıdan atılınca.
+`CombatEvents.cs` yalnızca yardımcıları tutar: `BrawlArea` + `BrawlAreas.ToLocationId` (`laundromat` / `casino` / `street`)
+ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 
 - `CustomerLeaveReason`'a eklendi: `ThrownOut` (5), `Assaulted` (6, dövülen sıradan müşteri kalkınca küsüp çıkar).
 

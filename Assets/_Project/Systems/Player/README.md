@@ -10,7 +10,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | ----- | ------------ |
 | `Input/MrWasheeControls.inputactions` | Tek Input Actions dosyası (docs/21). Map'ler: `Player`, `Device` (CCTV/kasa), `Menu`. Klavye + fare; action'lar gamepad eklenebilecek şekilde. |
 | `Input/PlayerActions.cs` | Map ve action adları. Kodda tuş adı yazılmaz, bu sabitler kullanılır. |
-| `Input/PlayerInputReader.cs` | Yerel oyuncunun girdisi. Fare kilitli değilken girdi sıfır. Geçici: Esc fareyi bırakır, sol tık geri kilitler (duraklat menüsü `UI` sistemine gelene kadar). |
+| `Input/PlayerInputReader.cs` | Yerel oyuncunun girdisi. Fare kilitli değilken girdi sıfır. `Blocked` açıkken (oyuncu yerde, #16/#17) tüm girdi sıfır; sağ tık itme (`PushPressedThisFrame`). Geçici: Esc fareyi bırakır, sol tık geri kilitler (duraklat menüsü `UI` sistemine gelene kadar). |
 | `Logic/PlayerMotor.cs` | Yürü/koş/eğil/zıpla/düş kuralları. Düz C#; aynı girdi + durum = aynı sonuç (tahmin için şart). |
 | `Logic/LookMath.cs` | Fare → yaw/pitch, bakış yönü. |
 | `Logic/InteractionReach.cs` | Host'un etkileşim mesafesi doğrulaması (cömert tolerans, docs/13). |
@@ -22,7 +22,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Network/PlayerInteractor.cs` | Bakılan `IInteractable`'ı bulur (`FocusChanged` olayı, UI ipucu için); E → `ServerRpc` → host mesafeyi ve `CanInteract`'ı doğrular → `Interact`. |
 | `Network/PlayerAvatar.cs` | Oyuncunun `PlayerId`'si (host atar) ve "yerel oyuncu mu" ayarı: kamera/ses/yumruklar yalnızca yerelde, kendi gövdesi yerelde yalnızca gölge. |
 | `Network/PlayerGrabber.cs` | Tut/fırlat (docs/13): E = tut, tutarken E = bırak, tutarken sol tık = fırlat. Tutarken E etkileşime, sol tık yumruğa gitmez. |
-| `Network/GrabbableBody.cs` | Tutulabilir fizik eşyası (`NetworkObject` + `Rigidbody` + istemci yetkili `NetworkTransform`). Kim tutuyor (host yazar), fiziği kim simüle eder, sahipliğin dönüşü. |
+| `Network/GrabbableBody.cs` | Tutulabilir fizik eşyası (ya da ragdoll pelvisi; `GrabEnabled` / `PhysicsEnabled` kapıları, `IsMeleeWeapon`) (`NetworkObject` + `Rigidbody` + istemci yetkili `NetworkTransform`). Kim tutuyor (host yazar), fiziği kim simüle eder, sahipliğin dönüşü. |
 | `Network/PlayerRaycast.cs` | Bakış ışını; oyuncunun kendi kapsülünü atlar (göz kapsülün içinde). |
 | `View/FistsView.cs` | Ekrandaki iki yumruk. Yalnızca görsel; `PunchReleased(charge)` olayını `Combat` (#16) dinler. |
 | `Testing/TestInteractableCube.cs` | Deneme küpü: E → host rengini değiştirir, herkes aynı rengi görür. Oyunun parçası değil. |

@@ -45,10 +45,29 @@ namespace MrWashee.Combat
             _amplitude = _config.ShakeAmplitude * (strong ? _config.ChargedShakeMultiplier : 1f);
         }
 
+        private bool _downed;
+
+        /// <summary>Yerel oyuncu yere düştü / kalktı: kamera yere iner ve yana yatar.</summary>
+        public void SetDowned(bool downed)
+        {
+            _downed = downed;
+            if (!downed && _camera != null)
+            {
+                _camera.localRotation = Quaternion.identity;
+            }
+        }
+
         private void LateUpdate()
         {
             if (_camera == null)
             {
+                return;
+            }
+
+            if (_downed)
+            {
+                _camera.localPosition = _cameraRest + Vector3.down * 1.3f;
+                _camera.localRotation = Quaternion.Euler(0f, 0f, 75f);
                 return;
             }
 

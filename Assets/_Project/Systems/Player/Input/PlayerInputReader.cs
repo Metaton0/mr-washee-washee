@@ -27,18 +27,23 @@ namespace MrWashee.Player
 
         public bool IsReading { get; private set; }
 
+        /// <summary>Geçici olarak tüm oyun girdisini yok sayar (ör. oyuncu yere düştü, #16/#17). Bakış da durur.</summary>
+        public bool Blocked { get; set; }
+
+        private bool Active => IsReading && !Blocked;
+
         /// <summary>Girdi oyunda mı? Fare kilitliyse evet.</summary>
         public static bool HasFocus => Cursor.lockState == CursorLockMode.Locked;
 
-        public Vector2 Move => IsReading && HasFocus ? _move.ReadValue<Vector2>() : Vector2.zero;
-        public Vector2 LookDelta => IsReading && HasFocus ? _look.ReadValue<Vector2>() : Vector2.zero;
-        public bool RunHeld => IsReading && HasFocus && _run.IsPressed();
-        public bool CrouchHeld => IsReading && HasFocus && _crouch.IsPressed();
-        public bool InteractPressedThisFrame => IsReading && HasFocus && _interact.WasPressedThisFrame();
-        public bool PunchPressedThisFrame => IsReading && HasFocus && _punch.WasPressedThisFrame();
-        public bool PunchReleasedThisFrame => IsReading && _punch.WasReleasedThisFrame();
+        public Vector2 Move => Active && HasFocus ? _move.ReadValue<Vector2>() : Vector2.zero;
+        public Vector2 LookDelta => Active && HasFocus ? _look.ReadValue<Vector2>() : Vector2.zero;
+        public bool RunHeld => Active && HasFocus && _run.IsPressed();
+        public bool CrouchHeld => Active && HasFocus && _crouch.IsPressed();
+        public bool InteractPressedThisFrame => Active && HasFocus && _interact.WasPressedThisFrame();
+        public bool PunchPressedThisFrame => Active && HasFocus && _punch.WasPressedThisFrame();
+        public bool PunchReleasedThisFrame => Active && _punch.WasReleasedThisFrame();
         /// <summary>İtme (sağ tık, docs/13).</summary>
-        public bool PushPressedThisFrame => IsReading && HasFocus && _push != null && _push.WasPressedThisFrame();
+        public bool PushPressedThisFrame => Active && HasFocus && _push != null && _push.WasPressedThisFrame();
 
         /// <summary>Okumayı başlatır. Yalnızca yerel oyuncunun örneği çağırır.</summary>
         public void Begin()
@@ -84,7 +89,7 @@ namespace MrWashee.Player
         /// <summary>Son tick'ten beri zıplamaya basıldı mı? Okununca sıfırlanır.</summary>
         public bool ConsumeJump()
         {
-            var value = _jumpQueued;
+            var value = _jumpQueued && !Blocked;
             _jumpQueued = false;
             return value;
         }

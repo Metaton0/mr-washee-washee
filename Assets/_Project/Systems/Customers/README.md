@@ -23,6 +23,8 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Prefabs/Customer.prefab` | Greybox kapsül (1,8 m) + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `CustomerAgent`. `DefaultPrefabObjects`'e FishNet ekledi. |
 | `Tests/` | EditMode testleri: plan, durum makinesi, sıra, mutluluk, self servis, konumlar, asset'ler, `Venue`'de director. |
 
+Israrcı müşteri (`PersistentCustomer.asset`, tip `persistent`, #16): şifresi yok, dışarı yönlendirilince `InsistChance` ile ısrar eder; ikinci retten sonra perde önünde dolanır (`Lingering`). Kavgacı onu yere serip kapıdan atar (`ThrowOut`, `CustomerLeaveReason.ThrownOut`). Dövülen sıradan müşteri kalkınca küsüp çıkar (`Assaulted`).
+
 Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Create > MrWashee > Customers > Customer Type`) ve `CustomerArrivalConfig`'te adet satırı.
 
 ## Akış (docs/11)
