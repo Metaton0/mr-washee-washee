@@ -90,6 +90,18 @@ namespace MrWashee.Machines.Tests
         }
 
         [Test]
+        public void RoutedCustomer_WashesOnTheMachineItWasSentTo()
+        {
+            var machines = Host();
+            _bus.Publish(new DayStarted(2));
+
+            _bus.Publish(new CustomerRouted(5, "laundry", CustomerDestination.Machine, selfService: false, slotIndex: 1));
+
+            Assert.AreEqual(MachineStatus.Washing, machines.GetStatus(1));
+            Assert.AreEqual(MachineStatus.Idle, machines.GetStatus(0));
+        }
+
+        [Test]
         public void BrokenMachine_ProducesNoIncome()
         {
             var machines = Host();

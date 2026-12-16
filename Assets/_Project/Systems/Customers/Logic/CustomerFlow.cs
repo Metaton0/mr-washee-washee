@@ -120,6 +120,12 @@ namespace MrWashee.Customers
         /// <inheritdoc />
         public bool ExternalRouting { get; set; }
 
+        /// <summary>
+        /// Makine yeri kullanılabilir mi (Machines bağlıysa: makine bozuk ya da tamirde değil). Null: hepsi kullanılabilir.
+        /// Kullanılabilir makine yoksa çamaşır müşterisi sırada bekler.
+        /// </summary>
+        public Func<int, bool> MachineAvailable { get; set; }
+
         public void StartDay(int dayNumber, IReadOnlyList<PlannedArrival> plan)
         {
             if (DayRunning)
@@ -245,7 +251,9 @@ namespace MrWashee.Customers
             }
 
             var pool = destination == CustomerDestination.Machine ? _machines : _seats;
-            var slot = pool.Reserve(customer.Id);
+            var slot = destination == CustomerDestination.Machine
+                ? pool.Reserve(customer.Id, MachineAvailable)
+                : pool.Reserve(customer.Id);
             if (slot < 0)
             {
                 return false;

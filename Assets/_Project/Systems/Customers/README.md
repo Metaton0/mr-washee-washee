@@ -76,6 +76,8 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 3. Hızlandırmak için `Test Time Scale` (yalnızca müşteri mantığı) ya da deneme sırasında `Time.timeScale`.
 4. İki oyuncu: Multiplayer Play Mode ile (Networking README). Müşteriler yalnızca host'ta yürür; istemci `NetworkTransform` ile görür.
 
+Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (oturum bağlayıcısı yapar) `CustomerFlow.MachineAvailable` bozuk ya da tamirdeki makinenin yerini vermez; çalışan boş makine yoksa çamaşır müşterisi sırada bekler (sabrı azalır).
+
 ## Henüz yapılmayanlar (başka görevler)
 
 - Konuşma/şifre ve çamaşırhanecinin yönlendirmesi: Entry (#12), `ICustomerDesk` ile.

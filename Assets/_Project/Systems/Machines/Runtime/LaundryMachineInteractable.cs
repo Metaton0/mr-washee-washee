@@ -25,7 +25,10 @@ namespace MrWashee.Machines
         [Min(0)] [SerializeField] private int _machineIndex;
 
         [Tooltip("Etkileşim ipucunun metin anahtarı (UI tablosu).")]
-        [SerializeField] private string _promptKey = "player.prompt.use";
+        [SerializeField] private string _promptKey = "machines.prompt.repair";
+
+        [Tooltip("Makine bozukken görünen işaret (greybox: kırmızı levha). Herkeste SyncVar'la açılır/kapanır.")]
+        [SerializeField] private GameObject _brokenIndicator;
 
         private readonly SyncVar<bool> _canRepair = new SyncVar<bool>();
 
@@ -33,6 +36,20 @@ namespace MrWashee.Machines
 
         /// <summary>Host'tan gelen durum: makine bozuk ve tamir bekliyor.</summary>
         public bool CanRepair => _canRepair.Value;
+
+        private void Awake()
+        {
+            _canRepair.OnChange += (_, next, __) => ShowBroken(next);
+            ShowBroken(false);
+        }
+
+        private void ShowBroken(bool broken)
+        {
+            if (_brokenIndicator != null && _brokenIndicator.activeSelf != broken)
+            {
+                _brokenIndicator.SetActive(broken);
+            }
+        }
 
         public bool CanInteract(PlayerId actor)
         {

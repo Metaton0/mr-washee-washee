@@ -88,6 +88,30 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void Route_ToMachine_SkipsUnavailableMachines_AndWaitsWhenNoneWork()
+        {
+            var flow = Create();
+            var working = new[] { false, false, true };
+            flow.MachineAvailable = i => working[i];
+            flow.StartDay(1, Plan((0f, "laundry"), (0f, "laundry")));
+            flow.Tick(0.1f, false);
+            var first = flow.Queue[0];
+            flow.ReportArrived(first.Id);
+
+            Assert.IsTrue(flow.Route(first.Id, CustomerDestination.Machine));
+            Assert.AreEqual(2, first.Target.Index, "Bozuk makineler atlanır.");
+
+            var second = flow.Queue[0];
+            flow.ReportArrived(second.Id);
+            Assert.IsFalse(flow.Route(second.Id, CustomerDestination.Machine), "Çalışan boş makine yok: sırada bekler.");
+            Assert.AreEqual(CustomerState.InQueue, second.State);
+
+            working[0] = true; // tamir edildi
+            Assert.IsTrue(flow.Route(second.Id, CustomerDestination.Machine));
+            Assert.AreEqual(0, second.Target.Index);
+        }
+
+        [Test]
         public void Route_ToCorrectPlace_ReservesSlot_ThenServesAndLeaves()
         {
             var flow = Create();

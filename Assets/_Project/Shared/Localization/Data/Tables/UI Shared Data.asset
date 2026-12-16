@@ -263,6 +263,14 @@ MonoBehaviour:
     m_Key: session.prompt.end_day
     m_Metadata:
       m_Items: []
+  - m_Id: 871843884978176
+    m_Key: machines.prompt.repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669952
+    m_Key: oldman.prompt.talk
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
