@@ -234,6 +234,26 @@ MonoBehaviour:
     m_Localized: "Bu rol dolu, ba\u015Fka bir rol se\xE7."
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001000
+    m_Localized: "\u015Eifre: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001001
+    m_Localized: "Makineye g\xF6nder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001002
+    m_Localized: "Perdeden i\xE7eri al"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001003
+    m_Localized: "Reddet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479302276640772
+    m_Localized: Hileci diye yakala
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

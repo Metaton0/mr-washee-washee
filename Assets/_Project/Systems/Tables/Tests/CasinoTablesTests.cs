@@ -53,6 +53,49 @@ namespace MrWashee.Tables.Tests
         }
 
         [Test]
+        public void SlotIndex_FromCustomers_IsUsedWhenFree()
+        {
+            var tables = Host();
+            var seated = new System.Collections.Generic.List<(int id, string type, int table)>();
+            tables.CustomerSeated += (id, type, table) => seated.Add((id, type, table));
+
+            _bus.Publish(new CustomerRouted(7, "regular", CustomerDestination.Casino, false, slotIndex: 5));
+
+            Assert.AreEqual(0, tables.GetSeatedCount(0));
+            Assert.AreEqual(1, tables.GetSeatedCount(1));
+            Assert.IsTrue(tables.TryGetTable(7, out var table));
+            Assert.AreEqual(1, table);
+            Assert.AreEqual((7, "regular", 1), seated[0]);
+            Assert.AreEqual(7, tables.GetSeatedCustomers(1)[0].customerId);
+        }
+
+        [Test]
+        public void SlotIndex_TakenOrClosed_FallsBackToFirstFree()
+        {
+            var tables = Host();
+            _bus.Publish(new CustomerRouted(1, "regular", CustomerDestination.Casino, false, slotIndex: 0));
+
+            _bus.Publish(new CustomerRouted(2, "regular", CustomerDestination.Casino, false, slotIndex: 0));
+            _bus.Publish(new CustomerRouted(3, "regular", CustomerDestination.Casino, false, slotIndex: 10)); // 3. masa kapalı
+
+            Assert.AreEqual(3, tables.GetSeatedCount(0));
+        }
+
+        [Test]
+        public void Leaving_RaisesUnseated()
+        {
+            var tables = Host();
+            var unseated = new System.Collections.Generic.List<(int id, int table)>();
+            tables.CustomerUnseated += (id, table) => unseated.Add((id, table));
+            Seat(1);
+
+            Leave(1);
+
+            Assert.AreEqual((1, 0), unseated[0]);
+            Assert.IsFalse(tables.TryGetTable(1, out _));
+        }
+
+        [Test]
         public void MachineCustomer_DoesNotSit()
         {
             var tables = Host();

@@ -26,7 +26,7 @@ Fırlayan beden ya da fırlatılan eşya çarptığı şeyi kırar ve etraf dağ
    - Sonradan katılan oyuncu enkazı görmez, kırık eşyayı kırık görür.
 5. **Tamir hesabı (host).**
    - `RepairBill` o gün kırılanların bedelini türe göre toplar.
-   - Gün sonunda `RepairBillReady(gün, toplam, adet)` yayınlanır; hesap ekranındaki "Tamir" satırı bundan gelir.
+   - Gün sonunda `RepairBillReady(gün, toplam, adet)` yayınlanır; Economy'deki `RepairPayment` bunu kasadan düşer, hesap ekranındaki "Tamir" satırı bundan gelir.
    - Yeni gün başında hesap sıfırlanır. `PropsController` bütün kırık eşyaları tamir edip ilk yerlerine koyar.
 
 ## Eşyalar (`Data/Props/`)
@@ -103,5 +103,4 @@ Doğrulama (host, Play Mode, 2026-12-16):
 - **Sahneye yerleştirme:** `Venue`'deki şişe, sandalye, masa ve camların bu prefab'larla değiştirilmesi, `PropsController.Bind` çağrısı.
 - **Perde:** "Yırtılır" (40 ₺) durumu Venue'deki perdeye bağlı; bu görevde yok.
 - **Saçılan eşyalar:** Kağıt, kart, fiş, çamaşır (kırılmaz, saçılır) bu görevde yok.
-- **Para:** `RepairBillReady` ile kasadan düşme ve hesap ekranında "Tamir" satırı (Economy / UI).
 - **Fırlayan beden:** Ragdoll NPC'nin (Combat, #16) çarpması aynı yoldan sayılır. Ragdoll host'ta simüle edildiği için host doğrudan görür.

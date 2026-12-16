@@ -17,7 +17,103 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 7a6abbdbbe717bc4e9a76b9fe99e2910, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 912000000000000
+    m_Localized: "tav\u015Fan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000001
+    m_Localized: "kaplumba\u011Fa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000002
+    m_Localized: "limon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000003
+    m_Localized: "papatya"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000004
+    m_Localized: "karpuz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000005
+    m_Localized: "g\xFCvercin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000006
+    m_Localized: "mart\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000007
+    m_Localized: "kimyon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000008
+    m_Localized: "kedi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000009
+    m_Localized: "tavuk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000010
+    m_Localized: "kurba\u011Fa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000011
+    m_Localized: "lale"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000012
+    m_Localized: "kavun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000013
+    m_Localized: "karga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000014
+    m_Localized: "Bir y\u0131kama l\xFCtfen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000015
+    m_Localized: "\u015Eu torbay\u0131 y\u0131katabilir miyim?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000016
+    m_Localized: "Makinelerden biri bo\u015F mu?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000017
+    m_Localized: "Selam usta, bug\xFCn {0} gibi ko\u015Ftum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000018
+    m_Localized: "Ak\u015Famlar hay\u0131rl\u0131. Bug\xFCn hava tam {0} havas\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000019
+    m_Localized: "Usta, {0} meselesi i\xE7in geldim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000020
+    m_Localized: "Bizim {0} hala arkada m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000021
+    m_Localized: "Arkada ne var? {0}... de\u011Fil mi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000022
+    m_Localized: "\u015Eey... {0}? Beni de i\xE7eri alsana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000023
+    m_Localized: "Bana \"{0}\" dediler, arkaya ge\xE7eyim mi?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

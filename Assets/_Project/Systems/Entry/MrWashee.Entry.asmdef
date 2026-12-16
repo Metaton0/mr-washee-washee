@@ -1,0 +1,19 @@
+{
+    "name": "MrWashee.Entry",
+    "rootNamespace": "MrWashee.Entry",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Customers",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
