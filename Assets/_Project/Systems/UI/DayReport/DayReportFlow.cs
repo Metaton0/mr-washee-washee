@@ -43,6 +43,8 @@ namespace MrWashee.UI
             {
                 bus.Subscribe<DayEnded>(e => Open(e.DayNumber)),
                 bus.Subscribe<DayStarted>(_ => Close()),
+                // İstemcide: host "Devam"a basınca oturum bu olayı istemcinin yoluna da yayınlar.
+                bus.Subscribe<DayReportConfirmed>(_ => Close()),
                 // Kalem değişince (istemcide host'un anlık görüntüsü gelince) açık defter yenilenir.
                 bus.Subscribe<MoneyChanged>(_ => Refresh())
             };

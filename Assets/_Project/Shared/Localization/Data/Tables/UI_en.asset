@@ -258,6 +258,14 @@ MonoBehaviour:
     m_Localized: "E \xB7 Get lost"
     m_Metadata:
       m_Items: []
+  - m_Id: 852427176693760
+    m_Localized: "E \xB7 Start the day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 852427432546304
+    m_Localized: "E \xB7 End the day"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

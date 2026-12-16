@@ -258,6 +258,14 @@ MonoBehaviour:
     m_Localized: "E \xB7 Defol"
     m_Metadata:
       m_Items: []
+  - m_Id: 852427176693760
+    m_Localized: "E \xB7 G\xFCn\xFC ba\u015Flat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 852427432546304
+    m_Localized: "E \xB7 G\xFCn\xFC bitir"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

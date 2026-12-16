@@ -255,6 +255,14 @@ MonoBehaviour:
     m_Key: gang.prompt.refuse
     m_Metadata:
       m_Items: []
+  - m_Id: 852427176693760
+    m_Key: session.prompt.start_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 852427432546304
+    m_Key: session.prompt.end_day
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

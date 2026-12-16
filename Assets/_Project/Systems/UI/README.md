@@ -43,7 +43,9 @@ Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md#gün-sonu-hesap-ekranı),
 - `DayReportController`, oyun oturumu kurulunca `Bind(bus, treasury, isHost)` ile bağlanır. `DayReportView` çizer, rakam değiştirmez.
   > **Öneri:** Defter şimdilik ekran üstü greybox (`Prefabs/DayReportBook.prefab`). Masadaki defter ve kameranın inmesi (docs/21) oyun oturumu ve `Player`'ın `IUsableDevice`'ı gelince.
 
-Henüz yok: şüphe durumu ve ertesi günün rüşveti (Suspicion sistemi gelince o sistemin değeriyle), geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra), istemcilerin defteri host onayında kapatması (şimdilik yeni gün başlayınca; ağ bağlaması oturum işinde).
+Bağlama (#101): `Session/VenueSession` `Bind`'ı çağırır; host "Devam"a basınca `DayReportConfirmed` istemcilere de gider ve istemcinin defteri de kapanır.
+
+Henüz yok: şüphe durumu ve ertesi günün rüşveti (Suspicion sistemi gelince o sistemin değeriyle), geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra).
 
 ## Metinler
 
@@ -52,4 +54,4 @@ Henüz yok: şüphe durumu ve ertesi günün rüşveti (Suspicion sistemi gelinc
 ## Yayınladığı / dinlediği olaylar
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
-- Dinler: `DayEnded`, `DayStarted`, `MoneyChanged` (`DayReportFlow`).
+- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged` (`DayReportFlow`).

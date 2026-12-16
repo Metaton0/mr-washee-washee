@@ -65,7 +65,7 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 
 > **Öneri:** NavMesh çalışma anında host'ta, mekanın fizik çarpıştırıcılarından kurulur; Venue prefab'larına dokunulmadı. Oyuncular ve müşteriler (ağ nesneleri) engel sayılmaz; müşteriler oyunculardan `NavMeshAgent` kaçınmasıyla değil, çarpıştırıcıyla ayrılır.
 
-> **Öneri:** Rastgelelik `RunSeed`'in `"Customers/dayN"` ve `"Customers/service"` alt dizilerinden. Ortak tohum ve olay yolu henüz sahneye bağlı değil: director kendi `EventBus`'ını ve yeni bir tohum kullanır; DayCycle'ın ağ bağlaması gelince `CustomerDirector.Bind(bus, seed)` çağrılır.
+> **Öneri:** Rastgelelik `RunSeed`'in `"Customers/dayN"` ve `"Customers/service"` alt dizilerinden. `Venue`'de oturum bağlayıcısı (`Session/VenueSession`, #101) host'ta `CustomerDirector.Bind(bus, seed)` çağırır: ortak olay yolu ve oyunun tohumu; günü gün düğmesi başlatır. Director'ın kendi `EventBus`'ı ve editör test günü yalnızca bağlayıcının olmadığı sahnelerde (sistemin kendi denemesi) çalışır.
 
 ## Nasıl denenir
 

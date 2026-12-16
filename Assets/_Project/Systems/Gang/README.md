@@ -58,11 +58,10 @@ Dinler: `DayEventTriggered`, `DayEnded`, `ThrownOut`, `PlayerJoined`, `PlayerLef
 - `Prefabs/GangLeader` (koyu kırmızı kapsül + `GangChoiceTarget` Refuse + TMP balon), `GangPayEnvelope` (zarf + `GangChoiceTarget` Pay), `GangMember` (Customer prefab'ından: `CombatBody`/`Ragdoll`/pelvis `GrabbableBody`, `CustomerAgent` yerine `GangMember`; `NavMeshAgent` prefab'da kapalı, host `Setup`'ta açar). Üçü `DefaultPrefabObjects`'te.
 - `DayCycle/Data/Day3.asset`: `gang_arrives`, açılıştan 240 sn sonra.
 - `Venue`: `GangController` + `LeaderSpot` (tezgah önü), `PaySpot` (tezgah üstü), `MemberSpot_1..3` (kapı içi), `ExitSpot` (kapı dışı).
-- Bağlama: oturum bağlayıcısı `Bind` çağırırsa o geçerli. Çağırmazsa (henüz yok; "Mekanı gez") host kendisi bağlanır: olay yolu `CustomerDirector.Bus`, kasa `_economy` (`EconomyConfig`) ile kurulur.
+- Bağlama: oturum bağlayıcısı (`Session/VenueSession`, #101) `Bind(bus, treasury, roles, isHost)` çağırır; kasa oturumun tek kasasıdır, `GangSaveable` kayda oradan katılır. Kendi kendine bağlanma yok.
 - Combat uyumu: `ThrownOut` kimliği `gang_<id>` (`BrawlAreas.NpcKey`), kavga `BrawlHappened(BrawlScale.Major, "laundromat")`. Dışarı atılan çeteci kalkınca kavgaya dönmez, `ExitSpot`'a yürür. Sendelerken/yerdeyken yürümez.
 - Dene (host): `GangController.Director.Arrive()` → zarfa E (öde) ya da lidere E (defol) → güçlü yumrukla hepsini kapıdan at / herkes yere düşerse kayıp.
 
 ## Henüz yapılmayanlar
 
 - **Machines:** "Makineleri devirebilirler" (docs/11) henüz yok.
-- **Oturum bağlayıcısı:** tek `Treasury`'yi tüm sistemlere veren ortak `Bind` henüz yok (şimdilik her sistem kendi kasasını kurar).
