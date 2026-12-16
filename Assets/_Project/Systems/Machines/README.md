@@ -13,7 +13,7 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | `MachineRules.cs`                       | Kurallar (düz C#). `MachineConfig.CreateRules(EconomyConfig)` üretir.                                                         |
 | `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine, 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn. Ücret `EconomyConfig.LaundryFee`.       |
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
-| `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable`: bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen).                         |
+| `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen). "Tamir edilebilir" durumu host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
 
 ## Olaylar
@@ -34,5 +34,5 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 - **Customers entegrasyonu:** Customers şu an makine doluluğunu kendi `SlotPool`'unda tutuyor ve bozuk makineyi bilmiyor. Makineye yönlendirilip boş/çalışan makine bulamayan müşteri yıkanmaz (gelir yok). Customers `ILaundryMachines.FreeWorkingCount`'a bakarak yönlendirirse tutarlı olur (Customers sahibi).
 - **Şüphe:** "Normal çamaşır müşterisi hizmet aldı −0,5" için `LaundryWashed` sonrası `SuspicionIncident` yayını, #18 (`SuspicionEvents`) `main`'e girince eklenecek.
-- **Sahne:** `MachinesController` ve `LaundryMachineInteractable`'ın Venue makinelerine konması; ağ senkronu (`SnapshotReady` → FishNet).
+- **Sahne:** `MachinesController` ve `LaundryMachineInteractable`'ın Venue makinelerine konması. `PlayerInteractor` etkileşimi çarpıştırıcının üstündeki `NetworkObject`'te aradığı için `LaundryMachineInteractable` makinenin `NetworkObject`'iyle **aynı nesnede** olmalı; ağ senkronu (`SnapshotReady` → FishNet).
 - **Aklama** (#20) makineyi `ILaundryMachines` üzerinden ayırır.

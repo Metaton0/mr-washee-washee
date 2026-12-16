@@ -3,7 +3,8 @@
     "rootNamespace": "MrWashee.Machines",
     "references": [
         "MrWashee.Shared",
-        "MrWashee.Economy"
+        "MrWashee.Economy",
+        "FishNet.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
