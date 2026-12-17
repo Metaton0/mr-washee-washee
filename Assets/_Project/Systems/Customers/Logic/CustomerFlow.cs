@@ -150,6 +150,24 @@ namespace MrWashee.Customers
             _frontWait = 0f;
         }
 
+        /// <summary>
+        /// Gün sürerken plana geliş ekler (ör. sivil polis, <see cref="CopVisits"/>). Zamanı geçmişse hemen gelir.
+        /// Gün yoksa bir şey olmaz.
+        /// </summary>
+        public void AddArrivals(IEnumerable<PlannedArrival> arrivals)
+        {
+            if (!DayRunning || arrivals == null)
+            {
+                return;
+            }
+
+            var upcoming = _plan.GetRange(_nextArrival, _plan.Count - _nextArrival);
+            upcoming.AddRange(arrivals);
+            upcoming.Sort((a, b) => a.Time.CompareTo(b.Time));
+            _plan.RemoveRange(_nextArrival, _plan.Count - _nextArrival);
+            _plan.AddRange(upcoming);
+        }
+
         /// <summary>Gün bitti: içerideki herkes çıkar (öneri: hesap ekranı açılırken mekan boşalır).</summary>
         public void EndDay()
         {
