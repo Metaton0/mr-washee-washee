@@ -82,8 +82,27 @@ namespace MrWashee.Customers
             if (_props != null)
             {
                 _props.SetActive(seated);
-                _stool.gameObject.SetActive(seated);
+                // Koltukta gerçek bir sandalye varsa (Props) greybox tabure çıkmaz.
+                _stool.gameObject.SetActive(seated && !ChairUnder());
             }
+        }
+
+        private static readonly Collider[] Hits = new Collider[8];
+
+        /// <summary>Oturduğu yerde (kendi gövdesi dışında) bir oturak var mı.</summary>
+        private bool ChairUnder()
+        {
+            var center = transform.position + Vector3.up * (_stoolSize.y * 0.9f);
+            var count = Physics.OverlapSphereNonAlloc(center, _stoolSize.x * 0.6f, Hits, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (!Hits[i].transform.IsChildOf(transform))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void FindBones()
