@@ -50,12 +50,20 @@ namespace MrWashee.UI
 
         public int DirtyBalance { get; }
 
-        public DayReport(int day, IReadOnlyList<DayReportSection> sections, int cleanBalance, int dirtyBalance)
+        /// <summary>Ertesi gün başında polise ödenecek rüşvet (₺, Suspicion <c>PoliceBribeDue</c>). 0 = yok.</summary>
+        public int UpcomingBribe { get; }
+
+        public DayReport(int day, IReadOnlyList<DayReportSection> sections, int cleanBalance, int dirtyBalance,
+            int upcomingBribe = 0)
         {
             Day = day;
             Sections = sections;
             CleanBalance = cleanBalance;
             DirtyBalance = dirtyBalance;
+            UpcomingBribe = upcomingBribe < 0 ? 0 : upcomingBribe;
         }
+
+        /// <summary>Aynı defter, ertesi günün rüşvetiyle.</summary>
+        public DayReport WithUpcomingBribe(int amount) => new DayReport(Day, Sections, CleanBalance, DirtyBalance, amount);
     }
 }

@@ -21,10 +21,16 @@ namespace MrWashee.Suspicion
         private readonly SuspicionMeter _meter;
         private readonly Treasury _treasury;
         private readonly EventBus _bus;
+        private readonly Func<float> _baseMultiplier;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
 
-        public PoliceBribe(BribeRules rules, SuspicionMeter meter, Treasury treasury, EventBus bus)
+        /// <param name="baseMultiplier">
+        /// İsteğe bağlı: o anki oyuncu sayısının taban çarpanı (Roles <c>PlayerScaling.ExtortionBase</c>). Verilmezse
+        /// <see cref="BribeRules.BaseMultiplier"/> kullanılır.
+        /// </param>
+        public PoliceBribe(BribeRules rules, SuspicionMeter meter, Treasury treasury, EventBus bus, Func<float> baseMultiplier = null)
         {
+            _baseMultiplier = baseMultiplier;
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _meter = meter ?? throw new ArgumentNullException(nameof(meter));
             _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
@@ -49,12 +55,19 @@ namespace MrWashee.Suspicion
         /// <summary>Baskın oldu mu (oyun bitti).</summary>
         public bool IsRaided { get; private set; }
 
-        /// <summary>Kayıttan dönüş: dönem durumu geri gelir, ertesi günün rüşveti kayıttaki şüpheden yeniden hesaplanır.</summary>
-        internal void RestoreState(bool bribing)
+        /// <summary>
+        /// Kayıttan dönüş: dönem durumu geri gelir. <paramref name="pendingAmount"/> kayıttaki bekleyen rüşvettir
+        /// (gün başı kaydında 0: o günün rüşveti zaten ödendi, devamda ikinci kez alınmaz). Kayıtta yoksa (null, eski kayıt)
+        /// ertesi günün rüşveti kayıttaki şüpheden yeniden hesaplanır.
+        /// </summary>
+        internal void RestoreState(bool bribing, int? pendingAmount = null)
         {
             IsBribing = bribing || _meter.Value >= SuspicionRules.MaxValue;
-            PendingAmount = IsBribing ? _rules.Amount(_meter.Excess) : 0;
+            PendingAmount = pendingAmount.HasValue ? Math.Max(0, pendingAmount.Value) : IsBribing ? CurrentAmount() : 0;
         }
+
+        private int CurrentAmount() =>
+            _baseMultiplier != null ? _rules.Amount(_meter.Excess, _baseMultiplier()) : _rules.Amount(_meter.Excess);
 
         public void Dispose()
         {
@@ -92,7 +105,7 @@ namespace MrWashee.Suspicion
             }
 
             var nextDay = e.DayNumber + 1;
-            PendingAmount = IsBribing && nextDay >= _rules.FirstDay ? _rules.Amount(_meter.Excess) : 0;
+            PendingAmount = IsBribing && nextDay >= _rules.FirstDay ? CurrentAmount() : 0;
             _bus.Publish(new PoliceBribeDue(nextDay, PendingAmount));
         }
 

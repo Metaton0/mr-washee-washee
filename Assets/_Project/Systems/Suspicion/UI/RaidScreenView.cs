@@ -3,6 +3,8 @@ using FishNet;
 using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
@@ -70,9 +72,20 @@ namespace MrWashee.Suspicion
         private void Show()
         {
             _root.SetActive(true);
+            EnsureEventSystem();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Render();
+        }
+
+        private void LateUpdate()
+        {
+            // Oyuncunun girdisi tıklamada fareyi yeniden kilitler; baskın ekranı açıkken serbest kalsın.
+            if (_flow != null && _flow.IsShown && Cursor.lockState != CursorLockMode.None)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         private void OnLocaleChanged(UnityEngine.Localization.Locale _)
@@ -89,6 +102,19 @@ namespace MrWashee.Suspicion
             _body.text = string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, "raid.screen.body"),
                 _flow.DayNumber, _flow.Bribe);
             _menuLabel.text = Loc.Get(LocTables.UI, "raid.screen.menu");
+        }
+
+        // Venue tek başına açılınca (editörde Play, "Mekanı gez") sahnede EventSystem olmayabilir; düğme için kurar.
+        private static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null || FindFirstObjectByType<EventSystem>() != null)
+            {
+                return;
+            }
+
+            var go = new GameObject("EventSystem (Raid)");
+            go.AddComponent<EventSystem>();
+            go.AddComponent<InputSystemUIInputModule>();
         }
 
         private void BackToMainMenu()

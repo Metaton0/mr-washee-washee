@@ -196,6 +196,71 @@ namespace MrWashee.Suspicion.Tests
         }
 
         [Test]
+        public void Save_AtDayStartAfterPaying_ResumeDoesNotChargeTwice()
+        {
+            _bus.Publish(new DayStarted(4));
+            Brawls(4); // 100, dönem açık
+            _bus.Publish(new DayEnded(4));
+            _bus.Publish(new DayStarted(5)); // rüşvet ödendi; oto kayıt gün başında bu durumu yazar
+            Assert.AreEqual(1, _paid.Count);
+            var json = JToken.FromObject(new SuspicionSaveable(_meter, _bribe).Capture());
+            Assert.AreEqual(0, (int)json["pendingBribe"]);
+
+            var bus = new EventBus();
+            var paid = new List<PoliceBribePaid>();
+            bus.Subscribe<PoliceBribePaid>(paid.Add);
+            using (var meter = new SuspicionMeter(TestRules.Docs(), bus, isAuthority: true))
+            using (var bribe = new PoliceBribe(Rules(), meter, new Treasury(1000, bus, true), bus))
+            {
+                new SuspicionSaveable(meter, bribe).Restore(json);
+                Assert.IsTrue(bribe.IsBribing);
+                Assert.AreEqual(0, bribe.PendingAmount, "Devamda 5. gün yeniden açılır; rüşveti zaten ödendi.");
+                bus.Publish(new DayStarted(5));
+                Assert.IsEmpty(paid);
+            }
+        }
+
+        [Test]
+        public void Save_AfterReport_KeepsAnnouncedBribe()
+        {
+            _bus.Publish(new DayStarted(4));
+            Brawls(5); // 100 + 25 fazla
+            _bus.Publish(new DayEnded(4));
+            Assert.AreEqual(375, _due.Last().Amount);
+            var json = JToken.FromObject(new SuspicionSaveable(_meter, _bribe).Capture());
+
+            var bus = new EventBus();
+            using (var meter = new SuspicionMeter(TestRules.Docs(), bus, isAuthority: true))
+            using (var bribe = new PoliceBribe(Rules(), meter, new Treasury(1000, bus, true), bus))
+            {
+                new SuspicionSaveable(meter, bribe).Restore(json);
+                Assert.AreEqual(375, bribe.PendingAmount);
+            }
+        }
+
+        [Test]
+        public void BaseMultiplier_ReadAtAnnouncement()
+        {
+            var multiplier = 1f;
+            var bus = new EventBus();
+            var due = new List<PoliceBribeDue>();
+            bus.Subscribe<PoliceBribeDue>(due.Add);
+            using (var meter = new SuspicionMeter(TestRules.Docs(), bus, isAuthority: true))
+            using (var bribe = new PoliceBribe(Rules(), meter, new Treasury(1000, bus, true), bus, () => multiplier))
+            {
+                bus.Publish(new DayStarted(4));
+                for (var i = 0; i < 4; i++)
+                {
+                    bus.Publish(new BrawlHappened(BrawlScale.Major, "casino"));
+                }
+
+                multiplier = 0.5f; // 1 oyuncu kaldı
+                bus.Publish(new DayEnded(4));
+                Assert.AreEqual(125, due.Last().Amount);
+            }
+        }
+
+        [Test]
         public void Save_OldSaveWithoutBribing_DefaultsToClosed()
         {
             var bus = new EventBus();

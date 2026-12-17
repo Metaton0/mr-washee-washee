@@ -6,6 +6,7 @@
         "MrWashee.Economy",
         "FishNet.Runtime",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "Unity.Localization",
         "UnityEngine.UI"
     ],

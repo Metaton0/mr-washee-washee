@@ -31,7 +31,18 @@ namespace MrWashee.Session
             _subscriptions.Add(bus.Subscribe<DayEnded>(_ => AwaitingReport = true));
             _subscriptions.Add(bus.Subscribe<DayReportConfirmed>(_ => AwaitingReport = false));
             _subscriptions.Add(bus.Subscribe<DayStarted>(_ => AwaitingReport = false));
+            // Baskın: oyun biter (docs/04). Gün sayacı durur, yeni gün açılmaz; istemcide olay ağdan gelir.
+            _subscriptions.Add(bus.Subscribe<VenueRaided>(_ => IsRaided = true));
         }
+
+        /// <summary>Host: polis rüşveti ve baskın (Suspicion, #19). İstemcide null.</summary>
+        public PoliceBribe Police { get; private set; }
+
+        /// <summary>Host: günlük sivil polis planı (Suspicion, #19). İstemcide null.</summary>
+        public CopDirector Cops { get; private set; }
+
+        /// <summary>Rüşvet ödenemedi, mekan kapandı (oyun bitti).</summary>
+        public bool IsRaided { get; private set; }
 
         public EventBus Bus { get; }
 
@@ -51,17 +62,29 @@ namespace MrWashee.Session
         public bool DayRunning => Days.Phase == DayPhase.InProgress;
 
         /// <summary>Yeni gün açılabilir mi (gün sürmüyor ve önceki günün hesabı onaylandı).</summary>
-        public bool CanStartDay => !DayRunning && !AwaitingReport;
+        public bool CanStartDay => !DayRunning && !AwaitingReport && !IsRaided;
 
         /// <summary>
         /// Host için oturumu kurar. <paramref name="lastCompletedDay"/>: devam edilen oyunda kayıttaki günden bir önceki.
         /// </summary>
+        /// <param name="bribeMultiplier">O anki oyuncu sayısının rüşvet tabanı çarpanı (Roles <c>ExtortionBase</c>); null = ×1.</param>
+        /// <param name="copFrequency">O anki oyuncu sayısının olay sıklığı çarpanı (Roles <c>IncidentFrequency</c>); null = ×1.</param>
         public static SessionGraph CreateHost(EventBus bus, RunSeed seed, EconomyConfig economy, SuspicionConfig suspicion,
-            DayPlanBook plans, PlayerId hostPlayer, int lastCompletedDay)
+            DayPlanBook plans, PlayerId hostPlayer, int lastCompletedDay, Func<float> bribeMultiplier = null,
+            Func<float> copFrequency = null)
         {
             Require(economy, suspicion);
-            return new SessionGraph(bus, true, seed, economy.CreateTreasury(bus, true), suspicion.CreateMeter(bus, true),
+            var treasury = economy.CreateTreasury(bus, true);
+            var meter = suspicion.CreateMeter(bus, true);
+            // Sıra önemli (olay yolu kayıt sırasıyla çağırır): şüphe ölçeri gece düşüşünü yapar, sonra rüşvet alınır,
+            // sonra polis planı düşmüş şüpheyle yapılır; gün döngüsü en son.
+            var police = new PoliceBribe(suspicion.CreateBribeRules(), meter, treasury, bus, bribeMultiplier);
+            var cops = new CopDirector(suspicion.CreateCopRules(), meter, bus, seed, copFrequency);
+            var graph = new SessionGraph(bus, true, seed, treasury, meter,
                 new DayCycleController(bus, true, hostPlayer, lastCompletedDay), plans);
+            graph.Police = police;
+            graph.Cops = cops;
+            return graph;
         }
 
         /// <summary>İstemci için: kasa, şüphe ve gün host'tan gelen anlık görüntülerle güncellenir.</summary>
@@ -86,11 +109,11 @@ namespace MrWashee.Session
         }
 
         /// <summary>Host: "Günü bitir" isteği. Host isterse gün biter; istemci isterse host'un onayını bekler.</summary>
-        public bool RequestEndDay(PlayerId requester) => IsHost && DayRunning && Days.RequestEndDay(requester);
+        public bool RequestEndDay(PlayerId requester) => IsHost && DayRunning && !IsRaided && Days.RequestEndDay(requester);
 
         public void Tick(float deltaSeconds)
         {
-            if (IsHost && deltaSeconds > 0f)
+            if (IsHost && !IsRaided && deltaSeconds > 0f)
             {
                 Days.Tick(deltaSeconds);
             }
@@ -104,6 +127,8 @@ namespace MrWashee.Session
             }
 
             _subscriptions.Clear();
+            Cops?.Dispose();
+            Police?.Dispose();
             Suspicion.Dispose();
         }
 

@@ -383,6 +383,14 @@ MonoBehaviour:
     m_Key: raid.screen.menu
     m_Metadata:
       m_Items: []
+  - m_Id: 806702118051842
+    m_Key: report.bribe.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051843
+    m_Key: suspicion.bar.label
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

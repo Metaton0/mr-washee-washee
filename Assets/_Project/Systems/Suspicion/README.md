@@ -2,7 +2,7 @@
 
 Şüphe barı: polisin şüphesi. Assembly: `MrWashee.Suspicion`. Tasarım: [docs/04](../../../../docs/04-sistemler.md#şüphe-barı-ve-polis), sayılar: [docs/10](../../../../docs/10-denge.md#şüphe-suspicionconfig).
 
-> **Durum (#18, #19):** Şüphe mantığı, ayar dosyası, kayıt, HUD bar view'ı, polis rüşveti, baskın (kaybetme ekranı) ve günlük sivil polis planı var. Polislerin müşteri olarak doğması Customers'ta; ağ ve oturum bağlaması (Economy'deki gibi) ayrı görevde.
+> **Durum (#18, #19):** Şüphe mantığı, ayar dosyası, kayıt, HUD barı, polis rüşveti, baskın (kaybetme ekranı) ve günlük sivil polis planı var ve oturuma (`Session/VenueSession`) bağlı: plan Customers'a gider (polisler müşteri olarak doğar), rüşvet hesap defterinde görünür, baskında gün durur, baskın istemcilere ağdan gider. HUD ve baskın ekranı sahneye `Editor/SuspicionSetup` ile kurulur.
 
 ## İçerik
 
@@ -21,6 +21,7 @@
 | `Police/CopDirector.cs`            | Gün başında planı `CopVisitsPlanned` ile yayınlar (host).                          |
 | `UI/RaidScreenFlow.cs`             | Baskın ekranı akışı (düz C#): `VenueRaided` gelince bir kez açılır.                |
 | `UI/RaidScreenView.cs` + `Prefabs/RaidScreen.prefab` | Baskın ekranı (greybox, ekran üstü). "Ana menüye dön" bağlantıyı kapatıp `MainMenu`'yü yükler. |
+| `Editor/SuspicionSetup.cs`         | Kurulum scripti: Venue'ye `Suspicion_Hud` (bar) ve `RaidScreen` koyar (aşağıda).    |
 | `Tests/`                           | EditMode testleri.                                                                 |
 
 ## Olaylar (`Shared/Events/SuspicionEvents.cs`)
@@ -78,27 +79,34 @@ Kılık id'leri: `retired_uncle`, `student`, `housewife`, `courier`, `suit_clerk
 
 ## Kayıt
 
-`SuspicionSaveable` (`SaveKey = "suspicion"`, docs/19 `state.suspicion`): `{ "value": …, "excess": …, "bribing": … }`. `bribing` (rüşvet dönemi) host'ta `PoliceBribe` verilince yazılır; eski kayıtta yoksa `false` (şüphe 100'se dönem yine açılır). Ertesi günün rüşveti kaydedilmez, yüklenince kayıttaki şüpheden yeniden hesaplanır.
+`SuspicionSaveable` (`SaveKey = "suspicion"`, docs/19 `state.suspicion`): `{ "value": …, "excess": …, "bribing": …, "pendingBribe": … }`. `bribing` (rüşvet dönemi) ve `pendingBribe` (bir sonraki gün başında alınacak rüşvet) host'ta `PoliceBribe` verilince yazılır. Eski kayıtta `bribing` yoksa `false` (şüphe 100'se dönem yine açılır); `pendingBribe` yoksa kayıttaki şüpheden yeniden hesaplanır. `pendingBribe` gerekli: gün başı oto kaydı rüşvet ödendikten sonra alınır (0 yazar), devamda aynı gün yeniden açılınca rüşvet ikinci kez alınmaz.
 
 - Yükleme yalnızca host'ta. Kayıtta `suspicion` yoksa değer değişmez; eksik/geçersiz alan 0, değer 0-100'e sıkıştırılır, bar dolu değilse fazla 0 olur.
 - Alan adları ve anahtar yayına çıktıktan sonra değişmez.
 
 ## Kullanım
 
+Oturumda `SessionGraph.CreateHost` hepsini doğru sırayla kurar (ölçer → rüşvet → polis planı → gün döngüsü); `VenueSession` sahnedeki bar ve baskın ekranını bağlar, `CopVisitsPlanned`'ı `CustomerDirector.PlanCops`'a verir, `PoliceBribeDue` ve `VenueRaided`'ı istemcilere yollar. Elle kurmak gerekirse:
+
 ```csharp
 var meter = config.CreateMeter(bus, isAuthority: isHost);
 meter.SnapshotReady += snapshot => /* ağ katmanı istemcilere yollar */;
-var bribe = new PoliceBribe(config.CreateBribeRules(scaling.ExtortionBase), meter, treasury, bus); // host
-var cops = new CopDirector(config.CreateCopRules(), meter, bus, seed, () => scaling.IncidentFrequency); // host, meter'dan sonra
+var bribe = new PoliceBribe(config.CreateBribeRules(), meter, treasury, bus, () => scaling.For(players).ExtortionBase); // host
+var cops = new CopDirector(config.CreateCopRules(), meter, bus, seed, () => scaling.For(players).IncidentFrequency); // host, meter'dan sonra
 saveService.Register(new SuspicionSaveable(meter, bribe));
 barView.Bind(bus, meter);
 raidScreen.Bind(bus); // herkes
 ```
 
+Oyuncu sayısı çarpanı duyuru anında okunur (oyuncu ayrılırsa ertesi günün rüşveti yeni sayıyla hesaplanır).
+
+## Kurulum scripti
+
+`MrWashee/Kurulum/Suspicion` (Unity açıkken menü ya da tek MCP çağrısı) ya da kapalıyken:
+`Unity.exe -batchmode -nographics -projectPath . -executeMethod MrWashee.Suspicion.Editor.SuspicionSetup.Run -quit`.
+Venue'ye `Suspicion_Hud` (sağ üstte greybox kırmızı bar + "Şüphe" başlığı, 4. günden önce gizli) ve `RaidScreen` örneğini koyar. Tekrar çalıştırılabilir. Çalıştırınca [docs/25-obje-envanteri.json](../../../../docs/25-obje-envanteri.json)'da `suspicion_bar` ve `raid_screen` `hazir` yapılır.
+
 ## Açık sorular / sonraki görevler
 
 - Küçük kavga (`BrawlScale.Small`) docs/10 tablosunda yok, şüphe değiştirmiyor. Gerekirse docs/07'ye soru.
-- **Polisleri müşteri olarak doğurmak (Customers):** `CopVisitsPlanned`'ı dinleyip polis müşterisini kılığı ve işaretleriyle yürütmek, tezgahta 60-90 sn oyalanma, şüphe olaylarını (`CopServedAsCustomer`, `CopLedIntoCasino`, `CopThrownOut`, `LaunderingNearCop`) yayınlamak.
-- **Hesap ekranında ertesi günün rüşveti (UI):** `PoliceBribeDue`'yu defterde göstermek.
-- **Baskında günü durdurmak (DayCycle):** `VenueRaided` gelince gün sayacını durdurmak; şimdilik ekran üstte kalır, oyuncu ana menüye döner.
-- Ağ bağlaması (`SnapshotReady` → FishNet) ve HUD prefab'ının sahneye konması: oturum bağlama görevi.
+- Baskından sonra kayda ne olacağı açık ([docs/07](../../../../docs/07-acik-sorular.md)): şimdilik son kayıt kalır; o kayıttan devam edilirse rüşvet yine ödenemez ve baskın tekrar olur.

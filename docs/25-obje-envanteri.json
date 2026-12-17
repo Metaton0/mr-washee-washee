@@ -198,6 +198,34 @@
       "durum": "kurulum-bekliyor"
     },
     {
+      "id": "suspicion_bar",
+      "ad": "Şüphe barı (HUD)",
+      "oda": "ekran",
+      "olcu": "-",
+      "etkilesim": "yok; 4. günden itibaren görünür",
+      "gun": 4,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Suspicion_Hud",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "kurulum-bekliyor"
+    },
+    {
+      "id": "raid_screen",
+      "ad": "Baskın ekranı (kaybetme)",
+      "oda": "ekran",
+      "olcu": "-",
+      "etkilesim": "rüşvet ödenemeyince açılır; ana menüye dön",
+      "gun": 4,
+      "prefab": "Systems/Suspicion/Prefabs/RaidScreen.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "kurulum-bekliyor"
+    },
+    {
       "id": "basket",
       "ad": "Çamaşır sepeti",
       "oda": "camasirhane",

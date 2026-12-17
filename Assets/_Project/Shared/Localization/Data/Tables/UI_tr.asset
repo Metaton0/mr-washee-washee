@@ -387,6 +387,14 @@ MonoBehaviour:
     m_Localized: "Ana men\xFCye d\xF6n"
     m_Metadata:
       m_Items: []
+  - m_Id: 806702118051842
+    m_Localized: "Yar\u0131n polise r\u00fc\u015fvet: {0} \u20ba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051843
+    m_Localized: "\u015e\u00fcphe"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

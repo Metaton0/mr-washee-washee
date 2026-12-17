@@ -28,6 +28,7 @@ namespace MrWashee.Suspicion
             value = _meter.Value,
             excess = _meter.Excess,
             bribing = _bribe != null && _bribe.IsBribing,
+            pendingBribe = _bribe != null ? _bribe.PendingAmount : 0,
         };
 
         /// <summary>
@@ -44,9 +45,12 @@ namespace MrWashee.Suspicion
             _meter.RestoreState(ReadNonNegative(state["value"]), ReadNonNegative(state["excess"]));
 
             // Eksik alan varsayılanla dolar (docs/19): eski kayıtta "bribing" yoksa dönem kapalı başlar,
-            // şüphe 100'se yine açılır.
+            // şüphe 100'se yine açılır. "pendingBribe" (bekleyen rüşvet) yoksa şüpheden yeniden hesaplanır; varsa
+            // aynen alınır (gün başı kaydından devamda o günün rüşveti ikinci kez alınmaz).
             var bribing = state["bribing"];
-            _bribe?.RestoreState(bribing != null && bribing.Type == JTokenType.Boolean && (bool)bribing);
+            var pending = state["pendingBribe"];
+            int? pendingBribe = pending != null && pending.Type == JTokenType.Integer ? (int)ReadNonNegative(pending) : (int?)null;
+            _bribe?.RestoreState(bribing != null && bribing.Type == JTokenType.Boolean && (bool)bribing, pendingBribe);
         }
 
         private static float ReadNonNegative(JToken token)
@@ -72,6 +76,7 @@ namespace MrWashee.Suspicion
             public float value;
             public float excess;
             public bool bribing;
+            public int pendingBribe;
             // ReSharper restore InconsistentNaming
         }
     }

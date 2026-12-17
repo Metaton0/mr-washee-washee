@@ -42,10 +42,14 @@ namespace MrWashee.Suspicion
         public float BaseMultiplier { get; }
 
         /// <summary>Rüşvet: taban × çarpan + fazla × ek, en yakın tam sayıya yuvarlanır.</summary>
-        public int Amount(float excess)
+        public int Amount(float excess) => Amount(excess, BaseMultiplier);
+
+        /// <summary>Rüşvet, taban çarpanı o anki oyuncu sayısından verilerek (oyuncu ayrılır/katılırsa değişir).</summary>
+        public int Amount(float excess, float baseMultiplier)
         {
+            var multiplier = float.IsNaN(baseMultiplier) ? 1d : Math.Max(0d, baseMultiplier);
             var safeExcess = float.IsNaN(excess) ? 0d : Math.Max(0d, excess);
-            var total = BaseAmount * (double)BaseMultiplier + PerExcess * safeExcess;
+            var total = BaseAmount * multiplier + PerExcess * safeExcess;
             return total >= int.MaxValue ? int.MaxValue : (int)Math.Round(total, MidpointRounding.AwayFromZero);
         }
     }
