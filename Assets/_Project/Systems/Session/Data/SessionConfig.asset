@@ -17,4 +17,5 @@ MonoBehaviour:
   _days:
   - {fileID: 11400000, guid: 7ae0945ad221c0641b15ca213cf6fd49, type: 2}
   - {fileID: 11400000, guid: 2f07763f5550a064483b20222755292c, type: 2}
+  - {fileID: 11400000, guid: 99d2c23577504336ad59baa43098ed0a, type: 2}
   _defaultOpenSeconds: 720
