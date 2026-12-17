@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Cctv",
+    "rootNamespace": "MrWashee.Cctv",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Tables",
+        "MrWashee.Customers",
+        "MrWashee.Player",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

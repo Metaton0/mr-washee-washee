@@ -18,9 +18,11 @@ Sistemler birbirini tanımaz; `Networking` de sistemleri tanımaz. Hepsini tanı
 Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, host), `EntryController` (host),
 `GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
 `LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
-`OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`.
+`OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`,
+`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
+bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.
 
-Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable`, `GangSaveable`, `OldManSaveable` `SaveService`'e kaydolur;
+Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable`, `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` `SaveService`'e kaydolur;
 devam edilen oyunda `SaveRuntime.RestoreSelected()` durumu yükler, gün `LastCompletedDay`'den sürer. `AutoSaver` gün
 başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSave` ile kayıt istemcilere de gider.
 "Mekanı gez" ve editörde doğrudan `Venue` (seçilmiş oyun yok): kayıt yazılmaz.
