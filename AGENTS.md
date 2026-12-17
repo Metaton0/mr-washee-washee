@@ -23,7 +23,8 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 
 ## Geliştirme ortamı kuralları
 
-- Kullanılan MCP'ler yalnızca `UnityMCP` ve `blender`. Unity Editor'ü yalnızca Unity MCP ile yönet; bir skill Unity CLI ya da başka araç kurmayı önerirse kurma, aynı işi Unity MCP ile yap.
+- Kullanılan MCP'ler yalnızca `UnityMCP` ve `blender`. Unity'ye ek araç ya da paket kurma (ör. bir skill'in önerdiği ayrı Unity CLI aracı ya da `com.unity.pipeline`).
+- **Unity işini kurulum scriptiyle yap (karar, Ferhat 2026-12-17).** Prefab, sahne nesnesi, ayar asset'i ve bağlantıları adım adım MCP çağrılarıyla değil, sistemin `Editor/` klasöründeki tekrar çalıştırılabilir bir kurulum metoduyla kur; sonra tek seferde çalıştır: Unity açıksa tek bir MCP çağrısı (menü), kapalıysa Unity'nin kendi komut satırı (`-batchmode -executeMethod`, testler için `-runTests`). Unity MCP Console okuma, test ve küçük düzeltmeler için kalır. Ayrıntı: [docs/17](docs/17-gelistirme-ortami.md#kurulum-scriptleri).
 - Araç/sürüm ekleme ya da yükseltme yapma: `tools/agent-env/versions.json` ekip kararıdır. Gerekiyorsa kullanıcıya öner.
 - `.agents/skills/` altındaki dış paket klasörlerini düzenleme. `.claude/skills/` elle düzenlenmez, `setup` ile kopyalanır.
 - Skill önerisi `docs/` ya da bu dosyayla çelişirse repo kazanır.

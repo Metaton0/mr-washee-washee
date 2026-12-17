@@ -357,6 +357,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 871843964670001
     m_Key: cctv.status.nothing
+  - m_Id: 871843964669953
+    m_Key: machines.prompt.launder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669954
+    m_Key: laundering.prompt.cash_out
     m_Metadata:
       m_Items: []
   m_Metadata:

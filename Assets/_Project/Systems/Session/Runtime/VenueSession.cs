@@ -7,6 +7,7 @@ using MrWashee.DayCycle;
 using MrWashee.Economy;
 using MrWashee.Entry;
 using MrWashee.Gang;
+using MrWashee.Laundering;
 using MrWashee.Machines;
 using MrWashee.Networking;
 using MrWashee.OldMan;
@@ -238,6 +239,16 @@ namespace MrWashee.Session
                     {
                         director.UseMachines(machines.Machines);
                     }
+                }
+            }
+
+            // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
+            var venueMachines = FindFirstObjectByType<MachinesController>();
+            foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))
+            {
+                if (venueMachines != null && venueMachines.Machines != null)
+                {
+                    laundering.Bind(bus, treasury, isHost, roles, venueMachines.Machines, action => venueMachines.LaunderAction = action);
                 }
             }
 

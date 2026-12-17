@@ -360,6 +360,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 871843964670001
     m_Localized: "Nobody there."
+  - m_Id: 871843964669953
+    m_Localized: "E \xB7 Launder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669954
+    m_Localized: "E \xB7 Cash out"
     m_Metadata:
       m_Items: []
   references:

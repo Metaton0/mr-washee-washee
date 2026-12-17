@@ -92,7 +92,21 @@ Bunlar kendini güncelleyen araçlar; altına düşme yeter.
 
 **GitHub için MCP yok:** ajanlar `gh` komutunu kullanır (issue okuma, PR açma). Token config'e girmez, herkes kendi `gh auth login`'i ile çalışır.
 
-**Unity Editor'ü yalnızca Unity MCP yönetir.** Bir skill Unity CLI ya da `com.unity.pipeline` önerirse aynı işi Unity MCP araçlarıyla yap; ek araç kurma.
+**Ek Unity aracı kurulmaz.** Bir skill ayrı bir Unity CLI aracı ya da `com.unity.pipeline` önerirse kurma. Unity'nin kendi komut satırı (Unity.exe parametreleri) ek kurulum değildir ve aşağıdaki gibi kullanılır.
+
+### Kurulum scriptleri
+
+> **Durum:** Karar (Ferhat, 2026-12-17). Neden: Unity MCP ile tek tek tıklayarak kurmak yavaş; script bulutta (Unity olmadan) yazılıp gözden geçirilebilir ve her bilgisayarda aynı sonucu verir.
+
+- Bir sistemin sahne/prefab/asset kurulumu o sistemin `Editor/` klasöründe (Editor-only asmdef, `MrWashee.<Sistem>.Editor`) `public static` bir metottur: `MrWashee.<Sistem>.Editor.<Sistem>Setup.Run()`. Menü: `MrWashee/Kurulum/<Sistem>`.
+- Metot **tekrar çalıştırılabilir** olmalı: var olanı bulur ve günceller, ikinci çalıştırmada kopya üretmez. Yalnızca görevde adı geçen sahneye/prefab'a dokunur, sahneyi kaydeder, ne yaptığını `Debug.Log` ile yazar.
+- `.meta` dosyalarını Unity üretir; asset'ler `AssetDatabase` ile oluşturulur.
+- Çalıştırma:
+  - Unity açıkken: tek MCP çağrısıyla menü öğesi (`MrWashee/Kurulum/<Sistem>`).
+  - Unity kapalıyken (Windows): `"<Unity.exe>" -batchmode -nographics -projectPath . -executeMethod MrWashee.<Sistem>.Editor.<Sistem>Setup.Run -quit -logFile -`
+  - Testler: `"<Unity.exe>" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults TestResults.xml -logFile -`
+  - Unity.exe yolu Unity Hub'ın kurduğu yerdir (ör. `C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe`).
+- Unity MCP; Console okuma, Play mode denemesi ve küçük düzeltmeler için kullanılır.
 
 ### Kişisel MCP ve skill'ler
 
