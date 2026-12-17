@@ -20,6 +20,11 @@ namespace MrWashee.Machines
 
         public bool IsHost { get; private set; }
 
+        /// <summary>
+        /// Kasiyerin makinede aklama eylemi (<c>Laundering</c> bağlar, #20). Boşsa makine yalnızca tamir için etkileşir.
+        /// </summary>
+        public ILaunderAction LaunderAction { get; set; }
+
         public void Bind(EventBus bus, Treasury treasury, bool isHost, RunSeed seed, IRoleService roles)
         {
             Unbind();
@@ -40,6 +45,7 @@ namespace MrWashee.Machines
         {
             Machines?.Dispose();
             Machines = null;
+            LaunderAction = null;
         }
 
         private void OnDestroy() => Unbind();

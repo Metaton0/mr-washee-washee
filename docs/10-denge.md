@@ -74,6 +74,8 @@ Ortalama eski müşteri ≈ 75-100 ₺ kirli bırakır (içkiyle ≈ 130 ₺).
 | Eşik üstü | Eşik üstündeki her yeni yük: şüphe +4 | `overLimitSuspicion` |
 | Aklama yapan makine | O sırada çamaşır müşterisine verilemez | — |
 
+> **Öneri:** Kasa (nakite çevirme): gazinodan memnun çıkan müşterinin fişi kasada 30 sn bekler (`cashOutTicketSeconds`); kasiyer nakite çevirince fiş başına 10 ₺ kirli komisyon (`cashOutCommission`). Süre dolarsa müşteri kendi çıkar. Gün bittiğinde dönen aklama yükleri o an biter.
+
 Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk düşer, temiz gelir kaçar); hızlı aklama şüphe getirir.
 
 ## Şüphe (`SuspicionConfig`)

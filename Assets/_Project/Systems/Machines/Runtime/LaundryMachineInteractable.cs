@@ -7,7 +7,8 @@ namespace MrWashee.Machines
 {
     /// <summary>
     /// Makinenin etkileşim noktası (<see cref="IInteractable"/>): bozuk makineye E → tamir başlar. Yalnızca
-    /// çamaşırhaneci (ya da onun yerine geçebilen, docs/02) tamir eder.
+    /// çamaşırhaneci (ya da onun yerine geçebilen, docs/02) tamir eder. Boş ve çalışan makineye kasiyer E'ye basınca
+    /// aklama yükü konur (<see cref="MachinesController.LaunderAction"/>, #20).
     /// </summary>
     /// <remarks>
     /// Oyuncunun etkileşimi (<c>PlayerInteractor</c>) <see cref="NetworkObject"/> üzerindeki <see cref="IInteractable"/>'ı
@@ -27,12 +28,16 @@ namespace MrWashee.Machines
         [Tooltip("Etkileşim ipucunun metin anahtarı (UI tablosu).")]
         [SerializeField] private string _promptKey = "machines.prompt.repair";
 
+        [Tooltip("Aklama ipucunun metin anahtarı (UI tablosu).")]
+        [SerializeField] private string _launderPromptKey = "machines.prompt.launder";
+
         [Tooltip("Makine bozukken görünen işaret (greybox: kırmızı levha). Herkeste SyncVar'la açılır/kapanır.")]
         [SerializeField] private GameObject _brokenIndicator;
 
         private readonly SyncVar<bool> _canRepair = new SyncVar<bool>();
+        private readonly SyncVar<bool> _isFree = new SyncVar<bool>();
 
-        public string PromptKey => _promptKey;
+        public string PromptKey => _canRepair.Value ? _promptKey : _launderPromptKey;
 
         /// <summary>Host'tan gelen durum: makine bozuk ve tamir bekliyor.</summary>
         public bool CanRepair => _canRepair.Value;
@@ -53,29 +58,38 @@ namespace MrWashee.Machines
 
         public bool CanInteract(PlayerId actor)
         {
-            if (!_canRepair.Value)
+            if (_canRepair.Value)
             {
-                return false;
+                var roles = _controller != null ? _controller.Roles : null;
+                return roles == null || roles.CanActAs(actor, RoleId.Laundromat);
             }
 
-            var roles = _controller != null ? _controller.Roles : null;
-            return roles == null || roles.CanActAs(actor, RoleId.Laundromat);
+            var launder = _controller != null ? _controller.LaunderAction : null;
+            return _isFree.Value && launder != null && launder.CanLaunder(actor);
         }
 
         public void Interact(PlayerId actor)
         {
             var machines = _controller != null ? _controller.Machines : null;
-            if (!IsServerInitialized || machines == null || _machineIndex >= machines.Count || !machines.CanRepair(_machineIndex))
+            if (!IsServerInitialized || machines == null || _machineIndex >= machines.Count)
             {
                 return;
             }
 
-            var roles = _controller.Roles;
-            if (roles == null || roles.CanActAs(actor, RoleId.Laundromat))
+            if (machines.CanRepair(_machineIndex))
             {
-                machines.TryStartRepair(_machineIndex, actor);
-                SyncState();
+                var roles = _controller.Roles;
+                if (roles == null || roles.CanActAs(actor, RoleId.Laundromat))
+                {
+                    machines.TryStartRepair(_machineIndex, actor);
+                }
             }
+            else
+            {
+                _controller.LaunderAction?.TryLaunder(actor, _machineIndex);
+            }
+
+            SyncState();
         }
 
         private void Update()
@@ -89,10 +103,17 @@ namespace MrWashee.Machines
         private void SyncState()
         {
             var machines = _controller != null ? _controller.Machines : null;
-            var canRepair = machines != null && _machineIndex < machines.Count && machines.CanRepair(_machineIndex);
+            var valid = machines != null && _machineIndex < machines.Count;
+            var canRepair = valid && machines.CanRepair(_machineIndex);
             if (_canRepair.Value != canRepair)
             {
                 _canRepair.Value = canRepair;
+            }
+
+            var isFree = valid && machines.IsFree(_machineIndex);
+            if (_isFree.Value != isFree)
+            {
+                _isFree.Value = isFree;
             }
         }
     }
