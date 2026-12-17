@@ -48,6 +48,18 @@ Yeni eşya eklemek için kod gerekmez:
 
 Şişe ve sandalye tutulup fırlatılabilir (Player'ın `GrabbableBody` + `NetworkTransform` düzeni). Masa ve cam yerinde durur.
 
+## Mekana yerleşim (kurulum scripti)
+
+`Editor/VenuePropsSetup.cs`, menü `MrWashee/Kurulum/Props (mekan eşyaları)` (ya da `-executeMethod MrWashee.Props.Editor.VenuePropsSetup.Run`). Tekrar çalıştırılabilir; `Venue.unity`'de `VenueProps` altına kurar:
+
+- Her `TableSlot_N`'e kırılabilir masa (NavMesh engeli; müşteriler etrafından yürür) ve koltuk yerlerine (`CustomerFlowConfig` koltuk yerleri) masaya dönük 4 sandalye. Masada koltuk başına bir fiş yığını (`Prefabs/Decor/ChipStack.prefab`, Ø 4 cm) ve ortada bir deste (`Prefabs/Decor/CardDeck.prefab`, 6,4 × 8,9 cm); ikisi de ayrı prefab, script yoksa üretir; süs, masa kırılınca kaybolur. `BackRoom.prefab`'taki eski kutu masalar kapatılır.
+- Barın rafı önüne raf tahtası ve 6 kırılabilir şişe.
+- Çamaşırhane ön duvarlarına 2 × 1,5 m kırılabilir vitrin; `Laundromat.prefab`'taki düz ön duvarlar pencere boşluklu parçalara bölünür.
+
+Müşteri gerçek sandalyeye oturunca greybox tabure çıkmaz (Customers `CustomerSeatPose`).
+
+> **Öneri:** Vitrin her ön duvarın ortasında, yerden 50 cm yukarıda. Şişeler barın arka rafında. 3. masa geliştirme alınmadan da görünür (masa sayısı Tables'ta).
+
 ## Öneriler (tasarımda yok, onay bekliyor)
 
 > **Öneri:** Hız eşikleri: şişe 3, sandalye 4, cam 5, masa 7 m/sn. Fırlatma hızı 12 m/sn olduğu için fırlatılan sandalye şişeyi ve camı kırar. Masa ancak çok sert çarpmayla kırılır (fırlayan beden). Kütle hesaba katılmıyor, yalnızca hıza bakılıyor.

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637eb3e6487176b4086151eb52859f07, type: 3}
+  m_Name: PersistentCustomer
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerTypeDefinition
+  _id: persistent
+  _destination: 2
+  _baseMood: 50
+  _waitMoodLossPer10s: 5
+  _serviceSecondsMin: 120
+  _serviceSecondsMax: 180
+  _insistChance: 0.5
+  _walkSpeed: 1.5
+  _greyboxColor: {r: 0.85, g: 0.25, b: 0.3, a: 1}

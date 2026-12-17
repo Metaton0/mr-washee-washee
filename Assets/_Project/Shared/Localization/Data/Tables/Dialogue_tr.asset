@@ -17,7 +17,27 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 53675d284f0a53a418a4cdf59bfdb12d, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 494775977064300
+    m_Localized: "Bu mahallede d\xFCzen bizden sorulur. {0} \u20BA verin, rahat edin. D\xFC\u015F\xFCn\xFCn bakal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 239607782404700
+    m_Localized: "Demek \xF6yle. Al\u0131n bakal\u0131m!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197696760494393
+    m_Localized: "Ak\u0131ll\u0131 esnaf. Haftaya g\xF6r\xFC\u015F\xFCr\xFCz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127186806928275
+    m_Localized: "Bu da ceza: {0} \u20BA. Bir dahakine kafan\u0131z\u0131 \xE7al\u0131\u015Ft\u0131r\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 744459542415757
+    m_Localized: "Bu i\u015F burada bitmedi!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

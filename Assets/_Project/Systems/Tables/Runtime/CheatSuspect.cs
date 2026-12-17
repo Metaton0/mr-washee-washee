@@ -19,6 +19,13 @@ namespace MrWashee.Tables
         [Tooltip("İşaret açıkken görünen nesne (greybox: elde küçük bir küp). Boş olabilir.")]
         [SerializeField] private GameObject _signIndicator;
 
+        [Tooltip("CCTV'den işaretliyken görünen parlak nesne (#23). Boşsa işaret nesnesinin malzemesiyle başın üstünde greybox küp kurulur.")]
+        [SerializeField] private GameObject _markIndicator;
+
+        [Tooltip("Kurulan greybox işaret küpünün yüksekliği (m).")]
+        [SerializeField, Min(0f)] private float _markHeight = 2.3f;
+
+        private readonly SyncVar<bool> _marked = new SyncVar<bool>(false);
         private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
         private readonly SyncVar<bool> _signActive = new SyncVar<bool>(false);
         private readonly SyncVar<string> _methodId = new SyncVar<string>(string.Empty);
@@ -37,17 +44,23 @@ namespace MrWashee.Tables
         /// <summary>İşaret açıkken yöntem id'si (görünüş için), değilse boş.</summary>
         public string MethodId => _methodId.Value;
 
+        /// <summary>CCTV'den işaretli mi (host'tan). İşaretliyken masadaki herkes suçlayabilir.</summary>
+        public bool IsMarked => _marked.Value;
+
         private void Awake()
         {
             _agent = GetComponent<CustomerAgent>();
             _signActive.OnChange += (_, next, __) => ApplySign(next);
+            _marked.OnChange += (_, next, __) => ApplyMark(next);
             ApplySign(false);
+            ApplyMark(false);
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
             ApplySign(_signActive.Value);
+            ApplyMark(_marked.Value);
         }
 
         /// <summary>Host: denetleyiciye bağlar.</summary>
@@ -75,12 +88,29 @@ namespace MrWashee.Tables
             ApplySign(active);
         }
 
+        /// <summary>Host: CCTV işareti başladı / bitti.</summary>
+        public void SetMarked(bool marked)
+        {
+            if (!IsServerInitialized)
+            {
+                return;
+            }
+
+            _marked.Value = marked;
+            ApplyMark(marked);
+        }
+
         /// <summary>Masada oturuyorsa ve bu oyuncu suçlayabiliyorsa (hile tespitçisi, yerine geçen barmen; rol boşsa herkes).</summary>
         public bool CanInteract(PlayerId actor)
         {
             if (!_seated.Value)
             {
                 return false;
+            }
+
+            if (_marked.Value)
+            {
+                return true; // CCTV işareti: masadaki herkes yakalayabilir (docs/11).
             }
 
             var controller = _controller != null ? _controller : FindController();
@@ -102,6 +132,42 @@ namespace MrWashee.Tables
             {
                 _signIndicator.SetActive(active);
             }
+        }
+
+        private void ApplyMark(bool marked)
+        {
+            if (_markIndicator == null)
+            {
+                if (!marked)
+                {
+                    return;
+                }
+
+                _markIndicator = CreateMarkIndicator();
+            }
+
+            if (_markIndicator.activeSelf != marked)
+            {
+                _markIndicator.SetActive(marked);
+            }
+        }
+
+        // Greybox: prefab'da işaret nesnesi yoksa başın üstünde, işaret küpünün malzemesiyle büyükçe bir küp.
+        private GameObject CreateMarkIndicator()
+        {
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = "CctvMark";
+            Destroy(cube.GetComponent<Collider>());
+            cube.transform.SetParent(transform, false);
+            cube.transform.localPosition = Vector3.up * _markHeight;
+            cube.transform.localScale = Vector3.one * 0.35f;
+            var source = _signIndicator != null ? _signIndicator.GetComponentInChildren<Renderer>(true) : null;
+            if (source != null)
+            {
+                cube.GetComponent<Renderer>().sharedMaterial = source.sharedMaterial;
+            }
+
+            return cube;
         }
 
         private static CheatingController _cachedController;

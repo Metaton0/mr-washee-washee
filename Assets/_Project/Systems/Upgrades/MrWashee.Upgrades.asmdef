@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Upgrades",
+    "rootNamespace": "MrWashee.Upgrades",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Localization",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

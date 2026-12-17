@@ -17,7 +17,27 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 53675d284f0a53a418a4cdf59bfdb12d, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 494775977064300
+    m_Localized: "Things around here run through us. Pay {0} \u20BA and nobody gets hurt. Think it over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 239607782404700
+    m_Localized: "So that's how it is. Get them!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197696760494393
+    m_Localized: "Smart business. See you next week."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127186806928275
+    m_Localized: "That's the fine: {0} \u20BA. Use your heads next time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 744459542415757
+    m_Localized: "This isn't over!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

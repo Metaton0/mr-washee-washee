@@ -16,6 +16,7 @@ MonoBehaviour:
   _playerScaling: {fileID: 11400000, guid: 5c6961090e44b1a439b9ae8e315404a8, type: 2}
   _dayDefinitions:
   - {fileID: 11400000, guid: 7ae0945ad221c0641b15ca213cf6fd49, type: 2}
+  _copType: {fileID: 11400000, guid: c13ae775770d404caddd26bc237c9ad3, type: 2}
   _customerPrefab: {fileID: 3775462991163006796, guid: 2abb89e31e0d20a4fab234b75c2f3501, type: 3}
   _queueSpacing: 0.8
   _selfServeDelaySeconds: 3

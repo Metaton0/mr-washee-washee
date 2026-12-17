@@ -15,10 +15,11 @@ Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proj
 | Ne zaman | İş | Süre (tahmini) |
 |---|---|---|
 | Her PR ve `main`'e her push | **EditMode testleri** (tüm sistemler) | 5-10 dk (önbellekle) |
-| Her PR ve `main`'e her push | **Derleme kontrolü**: Windows 64-bit build | 10-20 dk |
+| Yalnızca `main`'e push ve elle (Actions > Run workflow) | **Derleme kontrolü**: Windows 64-bit build | 10-20 dk |
 | İleride | PlayMode testleri, 2 istemcili ağ testi | — |
 
-- Build çıktısı (zip) PR'ın "Artifacts" kısmından **7 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
+- PR'da build çalışmaz; PR birleştirmek için EditMode testlerinin yeşil olması yeter (karar, Ferhat 2026-12-17: build'ler işi yavaşlatıyordu). Bir PR'ın build'i lazımsa Actions'ta o branch için workflow elle çalıştırılır.
+- Build çıktısı (zip) çalıştığı işin "Artifacts" kısmından **7 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
 - CI, exe'nin yanına `steam_appid.txt` koyar (AppID `SteamConfig.asset`'ten). Böylece indirilen build Steam açıkken lobiyi kurabilir ([23-steam.md](23-steam.md)).
 - Test sonuçları PR'a "Checks" olarak düşer. Kırmızıysa PR birleştirilmez.
 
@@ -26,7 +27,6 @@ Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proj
 
 - Unity `Library/` klasörü önbelleklenir; yoksa her iş 20+ dk sürer.
 - **Git LFS bant genişliği ayda 10 GiB** (ücretsiz plan, bkz. [14-git-ve-unity.md](14-git-ve-unity.md)). Her CI işi LFS dosyalarını indirirse bu hızla biter. Bu yüzden LFS dosyaları da önbelleklenir: yalnızca değişen dosyalar indirilir. Bu önbelleği kapatma.
-- Ayın sonunda LFS kotası yaklaşırsa: build işini yalnızca `main`'e push'ta çalıştır, PR'da sadece test.
 
 ## Lisans
 

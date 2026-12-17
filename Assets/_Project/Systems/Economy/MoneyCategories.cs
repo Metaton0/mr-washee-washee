@@ -20,6 +20,12 @@ namespace MrWashee.Economy
         /// <summary>Gün sonu tamir bedeli: o gün kırılan eşyalar (Props, <c>RepairBillReady</c>).</summary>
         public const string Repair = "repair";
 
+        /// <summary>Aklama: kirli para makineye konur (gider), yük bitince temiz olarak döner (gelir). Laundering, #20.</summary>
+        public const string Laundering = "laundering";
+
+        /// <summary>Kasiyerin gazinodan çıkan müşterinin fişini nakite çevirmesi (komisyon, kirli). Laundering, #20.</summary>
+        public const string CashOut = "cash_out";
+
         /// <summary>İstemcide host'tan gelen bakiye farkı (gerçek bir kalem değil, yalnızca senkron).</summary>
         public const string Sync = "sync";
 
@@ -29,7 +35,7 @@ namespace MrWashee.Economy
         public static readonly string[] All =
         {
             LaundryFee, TableIncome, Drink, Tip, BasketMoney, CaughtCheaterBounty,
-            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Repair, Sync, SaveLoad
+            UncaughtCheaterPenalty, GangProtection, PoliceBribe, Upgrade, Repair, Laundering, CashOut, Sync, SaveLoad
         };
     }
 }

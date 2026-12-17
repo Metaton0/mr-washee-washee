@@ -82,9 +82,12 @@ Bu olayları yalnızca host yayınlar:
 
 Dinlediği olaylar: `DayStarted`, `DayEventTriggered`, `DayEnded`.
 
+## Sahnede (#26)
+
+`Venue`'de `OldMan` nesnesi: `OldManController` + `StandSpot` (tezgâh önü). Oturum bağlayıcısı (`Session/VenueSession`) `Bind` eder, `OldManSaveable` kayda katılır. Etkileşim ipucu `oldman.prompt.talk` ("E · Konuş").
+
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Sahneye yerleştirme:** `OldManController` ve `_standSpot` (tezgah önü) `Venue` sahnesine yerleşmeli. `Bind` çağrısı oturum ve gün bağlama göreviyle yapılır.
 - **Defter (UI):** "Notlar" sayfası `Director.Notes` / `OldManNoteAdded` verisini gösterir. Notların istemcilere taşınması da bu kapsamda.
 - **Anahtarın etkisi:** `KeysHandedOver` alındığında dükkanın açılması ya da öğretici adımı ilgili sistemin işi (Entry / Tutorial).
 - **Yürüme:** Yaşlı adam şu an `_standSpot`'ta belirip kayboluyor. Kapıdan yürüyerek gelmesi Customers'taki NavMesh akışıyla yapılabilir.

@@ -1,0 +1,458 @@
+using System;
+using System.Collections.Generic;
+using FishNet.Object;
+using MrWashee.Bar;
+using MrWashee.Baskets;
+using MrWashee.Customers;
+using MrWashee.DayCycle;
+using MrWashee.Economy;
+using MrWashee.Entry;
+using MrWashee.Gang;
+using MrWashee.Laundering;
+using MrWashee.Machines;
+using MrWashee.Networking;
+using MrWashee.OldMan;
+using MrWashee.Props;
+using MrWashee.Save;
+using MrWashee.Shared;
+using MrWashee.Suspicion;
+using MrWashee.Tables;
+using MrWashee.UI;
+using MrWashee.Upgrades;
+using UnityEngine;
+
+namespace MrWashee.Session
+{
+    /// <summary>
+    /// Oturumun tek bağlama noktası (composition root): <c>Venue</c> sahnesinde bir sahne ağ nesnesi.
+    /// Host'ta tek olay yolu, tek kasa, tek şüphe ölçeri, gün döngüsü ve tohumu kurar (<see cref="SessionGraph"/>),
+    /// sahnedeki sistemlere <c>Bind</c> eder, kaydı bağlar ve kasa/şüphe/gün anlık görüntülerini istemcilere yollar.
+    /// İstemcide aynı parçaları yetkisiz kurar, gelen görüntüleri uygular. Lobiden gelinse de ("Oyunu başlat"),
+    /// <c>Venue</c> tek başına açılsa da ("Mekanı gez", editörde Play) aynı yol çalışır.
+    /// </summary>
+    public sealed class VenueSession : NetworkBehaviour
+    {
+        [SerializeField] private SessionConfig _config;
+
+        [Tooltip("Host'un kendi oyuncu kimliği bu süre içinde bulunamazsa oturum yine kurulur (ayrılmış sunucu yok, emniyet).")]
+        [SerializeField, Min(0.5f)] private float _hostIdTimeoutSeconds = 3f;
+
+        private readonly List<ISaveable> _saveables = new List<ISaveable>();
+        private SaveRuntime _save;
+        private AutoSaver _saver;
+        private SaveBlobTransfer _transfer;
+        private IDisposable _confirmed;
+        private float _waitHostId;
+        private bool _pendingHostBuild;
+
+        /// <summary>Açık oturum (sahnede tek). Gün düğmesi ve testler buradan ulaşır.</summary>
+        public static VenueSession Current { get; private set; }
+
+        public SessionGraph Graph { get; private set; }
+
+        /// <summary>Oturum kuruldu (host'ta yetkili, istemcide yetkisiz).</summary>
+        public event Action<SessionGraph> Built;
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            Current = this;
+            _pendingHostBuild = true;
+            _waitHostId = _hostIdTimeoutSeconds;
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            Current = this;
+            if (!IsServerInitialized)
+            {
+                Build(false, default);
+            }
+        }
+
+        public override void OnStopServer()
+        {
+            base.OnStopServer();
+            Teardown();
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            if (!IsServerInitialized)
+            {
+                Teardown();
+            }
+        }
+
+        private void OnDestroy() => Teardown();
+
+        private void Update()
+        {
+            if (_pendingHostBuild)
+            {
+                TryBuildHost();
+                return;
+            }
+
+            if (Graph != null && Graph.IsHost)
+            {
+                Graph.Tick(Time.deltaTime);
+            }
+        }
+
+        /// <summary>Host: gün düğmesi. Gün kapalıysa sıradaki günü açar, sürüyorsa "Günü bitir" ister.</summary>
+        public void Press(PlayerId actor)
+        {
+            if (Graph == null || !Graph.IsHost)
+            {
+                return;
+            }
+
+            if (Graph.DayRunning)
+            {
+                Graph.RequestEndDay(actor);
+            }
+            else
+            {
+                Graph.StartNextDay();
+            }
+        }
+
+        private void TryBuildHost()
+        {
+            // Host'un kendi oyuncu kimliği (Günü bitir'i onaysız yapabilen kişi) yerel istemci bağlanınca bilinir.
+            var connection = ClientManager != null ? ClientManager.Connection : null;
+            var hasLocalClient = connection != null && connection.IsActive;
+            _waitHostId -= Time.unscaledDeltaTime;
+            if (!hasLocalClient && _waitHostId > 0f)
+            {
+                return;
+            }
+
+            _pendingHostBuild = false;
+            var host = hasLocalClient
+                ? SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), connection.ClientId)
+                : default;
+            Build(true, host);
+        }
+
+        private void Build(bool isHost, PlayerId hostPlayer)
+        {
+            if (Graph != null || _config == null)
+            {
+                if (_config == null)
+                {
+                    Debug.LogError("[VenueSession] SessionConfig atanmamış.", this);
+                }
+
+                return;
+            }
+
+            var lobby = FindFirstObjectByType<LobbyController>();
+            var bus = lobby != null ? lobby.Bus : new EventBus();
+            _save = SaveRuntimeHost.Current;
+            var selection = _save?.Selected;
+            var seed = selection != null ? new RunSeed(selection.Run.Seed) : RunSeed.CreateNew();
+            var plans = _config.CreatePlanBook();
+
+            Graph = isHost
+                ? SessionGraph.CreateHost(bus, seed, _config.Economy, _config.Suspicion, plans, hostPlayer,
+                    selection != null ? selection.LastCompletedDay : 0)
+                : SessionGraph.CreateClient(bus, seed, _config.Economy, _config.Suspicion, plans);
+
+            if (isHost)
+            {
+                Graph.Treasury.SnapshotReady += SendTreasury;
+                Graph.Suspicion.SnapshotReady += SendSuspicion;
+                Graph.Days.SnapshotReady += SendDay;
+                _confirmed = bus.Subscribe<DayReportConfirmed>(e => SendConfirmed(e.DayNumber));
+            }
+
+            var roles = FindRoles();
+            BindSystems(Graph, roles);
+            BindSave(Graph, lobby, selection != null);
+
+            if (isHost)
+            {
+                // Geç katılan istemci ve devamda yüklenen durum için ilk görüntüler.
+                SendTreasury(Graph.Treasury.CreateSnapshot());
+                SendSuspicion(Graph.Suspicion.CreateSnapshot());
+                SendDay(Graph.Days.CreateSnapshot());
+            }
+
+            Debug.Log($"[VenueSession] Oturum kuruldu ({(isHost ? "host" : "istemci")}, tohum {seed}, son biten gün {Graph.Days.DayNumber}).", this);
+            Built?.Invoke(Graph);
+        }
+
+        private void BindSystems(SessionGraph graph, IRoleService roles)
+        {
+            var bus = graph.Bus;
+            var treasury = graph.Treasury;
+            var isHost = graph.IsHost;
+            var seed = graph.Seed;
+
+            if (isHost)
+            {
+                foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                {
+                    director.Bind(bus, seed);
+                }
+
+                foreach (var entry in FindObjectsByType<EntryController>(FindObjectsSortMode.None))
+                {
+                    entry.Bind(seed, roles);
+                }
+            }
+
+            foreach (var gang in FindObjectsByType<GangController>(FindObjectsSortMode.None))
+            {
+                gang.Bind(bus, treasury, roles, isHost);
+                Register(gang.Saveable);
+            }
+
+            foreach (var tables in FindObjectsByType<TablesController>(FindObjectsSortMode.None))
+            {
+                tables.Bind(bus, treasury, isHost);
+            }
+
+            foreach (var cheating in FindObjectsByType<CheatingController>(FindObjectsSortMode.None))
+            {
+                cheating.Bind(bus, treasury, isHost, seed, roles);
+            }
+
+            // Geliştirmeler masalardan sonra: 3. masa geliştirmesi (alımda ve kayıttan devamda) masa açar.
+            var casinoTables = FindFirstObjectByType<TablesController>();
+            foreach (var upgrades in FindObjectsByType<UpgradesController>(FindObjectsSortMode.None))
+            {
+                upgrades.Bind(bus, treasury, isHost, casinoTables != null ? casinoTables.Tables : null);
+                Register(upgrades.Saveable);
+            }
+
+            foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))
+            {
+                machines.Bind(bus, treasury, isHost, seed, roles);
+                if (isHost)
+                {
+                    // Müşteriler bozuk ya da tamirdeki makineye gönderilmez; yıkama yönlendirilen makinede başlar.
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.UseMachines(machines.Machines);
+                    }
+                }
+            }
+
+            foreach (var barService in FindObjectsByType<BarController>(FindObjectsSortMode.None))
+            {
+                barService.Bind(bus, treasury, isHost, roles, seed);
+            }
+
+            // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
+            var venueMachines = FindFirstObjectByType<MachinesController>();
+            foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))
+            {
+                if (venueMachines != null && venueMachines.Machines != null)
+                {
+                    laundering.Bind(bus, treasury, isHost, roles, venueMachines.Machines, action => venueMachines.LaunderAction = action);
+                }
+            }
+
+            foreach (var baskets in FindObjectsByType<BasketsController>(FindObjectsSortMode.None))
+            {
+                baskets.Bind(bus, treasury, isHost, seed);
+            }
+
+            foreach (var oldMan in FindObjectsByType<OldManController>(FindObjectsSortMode.None))
+            {
+                oldMan.Bind(bus, isHost);
+                Register(oldMan.Saveable);
+            }
+
+            foreach (var props in FindObjectsByType<PropsController>(FindObjectsSortMode.None))
+            {
+                props.Bind(bus, isHost);
+            }
+
+            foreach (var report in FindObjectsByType<DayReportController>(FindObjectsSortMode.None))
+            {
+                report.Bind(bus, treasury, isHost);
+            }
+
+            foreach (var bar in FindObjectsByType<SuspicionBarView>(FindObjectsSortMode.None))
+            {
+                bar.Bind(bus, graph.Suspicion);
+            }
+
+            Register(new TreasurySaveable(treasury));
+            Register(new SuspicionSaveable(graph.Suspicion));
+        }
+
+        private void Register(ISaveable saveable)
+        {
+            if (saveable != null && Graph.IsHost)
+            {
+                _saveables.Add(saveable);
+            }
+        }
+
+        private void BindSave(SessionGraph graph, LobbyController lobby, bool hasRun)
+        {
+            if (_save == null)
+            {
+                return; // Boot'suz açılış (editörde doğrudan Venue): kayıt yok.
+            }
+
+            if (lobby != null)
+            {
+                _transfer = lobby.AttachSave(_save.Sync, _save.Sync);
+            }
+
+            if (!graph.IsHost || !hasRun)
+            {
+                return; // "Mekanı gez": seçilmiş oyun yok, kayıt yazılmaz.
+            }
+
+            foreach (var saveable in _saveables)
+            {
+                _save.Service.Register(saveable);
+            }
+
+            _save.RestoreSelected();
+            _saver = _save.CreateAutoSaver(graph.Bus, true);
+            _saver.Saved += _ => _transfer?.PublishLatest();
+            _saver.Failed += e => Debug.LogWarning($"[VenueSession] Kayıt yazılamadı: {e.Message}", this);
+        }
+
+        private static IRoleService FindRoles()
+        {
+            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (behaviour is IRoleService roles)
+                {
+                    return roles;
+                }
+            }
+
+            return null;
+        }
+
+        private void Teardown()
+        {
+            if (Current == this)
+            {
+                Current = null;
+            }
+
+            _pendingHostBuild = false;
+            _saver?.Dispose();
+            _saver = null;
+            if (_save != null)
+            {
+                foreach (var saveable in _saveables)
+                {
+                    _save.Service.Unregister(saveable);
+                }
+            }
+
+            _saveables.Clear();
+            if (Graph == null)
+            {
+                return;
+            }
+
+            if (Graph.IsHost)
+            {
+                Graph.Treasury.SnapshotReady -= SendTreasury;
+                Graph.Suspicion.SnapshotReady -= SendSuspicion;
+                Graph.Days.SnapshotReady -= SendDay;
+            }
+
+            _confirmed?.Dispose();
+            _confirmed = null;
+
+            Graph.Dispose();
+            Graph = null;
+        }
+
+        private void SendTreasury(TreasurySnapshot snapshot)
+        {
+            if (!IsServerInitialized)
+            {
+                return;
+            }
+
+            SnapshotCodec.Encode(snapshot, out var categories, out var kinds, out var incomes, out var expenses);
+            RpcTreasury(snapshot.CleanBalance, snapshot.DirtyBalance, categories, kinds, incomes, expenses);
+        }
+
+        private void SendSuspicion(SuspicionSnapshot snapshot)
+        {
+            if (IsServerInitialized)
+            {
+                RpcSuspicion(snapshot.Value, snapshot.Excess, snapshot.CurrentDay);
+            }
+        }
+
+        private void SendDay(DaySnapshot snapshot)
+        {
+            if (IsServerInitialized)
+            {
+                RpcDay(snapshot.DayNumber, (byte)snapshot.Phase, snapshot.ElapsedSeconds, snapshot.OpenDurationSeconds);
+            }
+        }
+
+        private void SendConfirmed(int dayNumber)
+        {
+            if (IsServerInitialized)
+            {
+                RpcConfirmed(dayNumber);
+            }
+        }
+
+        /// <summary>İstemci: host hesabı onayladı (defter kapanır, yeni gün açılabilir).</summary>
+        [ObserversRpc]
+        private void RpcConfirmed(int dayNumber)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Bus.Publish(new DayReportConfirmed(dayNumber));
+        }
+
+        [ObserversRpc(BufferLast = true)]
+        private void RpcTreasury(int clean, int dirty, string[] categories, byte[] kinds, int[] incomes, int[] expenses)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Treasury.ApplySnapshot(SnapshotCodec.Decode(clean, dirty, categories, kinds, incomes, expenses));
+        }
+
+        [ObserversRpc(BufferLast = true)]
+        private void RpcSuspicion(float value, float excess, int currentDay)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Suspicion.ApplySnapshot(new SuspicionSnapshot(value, excess, currentDay));
+        }
+
+        [ObserversRpc(BufferLast = true)]
+        private void RpcDay(int dayNumber, byte phase, float elapsed, float openDuration)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Days.ApplySnapshot(new DaySnapshot(dayNumber, (DayPhase)phase, elapsed, openDuration));
+        }
+    }
+}

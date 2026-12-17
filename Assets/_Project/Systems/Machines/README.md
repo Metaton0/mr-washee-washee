@@ -8,19 +8,28 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 
 | Dosya                                   | Ne işe yarar                                                                                                                  |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `LaundromatMachines.cs`                 | Makineler (düz C#): durum, yıkama, bozulma zarı, tamir, ücret. `Shared.ILaundryMachines`'i uygular. Yalnızca host değiştirir. |
+| `LaundromatMachines.cs`                 | Makineler (düz C#): durum, yıkama, bozulma zarı, tamir, ücret. `Shared.ILaunderingMachines`'i (aklama yükü dahil) uygular. Yalnızca host değiştirir. |
 | `MachineStatus.cs`                      | `Idle`, `Washing`, `Broken`, `Repairing`.                                                                                     |
 | `MachineRules.cs`                       | Kurallar (düz C#). `MachineConfig.CreateRules(EconomyConfig)` üretir.                                                         |
 | `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine, 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn. Ücret `EconomyConfig.LaundryFee`.       |
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
-| `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen). "Tamir edilebilir" durumu host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
+| `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen); boş makineye kasiyer E → aklama yükü (`MachinesController.LaunderAction`, #20). "Tamir edilebilir" ve "boş" durumları host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
+
+## Sahnede (#26)
+
+- `Venue`'de `Machines` (`MachinesController`) ve `LaundryMachine_1..3` (`Prefabs/LaundryMachine.prefab`, çamaşırhanedeki ilk üç makinenin üstünde). Prefab: `NetworkObject` + `LaundryMachineInteractable` + makineden biraz büyük çarpıştırıcı (bakınca önce bu vurulur) + bozukken yanan kırmızı levha (`BrokenSign`). İpucu `machines.prompt.repair` ("E · Tamir et").
+- Oturum bağlayıcısı `Bind` eder ve makineleri Customers'a verir (`CustomerDirector.UseMachines`): bozuk ya da tamirdeki makineye müşteri gönderilmez, çalışan makine yoksa çamaşır müşterisi sırada bekler. Yıkama müşterinin gönderildiği makinede başlar (`CustomerRouted.SlotIndex`).
 
 ## Olaylar
 
 Dinlenen (host): `DayStarted` (1. gün: ilk 2 makine bozuk), `CustomerRouted` (`Destination == Machine` → boş ve çalışan ilk makinede yıkama başlar).
 
-Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, CustomerId }`, `MachineBroke { MachineIndex }`, `MachineRepaired { MachineIndex, RepairedBy }`.
+Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, CustomerId }`, `MachineBroke { MachineIndex }`, `MachineRepaired { MachineIndex, RepairedBy }`, `LaunderLoadFinished { MachineIndex, LoadId }`.
+
+## Aklama yükü (#20)
+
+`Laundering` boş ve çalışan makineye `TryStartLaunderLoad(index, loadId, durationScale)` ile yük koyar. Yük dönerken makine `Washing` durumundadır ve çamaşır müşterisine verilmez; süre yıkama süresi × `durationScale` (barmen yerine geçince ×1,5). Bitince ücret alınmaz, `LaundryWashed` yerine `LaunderLoadFinished` yayınlanır; bozulma zarı yine atılır. `EndLaunderLoad` yükü olaysız bitirir (gün sonu). İpucu `machines.prompt.launder` ("E · Akla").
 
 ## Kurallar
 
@@ -32,7 +41,5 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Customers entegrasyonu:** Customers şu an makine doluluğunu kendi `SlotPool`'unda tutuyor ve bozuk makineyi bilmiyor. Makineye yönlendirilip boş/çalışan makine bulamayan müşteri yıkanmaz (gelir yok). Customers `ILaundryMachines.FreeWorkingCount`'a bakarak yönlendirirse tutarlı olur (Customers sahibi).
 - **Şüphe:** "Normal çamaşır müşterisi hizmet aldı −0,5" için `LaundryWashed` sonrası `SuspicionIncident` yayını, #18 (`SuspicionEvents`) `main`'e girince eklenecek.
-- **Sahne:** `MachinesController` ve `LaundryMachineInteractable`'ın Venue makinelerine konması. `PlayerInteractor` etkileşimi çarpıştırıcının üstündeki `NetworkObject`'te aradığı için `LaundryMachineInteractable` makinenin `NetworkObject`'iyle **aynı nesnede** olmalı; ağ senkronu (`SnapshotReady` → FishNet).
-- **Aklama** (#20) makineyi `ILaundryMachines` üzerinden ayırır.
+- **Makine durumunun istemciye taşınması:** istemci yalnızca "tamir edilebilir" bilgisini (`SyncVar`) alır; yıkıyor/boş durumu (`SnapshotReady`) henüz gitmiyor (istemcide gösteren bir şey yok).

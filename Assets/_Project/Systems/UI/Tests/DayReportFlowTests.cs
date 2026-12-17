@@ -143,6 +143,19 @@ namespace MrWashee.UI.Tests
         }
 
         [Test]
+        public void HostConfirmation_ClosesTheReportOnClient()
+        {
+            using (var flow = Flow(host: false))
+            {
+                _bus.Publish(new DayEnded(1));
+
+                _bus.Publish(new DayReportConfirmed(1));
+
+                Assert.IsFalse(flow.IsOpen);
+            }
+        }
+
+        [Test]
         public void MoneyChange_WhileOpen_RefreshesTheNumbers()
         {
             // İstemcide host'un anlık görüntüsü gün bittikten sonra gelebilir.

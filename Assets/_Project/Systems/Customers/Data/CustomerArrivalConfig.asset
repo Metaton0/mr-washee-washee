@@ -19,30 +19,40 @@ MonoBehaviour:
       Count: 10
     - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
       Count: 6
+    - Type: {fileID: 11400000, guid: 3627dc9b2d6a6044dbf112483f08f82f, type: 2}
+      Count: 1
   - DayNumber: 2
     Counts:
     - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
       Count: 12
     - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
       Count: 9
+    - Type: {fileID: 11400000, guid: 3627dc9b2d6a6044dbf112483f08f82f, type: 2}
+      Count: 2
   - DayNumber: 3
     Counts:
     - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
       Count: 12
     - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
       Count: 10
+    - Type: {fileID: 11400000, guid: 3627dc9b2d6a6044dbf112483f08f82f, type: 2}
+      Count: 2
   - DayNumber: 4
     Counts:
     - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
       Count: 14
     - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
       Count: 11
+    - Type: {fileID: 11400000, guid: 3627dc9b2d6a6044dbf112483f08f82f, type: 2}
+      Count: 3
   - DayNumber: 5
     Counts:
     - Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
       Count: 14
     - Type: {fileID: 11400000, guid: d253e5edfc2e22142bfe662f0bdac0c8, type: 2}
       Count: 12
+    - Type: {fileID: 11400000, guid: 3627dc9b2d6a6044dbf112483f08f82f, type: 2}
+      Count: 3
   _firstArrivalSeconds: 10
   _lastArrivalFraction: 0.85
   _repeatLastDay: 1

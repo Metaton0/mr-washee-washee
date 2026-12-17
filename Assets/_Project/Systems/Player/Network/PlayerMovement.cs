@@ -45,6 +45,7 @@ namespace MrWashee.Player
             public Vector3 Position;
             public float VerticalVelocity;
             public bool IsCrouched;
+            public Vector3 Knockback;
             private uint _tick;
 
             public ReconcileData(Vector3 position, float verticalVelocity, bool isCrouched)
@@ -52,6 +53,7 @@ namespace MrWashee.Player
                 Position = position;
                 VerticalVelocity = verticalVelocity;
                 IsCrouched = isCrouched;
+                Knockback = Vector3.zero;
                 _tick = 0;
             }
 
@@ -116,7 +118,7 @@ namespace MrWashee.Player
 
         public override void CreateReconcile()
         {
-            PerformReconcile(new ReconcileData(transform.position, _motor.VerticalVelocity, _motor.IsCrouched));
+            PerformReconcile(new ReconcileData(transform.position, _motor.VerticalVelocity, _motor.IsCrouched) { Knockback = _motor.Knockback });
         }
 
         private ReplicateData BuildReplicateData()
@@ -175,6 +177,7 @@ namespace MrWashee.Player
         {
             _motor.VerticalVelocity = data.VerticalVelocity;
             _motor.IsCrouched = data.IsCrouched;
+            _motor.Knockback = data.Knockback;
 
             // CharacterController kapatılmadan konum değişirse fizik eski yerde kalır (FishNet örneği).
             _controller.enabled = false;
@@ -182,6 +185,13 @@ namespace MrWashee.Player
             ApplyHeight();
             _controller.enabled = true;
         }
+
+        /// <summary>
+        /// Host: oyuncuyu iter (kavgada dost teması yalnızca itme, docs/13). Tahminli hareketin durumuna yazılır;
+        /// sahibi reconcile ile alır (FishNet'in dış kuvvet yöntemi).
+        /// </summary>
+        [FishNet.Object.Server]
+        public void ApplyKnockback(Vector3 velocity) => _motor.AddKnockback(velocity);
 
         private void ApplyRotation()
         {

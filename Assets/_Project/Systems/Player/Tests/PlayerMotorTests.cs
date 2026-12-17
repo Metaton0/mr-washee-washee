@@ -23,6 +23,24 @@ namespace MrWashee.Player.Tests
         }
 
         [Test]
+        public void Knockback_PushesHorizontally_ThenDecaysToZero()
+        {
+            var motor = new PlayerMotor();
+            motor.AddKnockback(new Vector3(7f, 5f, 0f));
+            Assert.AreEqual(0f, motor.Knockback.y, "itme yalnızca yatay");
+
+            var d = motor.Step(Input(Vector2.zero), Settings, true, true, Dt);
+            Assert.AreEqual(7f * Dt, d.x, 1e-5f);
+
+            for (var i = 0; i < 50; i++)
+            {
+                motor.Step(Input(Vector2.zero), Settings, true, true, Dt);
+            }
+
+            Assert.AreEqual(Vector3.zero, motor.Knockback);
+        }
+
+        [Test]
         public void Step_Diagonal_IsNotFaster()
         {
             var motor = new PlayerMotor();

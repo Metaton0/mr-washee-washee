@@ -2,7 +2,7 @@
 
 Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assembly: `MrWashee.DayCycle`. Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md), [docs/05](../../../../docs/05-demo-gunler.md), [docs/10](../../../../docs/10-denge.md#gün-süresi).
 
-> **Durum (#9):** Gün mantığı, `DayDefinition` ve boş 1. gün var. Ağ senkronu (host → istemci) ve gerçek olay alıcıları (müşteri, hileci, çete) henüz bağlı değil; `SnapshotReady` ağ katmanının, `DayEventTriggered` ilgili sistemlerin bağlanacağı yerdir. Hesap ekranı UI'ı `UI` sistemindedir.
+> **Durum (#9, #101):** Gün mantığı, `DayDefinition`, 1. ve 3. gün var. Oyunda `Session/VenueSession` host'ta `DayCycleController`'ı kurar, `SnapshotReady`'yi istemcilere yollar (istemci `ApplySnapshot`), "Günü bitir" gün düğmesinden gelir (Session README). Hesap ekranı UI'ı `UI` sistemindedir.
 
 ## İçerik
 
@@ -13,10 +13,37 @@ Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assemb
 | `DayEventEntry.cs`                 | Gün içi olay: tetiklenme zamanı (sn) + sabit metin `EventId`.                                    |
 | `DayPhase.cs`                      | `NotStarted`, `InProgress`, `Ended` (sayılar sabit).                                             |
 | `DaySnapshot.cs`                   | Günün değişmez kopyası; host'tan istemcilere gider (gün sayısı, aşama, süre).                    |
-| `Data/DayDefinition.cs` + `Day1.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. |
+| `Data/DayDefinition.cs` + `Day1.asset`, `Day3.asset`, `Day5.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. Oyunda kullanılan günler `Session/Data/SessionConfig`'te. |
 | `Tests/`                           | EditMode testleri.                                                                               |
 
 Yeni gün eklemek kod değil, yeni bir `DayDefinition` dosyasıdır (`Create > MrWashee > DayCycle > Day Definition`).
+
+## 1. gün: Anahtarlar (#26)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "1. gün", sayılar [docs/10](../../../../docs/10-denge.md). `Day1.asset`: 720 sn, gün olayı yok; günün parçaları ilgili sistemlerin verisinde:
+
+| Ne | Nerede |
+| -- | ------ |
+| Yaşlı adam anahtarları verir (3 cümle, deftere not) | OldMan `Day1Keys` ziyareti, gün başında gelir; `Venue`'de `OldMan` (tezgâh önü) |
+| 3 makine, 2'si bozuk (kırmızı levha); çamaşırhaneci E ile tamir eder | Machines `MachineConfig`; `Venue`'de `Machines` + `LaundryMachine_1..3` |
+| Perde arkasında 2 masa açık (3. masa 1. gün sonu geliştirmesi, docs/10) | Tables `TableConfig` (`startingTables: 2`), BackRoom `TableSlot_1..3` |
+| Şifre tezgâhın altında; eski müşteriler şifreyle gelir (10 çamaşır, 6 eski müşteri, 1 ısrarcı) | Entry `EntryDesk` (`PasswordNote`), Customers `CustomerArrivalConfig` 1. gün |
+
+Akış: oyuncular mekâna gelir → gün düğmesi (E) → yaşlı adam gelir, konuşma bitince anahtarları verir → müşteriler gelir (çamaşırcılar yalnızca çalışan makineye, eski müşteriler şifreyle masalara) → "Günü bitir" → hesap defteri.
+
+> **Öneri:** Tasarım anahtar teslimiyle gün başlangıcının sırasını söylemiyor. En basit akış seçildi: gün düğmesiyle başlar, yaşlı adam günün başında gelir. Gün düğmesini anahtar teslimine bağlamak istenirse `DayButton` `KeysHandedOver`'ı bekleyebilir.
+
+## 5. gün: Sepet ve CCTV (#30)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "5. gün". `Day5.asset`: 720 sn, 150. sn'de `basket_carrier` olayı.
+
+| Ne | Nerede |
+| -- | ------ |
+| Sepetli müşteri kapıdan gelir, tezgahın yanına sepeti bırakır, "Bunu dikkatli yıkayın." der, çıkar | Customers `BasketCarriers` (`basket_carrier`) |
+| İlk sepet garanti para dolu; açılınca %30 ihtimalle 90 sn sonra ikinci sepet | Baskets `BasketCounter` (`BasketCarrierArrived`) |
+| CCTV 4. gün sonunda geliştirme ekranında satılır, 5. gün monitörden kullanılır | Upgrades `Upgrade_Cctv` (4. gün), Cctv `CctvMonitor` |
+
+> **Öneri:** Sepetli günün başında değil 150. sn'de gelir: önce müşteri akışı oturur, sepet açılışını herkes görebilir.
 
 ## Akış
 
@@ -44,7 +71,6 @@ cycle.Tick(Time.deltaTime);
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Ağ bağlaması:** `SnapshotReady` → FishNet yayını, istemcide `ApplySnapshot`; istemcinin "Günü bitir" isteğinin host'a taşınması (`Networking`, #4 sonrası).
 - **Kayıt:** `DayNumber` ve aşamanın kayda yazılması docs/19 ile ayrı görev; kayıttan devam `lastCompletedDay` ile yapılır.
 - **Gün 1-5 `DayDefinition` dosyaları ve olay kimlikleri:** ilgili sistem görevlerinde (docs/05'e göre). Şimdilik yalnızca boş `Day1`.
 - **Hesap ekranı:** `Economy.Treasury.GetLedger()` verisini `UI` gösterir.

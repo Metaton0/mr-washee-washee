@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3c0da896b4e9fe48a7bf643c7283d9d, type: 3}
+  m_Name: CombatConfig
+  m_EditorClassIdentifier: MrWashee.Combat::MrWashee.Combat.CombatConfig
+  _brawlerPunchesToStun: 2
+  _brawlerChargeSeconds: 0.4
+  _brawlerChargeLaunchMultiplier: 2
+  _brawlerCooldownSeconds: 0.35
+  _otherPunchesToStun: 4
+  _otherChargeSeconds: 0.8
+  _otherChargeLaunchMultiplier: 1
+  _otherCooldownSeconds: 0.45
+  _reach: 2
+  _hitRadius: 0.25
+  _hostReachTolerance: 0.8
+  _hostCooldownTolerance: 0.25
+  _punchShove: 0.6
+  _staggerSeconds: 0.45
+  _knockdownLaunchSpeed: 4.5
+  _chargedLaunchSpeed: 8
+  _launchUpSpeed: 3.5
+  _downSeconds: 3
+  _getUpSeconds: 0.8
+  _stunResetSeconds: 4
+  _pushShove: 1.2
+  _pushPlayerSpeed: 7
+  _itemStunMultiplier: 2
+  _itemLaunchMultiplier: 1.5
+  _restSpeed: 0.6
+  _thrownOutMargin: 0.4
+  _hitStopSeconds: 0.06
+  _shakeAmplitude: 0.04
+  _shakeSeconds: 0.12
+  _chargedShakeMultiplier: 2

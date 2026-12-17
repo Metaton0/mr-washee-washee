@@ -1,5 +1,7 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Shared;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -8,6 +10,7 @@ namespace MrWashee.Customers
     /// <summary>
     /// Ağdaki müşteri kapsülü. Yürüme yalnızca host'ta (<see cref="NavMeshAgent"/>); istemci konumu
     /// <c>NetworkTransform</c>'dan, rengi <see cref="SyncVar{T}"/>'tan alır. Karar vermez: <c>CustomerDirector</c> yönetir.
+    /// Kavga (<c>Combat</c>) yürümeyi <see cref="Suspend"/> ile durdurur, <see cref="Shove"/> ile iter, <see cref="Resume"/> ile sürdürür.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class CustomerAgent : NetworkBehaviour
@@ -15,9 +18,27 @@ namespace MrWashee.Customers
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
+        [Tooltip("Renk verilecek gövde. Boşsa alt nesnelerdeki tüm Renderer'lar boyanır.")]
         [SerializeField] private Renderer _body;
 
+        [Tooltip("Konuşma balonunun yazı tipi (Türkçe harfler için Noto). Boşsa TMP varsayılanı.")]
+        [SerializeField] private TMP_FontAsset _speechFont;
+
+        [Tooltip("Konuşma balonunun yerden yüksekliği (m) ve yazı boyu.")]
+        [SerializeField] private float _speechHeight = 2.25f;
+
+        [SerializeField] private float _speechSize = 2.2f;
+
         private readonly SyncVar<Color> _color = new SyncVar<Color>(Color.white);
+        private readonly SyncVar<string> _lineKey = new SyncVar<string>(string.Empty);
+        private TextMeshPro _speech;
+        private Camera _camera;
+        private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
+        private readonly SyncVar<float> _tableDistance = new SyncVar<float>(1f);
+        private CustomerSeatPose _seatPose;
+        private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<bool> _peeking = new SyncVar<bool>(false);
+        private CopSigns _signs;
         private NavMeshAgent _agent;
         private MaterialPropertyBlock _block;
         private Vector3 _destination;
@@ -27,23 +48,194 @@ namespace MrWashee.Customers
         /// <summary>Mantıktaki müşteri numarası (yalnızca host).</summary>
         public int CustomerId { get; private set; }
 
+        /// <summary>Müşteri tipinin sabit metin id'si (yalnızca host).</summary>
+        public string TypeId { get; private set; }
+
+        /// <summary>Kavga yüzünden yürümüyor (sendeliyor / yerde). Director bu sırada hedef vermez.</summary>
+        public bool Suspended { get; private set; }
+
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
             _agent.enabled = false; // İstemcide hiç açılmaz; host'ta Place ile açılır.
             _color.OnChange += (_, next, __) => ApplyColor(next);
+            _lineKey.OnChange += (_, next, __) => ShowLine(next);
+            _seatPose = GetComponent<CustomerSeatPose>();
+            if (_seatPose == null)
+            {
+                _seatPose = gameObject.AddComponent<CustomerSeatPose>();
+            }
+
+            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value);
+            _copSigns.OnChange += (_, next, __) => ApplySigns(next);
+            _peeking.OnChange += (_, next, __) => ApplyPeek(next);
+        }
+
+        /// <summary>Sivil polisin ele veren işaretleri (virgülle ayrılmış id'ler; boş = yok). Görünüş herkeste <see cref="CopSigns"/>.</summary>
+        public string CopSignIds => _copSigns.Value;
+
+        /// <summary>Host, doğurmadan önce: polis işaretleri.</summary>
+        public void SetCopSigns(string csv)
+        {
+            _copSigns.Value = csv ?? string.Empty;
+            ApplySigns(_copSigns.Value);
+        }
+
+        /// <summary>Host: tezgah altına bakıyor mu (öne eğilir).</summary>
+        public void SetPeeking(bool peeking)
+        {
+            if (_peeking.Value == peeking)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _peeking.Value = peeking;
+            }
+
+            ApplyPeek(peeking);
+        }
+
+        private void ApplySigns(string csv)
+        {
+            if (string.IsNullOrEmpty(csv) && _signs == null)
+            {
+                return;
+            }
+
+            if (_signs == null)
+            {
+                _signs = GetComponent<CopSigns>();
+                if (_signs == null)
+                {
+                    _signs = gameObject.AddComponent<CopSigns>();
+                }
+            }
+
+            _signs.SetSigns(csv);
+        }
+
+        private void ApplyPeek(bool peeking)
+        {
+            if (_signs != null)
+            {
+                _signs.SetPeeking(peeking);
+            }
+        }
+
+        /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
+        public bool IsSeated => _seated.Value;
+
+        /// <summary>
+        /// Host: koltuğa vardı ve oyunda (<paramref name="seated"/>) ya da kalktı. Otururken masaya (<paramref name="table"/>)
+        /// döner; oturma pozu ve oyun görünüşü herkeste <see cref="CustomerSeatPose"/>'tan.
+        /// </summary>
+        public void SetSeated(bool seated, Vector3 table)
+        {
+            var distance = 1f;
+            if (seated)
+            {
+                var look = table - transform.position;
+                look.y = 0f;
+                distance = look.magnitude;
+                if (look.sqrMagnitude > 0.0001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(look);
+                }
+            }
+
+            if (_agent.enabled)
+            {
+                _agent.updateRotation = !seated;
+            }
+
+            if (_seated.Value == seated)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _tableDistance.Value = distance;
+                _seated.Value = seated;
+            }
+
+            _seatPose.SetSeated(seated, distance);
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
             ApplyColor(_color.Value);
+            _seatPose.SetSeated(_seated.Value, _tableDistance.Value);
+            ShowLine(_lineKey.Value);
+            ApplySigns(_copSigns.Value);
+            ApplyPeek(_peeking.Value);
+        }
+
+        /// <summary>
+        /// Host: başının üstünde altyazı balonu (docs/21; seslendirme yokken). <paramref name="lineKey"/>
+        /// <c>Customers</c> tablosundan, her oyuncu kendi dilinde görür. Boş = balon kapanır.
+        /// </summary>
+        public void Say(string lineKey)
+        {
+            _lineKey.Value = lineKey ?? string.Empty;
+            ShowLine(_lineKey.Value);
+        }
+
+        private void ShowLine(string lineKey)
+        {
+            if (string.IsNullOrEmpty(lineKey))
+            {
+                if (_speech != null)
+                {
+                    _speech.gameObject.SetActive(false);
+                }
+
+                return;
+            }
+
+            if (_speech == null)
+            {
+                var go = new GameObject("Speech");
+                go.AddComponent<CustomerPropTint>();
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = Vector3.up * _speechHeight;
+                _speech = go.AddComponent<TextMeshPro>();
+                if (_speechFont != null)
+                {
+                    _speech.font = _speechFont;
+                }
+
+                _speech.fontSize = _speechSize;
+                _speech.alignment = TextAlignmentOptions.Center;
+                _speech.rectTransform.sizeDelta = new Vector2(4f, 1f);
+            }
+
+            _speech.text = Loc.Get(LocTables.Customers, lineKey);
+            _speech.gameObject.SetActive(true);
+        }
+
+        private void LateUpdate()
+        {
+            if (_speech == null || !_speech.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            _camera = _camera != null ? _camera : Camera.main;
+            if (_camera != null)
+            {
+                _speech.transform.rotation = Quaternion.LookRotation(_speech.transform.position - _camera.transform.position);
+            }
         }
 
         /// <summary>Host, doğurmadan önce: kimlik, renk, hız.</summary>
-        public void Setup(int customerId, Color color, float speed)
+        public void Setup(int customerId, Color color, float speed, string typeId = null)
         {
             CustomerId = customerId;
+            TypeId = typeId;
             _color.Value = color;
             _speed = speed;
             ApplyColor(color);
@@ -72,6 +264,57 @@ namespace MrWashee.Customers
         }
 
         public bool UsesNavMesh => !_fallbackMove;
+
+        /// <summary>Host: yürümeyi durdurur (sendeleme: <paramref name="keepAgent"/> = true; ragdoll: false, ajan kapanır).</summary>
+        public void Suspend(bool keepAgent)
+        {
+            // Oturan müşteri vurulunca önce ayağa: ragdoll oturma pozundan değil kendi pozundan başlasın.
+            SetSeated(false, default);
+            Suspended = true;
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = true;
+                _agent.ResetPath();
+            }
+
+            if (!keepAgent)
+            {
+                _agent.enabled = false;
+            }
+        }
+
+        /// <summary>Host: itme (sendeleme). NavMesh üzerindeyse duvardan geçmez.</summary>
+        public void Shove(Vector3 delta)
+        {
+            delta.y = 0f;
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.Move(delta);
+            }
+            else
+            {
+                transform.position += delta;
+            }
+        }
+
+        /// <summary>Host: verilen yerden (kalktığı yer) son hedefine yürümeyi sürdürür.</summary>
+        public void Resume(Vector3 position)
+        {
+            var destination = _destination;
+            Suspended = false;
+            if (NavMesh.SamplePosition(position, out var hit, 2f, NavMesh.AllAreas))
+            {
+                position = hit.position;
+            }
+
+            Place(position);
+            if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = false;
+            }
+
+            MoveTo(destination);
+        }
 
         public void MoveTo(Vector3 destination)
         {
@@ -124,20 +367,32 @@ namespace MrWashee.Customers
 
         private void ApplyColor(Color color)
         {
-            if (_body == null)
-            {
-                return;
-            }
-
             if (_block == null)
             {
                 _block = new MaterialPropertyBlock();
             }
 
-            _body.GetPropertyBlock(_block);
+            if (_body != null)
+            {
+                Paint(_body, color);
+                return;
+            }
+
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.GetComponentInParent<CustomerPropTint>() == null)
+                {
+                    Paint(r, color);
+                }
+            }
+        }
+
+        private void Paint(Renderer r, Color color)
+        {
+            r.GetPropertyBlock(_block);
             _block.SetColor(BaseColorId, color);
             _block.SetColor(ColorId, color);
-            _body.SetPropertyBlock(_block);
+            r.SetPropertyBlock(_block);
         }
     }
 }
