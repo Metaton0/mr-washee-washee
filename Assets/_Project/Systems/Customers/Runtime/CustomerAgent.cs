@@ -20,6 +20,9 @@ namespace MrWashee.Customers
         [SerializeField] private Renderer _body;
 
         private readonly SyncVar<Color> _color = new SyncVar<Color>(Color.white);
+        private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
+        private readonly SyncVar<float> _tableDistance = new SyncVar<float>(1f);
+        private CustomerSeatPose _seatPose;
         private NavMeshAgent _agent;
         private MaterialPropertyBlock _block;
         private Vector3 _destination;
@@ -40,12 +43,60 @@ namespace MrWashee.Customers
             _agent = GetComponent<NavMeshAgent>();
             _agent.enabled = false; // İstemcide hiç açılmaz; host'ta Place ile açılır.
             _color.OnChange += (_, next, __) => ApplyColor(next);
+            _seatPose = GetComponent<CustomerSeatPose>();
+            if (_seatPose == null)
+            {
+                _seatPose = gameObject.AddComponent<CustomerSeatPose>();
+            }
+
+            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value);
+        }
+
+        /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
+        public bool IsSeated => _seated.Value;
+
+        /// <summary>
+        /// Host: koltuğa vardı ve oyunda (<paramref name="seated"/>) ya da kalktı. Otururken masaya (<paramref name="table"/>)
+        /// döner; oturma pozu ve oyun görünüşü herkeste <see cref="CustomerSeatPose"/>'tan.
+        /// </summary>
+        public void SetSeated(bool seated, Vector3 table)
+        {
+            var distance = 1f;
+            if (seated)
+            {
+                var look = table - transform.position;
+                look.y = 0f;
+                distance = look.magnitude;
+                if (look.sqrMagnitude > 0.0001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(look);
+                }
+            }
+
+            if (_agent.enabled)
+            {
+                _agent.updateRotation = !seated;
+            }
+
+            if (_seated.Value == seated)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _tableDistance.Value = distance;
+                _seated.Value = seated;
+            }
+
+            _seatPose.SetSeated(seated, distance);
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
             ApplyColor(_color.Value);
+            _seatPose.SetSeated(_seated.Value, _tableDistance.Value);
         }
 
         /// <summary>Host, doğurmadan önce: kimlik, renk, hız.</summary>
@@ -85,6 +136,8 @@ namespace MrWashee.Customers
         /// <summary>Host: yürümeyi durdurur (sendeleme: <paramref name="keepAgent"/> = true; ragdoll: false, ajan kapanır).</summary>
         public void Suspend(bool keepAgent)
         {
+            // Oturan müşteri vurulunca önce ayağa: ragdoll oturma pozundan değil kendi pozundan başlasın.
+            SetSeated(false, default);
             Suspended = true;
             if (_agent.enabled && _agent.isOnNavMesh)
             {

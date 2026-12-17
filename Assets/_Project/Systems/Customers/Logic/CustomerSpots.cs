@@ -14,6 +14,7 @@ namespace MrWashee.Customers
         private readonly float _queueSpacing;
         private readonly List<Vector3> _machines = new List<Vector3>();
         private readonly List<Vector3> _seats = new List<Vector3>();
+        private readonly List<Vector3> _seatTables = new List<Vector3>();
 
         /// <param name="counter">Tezgahın müşteri tarafı (<c>CounterCustomer</c>); ileri yönü işçiye bakar.</param>
         /// <param name="door">Giriş kapısı (<c>EntranceDoor</c>); ileri yönü içeri bakar.</param>
@@ -57,7 +58,16 @@ namespace MrWashee.Customers
             foreach (var offset in seatOffsets)
             {
                 _seats.Add(table + offset);
+                _seatTables.Add(table);
             }
+        }
+
+        /// <summary>Koltuğun ait olduğu masanın merkezi (müşteri oturunca ona döner). Koltuk yoksa <c>false</c>.</summary>
+        public bool TryGetSeatTable(int seatIndex, out Vector3 table)
+        {
+            var ok = seatIndex >= 0 && seatIndex < _seatTables.Count;
+            table = ok ? _seatTables[seatIndex] : default;
+            return ok;
         }
 
         /// <summary>Sıranın <paramref name="index"/>. yeri: 0 tezgah, arkası tezgahın ters yönünde uzar.</summary>
