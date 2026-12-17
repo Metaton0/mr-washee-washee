@@ -9,6 +9,7 @@
 | Dosya                              | Ne işe yarar                                                                       |
 | ---------------------------------- | ---------------------------------------------------------------------------------- |
 | `SuspicionMeter.cs`                | Şüphe barı (düz C#): 0-100 değer, fazla, gün/görünürlük. Yalnızca host değiştirir. |
+| `IncidentWatch.cs`                 | Host'ta meter kurar: müşteri/aklama olaylarından üç şüphe olayını yayınlar (çamaşır müşterisi hizmet aldı, şifre söylemeyen gazinoya alındı, polis çamaşırhanedeyken aklama yükü; polis başına yük başına bir kez). Öneri: "4 m" yerine "polis çamaşırhanede". |
 | `SuspicionRules.cs`                | Kurallar (düz C#): miktarlar ve eşikler. `SuspicionConfig.CreateRules()` üretir.   |
 | `SuspicionLevel.cs`                | Eşik durumları: Sakin, Göz var, Takip, Sıcak, Dolu.                                |
 | `SuspicionSnapshot.cs`             | Değişmez kopya; host'tan istemcilere gider.                                        |

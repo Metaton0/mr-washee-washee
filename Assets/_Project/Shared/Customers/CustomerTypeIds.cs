@@ -1,0 +1,21 @@
+namespace MrWashee.Shared
+{
+    /// <summary>
+    /// Müşteri türlerinin sabit metin id'leri (<c>CustomerTypeDefinition._id</c>, docs/11). Olaylardaki
+    /// <c>TypeId</c> bunlardan biridir. Kayıtta ve ağda bu metin durur; değiştirme.
+    /// </summary>
+    public static class CustomerTypeIds
+    {
+        /// <summary>Çamaşır müşterisi.</summary>
+        public const string Laundry = "laundry";
+
+        /// <summary>Eski müşteri (şifreyi bilir, gazinoya gelir).</summary>
+        public const string Regular = "regular";
+
+        /// <summary>Şifresiz ısrarcı.</summary>
+        public const string Persistent = "persistent";
+
+        /// <summary>Sivil polis.</summary>
+        public const string Cop = "cop";
+    }
+}

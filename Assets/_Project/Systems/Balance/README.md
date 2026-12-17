@@ -32,4 +32,4 @@ dotnet run --project tools/balance-sim -- 150 pct CctvPrice=1200   # bir sayıy�
 
 - Oyuncu davranışı kaba bir modeldir (dikkat payı, olasılıklar). Sonuçlar oyun testiyle doğrulanmalı.
 - Barmenin boş rollere vekilliği: dikkat boş rol sayısına bölünür ve ×`StandInSlowdown` yavaşlar (varsayım).
-- Henüz oyunda yayınlanmayan şüphe olayları (normal çamaşır müşterisi −0,5, şifresiz biri gazinoya, polis yakınında aklama) docs/10'a göre modellenir.
+- "Polis 4 m içinde" oyunda da simülasyonda da "polis çamaşırhanede" diye sayılır (Suspicion `IncidentWatch`).

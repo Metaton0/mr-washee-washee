@@ -229,7 +229,7 @@ Gün sütunları: gün sonu toplam kasa, parantezde temiz (geliştirmeler alınd
 - **Tek oyuncu çamaşırhaneci olmalı:** tek oyunculu barmen beş işi birden yapmaya çalışınca tezgah tıkanıyor, müşteri kaçıyor (orta oyunda 4. gün CCTV %0). Çamaşırhaneci olarak iyi oyunda CCTV %92.
 - **Rüşvet ve baskın demo içinde neredeyse hiç olmuyor:** en kötü senaryoda (5 kişi, kötü, kavga) bile şüphe 5. gün ~50, tepe ~160 tek tük; rüşvet dönemi ≤ %1. Rüşvet sayıları ([#19](https://github.com/Metaton0/mr-washee-washee/issues/19)) değiştirilmedi.
 - **3. masa demo içinde nadiren gerekiyor:** 8 koltuk yalnızca 5 kişilik ekipte, o da günlerin ~%25'inde doluyor (simülasyonda 3. masa yalnızca koltuklar dolunca alınıyor).
-- **Oyunda eksik bulunanlar** (simülasyon docs'a göre modelliyor): 2. günün senaryolu hilecisi için `Day2` gün tanımı yok (`cheater_arrives` olayı hiçbir günde planlanmamış); şu şüphe olayları kodda tanımlı ama hiçbir sistem yayınlamıyor: normal çamaşır müşterisi hizmet aldı (−0,5), şifresiz biri gazinoya alındı (+3), polis yakınında aklama (+5).
+- **Oyunda eksik bulunanlar:** 2. günün senaryolu hilecisi için `Day2` gün tanımı repoda yok (`cheater_arrives` hiçbir günde planlanmamış; Ferhat'ın yerelindeki 2. ve 3. gün tanımlarıyla gelecek). Tanımlı ama yayınlanmayan üç şüphe olayı (normal çamaşır müşterisi −0,5, şifresiz biri gazinoya +3, polis yakınında aklama +5) artık Suspicion'daki `IncidentWatch` ile bağlı.
 
 ## Oyuncu sayısına göre ölçek
 
