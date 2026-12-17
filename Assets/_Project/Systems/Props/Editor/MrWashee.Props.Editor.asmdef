@@ -1,0 +1,19 @@
+{
+    "name": "MrWashee.Props.Editor",
+    "rootNamespace": "MrWashee.Props.Editor",
+    "references": [
+        "MrWashee.Props",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
