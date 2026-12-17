@@ -8,7 +8,7 @@ Bu sistem tezgaha bırakılan sepetleri yönetir: içinden para mı çamaşır m
 
 ## Akış (host)
 
-1. Gün olayı `basket_arrives` gelir (`DayEventTriggered`). Tezgaha bir sepet bırakılır ve `BasketDelivered` yayınlanır.
+1. Sepetli NPC tezgaha varınca `BasketCarrierArrived` gelir (Customers, gün olayı `basket_carrier`), ya da gün olayı `basket_arrives` doğrudan gelir (`DayEventTriggered`). İkisinde de tezgaha bir sepet bırakılır ve `BasketDelivered` yayınlanır.
 2. Sepetin içeriği bırakıldığı anda belirlenir ama gizli kalır. Kaynak, oyunun tohumundan türetilen `Baskets/day<N>` dizisidir.
    - Oyunun ilk sepeti her zaman para doludur.
    - Demo günlerinde (1-5): %55 sadece çamaşır, %45 para dolu.
@@ -57,6 +57,7 @@ Aşağıdakiler dokümanda net değil, bu yüzden öneri olarak uygulandı.
 | Olay                                              | Ne zaman                      |
 | ------------------------------------------------- | ----------------------------- |
 | `BasketDelivered(basketId, dayNumber)`            | Sepet tezgaha bırakıldığında. |
+| `BasketCarrierArrived(dayNumber)` (dinler)        | Sepetli NPC tezgaha vardı (Customers). |
 | `BasketOpeningStarted(basketId, durationSeconds)` | Açılış başladığında.          |
 | `BasketOpened(basketId, content, amount)`         | İçerik ortaya çıktığında.     |
 
@@ -64,8 +65,8 @@ Aşağıdakiler dokümanda net değil, bu yüzden öneri olarak uygulandı.
 
 ## Bağlanacak yerler (bu görevin dışında)
 
-- **Gün planı:** 5. günün `DayDefinition`'ına `basket_arrives` olayı eklenmeli (DayCycle).
-- **Sepetli müşteri tipi:** NPC'nin kapıdan girmesi, sepeti bırakması, bir cümle söylemesi ve gün sonunda geri gelmesi Customers sisteminin işi. NPC sepeti bıraktığında ya `basket_arrives` yayınlanabilir ya da `BasketCounter.Deliver()` çağrılabilir.
+- **Gün planı:** 5. günün `DayDefinition`'ına `basket_carrier` olayı eklenmeli (DayCycle, #30). Sepeti NPC getirir.
+- **Sepetli NPC:** Customers'ta hazır (kapıdan girer, tezgahın yanına gelir, cümlesini söyler, `BasketCarrierArrived` yayınlar, çıkar). Ek sepet (5. gün, %30) NPC'siz doğrudan tezgaha gelir.
 - **Kasiyer (#20):** `MarkedMoneyToday` ve `BasketContent.MarkedMoney` tuzak paranın ayrılması için kullanılmalı. Aklanırsa +10 şüphe eklenir (Suspicion, #18).
 - **Kayıt:** `DeliveredCount` kayıtta tutulmalı ve controller'a `before` olarak verilmeli. Böylece kayıttan yüklenen oyunda "ilk sepet para" kuralı ikinci kez işlemez.
 - **Ağ:** Sepet ağ nesnesi; açılış durumu ve içerik istemcilere gider. Kasa ve sepet sayısı host'ta (Economy / Save senkronu ayrı).

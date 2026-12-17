@@ -70,6 +70,18 @@ namespace MrWashee.Baskets.Tests
         }
 
         [Test]
+        public void CarrierArrived_DeliversBasketToCounter()
+        {
+            var counter = Counter();
+            _bus.Publish(new DayStarted(5));
+
+            _bus.Publish(new BasketCarrierArrived(5));
+
+            Assert.AreEqual(1, _delivered.Count);
+            CollectionAssert.AreEqual(new[] { 1 }, counter.BasketIds);
+        }
+
+        [Test]
         public void OtherDayEvent_DoesNothing()
         {
             Counter();

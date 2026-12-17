@@ -111,6 +111,10 @@ MonoBehaviour:
     m_Key: entry.insistent.line3
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000501
+    m_Key: basket.carrier.line1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -25,6 +25,10 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 
 Israrcı müşteri (`PersistentCustomer.asset`, tip `persistent`, #16): şifresi yok, dışarı yönlendirilince `InsistChance` ile ısrar eder; ikinci retten sonra perde önünde dolanır (`Lingering`). Kavgacı onu yere serip kapıdan atar (`ThrowOut`, `CustomerLeaveReason.ThrownOut`). Dövülen sıradan müşteri kalkınca küsüp çıkar (`Assaulted`).
 
+Sepetli NPC (#22, [docs/11](../../../../docs/11-npc.md#sepetli-npc)), `Logic/BasketCarriers.cs`: gün olayı `basket_carrier` gelince kapı dışında doğar (müşteri numarası 100000'den başlar), sıraya girmeden tezgahın sağına (`CarrierSideOffset`) yürür, başının üstünde cümlesini söyler (`basket.carrier.line1`, `Customers` tablosu), `BasketCarrierArrived` yayınlar (sepeti Baskets bırakır), `CarrierWaitSeconds` bekleyip çıkar. Ayarlar `CustomerFlowConfig`'te. Konuşma balonu `CustomerAgent.Say(lineKey)`: anahtar `SyncVar`'la gider, her oyuncu kendi dilinde görür.
+
+> **Öneri:** Sepetli sıraya girmez, yönlendirilmez; tezgahın yanına bırakıp çıkar. Gün sonunda sepeti alması görsel değil, Baskets'te hesap olarak olur.
+
 Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Create > MrWashee > Customers > Customer Type`) ve `CustomerArrivalConfig`'te adet satırı.
 
 ## Akış (docs/11)

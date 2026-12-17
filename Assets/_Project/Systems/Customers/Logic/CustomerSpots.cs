@@ -60,6 +60,9 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Tezgahın yanı (sıranın başının <paramref name="offset"/> m sağı): sepetli sıraya girmeden burada durur.</summary>
+        public Vector3 CounterSide(float offset) => _counter.position + Flat(_counter.right) * offset;
+
         /// <summary>Sıranın <paramref name="index"/>. yeri: 0 tezgah, arkası tezgahın ters yönünde uzar.</summary>
         public Vector3 QueueSlot(int index) => _counter.position - Flat(_counter.forward) * (_queueSpacing * Math.Max(0, index));
 

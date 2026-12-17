@@ -53,6 +53,22 @@ namespace MrWashee.Customers
         [Tooltip("Hedefe varmış sayılma mesafesi (m).")]
         [SerializeField, Min(0.05f)] private float _arriveDistance = 0.35f;
 
+        [Header("Sepetli NPC (docs/11; öneri)")]
+        [Tooltip("Sepetli, tezgahın sağında bu kadar yanda durur (m); sıraya girmez.")]
+        [SerializeField] private float _carrierSideOffset = 0.9f;
+
+        [Tooltip("Sepeti bıraktıktan sonra tezgahta bekleme (sn).")]
+        [SerializeField, Min(0f)] private float _carrierWaitSeconds = 3f;
+
+        [Tooltip("Sepetlinin greybox rengi.")]
+        [SerializeField] private Color _carrierColor = new Color(0.55f, 0.35f, 0.75f);
+
+        [Tooltip("Sepetlinin yürüme hızı (m/sn).")]
+        [SerializeField, Min(0.1f)] private float _carrierWalkSpeed = 1.3f;
+
+        [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
+        [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
+
         [Header("Deneme (öneri; DayCycle ağa bağlanınca kalkar)")]
         [Tooltip("Editor'de, gün başlatan bir sistem yokken mekan açılınca test günü başlasın mı?")]
         [SerializeField] private bool _startTestDayInEditor = true;
@@ -105,6 +121,16 @@ namespace MrWashee.Customers
         public float StreetDistance => _streetDistance;
 
         public float ArriveDistance => _arriveDistance;
+
+        public float CarrierSideOffset => _carrierSideOffset;
+
+        public float CarrierWaitSeconds => _carrierWaitSeconds;
+
+        public Color CarrierColor => _carrierColor;
+
+        public float CarrierWalkSpeed => _carrierWalkSpeed;
+
+        public string CarrierLineKey => _carrierLineKey;
 
         public bool StartTestDayInEditor => _startTestDayInEditor;
 
