@@ -16,8 +16,8 @@ Sistemler birbirini tanımaz; `Networking` de sistemleri tanımaz. Hepsini tanı
 | Gün (`DayCycleController`) | yetkili; gün tanımları `SessionConfig`'ten | yetkisiz; anlık görüntü `DayStarted`/`DayEnded` yayınlar |
 
 Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, host), `EntryController` (host),
-`GangController`, `TablesController`, `CheatingController`, `MachinesController`, `LaunderingController` (makinelerden
-sonra; aklama eylemini makinelere verir), `BasketsController`,
+`GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
+`LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
 `OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`,
 `UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
 bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.

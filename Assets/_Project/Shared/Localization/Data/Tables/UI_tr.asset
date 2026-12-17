@@ -360,6 +360,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 871843964670001
     m_Localized: "Kimse yok."
+  - m_Id: 871843964669961
+    m_Localized: "E \xB7 \u0130\xE7ki al"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669962
+    m_Localized: "E \xB7 \u0130\xE7ki ver"
   - m_Id: 871843964669953
     m_Localized: "E \xB7 Akla"
     m_Metadata:

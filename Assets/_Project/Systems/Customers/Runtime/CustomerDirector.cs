@@ -32,6 +32,7 @@ namespace MrWashee.Customers
         private EventBus _bus;
         private IDisposable _dayStarted;
         private IDisposable _dayEnded;
+        private IDisposable _drinkServed;
         private CustomerFlow _flow;
         private CustomerSpots _spots;
         private NavMeshDataInstance _navMesh;
@@ -87,6 +88,7 @@ namespace MrWashee.Customers
             _seed = seed ?? _seed;
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
+            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
         }
@@ -131,6 +133,7 @@ namespace MrWashee.Customers
             _bus = new EventBus();
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
+            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
         }
 
         private void OnDestroy()
@@ -146,6 +149,8 @@ namespace MrWashee.Customers
         {
             _dayStarted?.Dispose();
             _dayEnded?.Dispose();
+            _drinkServed?.Dispose();
+            _drinkServed = null;
             _dayStarted = null;
             _dayEnded = null;
         }

@@ -1,0 +1,77 @@
+using System;
+
+namespace MrWashee.Bar
+{
+    /// <summary>
+    /// Bar sayıları, düz C#. Değerler <see cref="BarConfig"/>'ten gelir
+    /// ([docs/10](../../../../docs/10-denge.md#gelir-kalemleri), [masalar ve mutluluk](../../../../docs/10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition)).
+    /// </summary>
+    public sealed class BarRules
+    {
+        public BarRules(int drinkPrice, float drinkMoodGain, float drinkPlayTimeBonus, int maxEffectiveDrinks,
+            int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable)
+        {
+            if (drinkPrice < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(drinkPrice), "İçki fiyatı negatif olamaz.");
+            }
+
+            if (!(drinkMoodGain >= 0f) || !(drinkPlayTimeBonus >= 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(drinkMoodGain), "İçki etkileri negatif olamaz.");
+            }
+
+            if (maxEffectiveDrinks < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maxEffectiveDrinks), "Etkili içki sayısı negatif olamaz.");
+            }
+
+            if (tipMin < 0 || tipMax < tipMin)
+            {
+                throw new ArgumentOutOfRangeException(nameof(tipMax), "Bahşiş aralığı geçersiz.");
+            }
+
+            if (!(tipMoodThreshold >= 0f && tipMoodThreshold <= 100f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(tipMoodThreshold), "Bahşiş eşiği 0-100 arasında olmalı.");
+            }
+
+            if (seatsPerTable < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(seatsPerTable), "Masada en az bir koltuk olmalı.");
+            }
+
+            DrinkPrice = drinkPrice;
+            DrinkMoodGain = drinkMoodGain;
+            DrinkPlayTimeBonus = drinkPlayTimeBonus;
+            MaxEffectiveDrinks = maxEffectiveDrinks;
+            TipMin = tipMin;
+            TipMax = tipMax;
+            TipMoodThreshold = tipMoodThreshold;
+            SeatsPerTable = seatsPerTable;
+        }
+
+        /// <summary>İçki başına kirli gelir (₺). docs/10: 15.</summary>
+        public int DrinkPrice { get; }
+
+        /// <summary>İçki alınca mutluluk artışı. docs/10: +30.</summary>
+        public float DrinkMoodGain { get; }
+
+        /// <summary>İçki alınca oynama süresine eklenen oran. docs/10: +%30.</summary>
+        public float DrinkPlayTimeBonus { get; }
+
+        /// <summary>Etkisi olan en fazla içki sayısı. docs/10: 2.</summary>
+        public int MaxEffectiveDrinks { get; }
+
+        /// <summary>Bahşiş aralığı (₺, kirli). docs/10: 10-25.</summary>
+        public int TipMin { get; }
+
+        public int TipMax { get; }
+
+        /// <summary>Müşteri çıkarken bu mutluluk ve üstündeyse bahşiş bırakır. docs/10: 70.</summary>
+        public float TipMoodThreshold { get; }
+
+        /// <summary>Masa başına koltuk (koltuk sırası = masa × bu + koltuk). docs/10: 4.</summary>
+        public int SeatsPerTable { get; }
+    }
+}
