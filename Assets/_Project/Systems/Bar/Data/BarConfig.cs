@@ -1,0 +1,39 @@
+using UnityEngine;
+
+namespace MrWashee.Bar
+{
+    /// <summary>
+    /// Bar sayıları (docs/10; başlangıç değerleri öneri). Ayar burada yapılır, kodda sayı yoktur.
+    /// </summary>
+    /// <remarks>Öneri: docs/10 içki etkilerini <c>TableConfig</c>/<c>CustomerTypeDefinition</c>'a yazıyor; içki Bar'ın işi olduğu için burada.</remarks>
+    [CreateAssetMenu(fileName = "BarConfig", menuName = "MrWashee/Bar/Bar Config")]
+    public sealed class BarConfig : ScriptableObject
+    {
+        [Tooltip("İçki başına kirli gelir (₺).")]
+        [Min(0)] [SerializeField] private int _drinkPrice = 15;
+
+        [Tooltip("İçki alınca mutluluk artışı (0-100).")]
+        [Min(0f)] [SerializeField] private float _drinkMoodGain = 30f;
+
+        [Tooltip("İçki alınca oynama süresine eklenen oran (0,3 = %30).")]
+        [Min(0f)] [SerializeField] private float _drinkPlayTimeBonus = 0.3f;
+
+        [Tooltip("Etkisi olan en fazla içki sayısı.")]
+        [Min(0)] [SerializeField] private int _maxEffectiveDrinks = 2;
+
+        [Tooltip("Bahşiş en az (₺, kirli).")]
+        [Min(0)] [SerializeField] private int _tipMin = 10;
+
+        [Tooltip("Bahşiş en çok (₺, kirli).")]
+        [Min(0)] [SerializeField] private int _tipMax = 25;
+
+        [Tooltip("Müşteri çıkarken bu mutluluk ve üstündeyse bahşiş bırakır.")]
+        [Range(0f, 100f)] [SerializeField] private float _tipMoodThreshold = 70f;
+
+        [Tooltip("Masa başına koltuk (Customers'ın koltuk sırası ile aynı olmalı).")]
+        [Min(1)] [SerializeField] private int _seatsPerTable = 4;
+
+        public BarRules CreateRules() => new BarRules(_drinkPrice, _drinkMoodGain, _drinkPlayTimeBonus, _maxEffectiveDrinks,
+            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable);
+    }
+}

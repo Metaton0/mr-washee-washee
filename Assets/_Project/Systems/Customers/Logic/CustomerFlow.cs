@@ -31,6 +31,15 @@ namespace MrWashee.Customers
 
         internal float Timer { get; set; }
 
+        /// <summary>Masadaki/hedefteki toplam hizmet süresi (sn); içki bonusu bunun oranıdır.</summary>
+        internal float ServiceSeconds { get; set; }
+
+        /// <summary>Hedefe varmadan alınan içkilerin bekleyen süre oranı (varınca eklenir).</summary>
+        internal float PendingPlayBonus { get; set; }
+
+        /// <summary>Bugün aldığı içki sayısı (Bar).</summary>
+        public int Drinks { get; internal set; }
+
         internal int SlotIndex { get; set; } = -1;
 
         /// <summary>Israrcı bir kez ısrar etti mi?</summary>
@@ -201,7 +210,9 @@ namespace MrWashee.Customers
             {
                 case CustomerState.ToDestination:
                     customer.State = CustomerState.AtDestination;
-                    customer.Timer = NextServiceSeconds(customer.Type);
+                    customer.ServiceSeconds = NextServiceSeconds(customer.Type);
+                    customer.Timer = customer.ServiceSeconds * (1f + customer.PendingPlayBonus);
+                    customer.PendingPlayBonus = 0f;
                     break;
                 case CustomerState.Leaving:
                     Remove(customer);
@@ -468,6 +479,34 @@ namespace MrWashee.Customers
 
         private float NextServiceSeconds(CustomerTypeSpec type) =>
             type.ServiceSecondsMin + (float)_random.NextDouble() * (type.ServiceSecondsMax - type.ServiceSecondsMin);
+
+        /// <summary>
+        /// Host: barmen müşteriye içki verdi (<see cref="DrinkServed"/>). Mutluluk artar (en fazla 100), oynama süresi
+        /// hizmet süresinin <paramref name="playTimeBonus"/> oranı kadar uzar; müşteri henüz masaya varmadıysa varınca eklenir.
+        /// Çıkan ya da gitmiş müşteride bir şey olmaz.
+        /// </summary>
+        public bool ApplyDrink(int customerId, float moodGain, float playTimeBonus)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.State == CustomerState.Leaving || customer.State == CustomerState.Gone)
+            {
+                return false;
+            }
+
+            customer.Drinks++;
+            customer.Mood = Math.Min(100f, customer.Mood + Math.Max(0f, moodGain));
+            var bonus = Math.Max(0f, playTimeBonus);
+            if (customer.State == CustomerState.AtDestination)
+            {
+                customer.Timer += customer.ServiceSeconds * bonus;
+            }
+            else
+            {
+                customer.PendingPlayBonus += bonus;
+            }
+
+            return true;
+        }
 
         private Customer Find(int id)
         {
