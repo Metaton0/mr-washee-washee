@@ -52,7 +52,7 @@ Yeni eşya eklemek için kod gerekmez:
 
 `Editor/VenuePropsSetup.cs`, menü `MrWashee/Kurulum/Props (mekan eşyaları)` (ya da `-executeMethod MrWashee.Props.Editor.VenuePropsSetup.Run`). Tekrar çalıştırılabilir; `Venue.unity`'de `VenueProps` altına kurar:
 
-- Her `TableSlot_N`'e kırılabilir masa (NavMesh engeli; müşteriler etrafından yürür) ve koltuk yerlerine (`CustomerFlowConfig` koltuk yerleri) masaya dönük 4 sandalye. Masada koltuk başına bir fiş yığını (Ø 4 cm) ve ortada bir deste (6,4 × 8,9 cm); süs, masa kırılınca kaybolur. `BackRoom.prefab`'taki eski kutu masalar kapatılır.
+- Her `TableSlot_N`'e kırılabilir masa (NavMesh engeli; müşteriler etrafından yürür) ve koltuk yerlerine (`CustomerFlowConfig` koltuk yerleri) masaya dönük 4 sandalye. Masada koltuk başına bir fiş yığını (`Prefabs/Decor/ChipStack.prefab`, Ø 4 cm) ve ortada bir deste (`Prefabs/Decor/CardDeck.prefab`, 6,4 × 8,9 cm); ikisi de ayrı prefab, script yoksa üretir; süs, masa kırılınca kaybolur. `BackRoom.prefab`'taki eski kutu masalar kapatılır.
 - Barın rafı önüne raf tahtası ve 6 kırılabilir şişe.
 - Çamaşırhane ön duvarlarına 2 × 1,5 m kırılabilir vitrin; `Laundromat.prefab`'taki düz ön duvarlar pencere boşluklu parçalara bölünür.
 

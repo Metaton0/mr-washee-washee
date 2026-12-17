@@ -16,7 +16,7 @@ namespace MrWashee.Props.Editor
     /// <list type="bullet">
     /// <item>Gazino: her <c>TableSlot_N</c>'e kırılabilir <c>CasinoTable</c> (NavMesh engeli) ve koltuk yerlerine
     /// (<c>CustomerFlowConfig._seatOffsets</c>) masaya dönük <c>Chair</c>. Masanın üstünde süs: koltuk başına bir fiş
-    /// yığını (Ø 4 cm, 9 fiş), ortada bir deste (6,4 × 8,9 cm); masa kırılınca onlar da kaybolur. Eski kutu masalar
+    /// yığını (<c>Decor/ChipStack.prefab</c>, Ø 4 cm), ortada bir deste (<c>Decor/CardDeck.prefab</c>, 6,4 × 8,9 cm); yoksa üretilir; masa kırılınca onlar da kaybolur. Eski kutu masalar
     /// (<c>BackRoom.prefab</c> <c>Table_N</c>) kapatılır.</item>
     /// <item>Bar: rafın önüne ince bir raf tahtası ve üstüne 6 kırılabilir <c>Bottle</c>.</item>
     /// <item>Çamaşırhane: ön duvarların ortasına 2 × 1,5 m kırılabilir <c>ShopWindow</c>; <c>Laundromat.prefab</c>'taki
@@ -47,9 +47,14 @@ namespace MrWashee.Props.Editor
         private static readonly Vector2 WindowSize = new Vector2(2f, 1.5f);
         private const float WindowSill = 0.5f;
 
+        public const string ChipStackPath = PropsDir + "Decor/ChipStack.prefab";
+        public const string CardDeckPath = PropsDir + "Decor/CardDeck.prefab";
+
         [MenuItem("MrWashee/Kurulum/Props (mekan eşyaları)")]
         public static void Run()
         {
+            var chips = EnsureChipStack();
+            var deck = EnsureCardDeck();
             var table = Load(PropsDir + "CasinoTable.prefab");
             var chair = Load(PropsDir + "Chair.prefab");
             var bottle = Load(PropsDir + "Bottle.prefab");
@@ -70,7 +75,7 @@ namespace MrWashee.Props.Editor
             var root = new GameObject(RootName);
             SceneManager.MoveGameObjectToScene(root, scene);
 
-            var tables = PlaceTables(root.transform, table, chair);
+            var tables = PlaceTables(root.transform, table, chair, chips, deck);
             var bottles = PlaceBottles(root.transform, bottle);
             var windows = PlaceWindows(root.transform, window);
 
@@ -80,7 +85,7 @@ namespace MrWashee.Props.Editor
             Debug.Log($"[VenuePropsSetup] Tamam: {tables} masa ({tables * SeatOffsets().Count} sandalye), {bottles} şişe, {windows} vitrin ({ScenePath}).");
         }
 
-        private static int PlaceTables(Transform root, GameObject table, GameObject chair)
+        private static int PlaceTables(Transform root, GameObject table, GameObject chair, GameObject chips, GameObject deck)
         {
             var count = 0;
             var seats = SeatOffsets();
@@ -121,14 +126,12 @@ namespace MrWashee.Props.Editor
                         // Koltuğun önünde, masanın kenarına yakın bir fiş yığını.
                         var toSeat = seats[s];
                         toSeat.y = 0f;
-                        var chipLocal = new Vector3(Mathf.Clamp(toSeat.x, -0.6f, 0.6f), TableTopY + ChipStackHeight * 0.5f,
+                        var chipLocal = new Vector3(Mathf.Clamp(toSeat.x, -0.6f, 0.6f), TableTopY,
                             Mathf.Clamp(toSeat.z, -0.3f, 0.3f));
-                        Decor(decor, $"Chips_{s + 1}", PrimitiveType.Cylinder, chipLocal,
-                            new Vector3(ChipDiameter, ChipStackHeight * 0.5f, ChipDiameter), ChipColor(s));
+                        PlaceLocal(chips, decor, $"Chips_{s + 1}", chipLocal);
                     }
 
-                    Decor(decor, "Deck", PrimitiveType.Cube, new Vector3(0f, TableTopY + DeckSize.y * 0.5f, 0f), DeckSize,
-                        new Color(0.6f, 0.1f, 0.12f));
+                    PlaceLocal(deck, decor, "Deck", new Vector3(0f, TableTopY, 0f));
                     count++;
                 }
 
@@ -267,6 +270,57 @@ namespace MrWashee.Props.Editor
                 new Color(0.1f, 0.1f, 0.1f),
             };
             return colors[index % colors.Length];
+        }
+
+        /// <summary>Fiş yığını prefab'ı: Ø 4 cm, 3 cm; üç renk katman. Pivot tabanda. Yoksa üretilir.</summary>
+        private static GameObject EnsureChipStack()
+        {
+            var existing = Load(ChipStackPath);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var root = new GameObject("ChipStack");
+            var layer = ChipStackHeight / 3f;
+            for (var i = 0; i < 3; i++)
+            {
+                Decor(root.transform, "Layer_" + (i + 1), PrimitiveType.Cylinder, new Vector3(0f, layer * (i + 0.5f), 0f),
+                    new Vector3(ChipDiameter, layer * 0.5f, ChipDiameter), ChipColor(i));
+            }
+
+            return SavePrefab(root, ChipStackPath);
+        }
+
+        /// <summary>Deste prefab'ı: 6,4 × 2 × 8,9 cm. Pivot tabanda. Yoksa üretilir.</summary>
+        private static GameObject EnsureCardDeck()
+        {
+            var existing = Load(CardDeckPath);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var root = new GameObject("CardDeck");
+            Decor(root.transform, "Body", PrimitiveType.Cube, new Vector3(0f, DeckSize.y * 0.5f, 0f), DeckSize,
+                new Color(0.6f, 0.1f, 0.12f));
+            return SavePrefab(root, CardDeckPath);
+        }
+
+        private static GameObject SavePrefab(GameObject root, string path)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void PlaceLocal(GameObject prefab, Transform parent, string name, Vector3 localPosition)
+        {
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            instance.name = name;
+            instance.transform.localPosition = localPosition;
+            instance.transform.localRotation = Quaternion.identity;
         }
 
         private static void Decor(Transform parent, string name, PrimitiveType type, Vector3 localPosition, Vector3 scale, Color color)
