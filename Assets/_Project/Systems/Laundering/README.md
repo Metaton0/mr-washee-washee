@@ -13,6 +13,7 @@ Kasiyerin işi: gazinodan çıkan müşterinin fişini nakite çevirmek ve kirli
 | `Data/LaunderingConfig.cs` + `.asset` | Sayılar: yük en fazla 150 ₺, güvenli 2 yük, barmen ×1,5, kasiyersiz gün sonu %70, komisyon 10 ₺ (öneri), fiş 30 sn (öneri). |
 | `Runtime/LaunderingController.cs` | Oturuma bağlar (`Bind(bus, treasury, isHost, roles, machines, setLaunderAction)`), host'ta kasanın fiş süresini ilerletir. |
 | `Runtime/CashRegisterInteractable.cs` | Yazar kasadaki `IInteractable` (`NetworkBehaviour`): fiş varken kasiyer E → nakite çevir. Bekleyen fiş sayısı `SyncVar` ile herkese gider. |
+| `Editor/LaunderingSetup.cs` | Kurulum scripti (docs/17): `MrWashee/Kurulum/Laundering` ya da `-executeMethod MrWashee.Laundering.Editor.LaunderingSetup.Run`. Venue'ye `Laundering_Logic` ve perde geçidinin gazino tarafına greybox yazar kasa kurar. |
 | `Tests/` | EditMode testleri. |
 
 ## Akış
@@ -35,6 +36,8 @@ Yayınlanan (`Shared/Events/LaunderingEvents.cs`): `LaunderLoadStarted { Machine
 
 Kasa kalemleri (`Economy.MoneyCategories`): `laundering`, `cash_out`. Gün sonu defterinde `laundering` çamaşırhane, `cash_out` gazino bölümünde.
 
-## Sahnede (Unity'de yapılacak)
+## Sahnede
 
-- Venue'ye `Laundering` (`LaunderingController`, config bağlı) ve kasiyer tezgâhına greybox yazar kasa: `NetworkObject` + `CashRegisterInteractable` (controller bağlı, `_pendingDisplay` = fiş varken yanan küçük ekran). Oturum bağlayıcısı (`VenueSession`) makinelerden sonra `Bind` eder ve aklama eylemini makinelere verir.
+Venue'de bir kez `MrWashee/Kurulum/Laundering` çalıştır (tekrar çalıştırmak güvenli): `Laundering_Logic` (`LaunderingController` + config) ve perdenin gazino tarafında `Laundering_CashRegister` (fiş beklerken üstünde yeşil ekran). Oturum bağlayıcısı (`VenueSession`) makinelerden sonra bağlar ve aklama eylemini makinelere verir.
+
+> **Öneri:** Kasanın yeri tasarımda yok; gazinodan çıkan müşterinin geçtiği perdenin gazino tarafında.
