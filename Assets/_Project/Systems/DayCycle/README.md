@@ -13,10 +13,22 @@ Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assemb
 | `DayEventEntry.cs`                 | Gün içi olay: tetiklenme zamanı (sn) + sabit metin `EventId`.                                    |
 | `DayPhase.cs`                      | `NotStarted`, `InProgress`, `Ended` (sayılar sabit).                                             |
 | `DaySnapshot.cs`                   | Günün değişmez kopyası; host'tan istemcilere gider (gün sayısı, aşama, süre).                    |
-| `Data/DayDefinition.cs` + `Day1.asset`, `Day3.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. Oyunda kullanılan günler `Session/Data/SessionConfig`'te. |
+| `Data/DayDefinition.cs` + `Day1.asset`, `Day2.asset`, `Day3.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. Oyunda kullanılan günler `Session/Data/SessionConfig`'te. |
+| `Editor/DayCycleSetup.cs`          | Kurulum: `MrWashee/Kurulum/DayCycle` menüsü. Gün tanımlarını (olaylarıyla) oluşturur/günceller ve `SessionConfig` gün listesine sırayla ekler; tekrar çalıştırılabilir. |
 | `Tests/`                           | EditMode testleri.                                                                               |
 
 Yeni gün eklemek kod değil, yeni bir `DayDefinition` dosyasıdır (`Create > MrWashee > DayCycle > Day Definition`).
+
+## 2. gün: İlk sorunlar (#27)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "2. gün", [docs/11](../../../../docs/11-npc.md). `Day2.asset`: 720 sn, olay `cheater_arrives` (180. sn).
+
+| Ne | Nerede |
+| -- | ------ |
+| İlk hileci (senaryolu, öğretici: işaretini sık gösterir); hile tespitçisi bakıp E ile yakalar (+50 ₺), yakalanmazsa gün sonu ceza | Tables `CheatingConfig` (`scriptedEventId`), `CheatingController` |
+| Şifresiz ısrarcılar (2 kişi); reddedilince ısrar eder, kavgacı dışarı atar (+2 şüphe) | Customers `CustomerArrivalConfig` 2. gün, Entry, Combat (`ThrownOut`) |
+
+> **Öneri:** Hileci 180. saniyede gelir: o saate kadar masada eski müşteri oturmuş olur (ilk eski müşteri ~2. dakikada). docs/10 tablosu 1. günde de 1 ısrarcı veriyor; docs/11 "2. gün ilk ısrarcı senaryoludur" diyor. Tabloya dokunmadım, 2. günde ısrarcı zaten kesin geliyor (2 kişi).
 
 ## 1. gün: Anahtarlar (#26)
 

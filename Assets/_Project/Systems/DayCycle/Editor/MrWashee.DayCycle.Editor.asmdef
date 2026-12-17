@@ -1,0 +1,19 @@
+{
+    "name": "MrWashee.DayCycle.Editor",
+    "rootNamespace": "MrWashee.DayCycle.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.DayCycle"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
