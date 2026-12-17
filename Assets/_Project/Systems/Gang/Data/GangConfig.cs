@@ -24,10 +24,10 @@ namespace MrWashee.Gang
         [SerializeField] private string _memberTypeId = "gang";
 
         [Tooltip("Haraç (₺, 5 oyuncu). Oyuncu sayısı çarpanı PlayerScalingConfig'ten.")]
-        [Min(0)] [SerializeField] private int _harac = 600;
+        [Min(0)] [SerializeField] private int _harac = 800;
 
         [Tooltip("Kavga kaybedilince alınan para (₺, 5 oyuncu).")]
-        [Min(0)] [SerializeField] private int _fightLossTake = 900;
+        [Min(0)] [SerializeField] private int _fightLossTake = 1200;
 
         [Tooltip("Liderin karar için beklediği süre (sn); dolarsa ödeme reddedilmiş sayılır (docs/11).")]
         [Min(0f)] [SerializeField] private float _decisionSeconds = 30f;

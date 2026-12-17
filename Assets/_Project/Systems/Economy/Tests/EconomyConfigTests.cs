@@ -17,16 +17,16 @@ namespace MrWashee.Economy.Tests
         public void Defaults_MatchTheBalanceDocument()
         {
             // docs/10-denge.md#para (öneri değerleri)
-            Assert.AreEqual(1500, _config.StartingCleanMoney);
+            Assert.AreEqual(300, _config.StartingCleanMoney);
             Assert.AreEqual(20, _config.LaundryFee);
-            Assert.AreEqual(5, _config.TableIncomePerSeatPer10s);
+            Assert.AreEqual(3, _config.TableIncomePerSeatPer10s);
             Assert.AreEqual(0.5f, _config.AttendedTableBonus);
             Assert.AreEqual(15, _config.DrinkPrice);
             Assert.AreEqual(10, _config.TipMin);
             Assert.AreEqual(25, _config.TipMax);
             Assert.AreEqual(70, _config.TipMoodThreshold);
             Assert.AreEqual(50, _config.CaughtCheaterBounty);
-            Assert.AreEqual(150, _config.UncaughtCheaterPenalty);
+            Assert.AreEqual(250, _config.UncaughtCheaterPenalty);
         }
 
         [Test]

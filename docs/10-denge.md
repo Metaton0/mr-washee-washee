@@ -27,9 +27,9 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 | Değer | Başlangıç | SO alanı |
 |---|---|---|
-| Başlangıç sermayesi | 1.500 ₺ temiz | `startingCleanMoney` |
+| Başlangıç sermayesi | 300 ₺ temiz (simülasyonla ayarlandı, 2026-12-17; eskiden 1.500) | `startingCleanMoney` |
 | Çamaşır yıkatma ücreti | 20 ₺ temiz / müşteri | `laundryFee` |
-| Masa geliri (oturan müşteri başına) | 5 ₺ kirli / 10 sn (= 30 ₺/dk) | `tableIncomePerSeatPer10s` |
+| Masa geliri (oturan müşteri başına) | 3 ₺ kirli / 10 sn (= 18 ₺/dk; eskiden 5) | `tableIncomePerSeatPer10s` |
 | Masa başında oyuncu bonusu | +%50 (oyuncu masaya 2 m içinde ve masaya bakıyor) | `attendedTableBonus = 0.5` |
 | Bir masadaki koltuk | 4 | `TableDefinition.seats` |
 | İçki | 15 ₺ kirli / içki | `drinkPrice` |
@@ -40,9 +40,9 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 | Değer | Başlangıç | SO alanı |
 |---|---|---|
-| Yakalanmayan hileci (gün sonu) | −150 ₺ / hileci | `uncaughtCheaterPenalty` |
-| Çete haracı (3. gün) | 600 ₺ | `GangConfig.haracAmount` |
-| Kavga kaybedilirse | Haracın %150'si (900 ₺) | `GangConfig.lossMultiplier = 1.5` |
+| Yakalanmayan hileci (gün sonu) | −250 ₺ / hileci (eskiden 150) | `uncaughtCheaterPenalty` |
+| Çete haracı (3. gün) | 800 ₺ (5 oyuncu; eskiden 600) | `GangConfig._harac` |
+| Kavga kaybedilirse | 1.200 ₺ (haracın %150'si; eskiden 900) | `GangConfig._fightLossTake` |
 | Para yetmezse | Çete ne varsa alır, kasa 0'a iner (borç yok) | — |
 | Polis rüşveti | Bkz. [Rüşvet](#rüşvet-ve-baskın) | `SuspicionConfig` |
 
@@ -59,7 +59,7 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 > **Öneri:** Barmen içkiyi tek tek taşır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. 3. içki satılır ama etkisi yoktur. İçki sayıları `BarConfig`'te (Bar sistemi), etkiyi Customers uygular.
 
-Ortalama eski müşteri ≈ 75-100 ₺ kirli bırakır (içkiyle ≈ 130 ₺).
+Ortalama eski müşteri ≈ 45-60 ₺ kirli bırakır (içki, bahşiş ve bakılan masayla ≈ 100-130 ₺).
 
 ## Çamaşır makineleri ve aklama (`MachineConfig`, `LaunderingConfig`)
 
@@ -132,9 +132,9 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 |---|---|
 | Gelme zamanı | 3. gün, açılıştan ~4 dk sonra |
 | Kişi sayısı | Bkz. [Oyuncu sayısına göre ölçek](#oyuncu-sayısına-göre-ölçek) (5 oyuncuda 3) |
-| Haraç | 600 ₺ |
+| Haraç | 800 ₺ (5 oyuncu) |
 | Kazanma | Tüm çeteciler sersemletilip dışarı atılır (90 sn içinde) |
-| Kaybetme | 90 sn dolar ya da tüm savaşan oyuncular yere düşer → 900 ₺ alıp giderler |
+| Kaybetme | 90 sn dolar ya da tüm savaşan oyuncular yere düşer → 1.200 ₺ alıp giderler |
 
 Dövüşün kendisi (vuruş, sersemletme, savurma): [13-kavga-fizik.md](13-kavga-fizik.md). Burada yalnızca sonuç kuralları var.
 
@@ -151,19 +151,85 @@ Temiz parayla, gün sonu hesap ekranından sonra.
 
 Onaylı: ilk büyük geliştirme CCTV, 5. gün. **Karar (Ferhat, 2026-12-13):** 4. gün sonu ekranında satışa çıkar, 5. gün oynanırken kullanılır.
 
-## Demo akışı: beklenen para (5 oyuncu, iyi oyun)
+## Simülasyon
 
-Kontrol tablosu: oyun bu aralıkların çok dışına düşerse sayılar gözden geçirilir.
+Sayılar **2026-12-17'de** demo simülasyonuyla ayarlandı (`Assets/_Project/Systems/Balance`, ayrıntı [README](../Assets/_Project/Systems/Balance/README.md)). Simülasyon 5 günü host kurallarıyla, gerçek config sayılarıyla oynatır; her senaryo 200 farklı tohumla. Kural ya da sayı değişince `DemoBalanceTests` hedefleri yeniden kontrol eder; Unity'siz denemek için `dotnet run --project tools/balance-sim -- 200`.
 
-| Gün | Çamaşır müşterisi | Eski müşteri | Beklenen gelir | Büyük gider |
-|---|---|---|---|---|
-| 1 | 10 | 6 | ~750 ₺ | 3. masa (400) |
-| 2 | 12 | 9 (1 hileci) | ~1.100 ₺ | — |
-| 3 | 12 | 10 | ~1.250 ₺ | Haraç 600 (ya da kavga) |
-| 4 | 14 | 11 | ~1.400 ₺ | Polis ilk ziyaret |
-| 5 | 14 | 12 + sepet | ~1.500 ₺ + sepet | CCTV (900, 4. gün sonu) |
+### Hedefler (testte)
 
-Hedef: iyi oynayan ekip 4. gün sonu CCTV'yi alabilsin; dağınık oynayan ekip (yakalanmayan hileci, kaybedilen kavga) zorlansın ama kaybetmesin. Demo içinde baskın yalnızca çok dikkatsiz oyunda olmalı.
+| Hedef | Ölçü |
+|---|---|
+| İyi oynayan ekip 4. gün sonu CCTV'yi alabilsin (5. gün kullanır) | 1-5 oyuncu, haraç ödenirse; 2-5 oyuncu kavga edilirse: koşuların ≥ %80'i |
+| Kimse demo içinde baskın yemesin; baskın yalnızca çok dikkatsiz oyunda | Her senaryoda baskın ≤ %5 |
+| Kötü oynayan zorlansın | 4. gün sonu temiz parası iyi ekibin ≤ %80'i; 1-3 oyuncu kötü + kavga ekip CCTV'yi 4. gün çoğu zaman alamaz (≤ %75) |
+| Tek oyuncu da bitirebilsin | Tek oyunculu her senaryo baskınsız biter |
+
+### Oyuncu profilleri (varsayım, `PlayStyle`)
+
+| | İyi | Orta | Kötü |
+|---|---|---|---|
+| Tezgahta müşteri başına | 5 sn | 8 sn | 12 sn |
+| Israrcıyı doğru reddetme / polisi tanıma | %95 / %85 | %80 / %60 | %55 / %30 |
+| Hileciyi yakalama | %90 | %65 | %35 |
+| Masa başında durma (bonus payı) | %90 | %60 | %30 |
+| İçki götürme | %85 | %60 | %30 |
+| Aklamada eşiği aşma (deneme başına) | hiç | %25 | %70 |
+| Çete kavgasını kazanma | %80 | %50 | %25 |
+| Günlük haksız suçlama | 0,2 | 0,6 | 1,2 |
+
+Oyuncular rolleri [02-roller.md](02-roller.md) sırasıyla doldurur (1: çamaşırhaneci, 2: + kavgacı, 3: + tespitçi, 4: + kasiyer, 5: + barmen). Tek oyuncu çamaşırhaneci ya da barmen olarak denenir.
+
+### Sonuç (son sayılarla)
+
+Gün sütunları: gün sonu toplam kasa, parantezde temiz (geliştirmeler alındıktan sonra; CCTV 4. gün sonu alınır). "Şüphe": 5. gün sonu ortalaması / tüm koşulardaki en yüksek (fazla dahil).
+
+| Senaryo | Baskın | CCTV 4. gün | 3. masa | Rüşvet | 1. gün | 2. gün | 3. gün | 4. gün | 5. gün | En düşük kasa | Şüphe (5. gün / tepe) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1p iyi öde (çamaşırhaneci) | 0% | 92% | 0% | 0% | 574 (574) | 773 (773) | 749 (749) | 353 (353) | 918 (918) | 367 | 1 / 24 |
+| 2p iyi öde | 0% | 100% | 0% | 0% | 679 (679) | 1040 (1040) | 1049 (1049) | 715 (715) | 1552 (1552) | 773 | 0 / 22 |
+| 3p iyi öde | 0% | 100% | 1% | 0% | 746 (746) | 1344 (1344) | 1371 (1371) | 1178 (1178) | 2148 (2148) | 1494 | 1 / 7 |
+| 4p iyi öde | 0% | 100% | 2% | 0% | 944 (939) | 1786 (1780) | 1980 (1975) | 2053 (2049) | 3380 (3375) | 2593 | 1 / 23 |
+| 5p iyi öde | 0% | 100% | 25% | 0% | 1320 (1301) | 2710 (2691) | 3408 (3385) | 4167 (4147) | 6183 (6152) | 5001 | 1 / 23 |
+| 1p iyi öde (barmen) | 0% | 100% | 0% | 0% | 704 (679) | 1057 (1045) | 1129 (1106) | 660 (636) | 1299 (1278) | 348 | 3 / 27 |
+| 1p iyi dövüş (çamaşırhaneci) | 0% | 69% | 0% | 0% | 574 (574) | 773 (773) | 709 (709) | 523 (523) | 909 (909) | 41 | 8 / 42 |
+| 2p iyi dövüş | 0% | 99% | 2% | 0% | 679 (679) | 1040 (1040) | 1283 (1283) | 956 (956) | 1762 (1762) | 541 | 5 / 43 |
+| 3p iyi dövüş | 0% | 100% | 2% | 0% | 746 (746) | 1344 (1344) | 1630 (1630) | 1437 (1437) | 2449 (2449) | 1109 | 6 / 31 |
+| 4p iyi dövüş | 0% | 100% | 3% | 0% | 944 (939) | 1786 (1780) | 2368 (2368) | 2441 (2438) | 3738 (3732) | 2189 | 6 / 38 |
+| 5p iyi dövüş | 0% | 100% | 24% | 0% | 1320 (1301) | 2710 (2691) | 3861 (3861) | 4639 (4618) | 6681 (6656) | 4811 | 7 / 31 |
+| 1p iyi dövüş (barmen) | 0% | 89% | 0% | 0% | 704 (679) | 1057 (1045) | 1021 (1020) | 644 (624) | 1150 (1130) | 75 | 17 / 42 |
+| 1p orta öde (çamaşırhaneci) | 0% | 95% | 0% | 0% | 579 (579) | 757 (757) | 732 (732) | 324 (324) | 939 (939) | 148 | 2 / 24 |
+| 2p orta öde | 0% | 100% | 1% | 0% | 674 (674) | 995 (995) | 985 (985) | 627 (627) | 1441 (1441) | 438 | 1 / 26 |
+| 3p orta öde | 0% | 100% | 2% | 0% | 721 (721) | 1236 (1236) | 1197 (1197) | 937 (937) | 1843 (1843) | 781 | 2 / 27 |
+| 4p orta öde | 0% | 100% | 7% | 0% | 902 (900) | 1622 (1620) | 1686 (1683) | 1656 (1655) | 2888 (2886) | 1515 | 3 / 26 |
+| 5p orta öde | 0% | 100% | 24% | 0% | 1163 (1151) | 2258 (2250) | 2661 (2650) | 3110 (3101) | 4843 (4834) | 3394 | 9 / 44 |
+| 1p orta öde (barmen) | 0% | 0% | 0% | 0% | 465 (455) | 518 (512) | 281 (276) | 402 (398) | 493 (475) | 1 | 5 / 28 |
+| 1p orta dövüş (çamaşırhaneci) | 0% | 45% | 1% | 0% | 579 (579) | 757 (757) | 491 (491) | 533 (533) | 764 (764) | 34 | 13 / 46 |
+| 2p orta dövüş | 0% | 86% | 0% | 0% | 674 (674) | 995 (995) | 834 (834) | 606 (606) | 1298 (1298) | 276 | 11 / 51 |
+| 3p orta dövüş | 0% | 97% | 3% | 0% | 721 (721) | 1236 (1236) | 1118 (1118) | 875 (875) | 1754 (1754) | 575 | 12 / 48 |
+| 4p orta dövüş | 0% | 100% | 7% | 0% | 902 (900) | 1622 (1620) | 1619 (1619) | 1592 (1590) | 2790 (2788) | 1350 | 16 / 59 |
+| 5p orta dövüş | 0% | 100% | 31% | 0% | 1163 (1151) | 2258 (2250) | 2579 (2579) | 3034 (3026) | 4747 (4735) | 2833 | 26 / 75 |
+| 1p orta dövüş (barmen) | 0% | 2% | 0% | 0% | 465 (455) | 518 (512) | 149 (149) | 251 (248) | 395 (382) | 6 | 22 / 61 |
+| 1p kötü öde (çamaşırhaneci) | 0% | 92% | 0% | 0% | 591 (591) | 741 (741) | 724 (724) | 344 (344) | 949 (949) | 232 | 7 / 29 |
+| 2p kötü öde | 0% | 99% | 1% | 0% | 674 (674) | 978 (978) | 960 (960) | 603 (603) | 1434 (1434) | 357 | 5 / 28 |
+| 3p kötü öde | 0% | 99% | 8% | 0% | 706 (706) | 1125 (1125) | 1048 (1048) | 736 (736) | 1593 (1593) | 537 | 5 / 34 |
+| 4p kötü öde | 0% | 100% | 6% | 0% | 849 (846) | 1437 (1437) | 1398 (1396) | 1250 (1249) | 2344 (2341) | 1326 | 12 / 53 |
+| 5p kötü öde | 0% | 100% | 28% | 0% | 981 (973) | 1762 (1759) | 1822 (1817) | 1876 (1874) | 3227 (3222) | 1690 | 22 / 80 |
+| 1p kötü öde (barmen) | 0% | 0% | 0% | 0% | 367 (365) | 313 (312) | 55 (54) | 112 (111) | 240 (237) | 0 | 9 / 52 |
+| 1p kötü dövüş (çamaşırhaneci) | 0% | 24% | 0% | 0% | 591 (591) | 741 (741) | 249 (249) | 486 (486) | 547 (547) | 1 | 22 / 65 |
+| 2p kötü dövüş | 0% | 53% | 2% | 0% | 674 (674) | 978 (978) | 464 (464) | 509 (509) | 925 (925) | 36 | 20 / 65 |
+| 3p kötü dövüş | 0% | 61% | 6% | 0% | 706 (706) | 1125 (1125) | 543 (543) | 577 (577) | 1123 (1123) | 35 | 23 / 67 |
+| 4p kötü dövüş | 0% | 94% | 6% | 0% | 849 (846) | 1437 (1437) | 917 (917) | 815 (814) | 1878 (1874) | 69 | 35 / 90 |
+| 5p kötü dövüş | 0% | 100% | 29% | 0% | 981 (973) | 1762 (1759) | 1329 (1329) | 1404 (1401) | 2818 (2813) | 958 | 49 / 160 |
+| 1p kötü dövüş (barmen) | 0% | 0% | 0% | 0% | 367 (365) | 313 (312) | 12 (12) | 66 (66) | 174 (170) | 12 | 31 / 73 |
+
+### Bulgular
+
+- **Eski sayılarla oyun çok kolaydı:** 1.500 ₺ başlangıç sermayesi tek başına 3. masa + CCTV'ye yetiyordu; her senaryo, kötü oyun bile, CCTV'yi 4. gün alıyordu ve kimse sıkışmıyordu. Ana düzeltme başlangıç sermayesi (300).
+- **5 kişilik ekip hâlâ rahat:** 5 oyuncuda müşteri iki kat, üstüne içki, bahşiş, bakılan masa ve kasa bonusları geliyor; 4. gün sonu ~5.000 ₺ temiz. Kötü 5 kişilik ekip de CCTV'yi alıyor (ama iyi ekibin yarısı kadar parayla). Geliştirme fiyatları oyuncu sayısıyla ölçeklenmediği sürece büyük ekipte para baskısı düşük kalır; bkz. [07-acik-sorular.md](07-acik-sorular.md).
+- **Tek oyuncu çamaşırhaneci olmalı:** tek oyunculu barmen beş işi birden yapmaya çalışınca tezgah tıkanıyor, müşteri kaçıyor (orta oyunda 4. gün CCTV %0). Çamaşırhaneci olarak iyi oyunda CCTV %92.
+- **Rüşvet ve baskın demo içinde neredeyse hiç olmuyor:** en kötü senaryoda (5 kişi, kötü, kavga) bile şüphe 5. gün ~50, tepe ~160 tek tük; rüşvet dönemi ≤ %1. Rüşvet sayıları ([#19](https://github.com/Metaton0/mr-washee-washee/issues/19)) değiştirilmedi.
+- **3. masa demo içinde nadiren gerekiyor:** 8 koltuk yalnızca 5 kişilik ekipte, o da günlerin ~%25'inde doluyor (simülasyonda 3. masa yalnızca koltuklar dolunca alınıyor).
+- **Oyunda eksik bulunanlar** (simülasyon docs'a göre modelliyor): 2. günün senaryolu hilecisi için `Day2` gün tanımı yok (`cheater_arrives` olayı hiçbir günde planlanmamış); şu şüphe olayları kodda tanımlı ama hiçbir sistem yayınlamıyor: normal çamaşır müşterisi hizmet aldı (−0,5), şifresiz biri gazinoya alındı (+3), polis yakınında aklama (+5).
 
 ## Oyuncu sayısına göre ölçek
 
@@ -174,10 +240,12 @@ Hedef: iyi oynayan ekip 4. gün sonu CCTV'yi alabilsin; dağınık oynayan ekip 
 | Oyuncu | Müşteri akışı | Hileci / polis / ısrarcı sıklığı | Haraç, rüşvet tabanı | Çeteci |
 |---|---|---|---|---|
 | 5 | ×1,0 | ×1,0 | ×1,0 | 3 |
-| 4 | ×0,9 | ×0,8 | ×0,9 | 3 |
-| 3 | ×0,8 | ×0,6 | ×0,8 | 2 |
-| 2 | ×0,65 | ×0,45 | ×0,65 | 2 |
-| 1 | ×0,5 | ×0,3 | ×0,5 | 1 |
+| 4 | ×0,95 | ×0,8 | ×0,9 | 3 |
+| 3 | ×0,85 | ×0,6 | ×0,8 | 2 |
+| 2 | ×0,75 | ×0,45 | ×0,65 | 2 |
+| 1 | ×0,6 | ×0,3 | ×0,5 | 1 |
+
+Müşteri akışı 2026-12-17'de simülasyonla yükseltildi (eskiden 0,5 / 0,65 / 0,8 / 0,9): az kişide boş rollerin bonusları da (içki, bakılan masa, kasa) eksik olduğu için gelir iki kat düşüyordu.
 
 Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama baskı çok daha az). Senaryolu olaylar (2. gün ilk hileci, 3. gün çete, 4. gün polis, 5. gün sepet) her oyuncu sayısında olur.
 
@@ -188,7 +256,7 @@ Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama b
 | Çamaşırhaneci | Kapı kendi işler: şifreli müşteri gazinoya geçer, ısrarcı bir süre sonra gider (+2 şüphe). Sivil polis gazinoya girmez ama çamaşır geliri yarıya düşer (self servis). Makine bozulursa bozuk kalır. |
 | Kavgacı | Israrcılar bir süre sonra kendileri gider. Çete kavgasında herkes dövüşebilir ama daha zayıf vurur. |
 | Hile tespitçisi | Hileci sıklığı ayrıca ×0,5. Herhangi bir oyuncu hileciyi yakalayabilir. Dekoru herkes yerleştirebilir. |
-| Kasiyer | Müşteriler kendi çıkar, kasiyer komisyonu yok. Gün sonunda kalan kirli paranın %70'i kendiliğinden temize geçer (aklama şüphesi yok, %30 kayıp). |
+| Kasiyer | Müşteriler kendi çıkar, kasiyer komisyonu yok. Gün sonunda kalan kirli paranın %85'i kendiliğinden temize geçer (aklama şüphesi yok, %15 kayıp; eskiden %70). Barmen varsa o aklar, kayıp yok. |
 | Barmen | İçki ve bahşiş yok. Başka etkisi yok. |
 
 Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yavaş: tamir, yakalama, aklama süreleri ×1,5).

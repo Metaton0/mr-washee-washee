@@ -15,6 +15,6 @@ MonoBehaviour:
   _maxLoadAmount: 150
   _safeConcurrentLoads: 2
   _standInSlowdown: 1.5
-  _autoLaunderShare: 0.7
+  _autoLaunderShare: 0.85
   _cashOutCommission: 10
   _cashOutTicketSeconds: 30

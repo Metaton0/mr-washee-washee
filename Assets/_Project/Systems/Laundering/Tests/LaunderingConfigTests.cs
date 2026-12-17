@@ -18,7 +18,7 @@ namespace MrWashee.Laundering.Tests
             Assert.AreEqual(150, rules.MaxLoadAmount);
             Assert.AreEqual(2, rules.SafeConcurrentLoads);
             Assert.AreEqual(1.5f, rules.StandInSlowdown, 0.0001f);
-            Assert.AreEqual(0.7f, rules.AutoLaunderShare, 0.0001f);
+            Assert.AreEqual(0.85f, rules.AutoLaunderShare, 0.0001f);
         }
 
         [Test]

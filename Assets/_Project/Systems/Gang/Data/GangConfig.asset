@@ -16,8 +16,8 @@ MonoBehaviour:
   _day: 3
   _arrivalEventId: gang_arrives
   _memberTypeId: gang
-  _harac: 600
-  _fightLossTake: 900
+  _harac: 800
+  _fightLossTake: 1200
   _decisionSeconds: 30
   _fightTimeLimitSeconds: 90
   _playerDownSeconds: 3
