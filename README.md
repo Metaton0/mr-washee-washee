@@ -38,5 +38,6 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/22-muzik-ve-ses.md](docs/22-muzik-ve-ses.md) | Müzik kaynağı, gazino ses atmosferi, mixer |
 | [docs/23-steam.md](docs/23-steam.md) | Test AppID 480, Steamworks, demo yolu, mağaza sayfası |
 | [docs/24-test-ve-build.md](docs/24-test-ve-build.md) | GitHub Actions + GameCI: otomatik test ve build |
+| [docs/25-obje-envanteri.md](docs/25-obje-envanteri.md) | Demodaki her objenin listesi (ölçü, oda, kırılır mı) ve onu denetleyen test |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).
