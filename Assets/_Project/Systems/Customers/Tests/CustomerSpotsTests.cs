@@ -18,6 +18,20 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void SeatTable_IsTheTableTheSeatBelongsTo()
+        {
+            var spots = Create();
+            spots.AddTable(new Vector3(2f, 0f, 11.5f), new[] { new Vector3(0f, 0f, 1f) });
+
+            Assert.IsTrue(spots.TryGetSeatTable(1, out var first));
+            AssertNear(new Vector3(-1.8f, 0f, 11f), first);
+            Assert.IsTrue(spots.TryGetSeatTable(2, out var second));
+            AssertNear(new Vector3(2f, 0f, 11.5f), second);
+            Assert.IsFalse(spots.TryGetSeatTable(3, out _));
+            Assert.IsFalse(spots.TryGetSeatTable(-1, out _));
+        }
+
+        [Test]
         public void Queue_StartsAtCounter_AndGrowsAwayFromWorker()
         {
             var spots = Create();
