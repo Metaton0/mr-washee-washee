@@ -32,6 +32,12 @@ namespace MrWashee.Customers
         private EventBus _bus;
         private IDisposable _dayStarted;
         private IDisposable _dayEnded;
+        private IDisposable _dayEvent;
+        private BasketCarriers _carriers;
+        private readonly Dictionary<int, CustomerAgent> _carrierAgents = new Dictionary<int, CustomerAgent>();
+
+        /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
+        private const int CarrierFirstId = 100000;
         private IDisposable _drinkServed;
         private CustomerFlow _flow;
         private CustomerSpots _spots;
@@ -88,6 +94,7 @@ namespace MrWashee.Customers
             _seed = seed ?? _seed;
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
+            _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
             _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
@@ -125,7 +132,11 @@ namespace MrWashee.Customers
             Debug.Log($"[CustomerDirector] {dayNumber}. gün: {plan.Count} müşteri planlandı (akış ×{scaling:0.##}, {PlayerCount()} oyuncu).", this);
         }
 
-        public void EndDay() => _flow?.EndDay();
+        public void EndDay()
+        {
+            _flow?.EndDay();
+            _carriers?.EndDay();
+        }
 
         private void Awake()
         {
@@ -133,6 +144,7 @@ namespace MrWashee.Customers
             _bus = new EventBus();
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
+            _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
             _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
         }
 
@@ -149,10 +161,12 @@ namespace MrWashee.Customers
         {
             _dayStarted?.Dispose();
             _dayEnded?.Dispose();
+            _dayEvent?.Dispose();
             _drinkServed?.Dispose();
             _drinkServed = null;
             _dayStarted = null;
             _dayEnded = null;
+            _dayEvent = null;
         }
 
         private void Update()
@@ -172,6 +186,8 @@ namespace MrWashee.Customers
             var deltaTime = Time.deltaTime * _config.TestTimeScale;
             _flow.Tick(deltaTime, SelfService());
             DriveAgents(Time.deltaTime);
+            _carriers.Tick(deltaTime);
+            DriveCarriers(Time.deltaTime);
         }
 
         private bool TryCreateFlow()
@@ -235,6 +251,12 @@ namespace MrWashee.Customers
             _flow.Spawned += SpawnAgent;
             _flow.Despawned += DespawnAgent;
 
+            _carriers = new BasketCarriers(_config.CarrierWaitSeconds, CarrierFirstId);
+            _carriers.Spawned += SpawnCarrier;
+            _carriers.HandedOver += HandOverBasket;
+            _carriers.Leaving += c => MoveCarrier(c.Id, _spots.Street);
+            _carriers.Gone += DespawnCarrier;
+
 #if UNITY_EDITOR
             if (_config.StartTestDayInEditor && !_externalBus)
             {
@@ -297,6 +319,78 @@ namespace MrWashee.Customers
                 if (agent != null && agent.IsSpawned)
                 {
                     _manager.ServerManager.Despawn(agent.gameObject);
+                }
+            }
+        }
+
+        private void SpawnCarrier(BasketCarriers.Carrier carrier)
+        {
+            if (_config.CustomerPrefab == null)
+            {
+                Debug.LogError("[CustomerDirector] Müşteri prefab'ı atanmamış.", this);
+                return;
+            }
+
+            var position = _spots.Street;
+            var agent = Instantiate(_config.CustomerPrefab, position, Quaternion.identity);
+            UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
+            agent.Setup(carrier.Id, _config.CarrierColor, _config.CarrierWalkSpeed, BasketCarriers.TypeId);
+            _manager.ServerManager.Spawn(agent.gameObject);
+            agent.Place(position);
+            _carrierAgents[carrier.Id] = agent;
+            agent.MoveTo(_spots.CounterSide(_config.CarrierSideOffset));
+        }
+
+        private void HandOverBasket(BasketCarriers.Carrier carrier)
+        {
+            if (_carrierAgents.TryGetValue(carrier.Id, out var agent) && agent != null)
+            {
+                agent.Say(_config.CarrierLineKey);
+            }
+
+            _bus.Publish(new BasketCarrierArrived(carrier.Day));
+        }
+
+        private void MoveCarrier(int id, Vector3 destination)
+        {
+            if (_carrierAgents.TryGetValue(id, out var agent) && agent != null)
+            {
+                agent.Say(string.Empty);
+                agent.MoveTo(destination);
+            }
+        }
+
+        private void DespawnCarrier(BasketCarriers.Carrier carrier)
+        {
+            if (_carrierAgents.TryGetValue(carrier.Id, out var agent))
+            {
+                _carrierAgents.Remove(carrier.Id);
+                if (agent != null && agent.IsSpawned)
+                {
+                    _manager.ServerManager.Despawn(agent.gameObject);
+                }
+            }
+        }
+
+        /// <summary>Sepetliler: düz yürüme adımı ve varış bildirimi (kavgada sendeleyen beklenir).</summary>
+        private void DriveCarriers(float deltaTime)
+        {
+            foreach (var carrier in new List<BasketCarriers.Carrier>(_carriers.Carriers))
+            {
+                if (!_carrierAgents.TryGetValue(carrier.Id, out var agent) || agent == null)
+                {
+                    continue;
+                }
+
+                if (agent.Suspended || carrier.Phase == BasketCarriers.Phase.AtCounter)
+                {
+                    continue;
+                }
+
+                agent.StepFallback(deltaTime);
+                if (agent.HasArrived(_config.ArriveDistance))
+                {
+                    _carriers.ReportArrived(carrier.Id);
                 }
             }
         }

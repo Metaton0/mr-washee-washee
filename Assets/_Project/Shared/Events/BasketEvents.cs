@@ -60,4 +60,18 @@ namespace MrWashee.Shared
             Amount = amount;
         }
     }
+
+    /// <summary>
+    /// Sepetli NPC tezgaha vardı ve sepeti bıraktı (docs/11). Yayıncı: <c>Customers</c> (host). <c>Baskets</c> bunu
+    /// <c>basket_arrives</c> gün olayı gibi karşılar: tezgaha bir sepet koyar.
+    /// </summary>
+    public readonly struct BasketCarrierArrived : IGameEvent
+    {
+        public int DayNumber { get; }
+
+        public BasketCarrierArrived(int dayNumber)
+        {
+            DayNumber = dayNumber;
+        }
+    }
 }

@@ -114,6 +114,10 @@ MonoBehaviour:
     m_Localized: "Bana \"{0}\" dediler, arkaya ge\xE7eyim mi?"
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000501
+    m_Localized: "Bunu dikkatli y\u0131kay\u0131n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

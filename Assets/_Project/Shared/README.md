@@ -103,6 +103,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+`BasketCarrierArrived` (`DayNumber`): sepetli NPC tezgaha vardı. Yayıncı `Customers` (host), dinleyen `Baskets` (tezgaha sepet koyar). Olay `Shared/Events/BasketEvents.cs`'te.
+
 ## Kavga olayları (#16)
 
 `Combat` (yalnızca host) yayınlar; `Suspicion` dinler, şüpheyi kavga sistemi değiştirmez (docs/13):

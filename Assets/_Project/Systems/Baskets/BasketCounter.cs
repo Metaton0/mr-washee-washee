@@ -51,6 +51,8 @@ namespace MrWashee.Baskets
 
             _subscriptions.Add(_bus.Subscribe<DayStarted>(OnDayStarted));
             _subscriptions.Add(_bus.Subscribe<DayEventTriggered>(OnDayEvent));
+            // Sepetli NPC (Customers) tezgaha varınca sepet bırakılır; gün olayıyla aynı yol.
+            _subscriptions.Add(_bus.Subscribe<BasketCarrierArrived>(_ => Deliver()));
             _subscriptions.Add(_bus.Subscribe<DayEnded>(OnDayEnded));
         }
 

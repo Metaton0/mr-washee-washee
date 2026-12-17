@@ -62,6 +62,8 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Tezgahın yanı (sıranın başının <paramref name="offset"/> m sağı): sepetli sıraya girmeden burada durur.</summary>
+        public Vector3 CounterSide(float offset) => _counter.position + Flat(_counter.right) * offset;
         /// <summary>Koltuğun ait olduğu masanın merkezi (müşteri oturunca ona döner). Koltuk yoksa <c>false</c>.</summary>
         public bool TryGetSeatTable(int seatIndex, out Vector3 table)
         {

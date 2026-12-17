@@ -114,6 +114,10 @@ MonoBehaviour:
     m_Localized: "They told me \"{0}\". Can I go in the back?"
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000501
+    m_Localized: Wash this carefully.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

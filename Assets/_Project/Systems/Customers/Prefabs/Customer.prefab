@@ -998,6 +998,9 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 1748005782278901400}
   _networkObjectCache: {fileID: 0}
   _body: {fileID: 0}
+  _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _speechHeight: 2.25
+  _speechSize: 2.2
 --- !u!114 &6638522535142203746
 MonoBehaviour:
   m_ObjectHideFlags: 0
