@@ -19,6 +19,18 @@ Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assemb
 
 Yeni gün eklemek kod değil, yeni bir `DayDefinition` dosyasıdır (`Create > MrWashee > DayCycle > Day Definition`).
 
+## 3. gün: Çete (#28)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "3. gün", sayılar [docs/10](../../../../docs/10-denge.md). `Day3.asset`: 720 sn, olay `gang_arrives` (240. sn). Çete ayrıntısı Gang README'de.
+
+| Sonuç | Ne olur |
+| ----- | ------- |
+| Öde (zarfa E) | Haraç kasadan düşer (`gang_protection`), çete gider |
+| Defol (lidere E) → hepsini kapıdan at | Kavga kazanılır, para gitmez; büyük arbede şüphesi |
+| Defol → 90 sn dolar ya da herkes yerde | Kavga kaybedilir, çete daha fazlasını alır |
+
+Karar 30 sn'de verilmezse reddedilmiş sayılır. Üç sonucun her birinde gün "Günü bitir" ile biter ve hesap defteri açılır (`Session/Tests`: `Day3_EachGangOutcome_EndsTheDay_AndOpensTheReport`). Sonuç kayda yazılır; çete aynı oyunda bir daha gelmez.
+
 ## 2. gün: İlk sorunlar (#27)
 
 Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "2. gün", [docs/11](../../../../docs/11-npc.md). `Day2.asset`: 720 sn, olay `cheater_arrives` (180. sn).
