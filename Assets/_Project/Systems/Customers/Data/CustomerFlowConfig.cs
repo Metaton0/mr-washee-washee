@@ -1,5 +1,6 @@
 using MrWashee.DayCycle;
 using MrWashee.Roles;
+using System;
 using UnityEngine;
 
 namespace MrWashee.Customers
@@ -69,6 +70,46 @@ namespace MrWashee.Customers
         [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
         [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
 
+        [Header("Sivil polis (docs/11; öneri)")]
+        [Tooltip("Polisin müşteri tipi (id: cop). Doğru yeri makine: çamaşırını yıkatıp gider.")]
+        [SerializeField] private CustomerTypeDefinition _copType;
+
+        [Tooltip("Polisler günün açık süresinin bu oranları arasına eşit aralıkla dağılır.")]
+        [SerializeField] private Vector2 _copArrivalWindow = new Vector2(0.15f, 0.7f);
+
+        [Tooltip("Kılık id'si → greybox renk (kılık yalnızca görünüş).")]
+        [SerializeField] private DisguiseColor[] _disguises =
+        {
+            new DisguiseColor("retired_uncle", new Color(0.55f, 0.5f, 0.4f)),
+            new DisguiseColor("student", new Color(0.3f, 0.65f, 0.45f)),
+            new DisguiseColor("housewife", new Color(0.85f, 0.55f, 0.6f)),
+            new DisguiseColor("courier", new Color(0.95f, 0.6f, 0.15f)),
+            new DisguiseColor("suit_clerk", new Color(0.25f, 0.27f, 0.35f)),
+            new DisguiseColor("tracksuit_youth", new Color(0.2f, 0.35f, 0.8f)),
+        };
+
+        [Tooltip("Perdeye bakış: kaç sn'de bir, kaç sn sürer.")]
+        [SerializeField] private Vector2 _copGlance = new Vector2(7f, 2.5f);
+
+        [Tooltip("Tezgah altına bakış: kaç sn'de bir, kaç sn sürer.")]
+        [SerializeField] private Vector2 _copPeek = new Vector2(8f, 2.5f);
+
+        [Tooltip("Polisin tezgahta söylediği işaret cümlesi ne kadar görünür (sn).")]
+        [SerializeField, Min(0f)] private float _copLineSeconds = 6f;
+
+        [Tooltip("Fazla soru / fiyatı bilmemek cümleleri (Customers tablosu).")]
+        [SerializeField] private string _copQuestionsLine = "cop.sign.questions";
+
+        [SerializeField] private string _copPriceLine = "cop.sign.price";
+
+        [Tooltip("Editor'de bu gün polis planı gelmezse bir deneme polisi gelir (0 = kapalı). Suspicion'ın planı bağlanınca gerek kalmaz.")]
+        [SerializeField, Min(0)] private int _testCopDay = 4;
+
+        [Tooltip("Deneme polisinin kılığı ve işaretleri (4. gün senaryosu gibi 3 işaret).")]
+        [SerializeField] private string _testCopDisguise = "retired_uncle";
+
+        [SerializeField] private string[] _testCopSigns = { "police_boots", "curtain_glance", "too_many_questions" };
+
         [Header("Deneme (öneri; DayCycle ağa bağlanınca kalkar)")]
         [Tooltip("Editor'de, gün başlatan bir sistem yokken mekan açılınca test günü başlasın mı?")]
         [SerializeField] private bool _startTestDayInEditor = true;
@@ -132,6 +173,44 @@ namespace MrWashee.Customers
 
         public string CarrierLineKey => _carrierLineKey;
 
+        public CustomerTypeDefinition CopType => _copType;
+
+        public Vector2 CopArrivalWindow => _copArrivalWindow;
+
+        public float CopGlanceInterval => _copGlance.x;
+
+        public float CopGlanceSeconds => _copGlance.y;
+
+        public float CopPeekInterval => _copPeek.x;
+
+        public float CopPeekSeconds => _copPeek.y;
+
+        public float CopLineSeconds => _copLineSeconds;
+
+        public string CopQuestionsLine => _copQuestionsLine;
+
+        public string CopPriceLine => _copPriceLine;
+
+        public int TestCopDay => _testCopDay;
+
+        public string TestCopDisguise => _testCopDisguise;
+
+        public string[] TestCopSigns => _testCopSigns;
+
+        /// <summary>Kılığın greybox rengi; bilinmeyen kılıkta <paramref name="fallback"/>.</summary>
+        public Color DisguiseColorFor(string disguiseId, Color fallback)
+        {
+            foreach (var d in _disguises)
+            {
+                if (string.Equals(d.Id, disguiseId, StringComparison.Ordinal))
+                {
+                    return d.Color;
+                }
+            }
+
+            return fallback;
+        }
+
         public bool StartTestDayInEditor => _startTestDayInEditor;
 
         public int TestDay => _testDay;
@@ -141,5 +220,18 @@ namespace MrWashee.Customers
         public float TestTimeScale => _testTimeScale;
 
         public float FallbackOpenSeconds => _fallbackOpenSeconds;
+    }
+
+    [Serializable]
+    public struct DisguiseColor
+    {
+        public string Id;
+        public Color Color;
+
+        public DisguiseColor(string id, Color color)
+        {
+            Id = id;
+            Color = color;
+        }
     }
 }

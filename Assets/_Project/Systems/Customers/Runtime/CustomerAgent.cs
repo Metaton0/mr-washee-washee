@@ -36,6 +36,9 @@ namespace MrWashee.Customers
         private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
         private readonly SyncVar<float> _tableDistance = new SyncVar<float>(1f);
         private CustomerSeatPose _seatPose;
+        private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<bool> _peeking = new SyncVar<bool>(false);
+        private CopSigns _signs;
         private NavMeshAgent _agent;
         private MaterialPropertyBlock _block;
         private Vector3 _destination;
@@ -64,6 +67,61 @@ namespace MrWashee.Customers
             }
 
             _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value);
+            _copSigns.OnChange += (_, next, __) => ApplySigns(next);
+            _peeking.OnChange += (_, next, __) => ApplyPeek(next);
+        }
+
+        /// <summary>Sivil polisin ele veren işaretleri (virgülle ayrılmış id'ler; boş = yok). Görünüş herkeste <see cref="CopSigns"/>.</summary>
+        public string CopSignIds => _copSigns.Value;
+
+        /// <summary>Host, doğurmadan önce: polis işaretleri.</summary>
+        public void SetCopSigns(string csv)
+        {
+            _copSigns.Value = csv ?? string.Empty;
+            ApplySigns(_copSigns.Value);
+        }
+
+        /// <summary>Host: tezgah altına bakıyor mu (öne eğilir).</summary>
+        public void SetPeeking(bool peeking)
+        {
+            if (_peeking.Value == peeking)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _peeking.Value = peeking;
+            }
+
+            ApplyPeek(peeking);
+        }
+
+        private void ApplySigns(string csv)
+        {
+            if (string.IsNullOrEmpty(csv) && _signs == null)
+            {
+                return;
+            }
+
+            if (_signs == null)
+            {
+                _signs = GetComponent<CopSigns>();
+                if (_signs == null)
+                {
+                    _signs = gameObject.AddComponent<CopSigns>();
+                }
+            }
+
+            _signs.SetSigns(csv);
+        }
+
+        private void ApplyPeek(bool peeking)
+        {
+            if (_signs != null)
+            {
+                _signs.SetPeeking(peeking);
+            }
         }
 
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
@@ -112,6 +170,8 @@ namespace MrWashee.Customers
             ApplyColor(_color.Value);
             _seatPose.SetSeated(_seated.Value, _tableDistance.Value);
             ShowLine(_lineKey.Value);
+            ApplySigns(_copSigns.Value);
+            ApplyPeek(_peeking.Value);
         }
 
         /// <summary>
@@ -139,6 +199,7 @@ namespace MrWashee.Customers
             if (_speech == null)
             {
                 var go = new GameObject("Speech");
+                go.AddComponent<CustomerPropTint>();
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = Vector3.up * _speechHeight;
                 _speech = go.AddComponent<TextMeshPro>();
@@ -319,7 +380,10 @@ namespace MrWashee.Customers
 
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
-                Paint(r, color);
+                if (r.GetComponentInParent<CustomerPropTint>() == null)
+                {
+                    Paint(r, color);
+                }
             }
         }
 

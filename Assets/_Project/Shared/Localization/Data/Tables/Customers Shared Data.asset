@@ -115,6 +115,14 @@ MonoBehaviour:
     m_Key: basket.carrier.line1
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000511
+    m_Key: cop.sign.questions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000512
+    m_Key: cop.sign.price
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

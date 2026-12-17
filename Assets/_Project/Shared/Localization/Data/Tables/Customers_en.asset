@@ -118,6 +118,14 @@ MonoBehaviour:
     m_Localized: Wash this carefully.
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000511
+    m_Localized: "Open late, are you? What's in the back?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000512
+    m_Localized: "I come every week, but... how much is a wash again?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

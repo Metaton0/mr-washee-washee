@@ -34,6 +34,20 @@ namespace MrWashee.Customers
         private IDisposable _dayEnded;
         private IDisposable _dayEvent;
         private BasketCarriers _carriers;
+        private CopVisits _cops;
+        private int _copPlanDay;
+        private IReadOnlyList<CopVisitSpec> _copPlan;
+        private float _testCopTimer = -1f;
+        private readonly Dictionary<int, CopBehaviour> _copBehaviour = new Dictionary<int, CopBehaviour>();
+
+        /// <summary>Polisin işaret davranışının zamanlayıcıları (host).</summary>
+        private sealed class CopBehaviour
+        {
+            public float GlanceTimer;
+            public float PeekTimer;
+            public float LineTimer = -1f;
+            public bool Spoke;
+        }
         private readonly Dictionary<int, CustomerAgent> _carrierAgents = new Dictionary<int, CustomerAgent>();
 
         /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
@@ -129,6 +143,15 @@ namespace MrWashee.Customers
             var plan = ArrivalPlanner.Build(_config.Arrivals.CountsFor(dayNumber), scaling,
                 _config.Arrivals.FirstArrivalSeconds, open * _config.Arrivals.LastArrivalFraction, random);
             _flow.StartDay(dayNumber, plan);
+            _cops?.EndDay();
+            if (_copPlan != null && _copPlanDay == dayNumber)
+            {
+                ApplyCopPlan();
+            }
+
+#if UNITY_EDITOR
+            _testCopTimer = _config.TestCopDay == dayNumber && _copPlanDay != dayNumber ? 1f : -1f;
+#endif
             Debug.Log($"[CustomerDirector] {dayNumber}. gün: {plan.Count} müşteri planlandı (akış ×{scaling:0.##}, {PlayerCount()} oyuncu).", this);
         }
 
@@ -136,6 +159,57 @@ namespace MrWashee.Customers
         {
             _flow?.EndDay();
             _carriers?.EndDay();
+            _cops?.EndDay();
+            _copBehaviour.Clear();
+            _copPlan = null;
+            _testCopTimer = -1f;
+        }
+
+        /// <summary>
+        /// Host: günün sivil polisleri (Suspicion'ın polis planından; docs/11). Gün başlamadan gelirse gün başında
+        /// uygulanır. Polisler günün açık süresinin <c>CopArrivalWindow</c> aralığına eşit dağılır.
+        /// </summary>
+        public void PlanCops(int dayNumber, IReadOnlyList<CopVisitSpec> visits)
+        {
+            _copPlanDay = dayNumber;
+            _copPlan = visits ?? Array.Empty<CopVisitSpec>();
+            _testCopTimer = -1f;
+            if (_flow != null && _flow.DayRunning && _flow.DayNumber == dayNumber)
+            {
+                ApplyCopPlan();
+            }
+        }
+
+        private void ApplyCopPlan()
+        {
+            if (_cops == null || _copPlan == null || _copPlan.Count == 0)
+            {
+                _copPlan = null;
+                return;
+            }
+
+            var open = _config.OpenSecondsFor(_copPlanDay);
+            var window = _config.CopArrivalWindow;
+            var first = Mathf.Max(_flow.Elapsed, open * window.x);
+            _flow.AddArrivals(_cops.Plan(_copPlan, first, Mathf.Max(first, open * window.y)));
+            Debug.Log($"[CustomerDirector] {_copPlanDay}. gün: {_copPlan.Count} sivil polis planlandı.", this);
+            _copPlan = null;
+        }
+
+        /// <summary>Editor: polis planı gelmediyse deneme polisi (4. gün senaryosu gibi).</summary>
+        private void TickTestCop()
+        {
+            if (_testCopTimer < 0f)
+            {
+                return;
+            }
+
+            _testCopTimer -= Time.deltaTime;
+            if (_testCopTimer < 0f && _flow.DayRunning)
+            {
+                Debug.Log("[CustomerDirector] Polis planı gelmedi; deneme polisi geliyor.", this);
+                PlanCops(_flow.DayNumber, new[] { new CopVisitSpec(_config.TestCopDisguise, _config.TestCopSigns, false) });
+            }
         }
 
         private void Awake()
@@ -151,6 +225,7 @@ namespace MrWashee.Customers
         private void OnDestroy()
         {
             Unbind();
+            _cops?.Dispose();
             if (_navMesh.valid)
             {
                 _navMesh.Remove();
@@ -183,11 +258,13 @@ namespace MrWashee.Customers
             }
 
             TickTestDay();
+            TickTestCop();
             var deltaTime = Time.deltaTime * _config.TestTimeScale;
             _flow.Tick(deltaTime, SelfService());
             DriveAgents(Time.deltaTime);
             _carriers.Tick(deltaTime);
             DriveCarriers(Time.deltaTime);
+            DriveCops(deltaTime);
         }
 
         private bool TryCreateFlow()
@@ -243,6 +320,15 @@ namespace MrWashee.Customers
                     specs.Add(type.ToSpec());
                 }
             }
+
+            if (_config.CopType != null && !_types.ContainsKey(_config.CopType.Id))
+            {
+                _types[_config.CopType.Id] = _config.CopType;
+                specs.Add(_config.CopType.ToSpec());
+            }
+
+            _cops?.Dispose();
+            _cops = new CopVisits(_bus);
 
             _flow = new CustomerFlow(_bus, specs,
                 new CustomerFlowSettings(_config.SelfServeDelaySeconds, _spots.MachineCount, _spots.SeatCount),
@@ -304,15 +390,109 @@ namespace MrWashee.Customers
             var agent = Instantiate(_config.CustomerPrefab, position, Quaternion.identity);
             UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
             _types.TryGetValue(customer.Type.Id, out var type);
-            agent.Setup(customer.Id, type != null ? type.GreyboxColor : Color.white, type != null ? type.WalkSpeed : 1.4f, customer.Type.Id);
+            var color = type != null ? type.GreyboxColor : Color.white;
+            if (_cops != null && _cops.TryGetVisit(customer.Id, out var visit))
+            {
+                // Kılık yalnızca görünüş: rengi kılıktan, işaretler ayrıca çizilir.
+                color = _config.DisguiseColorFor(visit.DisguiseId, color);
+                agent.SetCopSigns(string.Join(",", visit.SignIds));
+                _copBehaviour[customer.Id] = new CopBehaviour();
+            }
+
+            agent.Setup(customer.Id, color, type != null ? type.WalkSpeed : 1.4f, customer.Type.Id);
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);
             _agents[customer.Id] = agent;
         }
 
+        /// <summary>
+        /// Host: polislerin hareket ve replik işaretleri (docs/11). Perdeye bakış: beklerken ara ara perdeye döner.
+        /// Tezgah altı: tezgahta beklerken ara ara öne eğilir. Fazla soru / fiyatı bilmemek: tezgaha varınca söyler.
+        /// </summary>
+        private void DriveCops(float deltaTime)
+        {
+            if (_copBehaviour.Count == 0)
+            {
+                return;
+            }
+
+            var waiting = _flow.WaitingCustomer;
+            foreach (var customer in _flow.Customers)
+            {
+                if (!_copBehaviour.TryGetValue(customer.Id, out var cop) || !_agents.TryGetValue(customer.Id, out var agent) ||
+                    agent == null || agent.Suspended)
+                {
+                    continue;
+                }
+
+                var signs = agent.CopSignIds;
+                var atCounter = waiting != null && waiting.Id == customer.Id;
+                var standing = customer.AtTarget &&
+                               (customer.State == CustomerState.InQueue || customer.State == CustomerState.AtDestination);
+
+                if (CopSigns.Has(signs, CopSigns.CurtainGlance) && standing)
+                {
+                    cop.GlanceTimer += deltaTime;
+                    var cycle = _config.CopGlanceInterval + _config.CopGlanceSeconds;
+                    if (cop.GlanceTimer >= cycle)
+                    {
+                        cop.GlanceTimer -= cycle;
+                    }
+
+                    if (cop.GlanceTimer >= _config.CopGlanceInterval)
+                    {
+                        var look = _curtain.position - agent.transform.position;
+                        look.y = 0f;
+                        if (look.sqrMagnitude > 0.01f && look.sqrMagnitude < 2500f)
+                        {
+                            agent.transform.rotation = Quaternion.LookRotation(look);
+                        }
+                    }
+                }
+
+                var peek = false;
+                if (CopSigns.Has(signs, CopSigns.CounterPeek) && atCounter)
+                {
+                    cop.PeekTimer += deltaTime;
+                    var cycle = _config.CopPeekInterval + _config.CopPeekSeconds;
+                    if (cop.PeekTimer >= cycle)
+                    {
+                        cop.PeekTimer -= cycle;
+                    }
+
+                    peek = cop.PeekTimer >= _config.CopPeekInterval;
+                }
+
+                agent.SetPeeking(peek);
+
+                if (atCounter && !cop.Spoke)
+                {
+                    cop.Spoke = true;
+                    var line = CopSigns.Has(signs, CopSigns.TooManyQuestions) ? _config.CopQuestionsLine
+                        : CopSigns.Has(signs, CopSigns.UnknownPrice) ? _config.CopPriceLine : null;
+                    if (!string.IsNullOrEmpty(line))
+                    {
+                        agent.Say(line);
+                        cop.LineTimer = _config.CopLineSeconds;
+                    }
+                }
+
+                if (cop.LineTimer >= 0f)
+                {
+                    cop.LineTimer -= deltaTime;
+                    if (cop.LineTimer < 0f || customer.State == CustomerState.Leaving)
+                    {
+                        cop.LineTimer = -1f;
+                        agent.Say(string.Empty);
+                    }
+                }
+            }
+        }
+
         private void DespawnAgent(Customer customer)
         {
             _sentTargets.Remove(customer.Id);
+            _copBehaviour.Remove(customer.Id);
             if (_agents.TryGetValue(customer.Id, out var agent))
             {
                 _agents.Remove(customer.Id);
