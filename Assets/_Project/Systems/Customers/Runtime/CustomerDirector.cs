@@ -428,6 +428,26 @@ namespace MrWashee.Customers
                     _flow.ReportArrived(customer.Id);
                 }
             }
+
+            // Masada oyun: koltuğa varan müşteri oturur, masaya döner, oynar (görünüş; kalkınca ayağa).
+            foreach (var customer in _flow.Customers)
+            {
+                if (!_agents.TryGetValue(customer.Id, out var agent) || agent == null)
+                {
+                    continue;
+                }
+
+                var seated = !agent.Suspended && customer.AtTarget && customer.State == CustomerState.AtDestination &&
+                             customer.Target.Kind == CustomerTargetKind.Seat;
+                if (seated && _spots.TryGetSeatTable(customer.Target.Index, out var table))
+                {
+                    agent.SetSeated(true, table);
+                }
+                else
+                {
+                    agent.SetSeated(false, default);
+                }
+            }
         }
 
         private int PlayerCount()
