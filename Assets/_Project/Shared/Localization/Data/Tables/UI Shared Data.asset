@@ -271,6 +271,12 @@ MonoBehaviour:
     m_Key: oldman.prompt.talk
     m_Metadata:
       m_Items: []
+  - m_Id: 871843964669961
+    m_Key: bar.prompt.take_drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669962
+    m_Key: bar.prompt.serve_drink
   - m_Id: 871843964669953
     m_Key: machines.prompt.launder
     m_Metadata:
