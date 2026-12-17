@@ -16,6 +16,7 @@ using MrWashee.Shared;
 using MrWashee.Suspicion;
 using MrWashee.Tables;
 using MrWashee.UI;
+using MrWashee.Upgrades;
 using UnityEngine;
 
 namespace MrWashee.Session
@@ -217,6 +218,14 @@ namespace MrWashee.Session
             foreach (var cheating in FindObjectsByType<CheatingController>(FindObjectsSortMode.None))
             {
                 cheating.Bind(bus, treasury, isHost, seed, roles);
+            }
+
+            // Geliştirmeler masalardan sonra: 3. masa geliştirmesi (alımda ve kayıttan devamda) masa açar.
+            var casinoTables = FindFirstObjectByType<TablesController>();
+            foreach (var upgrades in FindObjectsByType<UpgradesController>(FindObjectsSortMode.None))
+            {
+                upgrades.Bind(bus, treasury, isHost, casinoTables != null ? casinoTables.Tables : null);
+                Register(upgrades.Saveable);
             }
 
             foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))

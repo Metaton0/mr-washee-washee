@@ -146,9 +146,16 @@ ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 | `CheatAccused`            | Biri masadaki müşteriyi suçladı            | `CustomerId`, `TableIndex`, `Accuser`, `Result` (`CheatAccusationResult`), `MethodId` |
 | `CheaterCaught`           | Hileci yakalandı                           | `CustomerId`, `MethodId`, `TableIndex`, `CaughtBy` |
 | `UncaughtCheatersCounted` | Gün sonu ceza yazıldı                      | `DayNumber`, `Count`, `Paid` |
+| `CheaterMarkChanged`      | Hileci CCTV'den işaretlendi / işaret bitti (#23) | `CustomerId`, `TableIndex`, `Marked` |
 
 - Yöntem id'leri sabit metindir (`sleeve_card`, `marked_cards`, `partner_signal`, `chip_theft`, `under_table_phone`; Tables README).
 - `CheatAccusationResult` sayı değerleri kayıt/ağ için sabittir; yeni değer sona eklenir.
+
+## Geliştirmeler (#23)
+
+- `Upgrades/IUpgradeState`: `Owns(id)` + `Changed`. `Upgrades` uygular; `Cctv` monitörü sorar.
+- `Upgrades/UpgradeIds`: sabit id'ler (`table_3`, `cctv`), kayıtta durur.
+- `Events/UpgradeEvents.cs`: `UpgradeShopChanged(DayNumber)` (ekran açıldı/kapandı, 0 = kapalı), `UpgradePurchased(UpgradeId, Price)` (host).
 
 ## Kayıt arayüzü (#25)
 

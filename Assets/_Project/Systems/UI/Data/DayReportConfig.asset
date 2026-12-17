@@ -31,6 +31,7 @@ MonoBehaviour:
     - gang_protection
     - police_bribe
     - repair
+    - upgrade
   _hidden:
   - sync
   - save_load

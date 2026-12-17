@@ -18,6 +18,7 @@
         "MrWashee.OldMan",
         "MrWashee.Props",
         "MrWashee.UI",
+        "MrWashee.Upgrades",
         "MrWashee.Networking",
         "FishNet.Runtime"
     ],

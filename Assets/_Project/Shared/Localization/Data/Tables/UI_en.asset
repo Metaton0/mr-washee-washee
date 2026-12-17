@@ -274,6 +274,94 @@ MonoBehaviour:
     m_Localized: "E \xB7 Talk"
     m_Metadata:
       m_Items: []
+  - m_Id: 871843964669980
+    m_Localized: "Upgrades \xB7 end of day {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669981
+    m_Localized: "Clean money: {0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669982
+    m_Localized: "{0} \xB7 {1} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669983
+    m_Localized: "No upgrades for sale right now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669984
+    m_Localized: "Buy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669985
+    m_Localized: "Done"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669986
+    m_Localized: "The host is choosing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669987
+    m_Localized: "Bought."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669988
+    m_Localized: "Not enough clean money."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669989
+    m_Localized: "There is no room for this."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669990
+    m_Localized: "Third table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669991
+    m_Localized: "CCTV (3 cameras)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669992
+    m_Localized: "E \xB7 Sit at the monitor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669993
+    m_Localized: "1 / 2 / 3 or A / D: camera \xB7 Left click: mark \xB7 E: stand up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669994
+    m_Localized: "Camera {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669995
+    m_Localized: "CAM {0}/{1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669996
+    m_Localized: "Tables"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669997
+    m_Localized: "Back table"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669998
+    m_Localized: "Door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669999
+    m_Localized: "Marked! Anyone can catch them for 20 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964670000
+    m_Localized: "No sign seen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964670001
+    m_Localized: "Nobody there."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

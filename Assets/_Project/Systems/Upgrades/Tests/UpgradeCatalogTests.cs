@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace MrWashee.Upgrades.Tests
+{
+    /// <summary>Katalog asset'i docs/10 "Geliştirmeler" tablosuyla uyumlu mu.</summary>
+    public class UpgradeCatalogTests
+    {
+        private const string CatalogPath = "Assets/_Project/Systems/Upgrades/Data/UpgradeCatalog.asset";
+
+        [Test]
+        public void Catalog_HasDemoUpgrades_WithDocPrices()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(CatalogPath);
+            Assert.IsNotNull(catalog, CatalogPath);
+            var offers = catalog.CreateOffers().ToDictionary(o => o.Id);
+
+            Assert.AreEqual(400, offers["table_3"].Price);
+            Assert.AreEqual(1, offers["table_3"].UnlockAfterDay);
+            Assert.AreEqual(UpgradeEffect.CasinoTable, offers["table_3"].Effect);
+
+            Assert.AreEqual(900, offers["cctv"].Price);
+            Assert.AreEqual(4, offers["cctv"].UnlockAfterDay);
+            Assert.AreEqual(UpgradeEffect.Cctv, offers["cctv"].Effect);
+        }
+
+        [Test]
+        public void Catalog_IdsAreUnique_AndHaveNameKeys()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(CatalogPath);
+            var ids = new HashSet<string>();
+            foreach (var definition in catalog.Upgrades)
+            {
+                Assert.IsNotNull(definition);
+                Assert.IsTrue(ids.Add(definition.Id), definition.Id);
+                Assert.IsNotEmpty(definition.NameKey, definition.Id);
+            }
+        }
+    }
+}
