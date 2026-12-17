@@ -160,6 +160,7 @@ namespace MrWashee.Session.Tests
         {
             var raids = new List<VenueRaided>();
             _bus.Subscribe<VenueRaided>(raids.Add);
+            using var screen = new RaidScreenFlow(_bus); // tek oyunculu akış: baskın ekranı aynı yoldan açılır
             var graph = CreateHost(lastCompletedDay: 3);
             graph.StartNextDay();
             FillSuspicion();
@@ -169,6 +170,9 @@ namespace MrWashee.Session.Tests
             graph.StartNextDay(); // 5. gün: rüşvet ödenemez
             Assert.AreEqual(5, raids.Single().DayNumber);
             Assert.IsTrue(graph.IsRaided);
+            Assert.IsTrue(screen.IsShown, "Baskın ekranı açılır.");
+            Assert.AreEqual(5, screen.DayNumber);
+            Assert.AreEqual(raids.Single().Bribe, screen.Bribe);
 
             var elapsed = graph.Days.ElapsedSeconds;
             graph.Tick(60f);
