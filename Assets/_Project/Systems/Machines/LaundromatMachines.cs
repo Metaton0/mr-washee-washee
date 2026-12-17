@@ -16,13 +16,16 @@ namespace MrWashee.Machines
     /// bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
     /// çamaşırhaneci tamir edince tekrar çalışır.
     /// </remarks>
-    public sealed class LaundromatMachines : ILaundryMachines, IDisposable
+    public sealed class LaundromatMachines : ILaunderingMachines, IDisposable
     {
         private sealed class Machine
         {
             public MachineStatus Status;
             public float Remaining;
             public int CustomerId;
+
+            /// <summary>Dönen aklama yükünün numarası; 0 = aklama yok (çamaşır ya da boş).</summary>
+            public int LoadId;
             public PlayerId Repairer;
         }
 
@@ -93,6 +96,78 @@ namespace MrWashee.Machines
 
         public bool IsFree(int machineIndex) => Get(machineIndex).Status == MachineStatus.Idle;
 
+        public bool IsLaundering(int machineIndex)
+        {
+            var machine = Get(machineIndex);
+            return machine.Status == MachineStatus.Washing && machine.LoadId != 0;
+        }
+
+        public int LaunderLoadCount
+        {
+            get
+            {
+                var count = 0;
+                foreach (var machine in _machines)
+                {
+                    if (machine.Status == MachineStatus.Washing && machine.LoadId != 0)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// Host: boş ve çalışan makinede aklama yükü başlatır (süre <see cref="MachineRules.WashCycleSeconds"/> ×
+        /// <paramref name="durationScale"/>; barmen kasiyerin yerine geçince daha yavaş, docs/10).
+        /// Yük dönerken makine çamaşır müşterisi almaz; bitince ücret yerine <see cref="LaunderLoadFinished"/> yayınlanır.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="loadId"/> 0 ya da negatifse, süre çarpanı pozitif değilse.</exception>
+        public bool TryStartLaunderLoad(int machineIndex, int loadId, float durationScale = 1f)
+        {
+            RequireAuthority();
+            if (loadId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(loadId), "Yük numarası pozitif olmalı.");
+            }
+
+            if (!(durationScale > 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(durationScale), "Süre çarpanı pozitif olmalı.");
+            }
+
+            var machine = Get(machineIndex);
+            if (machine.Status != MachineStatus.Idle)
+            {
+                return false;
+            }
+
+            machine.Status = MachineStatus.Washing;
+            machine.Remaining = _rules.WashCycleSeconds * durationScale;
+            machine.CustomerId = 0;
+            machine.LoadId = loadId;
+            RaiseSnapshot();
+            return true;
+        }
+
+        public bool EndLaunderLoad(int machineIndex)
+        {
+            RequireAuthority();
+            var machine = Get(machineIndex);
+            if (machine.Status != MachineStatus.Washing || machine.LoadId == 0)
+            {
+                return false;
+            }
+
+            machine.Status = MachineStatus.Idle;
+            machine.Remaining = 0f;
+            machine.LoadId = 0;
+            RaiseSnapshot();
+            return true;
+        }
+
         /// <summary>Kalan yıkama ya da tamir süresi (sn); diğer durumlarda 0.</summary>
         public float GetRemainingSeconds(int machineIndex) => Get(machineIndex).Remaining;
 
@@ -136,6 +211,7 @@ namespace MrWashee.Machines
             _machines[index].Status = MachineStatus.Washing;
             _machines[index].Remaining = _rules.WashCycleSeconds;
             _machines[index].CustomerId = customerId;
+            _machines[index].LoadId = 0;
             RaiseSnapshot();
         }
 
@@ -256,6 +332,7 @@ namespace MrWashee.Machines
                 var machine = _machines[i];
                 machine.Remaining = 0f;
                 machine.CustomerId = 0;
+                machine.LoadId = 0;
                 machine.Status = i < _rules.BrokenOnFirstDay ? MachineStatus.Broken : MachineStatus.Idle;
             }
 
@@ -273,15 +350,25 @@ namespace MrWashee.Machines
         private void FinishWash(int index, Machine machine)
         {
             var customerId = machine.CustomerId;
+            var loadId = machine.LoadId;
             machine.CustomerId = 0;
+            machine.LoadId = 0;
             machine.Status = MachineStatus.Idle;
 
-            if (_rules.LaundryFee > 0)
+            if (loadId != 0)
             {
-                _treasury.Earn(MoneyKind.Clean, _rules.LaundryFee, MoneyCategories.LaundryFee);
+                // Aklama yükü: ücret yok, parayı Laundering koyar.
+                _bus.Publish(new LaunderLoadFinished(index, loadId));
             }
+            else
+            {
+                if (_rules.LaundryFee > 0)
+                {
+                    _treasury.Earn(MoneyKind.Clean, _rules.LaundryFee, MoneyCategories.LaundryFee);
+                }
 
-            _bus.Publish(new LaundryWashed(index, customerId));
+                _bus.Publish(new LaundryWashed(index, customerId));
+            }
 
             if (_random.NextDouble() < _rules.BreakChancePerCycle)
             {

@@ -12,6 +12,7 @@ Kasa: kirli ve temiz para, gelir/gider kalemleri. Assembly: `MrWashee.Economy`. 
 | `TreasurySnapshot.cs`        | Kasanın değişmez kopyası; host'tan istemcilere gider.                                         |
 | `LedgerLine.cs`              | Gün sonu hesabı satırı: kalem, para türü, toplam gelir/gider.                                 |
 | `MoneyCategories.cs`         | Kalem kimlikleri (sabit metin id; kayıtta bu durur, değiştirilmez).                           |
+| `MoneyCategories.cs` (#20 eki) | `laundering` (aklama: kirli gider + temiz gelir) ve `cash_out` (kasa komisyonu, kirli) kalemleri. Bkz. Laundering README. |
 | `RepairPayment.cs`           | Gün sonu tamir bedeli (Props `RepairBillReady`) → `Extract`, kalem `repair` (host).            |
 | `TreasurySaveable.cs`        | Kasanın kayda katılımı (`Shared.ISaveable`, anahtar `economy`): temiz ve kirli bakiye.         |
 | `Data/EconomyConfig.cs`+`.asset` | Tüm sayılar ([docs/10](../../../../docs/10-denge.md#para) öneri değerleri). Kodda sayı yok. |

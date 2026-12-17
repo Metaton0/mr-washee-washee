@@ -40,6 +40,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
 | `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
+| `Machines/ILaunderingMachines.cs`   | Aklama yükü alabilen makineler (`Machines` uygular) ve makinedeki aklama eylemi `ILaunderAction` (`Laundering` uygular). #20. |
+| `Events/LaunderingEvents.cs`         | `LaunderLoadStarted`, `MoneyLaundered`, `CashOutQueueChanged` (yayıncı `Laundering`). `MachineEvents.cs`'e `LaunderLoadFinished` eklendi. |
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
