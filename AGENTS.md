@@ -60,6 +60,7 @@ Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi,
 - **Yalnızca görevin sistem klasörüne dokun.** Başka bir sistemde değişiklik gerekiyorsa yapma; görev notuna yaz.
 - `Shared/` altındaki arayüz ve olayları değiştirmek başka sistemleri etkiler. Ekleme yapabilirsin, var olanı değiştirme/silme.
 - **Sayıları koda gömme.** Ayarlanabilir her değer ilgili ScriptableObject'te olsun.
+- **Yeni mekanik ya da obje = önce envantere satır.** Oyuna elle tutulan bir şey ekliyorsan (çip, şişe, zarf, ekran…) önce [docs/25-obje-envanteri.json](docs/25-obje-envanteri.json)'a ekle; `ObjectInventoryTests` listede olmayan prefab'ı ve yerleşmemiş `hazir` objeyi kırmızı yapar. Bkz. [docs/25](docs/25-obje-envanteri.md).
 - **Sahneye doğrudan iş yapma.** Prefab oluştur/düzenle; sahneye yalnızca görev açıkça istiyorsa ve yalnızca belirtilen sahnede dokun.
 - `.meta` dosyalarını asla silme ya da elle yeniden oluşturma; asset taşırken Unity içinden (MCP ile) taşı.
 - Mantığı düz C# sınıfında yaz, `MonoBehaviour`/`NetworkBehaviour` yalnızca bağlasın.
@@ -96,4 +97,5 @@ Her PR'ı bir AI inceler (Codex otomatik review ve/veya Claude, bkz. [docs/18-ek
 - Asset'i olmayan `.meta`, `.meta`'sı olmayan asset, LFS dışında kalan ikili dosya, 50 MB üstü dosya varsa işaretle.
 - `docs/` ile çelişen davranış ya da dokümanda olmayan yeni oyun kuralı (`Öneri:` diye işaretlenmemişse) varsa işaretle.
 - Yeni mantık için EditMode testi yoksa işaretle.
+- Yeni oynanış prefab'ı ya da dokümanda geçen yeni obje [docs/25-obje-envanteri.json](docs/25-obje-envanteri.json)'da yoksa işaretle.
 - Yorumları Türkçe yaz. Stil tercihleri için yorum yapma; yalnızca hata, kural ihlali ve risk.
