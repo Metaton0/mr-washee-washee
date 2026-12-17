@@ -57,6 +57,8 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 | Masada yakalanmamış hileci varken | Aynı masadakiler −10 | `cheaterTableMoodLoss` |
 | Mutluluk 0'a inerse | Müşteri oyunu bırakıp çıkar | — |
 
+> **Öneri:** Barmen içkiyi tek tek taşır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. 3. içki satılır ama etkisi yoktur. İçki sayıları `BarConfig`'te (Bar sistemi), etkiyi Customers uygular.
+
 Ortalama eski müşteri ≈ 75-100 ₺ kirli bırakır (içkiyle ≈ 130 ₺).
 
 ## Çamaşır makineleri ve aklama (`MachineConfig`, `LaunderingConfig`)

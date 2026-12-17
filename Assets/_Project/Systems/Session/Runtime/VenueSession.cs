@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Object;
+using MrWashee.Bar;
 using MrWashee.Baskets;
 using MrWashee.Customers;
 using MrWashee.DayCycle;
@@ -230,6 +231,11 @@ namespace MrWashee.Session
                         director.UseMachines(machines.Machines);
                     }
                 }
+            }
+
+            foreach (var barService in FindObjectsByType<BarController>(FindObjectsSortMode.None))
+            {
+                barService.Bind(bus, treasury, isHost, roles, seed);
             }
 
             foreach (var baskets in FindObjectsByType<BasketsController>(FindObjectsSortMode.None))

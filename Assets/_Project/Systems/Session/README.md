@@ -16,7 +16,7 @@ Sistemler birbirini tanımaz; `Networking` de sistemleri tanımaz. Hepsini tanı
 | Gün (`DayCycleController`) | yetkili; gün tanımları `SessionConfig`'ten | yetkisiz; anlık görüntü `DayStarted`/`DayEnded` yayınlar |
 
 Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, host), `EntryController` (host),
-`GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BasketsController`,
+`GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21), `BasketsController`,
 `OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`.
 
 Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable`, `GangSaveable`, `OldManSaveable` `SaveService`'e kaydolur;
