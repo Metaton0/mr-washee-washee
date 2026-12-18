@@ -374,6 +374,27 @@ MonoBehaviour:
     m_Localized: "E \xB7 Nakite \xE7evir"
     m_Metadata:
       m_Items: []
+  - m_Id: 806701912530944
+    m_Localized: "Bask\u0131n!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051840
+    m_Localized: "{0}. g\xFCn polise {1} \u20BA r\xFC\u015Fvet \xF6denemedi. Mekan
+      kapat\u0131ld\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051841
+    m_Localized: "Ana men\xFCye d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051842
+    m_Localized: "Yar\u0131n polise r\u00fc\u015fvet: {0} \u20ba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051843
+    m_Localized: "\u015e\u00fcphe"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

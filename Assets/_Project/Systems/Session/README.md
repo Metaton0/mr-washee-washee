@@ -14,15 +14,20 @@ Sistemler birbirini tanımaz; `Networking` de sistemleri tanımaz. Hepsini tanı
 | Kasa (`Treasury`) | `EconomyConfig.CreateTreasury(bus, true)` — tek kasa | yetkisiz; host'un anlık görüntüsü (ObserversRpc) |
 | Şüphe (`SuspicionMeter`) | `SuspicionConfig.CreateMeter(bus, true)` | yetkisiz; anlık görüntü |
 | Gün (`DayCycleController`) | yetkili; gün tanımları `SessionConfig`'ten | yetkisiz; anlık görüntü `DayStarted`/`DayEnded` yayınlar |
+| Polis (`PoliceBribe`, `CopDirector`, #19) | ölçerden sonra, gün döngüsünden önce kurulur; oyuncu çarpanı `SessionConfig.PlayerScaling`'ten | yok; `PoliceBribeDue` ve `VenueRaided` ObserversRpc ile gelir |
 
 Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, host), `EntryController` (host),
 `GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
 `LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
-`OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`,
+`OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`, `RaidScreenView` (herkes),
 `UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
 bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.
 
-Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable`, `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` `SaveService`'e kaydolur;
+Polis (#19): host'ta günün `CopVisitsPlanned` planı `CustomerDirector.PlanCops`'a verilir (polisler müşteri olarak doğar).
+Baskında (`VenueRaided`) `SessionGraph.IsRaided` olur: gün sayacı durur, gün bitirilemez, yeni gün açılmaz; host bir sonraki
+karede müşteri akışını durdurur. Baskın ekranı açılır, "Ana menüye dön" bağlantıyı kapatır.
+
+Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable` (rüşvet dönemi ve bekleyen rüşvetle), `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` `SaveService`'e kaydolur;
 devam edilen oyunda `SaveRuntime.RestoreSelected()` durumu yükler, gün `LastCompletedDay`'den sürer. `AutoSaver` gün
 başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSave` ile kayıt istemcilere de gider.
 "Mekanı gez" ve editörde doğrudan `Venue` (seçilmiş oyun yok): kayıt yazılmaz.

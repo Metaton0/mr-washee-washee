@@ -371,6 +371,26 @@ MonoBehaviour:
     m_Key: laundering.prompt.cash_out
     m_Metadata:
       m_Items: []
+  - m_Id: 806701912530944
+    m_Key: raid.screen.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051840
+    m_Key: raid.screen.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051841
+    m_Key: raid.screen.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051842
+    m_Key: report.bribe.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 806702118051843
+    m_Key: suspicion.bar.label
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

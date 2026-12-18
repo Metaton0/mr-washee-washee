@@ -1,5 +1,6 @@
 using System;
 using MrWashee.Shared;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace MrWashee.Suspicion
 {
     /// <summary>
     /// HUD'daki şüphe barı (greybox). <see cref="SuspicionChanged"/> olayını dinler: bar açılmadıysa (4. günden önce)
-    /// gizli kalır, açıldıysa doluluk 0-100'e göre. Metin yok; başlık gerekirse prefab'da yerelleştirme tablosundan gelir.
+    /// gizli kalır, açıldıysa doluluk 0-100'e göre. Başlık (isteğe bağlı) <c>UI</c> tablosundan: <c>suspicion.bar.label</c>.
     /// Oyun oturumu kurulunca <see cref="Bind"/> çağrılır.
     /// &gt; Öneri: görünüm geçici, görsel stil seçilince değişir.
     /// </summary>
@@ -18,6 +19,9 @@ namespace MrWashee.Suspicion
 
         [Tooltip("Doluluk gösteren Image (Image Type: Filled).")]
         [SerializeField] private Image _fill;
+
+        [Tooltip("İsteğe bağlı başlık (UI tablosu, anahtar suspicion.bar.label).")]
+        [SerializeField] private TMP_Text _label;
 
         private IDisposable _subscription;
 
@@ -57,6 +61,11 @@ namespace MrWashee.Suspicion
             if (_fill != null)
             {
                 _fill.fillAmount = e.Value / SuspicionRules.MaxValue;
+            }
+
+            if (_label != null && e.IsRevealed)
+            {
+                _label.text = Loc.Get(LocTables.UI, "suspicion.bar.label");
             }
         }
 

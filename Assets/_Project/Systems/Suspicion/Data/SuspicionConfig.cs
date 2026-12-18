@@ -67,6 +67,56 @@ namespace MrWashee.Suspicion
         [Range(1f, 99f)][SerializeField] private float _hotFrom = 80f;
 
         /// <summary>Ayarları düz C# kurallarına çevirir (mantık Unity'siz test edilir).</summary>
+        [Header("Rüşvet ve baskın (docs/10)")]
+        [Tooltip("Taban rüşvet, ₺ (bribeBase). docs/10: 250.")]
+        [Min(0)][SerializeField] private int _bribeBase = 250;
+
+        [Tooltip("Fazlanın her puanı için ek rüşvet, ₺ (bribePerExcess). docs/10: 5.")]
+        [Min(0)][SerializeField] private int _bribePerExcess = 5;
+
+        [Tooltip("Fazla 0 ve şüphe bunun altındaysa rüşvet dönemi biter. docs/10: 80.")]
+        [Range(1f, 100f)][SerializeField] private float _bribeEndsBelow = 80f;
+
+        [Header("Sivil polis (docs/11)")]
+        [Tooltip("Kılık id'leri (yalnızca görünüş). Her oyunda seed'le 'Kılık / oyun' kadarı seçilir.")]
+        [SerializeField] private string[] _copDisguiseIds =
+        {
+            "retired_uncle", "student", "housewife", "courier", "suit_clerk", "tracksuit_youth",
+        };
+
+        [Tooltip("Polisi ele veren işaret id'leri (havuz). Her oyunda 'Geçerli işaret / oyun' kadarı seçilir.")]
+        [SerializeField] private string[] _copSignIds =
+        {
+            "empty_bag", "clean_laundry", "police_boots", "radio_static",
+            "curtain_glance", "too_many_questions", "unknown_price", "counter_peek",
+        };
+
+        [Min(1)][SerializeField] private int _copDisguisesPerRun = 3;
+        [Min(1)][SerializeField] private int _copValidSignsPerRun = 5;
+        [Min(1)][SerializeField] private int _copSignsPerCop = 2;
+
+        [Tooltip("4. günün senaryolu ilk polisinin işaret sayısı (öğretici). docs/11: 3.")]
+        [Min(1)][SerializeField] private int _copScriptedSigns = 3;
+
+        [Tooltip("Günlük sivil polis (5 oyuncu), sırasıyla Sakin, Göz var, Takip, Sıcak, Dolu. docs/10: 0, 1, 2, 3, 3.")]
+        [SerializeField] private int[] _copsPerLevel = { 0, 1, 2, 3, 3 };
+
+        [Tooltip("Sıcak/Dolu durumda polisin şifreyi bilme olasılığı. docs/11: 0,5.")]
+        [Range(0f, 1f)][SerializeField] private float _copPasswordChanceWhenHot = 0.5f;
+
+        public int BribeBase => _bribeBase;
+
+        public int BribePerExcess => _bribePerExcess;
+
+        /// <summary>Rüşvet kuralları. <paramref name="baseMultiplier"/>: oyuncu sayısına göre taban çarpanı (Roles <c>PlayerScaling.ExtortionBase</c>).</summary>
+        public BribeRules CreateBribeRules(float baseMultiplier = 1f) =>
+            new BribeRules(_bribeBase, _bribePerExcess, _bribeEndsBelow, _revealDay, baseMultiplier);
+
+        /// <summary>Sivil polis kuralları; ilk polis günü barın açıldığı gün.</summary>
+        public CopRules CreateCopRules() =>
+            new CopRules(_copDisguiseIds, _copSignIds, _copDisguisesPerRun, _copValidSignsPerRun, _copSignsPerCop,
+                _copScriptedSigns, _copsPerLevel, _copPasswordChanceWhenHot, _revealDay);
+
         public SuspicionRules CreateRules()
         {
             var deltas = new float[System.Enum.GetValues(typeof(SuspicionIncidentKind)).Length];

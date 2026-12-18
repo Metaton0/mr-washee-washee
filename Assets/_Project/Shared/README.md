@@ -141,6 +141,19 @@ ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 - Cümle ve kelime `Customers` tablosunda metin anahtarıdır; ekranda her oyuncu kendi dilinde görür.
 - Yönlendirmenin kendisi yine `CustomerRouted` (Customers) olarak gelir.
 
+## Polis olayları (#19)
+
+`Suspicion` (yalnızca host) yayınlar (`Events/PoliceEvents.cs`):
+
+| Olay               | Ne zaman                                         | Taşıdığı veri |
+| ------------------ | ------------------------------------------------ | ------------- |
+| `PoliceBribeDue`   | Gün sonu: ertesi günün rüşveti (hesap ekranı gösterir) | `DayNumber` (rüşvet günü), `Amount` (0 = yok) |
+| `PoliceBribePaid`  | Gün başı: rüşvet kasadan alındı                  | `DayNumber`, `Amount` |
+| `VenueRaided`      | Gün başı: rüşvet ödenemedi, baskın (kaybetme)    | `DayNumber`, `Bribe`, `Available` |
+| `CopVisitsPlanned` | Gün başı: günün sivil polisleri                  | `DayNumber`, `Visits` (`CopVisit`: `DisguiseId`, `SignIds`, `KnowsPassword`, `Scripted`) |
+
+- Kılık ve işaret id'leri sabit metindir (Suspicion README). Polisleri müşteri olarak doğurmak `Customers`'ın işi.
+
 ## Hile olayları (#15)
 
 `Tables` (yalnızca host) yayınlar (`Events/CheatEvents.cs`):
