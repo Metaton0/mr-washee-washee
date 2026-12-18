@@ -24,6 +24,8 @@ namespace MrWashee.Gang
         private readonly Dictionary<PlayerId, PlayerMovement> _movements = new Dictionary<PlayerId, PlayerMovement>();
 
         private GangDirector _director;
+        private GangWrecking _wrecking;
+        private Func<int, Vector3?> _machinePosition;
         private GangConfig _config;
         private Func<PlayerId, bool> _isBrawler;
         private Vector3? _exit;
@@ -35,6 +37,9 @@ namespace MrWashee.Gang
         private bool _hasTarget;
 
         public int NpcId => ObjectId;
+
+        /// <summary>Devirme görevindeki kimlik (0 "kimse" demek olduğu için ObjectId + 1).</summary>
+        private int WreckKey => ObjectId + 1;
 
         public string TypeId => _config != null ? _config.Settings.MemberTypeId : "gang";
 
@@ -53,6 +58,13 @@ namespace MrWashee.Gang
                 _agent.enabled = true;
                 _agent.Warp(transform.position);
             }
+        }
+
+        /// <summary>Host: kavgada makine devirme görevi (docs/11) ve makinenin yeri. İkisi de yoksa devirmez.</summary>
+        public void SetWrecking(GangWrecking wrecking, Func<int, Vector3?> machinePosition)
+        {
+            _wrecking = wrecking;
+            _machinePosition = machinePosition;
         }
 
         /// <summary>Dışarı atılan çeteci kalkınca kavgaya dönmez, buraya yürür.</summary>
@@ -80,6 +92,7 @@ namespace MrWashee.Gang
 
             if (_exit.HasValue)
             {
+                _wrecking?.Release(WreckKey);
                 _agent.isStopped = false;
                 _agent.SetDestination(_exit.Value);
                 return;
@@ -88,6 +101,11 @@ namespace MrWashee.Gang
             if (_director.Phase != GangPhase.Fighting)
             {
                 _agent.isStopped = true;
+                return;
+            }
+
+            if (TickWrecking())
+            {
                 return;
             }
 
@@ -128,6 +146,40 @@ namespace MrWashee.Gang
                 _director.HitPlayer(_target);
                 movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
             }
+        }
+
+        /// <summary>Devirme görevi bu çetecideyse makineye yürür, varınca devirir. Görevle meşgulse <c>true</c>.</summary>
+        private bool TickWrecking()
+        {
+            if (_wrecking == null || _machinePosition == null || !_wrecking.TryTakeJob(WreckKey, out var machine))
+            {
+                return false;
+            }
+
+            var spot = _machinePosition(machine);
+            if (!spot.HasValue)
+            {
+                _wrecking.Release(WreckKey);
+                return false;
+            }
+
+            var toMachine = spot.Value - transform.position;
+            toMachine.y = 0f;
+            if (toMachine.magnitude > _config.KnockRange)
+            {
+                _agent.isStopped = false;
+                _agent.SetDestination(spot.Value);
+                return true;
+            }
+
+            _agent.isStopped = true;
+            if (toMachine.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.LookRotation(toMachine.normalized, Vector3.up);
+            }
+
+            _wrecking.Knock(WreckKey);
+            return true;
         }
 
         private bool PickTarget(out PlayerId target)

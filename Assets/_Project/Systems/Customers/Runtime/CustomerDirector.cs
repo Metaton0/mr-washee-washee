@@ -130,6 +130,8 @@ namespace MrWashee.Customers
             {
                 _flow.MachineAvailable = MachineAvailable;
             _flow.BaseMoodBonus = () => _moodBonus != null ? _moodBonus.BaseMoodBonus : 0f;
+            var cops = _cops;
+            _flow.SpeakAs = id => cops.SpeakAs(id);
             }
         }
 

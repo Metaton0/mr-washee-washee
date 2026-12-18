@@ -60,7 +60,33 @@ namespace MrWashee.Gang
         [Tooltip("Karşılaşma bitince çetenin mekandan çıkıp kaybolma süresi (sn).")]
         [Min(0f)] [SerializeField] private float _leaveSeconds = 6f;
 
+        [Header("Makine devirme (öneri, docs/11)")]
+        [Tooltip("Kavga başladıktan kaç sn sonra bir çeteci ilk makineyi devirmeye gider.")]
+        [Min(0f)] [SerializeField] private float _firstKnockDelaySeconds = 12f;
+
+        [Tooltip("Bir devirmeden sonra sıradakine kadar bekleme (sn).")]
+        [Min(0f)] [SerializeField] private float _knockIntervalSeconds = 25f;
+
+        [Tooltip("Bir kavgada en fazla kaç makine devrilir (0 = hiç).")]
+        [Min(0)] [SerializeField] private int _maxKnocksPerFight = 2;
+
+        [Tooltip("Görevi alan çeteci bu sürede makineye varamazsa vazgeçer (sn).")]
+        [Min(1f)] [SerializeField] private float _knockJobTimeoutSeconds = 15f;
+
+        [Tooltip("Çetecinin makineyi devirebildiği mesafe (m, makine yerinin merkezine).")]
+        [Min(0.1f)] [SerializeField] private float _knockRange = 1.6f;
+
+        [Tooltip("Makine yerlerinin sahnedeki ad öneki (Venue: MachineSlot_1..N, makine sırası N-1).")]
+        [SerializeField] private string _machineSlotPrefix = "MachineSlot_";
+
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float KnockRange => _knockRange;
+
+        public string MachineSlotPrefix => _machineSlotPrefix;
+
+        public GangWreckSettings WreckSettings =>
+            new GangWreckSettings(_firstKnockDelaySeconds, _knockIntervalSeconds, _maxKnocksPerFight, _knockJobTimeoutSeconds);
 
         public float LeaveSeconds => _leaveSeconds;
 

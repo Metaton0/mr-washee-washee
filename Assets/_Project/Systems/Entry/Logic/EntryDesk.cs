@@ -76,7 +76,7 @@ namespace MrWashee.Entry
             {
                 if (id != _customerId)
                 {
-                    SetCustomer(id, typeId);
+                    SetCustomer(id, typeId, SpeakAs(desk, id));
                 }
             }
             else
@@ -109,7 +109,11 @@ namespace MrWashee.Entry
             return true;
         }
 
-        private void SetCustomer(int id, string typeId)
+        /// <summary>Tezgah müşterinin başka bir tipin cümlesini söylediğini biliyorsa o tip (<see cref="ICustomerSpeakAs"/>).</summary>
+        private static string SpeakAs(ICustomerDesk desk, int customerId) =>
+            desk is ICustomerSpeakAs speakAs && speakAs.TryGetSpeakAs(customerId, out var asType) ? asType : null;
+
+        private void SetCustomer(int id, string typeId, string speakAsTypeId = null)
         {
             if (id == _customerId)
             {
@@ -117,7 +121,7 @@ namespace MrWashee.Entry
             }
 
             _customerId = id;
-            CurrentLine = id == 0 ? CustomerLine.Empty : MakeLine(id, typeId);
+            CurrentLine = id == 0 ? CustomerLine.Empty : MakeLine(id, typeId, speakAsTypeId ?? typeId);
             if (!CurrentLine.IsEmpty)
             {
                 _bus.Publish(new CustomerSpoke(CurrentLine.CustomerId, CurrentLine.TypeId, CurrentLine.LineKey,
@@ -127,9 +131,10 @@ namespace MrWashee.Entry
             LineChanged?.Invoke(CurrentLine);
         }
 
-        private CustomerLine MakeLine(int id, string typeId)
+        /// <param name="linesTypeId">Cümlenin seçildiği tip; olaydaki tip yine <paramref name="typeId"/>.</param>
+        private CustomerLine MakeLine(int id, string typeId, string linesTypeId)
         {
-            var set = _spec.LinesFor(typeId);
+            var set = _spec.LinesFor(linesTypeId) ?? _spec.LinesFor(typeId);
             if (set == null)
             {
                 // Öneri: cümlesi tanımlı olmayan tip (ör. senaryolu NPC) tezgahta konuşmaz; yine de yönlendirilebilir.

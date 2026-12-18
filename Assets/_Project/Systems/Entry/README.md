@@ -14,6 +14,7 @@ Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezga
    - `laundry` (çamaşır müşterisi): kelimesiz ("Bir yıkama lütfen.").
    - `regular` (eski müşteri): şifre cümlenin içinde ("Selam usta, bugün **tavşan** gibi koştum.").
    - `insistent` (ısrarcı, #27 için hazır): benzer ama yanlış kelime ("Arkada ne var? **Kedi**... değil mi?"). Yanlış kelime, şifre olmayan diğer şifre adayları ve benzer kelimelerden seçilir.
+   - Tezgah müşterinin başka bir tipin cümlesini söylediğini bildirirse (`ICustomerSpeakAs`, #131) cümle o tipten seçilir; olaydaki tip değişmez. Şifreyi bilen sivil polis böylece `regular` gibi şifreyi söyler.
 5. Çamaşırhaneci tezgahtaki üç noktadan birine bakıp **E**'ye basar (`RouteButton`): **makineye gönder**, **perdeden içeri al**, **reddet**. Çetenin "Öde / Defol" tezgah etkileşimiyle aynı kalıp (docs/11).
 6. Seçim `ICustomerDesk.Route` ile Customers'a gider; o `CustomerRouted` yayınlar. Yanlış yere giden müşteri çıkar (`Misrouted`), reddedilen çıkar (`Refused`). Bedeli (şüphe, gelir) Suspicion / Economy olaylardan öder.
 

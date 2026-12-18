@@ -150,6 +150,32 @@ namespace MrWashee.Entry.Tests
         }
 
         [Test]
+        public void CustomerSpeakingAsRegular_SaysPassword_KeepsOwnType()
+        {
+            var desk = new SpeakAsDesk { WaitingId = 9, WaitingType = "cop", AsType = "regular" };
+            var entry = Entry();
+            entry.Tick(desk);
+
+            Assert.AreEqual(1, _spoke.Count);
+            Assert.AreEqual("cop", _spoke[0].TypeId, "Olaydaki tip müşterinin kendi tipi kalır.");
+            Assert.IsTrue(_spoke[0].SaysPassword);
+            Assert.AreEqual(entry.PasswordKey, _spoke[0].WordKey);
+            StringAssert.StartsWith("entry.regular.", _spoke[0].LineKey);
+        }
+
+        [Test]
+        public void CustomerWithoutSpeakAs_UsesOwnLines()
+        {
+            var desk = new SpeakAsDesk { WaitingId = 9, WaitingType = "laundry", AsType = null };
+            var entry = Entry();
+            entry.Tick(desk);
+
+            Assert.AreEqual(1, _spoke.Count);
+            Assert.IsFalse(_spoke[0].SaysPassword);
+            StringAssert.StartsWith("entry.laundry.", _spoke[0].LineKey);
+        }
+
+        [Test]
         public void SameCustomer_SpeaksOnce()
         {
             var flow = Flow("regular");
@@ -308,6 +334,30 @@ namespace MrWashee.Entry.Tests
         {
             Assert.Throws<System.ArgumentException>(() => new EntrySpec(new string[0], Decoys, null));
             Assert.Throws<System.ArgumentException>(() => new CustomerLineSet("laundry", WordSource.None, new string[0]));
+        }
+
+        private sealed class SpeakAsDesk : ICustomerDesk, ICustomerSpeakAs
+        {
+            public int WaitingId;
+            public string WaitingType;
+            public string AsType;
+
+            public bool ExternalRouting { get; set; }
+
+            public bool TryGetWaitingCustomer(out int customerId, out string customerTypeId)
+            {
+                customerId = WaitingId;
+                customerTypeId = WaitingType;
+                return WaitingId != 0;
+            }
+
+            public bool Route(int customerId, CustomerDestination destination) => customerId == WaitingId;
+
+            public bool TryGetSpeakAs(int customerId, out string speakAsTypeId)
+            {
+                speakAsTypeId = customerId == WaitingId ? AsType : null;
+                return speakAsTypeId != null;
+            }
         }
 
         private sealed class FakeDesk : ICustomerDesk
