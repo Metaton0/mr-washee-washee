@@ -69,7 +69,7 @@
       "sahneAdi": "",
       "kirilir": true,
       "parcaPrefab": "Systems/Props/Prefabs/Fractured/CasinoTable_Fractured.prefab",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "chair",
@@ -83,7 +83,7 @@
       "sahneAdi": "",
       "kirilir": true,
       "parcaPrefab": "Systems/Props/Prefabs/Fractured/Chair_Fractured.prefab",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "chip_stack",
@@ -97,7 +97,7 @@
       "sahneAdi": "",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "card_deck",
@@ -111,7 +111,7 @@
       "sahneAdi": "",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "bottle",
@@ -125,7 +125,7 @@
       "sahneAdi": "",
       "kirilir": true,
       "parcaPrefab": "Systems/Props/Prefabs/Fractured/Bottle_Fractured.prefab",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "shop_window",
@@ -139,7 +139,7 @@
       "sahneAdi": "",
       "kirilir": true,
       "parcaPrefab": "Systems/Props/Prefabs/Fractured/ShopWindow_Fractured.prefab",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "cash_register",
@@ -153,7 +153,7 @@
       "sahneAdi": "Laundering_CashRegister",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "bar_counter",
@@ -167,7 +167,7 @@
       "sahneAdi": "Bar_Counter_Drinks",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "cctv_monitor",
@@ -181,7 +181,7 @@
       "sahneAdi": "Cctv_Monitor",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "upgrade_screen",
@@ -195,7 +195,7 @@
       "sahneAdi": "Upgrades_Screen",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "suspicion_bar",
@@ -209,7 +209,7 @@
       "sahneAdi": "Suspicion_Hud",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "raid_screen",
@@ -223,7 +223,7 @@
       "sahneAdi": "",
       "kirilir": false,
       "parcaPrefab": "",
-      "durum": "kurulum-bekliyor"
+      "durum": "hazir"
     },
     {
       "id": "basket",

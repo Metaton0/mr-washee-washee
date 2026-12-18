@@ -35,7 +35,8 @@ namespace MrWashee.Upgrades
         /// <summary>Host: kayda katılım (<c>state.upgrades</c>).</summary>
         public UpgradesSaveable Saveable { get; private set; }
 
-        public bool IsHost { get; private set; }
+        /// <summary>Oturum bağlarken verilen host bilgisi (FishNet'in <c>NetworkBehaviour.IsHost</c>'u yerine).</summary>
+        public new bool IsHost { get; private set; }
 
         /// <summary>Kasa (ekrandaki temiz para için; istemcide host'un anlık görüntüsü).</summary>
         public Treasury Treasury { get; private set; }

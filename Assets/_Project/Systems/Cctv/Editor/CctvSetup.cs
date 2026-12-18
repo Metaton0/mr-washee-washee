@@ -36,11 +36,27 @@ namespace MrWashee.Cctv.Editor
         public static void Run()
         {
             var scene = OpenVenue();
+            var anchorScenes = OpenAnchorScenes();
+            try
+            {
+                RunIn(scene);
+            }
+            finally
+            {
+                foreach (var opened in anchorScenes)
+                {
+                    EditorSceneManager.CloseScene(opened, true);
+                }
+            }
+        }
+
+        private static void RunIn(Scene scene)
+        {
             var config = AssetDatabase.LoadAssetAtPath<CctvConfig>(ConfigPath);
-            var t1 = FindInScene(scene, "TableSlot_1");
-            var t2 = FindInScene(scene, "TableSlot_2");
-            var t3 = FindInScene(scene, "TableSlot_3");
-            var counter = FindInScene(scene, "Counter_Top");
+            var t1 = FindAnchor(scene, "TableSlot_1");
+            var t2 = FindAnchor(scene, "TableSlot_2");
+            var t3 = FindAnchor(scene, "TableSlot_3");
+            var counter = FindAnchor(scene, "Counter_Top");
             var cheating = FindComponent<CheatingController>(scene);
             if (config == null || t1 == null || t2 == null || t3 == null || counter == null || cheating == null)
             {
@@ -199,6 +215,46 @@ namespace MrWashee.Cctv.Editor
             material = new Material(shader) { color = color };
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        // Çapalar (TableSlot_N, Counter_Top, CurtainPassage, Bar_Top) Venue'nin alt sahnelerindeki prefab'larda
+        // (Venue_Laundromat, Venue_BackRoom, Venue_Bar). Kurulum onları geçici açar, yalnızca konum okur, kaydetmeden kapatır.
+        private static readonly string[] AnchorScenes =
+        {
+            "Assets/_Project/Scenes/Venue_Laundromat.unity",
+            "Assets/_Project/Scenes/Venue_BackRoom.unity",
+            "Assets/_Project/Scenes/Venue_Bar.unity",
+        };
+
+        private static System.Collections.Generic.List<Scene> OpenAnchorScenes()
+        {
+            var opened = new System.Collections.Generic.List<Scene>();
+            foreach (var path in AnchorScenes)
+            {
+                var existing = SceneManager.GetSceneByPath(path);
+                if ((!existing.IsValid() || !existing.isLoaded) && System.IO.File.Exists(path))
+                {
+                    opened.Add(EditorSceneManager.OpenScene(path, OpenSceneMode.Additive));
+                }
+            }
+
+            return opened;
+        }
+
+        /// <summary>Çapayı önce Venue'de, yoksa açık alt sahnelerde arar.</summary>
+        private static Transform FindAnchor(Scene scene, string name)
+        {
+            var found = FindInScene(scene, name);
+            for (var i = 0; found == null && i < SceneManager.sceneCount; i++)
+            {
+                var other = SceneManager.GetSceneAt(i);
+                if (other != scene && other.isLoaded)
+                {
+                    found = FindInScene(other, name);
+                }
+            }
+
+            return found;
         }
 
         private static Scene OpenVenue()
