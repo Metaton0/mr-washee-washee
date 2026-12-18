@@ -69,7 +69,7 @@ namespace MrWashee.Customers
     /// hedefte bekler, çıkar. Sabrı biten çıkar. Yürümeyi bilmez: hedefi verir, Unity tarafı yürütüp
     /// <see cref="ReportArrived"/> der. Düz C#; <c>CustomerDirector</c> bağlar.
     /// </summary>
-    public sealed class CustomerFlow : ICustomerDesk
+    public sealed class CustomerFlow : ICustomerDesk, ICustomerSpeakAs
     {
         private readonly EventBus _bus;
         private readonly Dictionary<string, CustomerTypeSpec> _types = new Dictionary<string, CustomerTypeSpec>();
@@ -245,6 +245,19 @@ namespace MrWashee.Customers
             customerId = front?.Id ?? 0;
             customerTypeId = front?.Type.Id;
             return front != null;
+        }
+
+        /// <summary>
+        /// Müşteri numarası → tezgahta cümlesini söylediği başka tip (ör. şifreyi bilen polis için <c>regular</c>);
+        /// yoksa <c>null</c>. <c>CustomerDirector</c> bağlar.
+        /// </summary>
+        public Func<int, string> SpeakAs { get; set; }
+
+        /// <inheritdoc />
+        public bool TryGetSpeakAs(int customerId, out string speakAsTypeId)
+        {
+            speakAsTypeId = SpeakAs?.Invoke(customerId);
+            return !string.IsNullOrEmpty(speakAsTypeId);
         }
 
         /// <summary>Sıranın başında, tezgaha varmış ve yönlendirilmeyi bekleyen müşteri.</summary>

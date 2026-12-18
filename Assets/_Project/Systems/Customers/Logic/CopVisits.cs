@@ -98,6 +98,13 @@ namespace MrWashee.Customers
 
         public bool IsCop(int customerId) => _active.ContainsKey(customerId);
 
+        /// <summary>
+        /// Şifreyi bilen polis (docs/11, şüphe ≥ 80) tezgahta eski müşteri gibi konuşur, şifreyi söyler:
+        /// <see cref="CustomerTypeIds.Regular"/>. Bilmeyen ya da polis olmayan için <c>null</c>.
+        /// </summary>
+        public string SpeakAs(int customerId) =>
+            _active.TryGetValue(customerId, out var visit) && visit.KnowsPassword ? CustomerTypeIds.Regular : null;
+
         /// <summary>Gün bitti: bekleyen ve içerideki polisler unutulur.</summary>
         public void EndDay()
         {

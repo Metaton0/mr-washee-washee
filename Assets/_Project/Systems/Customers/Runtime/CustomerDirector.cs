@@ -124,6 +124,8 @@ namespace MrWashee.Customers
             if (_flow != null)
             {
                 _flow.MachineAvailable = MachineAvailable;
+            var cops = _cops;
+            _flow.SpeakAs = id => cops.SpeakAs(id);
             }
         }
 

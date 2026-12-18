@@ -47,6 +47,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
 | `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
+| `Customers/ICustomerSpeakAs.cs`      | Tezgahta başka bir tipin cümlesini söyleyen müşteri (şifreyi bilen polis → `regular`, #131). `Customers` uygular, kapı kullanır. |
 | `Customers/CustomerTypeIds.cs`      | Müşteri türlerinin sabit metin id'leri (`laundry`, `regular`, `persistent`, `cop`). |
 | `Events/CustomerEvents.cs`           | `CustomerArrived`, `CustomerRouted`, `CustomerLeft` (#11). Test: `Tests/CustomerEventsTests.cs`. |
 | `Localization/`                      | Yerelleştirme: `Loc.Get`, dil seçimi, tablolar, font. Bkz. `Localization/README.md`. |
