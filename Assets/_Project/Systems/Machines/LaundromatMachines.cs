@@ -239,9 +239,10 @@ namespace MrWashee.Machines
 
         /// <summary>
         /// Host: bozuk makinenin tamirini başlatır; <see cref="MachineRules.RepairSeconds"/> sonra çalışır.
-        /// Rol kontrolü (çamaşırhaneci) çağıran bağlayıcının işidir.
+        /// Rol kontrolü (çamaşırhaneci) çağıran bağlayıcının işidir. <paramref name="durationScale"/>: süre çarpanı
+        /// (çamaşırhanecinin yerine geçen barmen için <see cref="MachineConfig.StandInRepairScale"/>, docs/10).
         /// </summary>
-        public bool TryStartRepair(int machineIndex, PlayerId actor)
+        public bool TryStartRepair(int machineIndex, PlayerId actor, float durationScale = 1f)
         {
             RequireAuthority();
             var machine = Get(machineIndex);
@@ -251,14 +252,15 @@ namespace MrWashee.Machines
             }
 
             machine.Repairer = actor;
-            if (_rules.RepairSeconds <= 0f)
+            var seconds = _rules.RepairSeconds * Math.Max(1f, durationScale);
+            if (seconds <= 0f)
             {
                 FinishRepair(machineIndex, machine);
                 return true;
             }
 
             machine.Status = MachineStatus.Repairing;
-            machine.Remaining = _rules.RepairSeconds;
+            machine.Remaining = seconds;
             RaiseSnapshot();
             return true;
         }
