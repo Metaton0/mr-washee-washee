@@ -399,6 +399,26 @@ MonoBehaviour:
     m_Key: suspicion.bar.label
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001004
+    m_Key: upgrades.item.decor_lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001005
+    m_Key: upgrades.item.decor_rug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001006
+    m_Key: upgrades.item.decor_painting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001007
+    m_Key: upgrades.decor.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001008
+    m_Key: upgrades.decor.placing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -244,7 +244,16 @@ namespace MrWashee.Session
             foreach (var upgrades in FindObjectsByType<UpgradesController>(FindObjectsSortMode.None))
             {
                 upgrades.Bind(bus, treasury, isHost, casinoTables != null ? casinoTables.Tables : null);
+                upgrades.UseRoles(roles);
                 Register(upgrades.Saveable);
+                if (isHost)
+                {
+                    // Yerleştirilmiş dekor yeni müşterilerin baz mutluluğunu artırır (docs/10).
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.UseMoodBonus(upgrades);
+                    }
+                }
             }
 
             foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))

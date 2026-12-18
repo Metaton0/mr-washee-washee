@@ -92,6 +92,9 @@ namespace MrWashee.Upgrades
         /// <summary>Ekran açıldı/kapandı ya da alınanlar değişti.</summary>
         public event Action Changed;
 
+        /// <summary>Kayıttan geri konan id'ler (<see cref="Restore"/>; yeni alınanlar değil). Dekor bunlarla yerleşmiş sayılır.</summary>
+        public event Action<IReadOnlyList<string>> Restored;
+
         public bool Owns(string id) => id != null && _owned.Contains(id);
 
         public bool TryGetOffer(string id, out UpgradeOffer offer)
@@ -181,6 +184,7 @@ namespace MrWashee.Upgrades
             }
 
             var changed = false;
+            var restored = new List<string>();
             foreach (var id in ids)
             {
                 if (string.IsNullOrEmpty(id) || _owned.Contains(id))
@@ -189,6 +193,7 @@ namespace MrWashee.Upgrades
                 }
 
                 AddOwned(id);
+                restored.Add(id);
                 changed = true;
                 if (_apply != null && TryGetOffer(id, out var offer))
                 {
@@ -198,6 +203,7 @@ namespace MrWashee.Upgrades
 
             if (changed)
             {
+                Restored?.Invoke(restored);
                 Changed?.Invoke();
             }
         }

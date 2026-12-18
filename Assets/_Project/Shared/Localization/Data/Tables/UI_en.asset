@@ -403,6 +403,26 @@ MonoBehaviour:
     m_Localized: "Suspicion"
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001004
+    m_Localized: "Decor: lamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001005
+    m_Localized: "Decor: rug"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001006
+    m_Localized: "Decor: painting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001007
+    m_Localized: "E \u00b7 Place"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001008
+    m_Localized: "Placing\u2026"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

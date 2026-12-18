@@ -66,6 +66,11 @@ namespace MrWashee.Customers
         /// <summary>Kapı sistemi (#12) buradan yönlendirir. Host hazır olana kadar <c>null</c>.</summary>
         public ICustomerDesk Desk => _flow;
 
+        private IVenueMoodBonus _moodBonus;
+
+        /// <summary>Host: yeni müşterinin baz mutluluk artışı (yerleştirilmiş dekor, Upgrades). Oturum bağlar.</summary>
+        public void UseMoodBonus(IVenueMoodBonus bonus) => _moodBonus = bonus;
+
         /// <summary>Müşteri olaylarının yayınlandığı olay yolu.</summary>
         public EventBus Bus => _bus;
 
@@ -124,6 +129,7 @@ namespace MrWashee.Customers
             if (_flow != null)
             {
                 _flow.MachineAvailable = MachineAvailable;
+            _flow.BaseMoodBonus = () => _moodBonus != null ? _moodBonus.BaseMoodBonus : 0f;
             }
         }
 
