@@ -65,7 +65,8 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 ## Henüz yapılmayanlar (başka görevler)
 
 - **Customers (müşteri davranışı):** `CheaterCaught` → hileci dışarı çıkar (kavgacı ya da yakalayan götürür); `CheatAccused` `FalseAccusation` → müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk; masada yakalanmamış hileci varken masadakiler −10 (`cheaterTableMoodLoss`, docs/10). Hepsi Customers'ın mutluluk/çıkış mantığında.
-- **2. gün olayı:** `Day2.asset`'e `cheater_arrives` olayı (#27).
+
+- **CCTV'den işaretleme** (docs/21, #23/#30): `TableCheating.ReportSighting` aynı yoldan çağrılır.
 
 - **Sahne:** her `TableSlot_N`'e `TableAttendanceZone` konması (krupiye/masa başı takibi).
 - **Ağ:** masa durumu istemciye gerekmiyor (gelir kasadan senkron gelir); oyuncu algılama yalnızca host'ta.

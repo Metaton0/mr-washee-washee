@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MrWashee.DayCycle.Tests
 {
-    /// <summary>#26: 1. günün parçaları Venue'de ve oyunun gün listesinde.</summary>
+    /// <summary>#26, #27: 1. ve 2. günün parçaları Venue'de ve oyunun gün listesinde.</summary>
     public sealed class Day1WiringTests
     {
         private const string VenuePath = "Assets/_Project/Scenes/Venue.unity";
@@ -19,6 +19,19 @@ namespace MrWashee.DayCycle.Tests
             Assert.AreEqual(1, day1.DayNumber);
             var session = System.IO.File.ReadAllText("Assets/_Project/Systems/Session/Data/SessionConfig.asset");
             StringAssert.Contains(AssetDatabase.AssetPathToGUID("Assets/_Project/Systems/DayCycle/Data/Day1.asset"), session);
+        }
+
+        [Test]
+        public void Day2_BringsTheScriptedCheater_AndIsInTheSessionDayList()
+        {
+            const string path = "Assets/_Project/Systems/DayCycle/Data/Day2.asset";
+            var day2 = AssetDatabase.LoadAssetAtPath<DayDefinition>(path);
+            Assert.IsNotNull(day2);
+            var plan = day2.ToPlan();
+            Assert.AreEqual(2, plan.DayNumber);
+            Assert.IsTrue(plan.Events.Any(e => e.EventId == "cheater_arrives"), "2. gün senaryolu hileci olayı yok.");
+            var session = System.IO.File.ReadAllText("Assets/_Project/Systems/Session/Data/SessionConfig.asset");
+            StringAssert.Contains(AssetDatabase.AssetPathToGUID(path), session);
         }
 
         [Test]

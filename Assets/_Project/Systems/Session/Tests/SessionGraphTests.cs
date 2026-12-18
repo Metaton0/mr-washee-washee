@@ -306,6 +306,50 @@ namespace MrWashee.Session.Tests
             tables.Dispose();
         }
 
+        [TestCase(GangOutcome.Paid, 600)]
+        [TestCase(GangOutcome.FightWon, 0)]
+        [TestCase(GangOutcome.FightLost, 900)]
+        public void Day3_EachGangOutcome_EndsTheDay_AndOpensTheReport(GangOutcome outcome, int taken)
+        {
+            var graph = CreateHost(lastCompletedDay: 2);
+            var treasury = graph.Treasury;
+            var players = new List<PlayerId> { Host };
+            var gang = new GangDirector(new GangSettings("day3_harac", 3, "gang_arrives", "gang", harac: 600,
+                    fightLossTake: 900, decisionSeconds: 30f, fightTimeLimitSeconds: 90f, playerDownSeconds: 3f,
+                    hitsToKnockDownPlayer: 2), _bus, treasury, () => players, _ => new GangScale(1f, 2));
+            GangResolved? resolved = null;
+            _bus.Subscribe<GangResolved>(e => resolved = e);
+
+            Assert.IsTrue(graph.StartNextDay());
+            Assert.AreEqual(3, graph.Days.DayNumber);
+            graph.Tick(241f);
+            Assert.AreEqual(GangPhase.Deciding, gang.Phase, "Çete 240. sn'de gelir.");
+
+            switch (outcome)
+            {
+                case GangOutcome.Paid:
+                    Assert.IsTrue(gang.Pay(Host));
+                    break;
+                case GangOutcome.FightWon:
+                    Assert.IsTrue(gang.Refuse(Host));
+                    _bus.Publish(new ThrownOut("gang_1"));
+                    _bus.Publish(new ThrownOut("gang_2"));
+                    break;
+                default:
+                    Assert.IsTrue(gang.Refuse(Host));
+                    gang.Tick(91f);
+                    break;
+            }
+
+            Assert.IsTrue(resolved.HasValue);
+            Assert.AreEqual(outcome, resolved.Value.Outcome);
+            Assert.IsTrue(graph.RequestEndDay(Host));
+            Assert.IsTrue(graph.AwaitingReport, "Hesap ekranı açılmalı.");
+            Assert.AreEqual(taken, treasury.GetLedger().Where(l => l.Category == MoneyCategories.GangProtection).Sum(l => l.Expense));
+            Assert.IsTrue(gang.Outcomes.ContainsKey("day3_harac"), "Sonuç kayda yazılır.");
+            gang.Dispose();
+        }
+
         [Test]
         public void Codec_RoundTrips_EmptyAndFullLedger()
         {
