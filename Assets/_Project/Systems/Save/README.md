@@ -71,8 +71,15 @@ var days = new DayCycleController(bus, isHost, hostPlayer, run.LastCompletedDay)
 - Devam edilen kaydı tam sürüm açtıysa sonraki kayıtları tam sürüm yazar (`build: full`); demo onu artık açmaz.
 - Otomatik kayıt oturum olmadan testlerle kanıtlanır: `AutoSaverTests`, `SaveRuntimeTests` ("kaydet → çık → devam et", "host düşünce istemcinin kopyasıyla devam").
 
+## Kayıt klasörünün adı (#59)
+
+Kayıtlar `Application.persistentDataPath` altına yazılır; Windows'ta `%USERPROFILE%/AppData/LocalLow/Altmosfer/MrWasheeWashee/Saves/`. Yol `ProjectSettings` içindeki iki addan gelir.
+
+- **Karar (Efe, 2026-12-18):** `companyName: Altmosfer`, `productName: MrWasheeWashee`.
+- Demo ve tam sürümde aynı kalır (docs/19). Yayından sonra değişirse oyuncu kayıtları bulunamaz; değiştirmek gerekirse eski klasörden taşıyan kod da yazılmalı.
+- Mağazada ve ekranda görünen ad ("Mr Washee Washee") ayrıdır; `productName` boşluksuz kalır.
+
 ## Henüz yapılmayanlar
 
 - Yukarıdaki oturum bağlaması (gün sahnesi / oturum görevi). `Save`, `Networking` koduna bağımlı değildir; yalnızca `Shared` arayüzlerini uygular.
 - Demo 5. gün sonunda `flags.demoCompleted` (docs/19) ve şüphe, geliştirme, öde/kavga seçimleri: o sistemler kendi `ISaveable`'larını eklediğinde.
-- `companyName`/`productName` kalıcı adları: #59 (kayıt klasörü bunlara bağlı).
