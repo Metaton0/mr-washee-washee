@@ -45,6 +45,28 @@ namespace MrWashee.UI.Tests
         }
 
         [Test]
+        public void PoliceBribeDue_ShowsTomorrowsBribe_EitherOrder()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+
+                // Host'ta rüşvet DayEnded'de defterden önce duyurulur; istemcide ağdan sonra gelir.
+                _bus.Publish(new PoliceBribeDue(5, 375));
+                _bus.Publish(new DayEnded(4));
+                Assert.AreEqual(375, shown.UpcomingBribe);
+
+                _bus.Publish(new DayStarted(5));
+                _bus.Publish(new DayEnded(5));
+                Assert.AreEqual(0, shown.UpcomingBribe, "Eski duyuru ertesi günün defterine taşınmaz.");
+
+                _bus.Publish(new PoliceBribeDue(6, 260));
+                Assert.AreEqual(260, shown.UpcomingBribe);
+            }
+        }
+
+        [Test]
         public void RepairBillAfterDayEnded_AddsRepairRowToOpenReport()
         {
             using (var flow = Flow())

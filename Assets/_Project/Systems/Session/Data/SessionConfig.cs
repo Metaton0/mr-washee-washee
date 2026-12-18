@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MrWashee.DayCycle;
 using MrWashee.Economy;
+using MrWashee.Roles;
 using MrWashee.Suspicion;
 using UnityEngine;
 
@@ -19,11 +20,16 @@ namespace MrWashee.Session
 
         [Min(1f)] [SerializeField] private float _defaultOpenSeconds = 720f;
 
+        [Tooltip("Oyuncu sayısı çarpanları (docs/10): polis rüşveti tabanı (ExtortionBase) ve sivil polis sıklığı (IncidentFrequency). Boşsa ×1.")]
+        [SerializeField] private PlayerScalingConfig _playerScaling;
+
         public EconomyConfig Economy => _economy;
 
         public SuspicionConfig Suspicion => _suspicion;
 
         public IReadOnlyList<DayDefinition> Days => _days;
+
+        public PlayerScalingConfig PlayerScaling => _playerScaling;
 
         public DayPlanBook CreatePlanBook() =>
             new DayPlanBook(_days.Where(d => d != null).Select(d => d.ToPlan()), _defaultOpenSeconds);

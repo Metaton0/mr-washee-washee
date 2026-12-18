@@ -88,6 +88,11 @@ namespace MrWashee.UI
                 }
             }
 
+            if (_report.UpcomingBribe > 0)
+            {
+                Spawn(_rowTemplate, Amount("report.bribe.next", _report.UpcomingBribe));
+            }
+
             _cleanBalance.text = Amount("report.balance.clean", _report.CleanBalance);
             _dirtyBalance.text = Amount("report.balance.dirty", _report.DirtyBalance);
             _continueButton.gameObject.SetActive(_canConfirm);
