@@ -19,29 +19,6 @@ Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assemb
 
 Yeni gün eklemek kod değil, yeni bir `DayDefinition` dosyasıdır (`Create > MrWashee > DayCycle > Day Definition`).
 
-## 3. gün: Çete (#28)
-
-Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "3. gün", sayılar [docs/10](../../../../docs/10-denge.md). `Day3.asset`: 720 sn, olay `gang_arrives` (240. sn). Çete ayrıntısı Gang README'de.
-
-| Sonuç | Ne olur |
-| ----- | ------- |
-| Öde (zarfa E) | Haraç kasadan düşer (`gang_protection`), çete gider |
-| Defol (lidere E) → hepsini kapıdan at | Kavga kazanılır, para gitmez; büyük arbede şüphesi |
-| Defol → 90 sn dolar ya da herkes yerde | Kavga kaybedilir, çete daha fazlasını alır |
-
-Karar 30 sn'de verilmezse reddedilmiş sayılır. Üç sonucun her birinde gün "Günü bitir" ile biter ve hesap defteri açılır (`Session/Tests`: `Day3_EachGangOutcome_EndsTheDay_AndOpensTheReport`). Sonuç kayda yazılır; çete aynı oyunda bir daha gelmez.
-
-## 2. gün: İlk sorunlar (#27)
-
-Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "2. gün", [docs/11](../../../../docs/11-npc.md). `Day2.asset`: 720 sn, olay `cheater_arrives` (180. sn).
-
-| Ne | Nerede |
-| -- | ------ |
-| İlk hileci (senaryolu, öğretici: işaretini sık gösterir); hile tespitçisi bakıp E ile yakalar (+50 ₺), yakalanmazsa gün sonu ceza | Tables `CheatingConfig` (`scriptedEventId`), `CheatingController` |
-| Şifresiz ısrarcılar (2 kişi); reddedilince ısrar eder, kavgacı dışarı atar (+2 şüphe) | Customers `CustomerArrivalConfig` 2. gün, Entry, Combat (`ThrownOut`) |
-
-> **Öneri:** Hileci 180. saniyede gelir: o saate kadar masada eski müşteri oturmuş olur (ilk eski müşteri ~2. dakikada). docs/10 tablosu 1. günde de 1 ısrarcı veriyor; docs/11 "2. gün ilk ısrarcı senaryoludur" diyor. Tabloya dokunmadım, 2. günde ısrarcı zaten kesin geliyor (2 kişi).
-
 ## 1. gün: Anahtarlar (#26)
 
 Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "1. gün", sayılar [docs/10](../../../../docs/10-denge.md). `Day1.asset`: 720 sn, gün olayı yok; günün parçaları ilgili sistemlerin verisinde:
@@ -56,6 +33,29 @@ Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "1. gün", sayılar [doc
 Akış: oyuncular mekâna gelir → gün düğmesi (E) → yaşlı adam gelir, konuşma bitince anahtarları verir → müşteriler gelir (çamaşırcılar yalnızca çalışan makineye, eski müşteriler şifreyle masalara) → "Günü bitir" → hesap defteri.
 
 > **Öneri:** Tasarım anahtar teslimiyle gün başlangıcının sırasını söylemiyor. En basit akış seçildi: gün düğmesiyle başlar, yaşlı adam günün başında gelir. Gün düğmesini anahtar teslimine bağlamak istenirse `DayButton` `KeysHandedOver`'ı bekleyebilir.
+
+## 2. gün: İlk sorunlar (#27)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "2. gün", [docs/11](../../../../docs/11-npc.md). `Day2.asset`: 720 sn, olay `cheater_arrives` (180. sn).
+
+| Ne | Nerede |
+| -- | ------ |
+| İlk hileci (senaryolu, öğretici: işaretini sık gösterir); hile tespitçisi bakıp E ile yakalar (+50 ₺), yakalanmazsa gün sonu ceza | Tables `CheatingConfig` (`scriptedEventId`), `CheatingController` |
+| Şifresiz ısrarcılar (2 kişi); reddedilince ısrar eder, kavgacı dışarı atar (+2 şüphe) | Customers `CustomerArrivalConfig` 2. gün, Entry, Combat (`ThrownOut`) |
+
+> **Öneri:** Hileci 180. saniyede gelir: o saate kadar masada eski müşteri oturmuş olur (ilk eski müşteri ~2. dakikada). docs/10 tablosu 1. günde de 1 ısrarcı veriyor; docs/11 "2. gün ilk ısrarcı senaryoludur" diyor. Tabloya dokunmadım, 2. günde ısrarcı zaten kesin geliyor (2 kişi).
+
+## 3. gün: Çete (#28)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "3. gün", sayılar [docs/10](../../../../docs/10-denge.md). `Day3.asset`: 720 sn, olay `gang_arrives` (240. sn). Çete ayrıntısı Gang README'de.
+
+| Sonuç | Ne olur |
+| ----- | ------- |
+| Öde (zarfa E) | Haraç kasadan düşer (`gang_protection`), çete gider |
+| Defol (lidere E) → hepsini kapıdan at | Kavga kazanılır, para gitmez; büyük arbede şüphesi |
+| Defol → 90 sn dolar ya da herkes yerde | Kavga kaybedilir, çete daha fazlasını alır |
+
+Karar 30 sn'de verilmezse reddedilmiş sayılır. Üç sonucun her birinde gün "Günü bitir" ile biter ve hesap defteri açılır (`Session/Tests`: `Day3_EachGangOutcome_EndsTheDay_AndOpensTheReport`). Sonuç kayda yazılır; çete aynı oyunda bir daha gelmez.
 
 ## 5. gün: Sepet ve CCTV (#30)
 
