@@ -48,5 +48,5 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Şüphe:** "Normal çamaşır müşterisi hizmet aldı −0,5" için `LaundryWashed` sonrası `SuspicionIncident` yayını, #18 (`SuspicionEvents`) `main`'e girince eklenecek.
+- **Şüphe:** "Normal çamaşır müşterisi hizmet aldı −0,5" Machines'te değil, Suspicion'da: `IncidentWatch` normal çamaşır müşterisi hizmet alıp çıkınca `SuspicionIncident(LaundryCustomerServed)` yayınlar. Bkz. [Suspicion README](../Suspicion/README.md).
 - **Makine durumunun istemciye taşınması:** istemci yalnızca "tamir edilebilir" bilgisini (`SyncVar`) alır; yıkıyor/boş durumu (`SnapshotReady`) henüz gitmiyor (istemcide gösteren bir şey yok).

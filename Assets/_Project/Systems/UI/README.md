@@ -51,7 +51,7 @@ Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayın
 
 > **Öneri:** Satırın biçimi (0-100 tam sayı, en yakına yuvarlanır; bar doluyken biriken fazla gösterilmez, o rüşvet satırına yansır) ve yeri (rüşvetin üstü) docs/03'te yok.
 
-Henüz yok: geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra).
+Geliştirme ekranına geçiş: "Devam"dan sonra yayınlanan `DayReportConfirmed` ile Upgrades açar (`UpgradeShop`), bkz. [Upgrades README](../Upgrades/README.md).
 
 ## Metinler
 

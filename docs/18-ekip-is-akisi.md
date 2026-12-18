@@ -55,17 +55,18 @@ gorev/<issue-no>-<kisa-ad>
 - PR açıklaması [şablondan](../.github/pull_request_template.md) gelir; ilk satır `Closes #<no>`. Bu satır yoksa issue kapanmaz, etiket değişmez.
 - PR'ı açan kişi issue'nun assignee'si olmalı. Action değilse PR'a uyarı yazar ve kontrol kırmızı olur.
 - Bir PR tek bir issue'yu kapatır, yalnızca o sistemin dosyalarına dokunur.
-- **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir (istisna: aşağıdaki madde).
+- **Review:** PR'ı başka bir ekip üyesi inceler, tercihen değişen sistemin alan sahibi. Ajanla review yaptırmak serbest ama onayı bir insan verir (istisnalar: aşağıdaki iki madde).
+- **Claude onaylar ve birleştirir (Ferhat, 2026-12-18):** İnsan onayı beklenmez. CI yeşilse ve AI review'da düzeltilmemiş, gerekçesi de yazılmamış kırmızı bulgu yoksa PR'ı açan ajan (Claude) PR'ı onaylanmış sayar ve kendisi birleştirir. GitHub kendi PR'ını onaylatmadığı için onay ayrıca verilmez, doğrudan merge edilir.
 - **Efe kendi kararını verir (Ferhat, 2026-12-16):** `EfeTalhaDolgun` kendi görevlerinde Ferhat'ın onayını beklemez. CI yeşilse kendi PR'ını kendisi birleştirir. Görevindeki açık sorulara ve `Öneri:` maddelerine (`oneri-onayi` dahil) kendisi karar verir ve kararı ilgili README'ye ya da PR'a yazar.
 - Merge'den sonra branch silinir.
 
 ### AI review
 
-Her PR'ı önce bir AI inceler, sonra insan onaylar. AI'nın neye baktığı tek yerde: [AGENTS.md > Code Review Rules](../AGENTS.md#code-review-rules). Kurallar oraya yazılır, Codex de Claude da oradan okur.
+Her PR'ı önce bir AI inceler, sonra birleştirilir. AI'nın neye baktığı tek yerde: [AGENTS.md > Code Review Rules](../AGENTS.md#code-review-rules). Kurallar oraya yazılır, Codex de Claude da oradan okur.
 
 - **Codex (otomatik, önerilen):** Ferhat Codex ayarlarında (Code review) bu repoyu seçip **Automatic review**'u açar. Her PR'a Codex kendi review'unu yazar. Elle tetiklemek için PR'a `@codex review` yorumu.
 - **Claude (ikinci göz, isteğe bağlı):** [`.github/workflows/ai-inceleme.yml`](../.github/workflows/ai-inceleme.yml) her PR'da Claude'un `code-review` skill'ini çalıştırır, bulduklarını satır yorumu olarak yazar. Ferhat bir kez `claude setup-token` çalıştırıp çıkan token'ı repo **Settings > Secrets and variables > Actions**'a `CLAUDE_CODE_OAUTH_TOKEN` adıyla ekler. Secret yokken iş sessizce atlanır. Kullanım Ferhat'ın Claude aboneliğinden düşer.
-- AI review **onay yerine geçmez**: kırmızı bulgular düzeltilir ya da PR'da neden düzeltilmediği yazılır, sonra bir ekip üyesi onaylar.
+- Kırmızı AI bulguları düzeltilir ya da PR'da neden düzeltilmediği yazılır, sonra PR birleştirilir (onay kuralı: [PR](#pr) bölümü).
 
 `main` dalı koruması (PR zorunlu, onay sayısı) Ferhat'ın kararıyla repo ayarlarında açılır; hangi kuralın açık olduğu [Repo ayarları](#repo-ayarları) bölümünde yazar.
 
