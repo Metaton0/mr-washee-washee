@@ -54,6 +54,8 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 
 Yayınlar (yalnızca host): `CustomerArrived`, `CustomerRouted`, `CustomerLeft` ([Shared README](../../Shared/README.md#müşteri-olayları-ve-tezgah-11)). Dinler: `DayStarted`, `DayEnded`, `DrinkServed` (Bar, #21: `CustomerFlow.ApplyDrink` mutluluğu artırır ve oynama süresini hizmet süresinin verilen oranı kadar uzatır; oturmadan alınan içki oturunca eklenir).
 
+Baz mutluluk artışı (#134): `CustomerDirector.UseMoodBonus(IVenueMoodBonus)` (Upgrades, yerleşmiş dekor) → `CustomerFlow.BaseMoodBonus`; yeni gelen müşterinin mutluluğuna eklenir, 100'ü geçmez.
+
 `CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
 Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri).

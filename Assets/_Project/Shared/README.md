@@ -175,7 +175,8 @@ ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 ## Geliştirmeler (#23)
 
 - `Upgrades/IUpgradeState`: `Owns(id)` + `Changed`. `Upgrades` uygular; `Cctv` monitörü sorar.
-- `Upgrades/UpgradeIds`: sabit id'ler (`table_3`, `cctv`), kayıtta durur.
+- `Upgrades/UpgradeIds`: sabit id'ler (`table_3`, `cctv`, `decor_lamp`, `decor_rug`, `decor_painting`), kayıtta durur.
+- `Upgrades/IVenueMoodBonus`: yeni müşterinin baz mutluluk artışı (yerleşmiş dekor, docs/10). `Upgrades` uygular, `Customers` ekler. #134.
 - `Events/UpgradeEvents.cs`: `UpgradeShopChanged(DayNumber)` (ekran açıldı/kapandı, 0 = kapalı), `UpgradePurchased(UpgradeId, Price)` (host).
 
 ## Kayıt arayüzü (#25)

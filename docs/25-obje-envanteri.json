@@ -322,6 +322,48 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "hazir"
+    },
+    {
+      "id": "decor_lamp",
+      "ad": "Dekor: ayaklı lamba",
+      "oda": "gazino",
+      "olcu": "0,45 × 1,6 × 0,45 m",
+      "etkilesim": "Alınınca soluk görünür; hile tespitçisi E: yerleştir (5 sn), sonra yeni müşteri +2 mutluluk",
+      "gun": 2,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Decor_decor_lamp",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "kurulum-bekliyor"
+    },
+    {
+      "id": "decor_rug",
+      "ad": "Dekor: halı",
+      "oda": "gazino",
+      "olcu": "2,0 × 1,4 m",
+      "etkilesim": "Alınınca soluk görünür; hile tespitçisi E: yerleştir (5 sn), sonra yeni müşteri +2 mutluluk",
+      "gun": 2,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Decor_decor_rug",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "kurulum-bekliyor"
+    },
+    {
+      "id": "decor_painting",
+      "ad": "Dekor: duvar tablosu",
+      "oda": "gazino",
+      "olcu": "0,9 × 0,7 m",
+      "etkilesim": "Alınınca soluk görünür; hile tespitçisi E: yerleştir (5 sn), sonra yeni müşteri +2 mutluluk",
+      "gun": 2,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Decor_decor_painting",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "kurulum-bekliyor"
     }
   ],
   "haric": [

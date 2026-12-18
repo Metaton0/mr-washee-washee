@@ -16,6 +16,12 @@ namespace MrWashee.Upgrades
 
         /// <summary>Çamaşırhaneye bir makine ekler (<c>IExpandableMachines.TryAddMachine</c>, docs/10).</summary>
         LaundryMachine = 3,
+
+        /// <summary>
+        /// Dekor parçası (docs/10): alınınca gazinoda yerleştirilmeyi bekler; hile tespitçisi yerleştirince yeni
+        /// müşterilerin baz mutluluğu artar (<c>DecorPlacement</c>).
+        /// </summary>
+        Decor = 4,
     }
 
     /// <summary>Satıştaki bir geliştirme (düz C#). <c>UpgradeDefinition</c>'dan üretilir.</summary>

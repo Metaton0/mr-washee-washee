@@ -248,6 +248,12 @@ namespace MrWashee.Customers
         }
 
         /// <summary>
+        /// Yeni gelen müşterinin baz mutluluğuna eklenen değer (docs/10: yerleştirilmiş dekor, en fazla +20; Upgrades).
+        /// <c>null</c> ya da 0 ise eklenmez. <c>CustomerDirector</c> bağlar.
+        /// </summary>
+        public Func<float> BaseMoodBonus { get; set; }
+
+        /// <summary>
         /// Müşteri numarası → tezgahta cümlesini söylediği başka tip (ör. şifreyi bilen polis için <c>regular</c>);
         /// yoksa <c>null</c>. <c>CustomerDirector</c> bağlar.
         /// </summary>
@@ -377,6 +383,12 @@ namespace MrWashee.Customers
             }
 
             var customer = new Customer(_nextId++, type) { State = CustomerState.InQueue };
+            var bonus = BaseMoodBonus != null ? BaseMoodBonus() : 0f;
+            if (bonus > 0f)
+            {
+                customer.Mood = Math.Min(100f, customer.Mood + bonus);
+            }
+
             _customers.Add(customer);
             _queue.Add(customer);
             customer.Target = new CustomerTarget(CustomerTargetKind.QueueSlot, _queue.Count - 1);

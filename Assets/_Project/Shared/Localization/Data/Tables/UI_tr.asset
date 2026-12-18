@@ -403,6 +403,26 @@ MonoBehaviour:
     m_Localized: "\u015e\u00fcphe"
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000001004
+    m_Localized: "Dekor: lamba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001005
+    m_Localized: "Dekor: hal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001006
+    m_Localized: "Dekor: tablo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001007
+    m_Localized: "E \u00b7 Yerle\u015ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000001008
+    m_Localized: "Yerle\u015ftiriliyor\u2026"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

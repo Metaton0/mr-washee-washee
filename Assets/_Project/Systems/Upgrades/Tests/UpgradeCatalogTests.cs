@@ -28,6 +28,14 @@ namespace MrWashee.Upgrades.Tests
             Assert.AreEqual(900, offers["cctv"].Price);
             Assert.AreEqual(4, offers["cctv"].UnlockAfterDay);
             Assert.AreEqual(UpgradeEffect.Cctv, offers["cctv"].Effect);
+
+            // docs/10: dekor parçası 50-150 ₺, 1. gün sonu.
+            foreach (var (id, price) in new[] { ("decor_lamp", 50), ("decor_rug", 100), ("decor_painting", 150) })
+            {
+                Assert.AreEqual(price, offers[id].Price, id);
+                Assert.AreEqual(1, offers[id].UnlockAfterDay, id);
+                Assert.AreEqual(UpgradeEffect.Decor, offers[id].Effect, id);
+            }
         }
 
         [Test]
