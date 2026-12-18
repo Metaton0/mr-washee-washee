@@ -48,7 +48,9 @@ namespace MrWashee.UI
                 // Kalem değişince (istemcide host'un anlık görüntüsü gelince) açık defter yenilenir.
                 bus.Subscribe<MoneyChanged>(_ => Refresh()),
                 // Ertesi günün polis rüşveti (Suspicion, docs/10): defterde önceden görünür.
-                bus.Subscribe<PoliceBribeDue>(OnBribeDue)
+                bus.Subscribe<PoliceBribeDue>(OnBribeDue),
+                // Şüphe durumu (docs/03): host'ta Suspicion yayınlar, istemcide senkronla gelir.
+                bus.Subscribe<SuspicionChanged>(OnSuspicionChanged)
             };
         }
 
@@ -93,6 +95,22 @@ namespace MrWashee.UI
             Refresh();
         }
 
+        /// <summary>Bilinen son şüphe: bar açıksa 0-100 tam sayı, kapalıysa ya da hiç gelmediyse <c>null</c>.</summary>
+        private int? _suspicion;
+
+        private void OnSuspicionChanged(SuspicionChanged e)
+        {
+            // Bar açılmadan (1-3. gün, docs/10) şüphe defterde de görünmez.
+            var value = e.IsRevealed ? (int?)(int)Math.Round(e.Value, MidpointRounding.AwayFromZero) : null;
+            if (value == _suspicion)
+            {
+                return;
+            }
+
+            _suspicion = value;
+            Refresh();
+        }
+
         private void Open(int day)
         {
             IsConfirmed = false;
@@ -102,6 +120,7 @@ namespace MrWashee.UI
         private void Show(int day)
         {
             var report = DayReportModel.Build(day, _snapshot(), _layout);
+            report = report.WithSuspicion(_suspicion);
             Current = _bribeDay == day + 1 && _bribeAmount > 0 ? report.WithUpcomingBribe(_bribeAmount) : report;
             Shown?.Invoke(Current);
         }

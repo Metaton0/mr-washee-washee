@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MrWashee.Shared;
 
@@ -53,17 +54,29 @@ namespace MrWashee.UI
         /// <summary>Ertesi gün başında polise ödenecek rüşvet (₺, Suspicion <c>PoliceBribeDue</c>). 0 = yok.</summary>
         public int UpcomingBribe { get; }
 
+        /// <summary>
+        /// Şüphe durumu (docs/03), 0-100 tam sayı (Suspicion <c>SuspicionChanged</c>). <c>null</c> = gösterilmez:
+        /// bar henüz açılmadı (1-3. gün, docs/10) ya da şüphe bilgisi gelmedi.
+        /// </summary>
+        public int? Suspicion { get; }
+
         public DayReport(int day, IReadOnlyList<DayReportSection> sections, int cleanBalance, int dirtyBalance,
-            int upcomingBribe = 0)
+            int upcomingBribe = 0, int? suspicion = null)
         {
             Day = day;
             Sections = sections;
             CleanBalance = cleanBalance;
             DirtyBalance = dirtyBalance;
             UpcomingBribe = upcomingBribe < 0 ? 0 : upcomingBribe;
+            Suspicion = suspicion.HasValue ? Math.Max(0, Math.Min(100, suspicion.Value)) : (int?)null;
         }
 
         /// <summary>Aynı defter, ertesi günün rüşvetiyle.</summary>
-        public DayReport WithUpcomingBribe(int amount) => new DayReport(Day, Sections, CleanBalance, DirtyBalance, amount);
+        public DayReport WithUpcomingBribe(int amount) =>
+            new DayReport(Day, Sections, CleanBalance, DirtyBalance, amount, Suspicion);
+
+        /// <summary>Aynı defter, şüphe durumuyla (<c>null</c> = gösterme).</summary>
+        public DayReport WithSuspicion(int? suspicion) =>
+            new DayReport(Day, Sections, CleanBalance, DirtyBalance, UpcomingBribe, suspicion);
     }
 }

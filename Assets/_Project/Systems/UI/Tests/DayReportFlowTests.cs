@@ -67,6 +67,57 @@ namespace MrWashee.UI.Tests
         }
 
         [Test]
+        public void SuspicionHidden_BeforeBarIsRevealed()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+
+                // 1-3. gün bar arkada sayılır ama görünmez (docs/10); defterde de görünmez.
+                _bus.Publish(new SuspicionChanged(40f, 0f, isRevealed: false));
+                _bus.Publish(new DayEnded(2));
+
+                Assert.IsNull(shown.Suspicion);
+            }
+        }
+
+        [Test]
+        public void SuspicionShown_WhenRevealed_RoundedAndRefreshedWhileOpen()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+
+                _bus.Publish(new SuspicionChanged(62.5f, 0f, isRevealed: true));
+                _bus.Publish(new DayEnded(4));
+                Assert.AreEqual(63, shown.Suspicion);
+
+                // İstemcide şüphe defterden sonra gelebilir: açık defter yenilenir.
+                _bus.Publish(new SuspicionChanged(100f, 12f, isRevealed: true));
+                Assert.AreEqual(100, shown.Suspicion);
+            }
+        }
+
+        [Test]
+        public void SuspicionAndBribe_BothKept()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+
+                _bus.Publish(new SuspicionChanged(80f, 0f, isRevealed: true));
+                _bus.Publish(new PoliceBribeDue(5, 375));
+                _bus.Publish(new DayEnded(4));
+
+                Assert.AreEqual(80, shown.Suspicion);
+                Assert.AreEqual(375, shown.UpcomingBribe);
+            }
+        }
+
+        [Test]
         public void RepairBillAfterDayEnded_AddsRepairRowToOpenReport()
         {
             using (var flow = Flow())

@@ -88,6 +88,11 @@ namespace MrWashee.UI
                 }
             }
 
+            if (_report.Suspicion.HasValue)
+            {
+                Spawn(_rowTemplate, Amount("report.suspicion", _report.Suspicion.Value));
+            }
+
             if (_report.UpcomingBribe > 0)
             {
                 Spawn(_rowTemplate, Amount("report.bribe.next", _report.UpcomingBribe));

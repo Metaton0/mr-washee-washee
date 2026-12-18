@@ -47,13 +47,17 @@ Bağlama (#101): `Session/VenueSession` `Bind`'ı çağırır; host "Devam"a bas
 
 Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.bribe.next`), yalnızca ertesi güne aitse ve tutar > 0 ise. Olay defterden önce ya da sonra gelebilir.
 
-Henüz yok: şüphe durumu, geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra).
+Şüphe durumu (docs/03): `SuspicionChanged` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.suspicion`, "Şüphe durumu: 63 / 100"), yalnızca bar açıksa (`IsRevealed`, 4. günden itibaren, docs/10). Olay defterden önce ya da sonra gelebilir; açık defter yenilenir.
+
+> **Öneri:** Satırın biçimi (0-100 tam sayı, en yakına yuvarlanır; bar doluyken biriken fazla gösterilmez, o rüşvet satırına yansır) ve yeri (rüşvetin üstü) docs/03'te yok.
+
+Henüz yok: geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra).
 
 ## Metinler
 
-`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, ertesi günün rüşveti, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
+`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, ertesi günün rüşveti, şüphe durumu, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
 
 ## Yayınladığı / dinlediği olaylar
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
-- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged` (`DayReportFlow`).
+- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged` (`DayReportFlow`).
