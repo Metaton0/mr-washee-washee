@@ -322,6 +322,8 @@ namespace MrWashee.Session.Tests
 
             Assert.IsTrue(graph.StartNextDay());
             Assert.AreEqual(3, graph.Days.DayNumber);
+            // Başlangıç sermayesi haraç ya da kavga kaybını karşılamayabilir (docs/10); kasayı test için doldur.
+            treasury.Earn(MoneyKind.Clean, 1000, MoneyCategories.LaundryFee);
             graph.Tick(241f);
             Assert.AreEqual(GangPhase.Deciding, gang.Phase, "Çete 240. sn'de gelir.");
 
