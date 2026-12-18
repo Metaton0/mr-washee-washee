@@ -403,4 +403,4 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 7515463315442659779}
   _networkObjectCache: {fileID: 0}
   _bubble: {fileID: 2454571828611180859}
-  _promptKey: player.prompt.use
+  _promptKey: oldman.prompt.talk

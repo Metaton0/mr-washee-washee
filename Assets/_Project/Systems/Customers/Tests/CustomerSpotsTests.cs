@@ -18,6 +18,20 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void SeatTable_IsTheTableTheSeatBelongsTo()
+        {
+            var spots = Create();
+            spots.AddTable(new Vector3(2f, 0f, 11.5f), new[] { new Vector3(0f, 0f, 1f) });
+
+            Assert.IsTrue(spots.TryGetSeatTable(1, out var first));
+            AssertNear(new Vector3(-1.8f, 0f, 11f), first);
+            Assert.IsTrue(spots.TryGetSeatTable(2, out var second));
+            AssertNear(new Vector3(2f, 0f, 11.5f), second);
+            Assert.IsFalse(spots.TryGetSeatTable(3, out _));
+            Assert.IsFalse(spots.TryGetSeatTable(-1, out _));
+        }
+
+        [Test]
         public void Queue_StartsAtCounter_AndGrowsAwayFromWorker()
         {
             var spots = Create();
@@ -33,6 +47,15 @@ namespace MrWashee.Customers.Tests
             AssertNear(new Vector3(3.7f, 0f, 1.5f), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Machine, 0)));
             AssertNear(new Vector3(-0.9f, 0f, 11f), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Seat, 1)));
             Assert.AreEqual(2, spots.SeatCount);
+        }
+
+        [Test]
+        public void Curtain_StandsOnLaundromatSide_OrFallsBackToCounter()
+        {
+            var spots = Create();
+            AssertNear(spots.QueueSlot(0), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Curtain, 0)));
+            spots.SetCurtain(new Pose(new Vector3(3f, 0f, 8f), Quaternion.identity), 1f);
+            AssertNear(new Vector3(3f, 0f, 7f), spots.PositionOf(new CustomerTarget(CustomerTargetKind.Curtain, 0)));
         }
 
         [Test]

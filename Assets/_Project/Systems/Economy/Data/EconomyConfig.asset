@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33fe38ba1128e164b966cd311aeac003, type: 3}
   m_Name: EconomyConfig
   m_EditorClassIdentifier: MrWashee.Economy::MrWashee.Economy.EconomyConfig
-  _startingCleanMoney: 1500
+  _startingCleanMoney: 300
   _laundryFee: 20
-  _tableIncomePerSeatPer10s: 5
+  _tableIncomePerSeatPer10s: 3
   _attendedTableBonus: 0.5
   _drinkPrice: 15
   _tipMin: 10
   _tipMax: 25
   _tipMoodThreshold: 70
   _caughtCheaterBounty: 50
-  _uncaughtCheaterPenalty: 150
+  _uncaughtCheaterPenalty: 250

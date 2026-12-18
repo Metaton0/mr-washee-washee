@@ -23,6 +23,7 @@ namespace MrWashee.Suspicion
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
 
         private float _customerReliefToday;
+        private readonly IncidentWatch _watch;
 
         public SuspicionMeter(SuspicionRules rules, EventBus bus, bool isAuthority)
         {
@@ -36,6 +37,9 @@ namespace MrWashee.Suspicion
                 _subscriptions.Add(_bus.Subscribe<BrawlHappened>(OnBrawlHappened));
                 _subscriptions.Add(_bus.Subscribe<ThrownOut>(_ => Change(_rules.ThrownOut)));
                 _subscriptions.Add(_bus.Subscribe<SuspicionIncident>(OnIncident));
+
+                // Başka sistemlerin olaylarından çıkan şüphe olayları (çamaşır müşterisi, şifresiz giriş, polis yakınında aklama).
+                _watch = new IncidentWatch(_bus);
             }
         }
 
@@ -93,6 +97,7 @@ namespace MrWashee.Suspicion
             }
 
             _subscriptions.Clear();
+            _watch?.Dispose();
         }
 
         private void OnDayStarted(DayStarted e)

@@ -691,6 +691,8 @@ GameObject:
   - component: {fileID: 2849254922142697301}
   - component: {fileID: 7722959469112346527}
   - component: {fileID: 3314664018886706687}
+  - component: {fileID: 6824434453838816947}
+  - component: {fileID: 8357918246535400161}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -895,6 +897,43 @@ MonoBehaviour:
   _movement: {fileID: 5569338804320286621}
   _input: {fileID: 4265660011560654128}
   _view: {fileID: 8692864854923990836}
+--- !u!114 &6824434453838816947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734420715272888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02f9eabfba2c79b41b2bb7e75be10b23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Combat::MrWashee.Combat.CombatFeel
+  _config: {fileID: 11400000, guid: 5c53a3840ece0ba449fee1f58f864d49, type: 2}
+  _fists: {fileID: 5274891906637184931}
+  _camera: {fileID: 8692864854923990836}
+--- !u!114 &8357918246535400161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734420715272888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57c50d5cee87f0843b70710557662b9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Combat::MrWashee.Combat.PlayerCombat
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 6362517496208588856}
+  _networkObjectCache: {fileID: 0}
+  _config: {fileID: 11400000, guid: 5c53a3840ece0ba449fee1f58f864d49, type: 2}
+  _movement: {fileID: 5569338804320286621}
+  _input: {fileID: 4265660011560654128}
+  _fists: {fileID: 5274891906637184931}
+  _grabber: {fileID: 3314664018886706687}
+  _avatar: {fileID: 7722959469112346527}
+  _feel: {fileID: 6824434453838816947}
 --- !u!1 &7522667404728001427
 GameObject:
   m_ObjectHideFlags: 0

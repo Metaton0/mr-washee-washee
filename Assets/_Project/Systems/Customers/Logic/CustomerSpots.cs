@@ -14,6 +14,7 @@ namespace MrWashee.Customers
         private readonly float _queueSpacing;
         private readonly List<Vector3> _machines = new List<Vector3>();
         private readonly List<Vector3> _seats = new List<Vector3>();
+        private readonly List<Vector3> _seatTables = new List<Vector3>();
 
         /// <param name="counter">Tezgahın müşteri tarafı (<c>CounterCustomer</c>); ileri yönü işçiye bakar.</param>
         /// <param name="door">Giriş kapısı (<c>EntranceDoor</c>); ileri yönü içeri bakar.</param>
@@ -31,6 +32,18 @@ namespace MrWashee.Customers
 
         public int SeatCount => _seats.Count;
 
+        /// <summary>Perde önü (<c>CurtainPassage</c>, çamaşırhane tarafı). Kurulmadıysa tezgah.</summary>
+        public Vector3 Curtain { get; private set; }
+
+        /// <summary>Perde geçidi; ısrarcı <paramref name="standOff"/> m önünde (çamaşırhane tarafında) durur.</summary>
+        public void SetCurtain(Pose passage, float standOff)
+        {
+            Curtain = passage.position - Flat(passage.forward) * standOff;
+            _hasCurtain = true;
+        }
+
+        private bool _hasCurtain;
+
         /// <summary>Makine yeri (<c>MachineSlot_N</c>); müşteri ön yüzünde <paramref name="standOff"/> m durur.</summary>
         public void AddMachine(Pose slot, float standOff) => _machines.Add(slot.position + Flat(slot.forward) * standOff);
 
@@ -45,7 +58,18 @@ namespace MrWashee.Customers
             foreach (var offset in seatOffsets)
             {
                 _seats.Add(table + offset);
+                _seatTables.Add(table);
             }
+        }
+
+        /// <summary>Tezgahın yanı (sıranın başının <paramref name="offset"/> m sağı): sepetli sıraya girmeden burada durur.</summary>
+        public Vector3 CounterSide(float offset) => _counter.position + Flat(_counter.right) * offset;
+        /// <summary>Koltuğun ait olduğu masanın merkezi (müşteri oturunca ona döner). Koltuk yoksa <c>false</c>.</summary>
+        public bool TryGetSeatTable(int seatIndex, out Vector3 table)
+        {
+            var ok = seatIndex >= 0 && seatIndex < _seatTables.Count;
+            table = ok ? _seatTables[seatIndex] : default;
+            return ok;
         }
 
         /// <summary>Sıranın <paramref name="index"/>. yeri: 0 tezgah, arkası tezgahın ters yönünde uzar.</summary>
@@ -61,6 +85,8 @@ namespace MrWashee.Customers
                     return Pick(_machines, target.Index);
                 case CustomerTargetKind.Seat:
                     return Pick(_seats, target.Index);
+                case CustomerTargetKind.Curtain:
+                    return _hasCurtain ? Curtain : QueueSlot(0);
                 default:
                     return Street;
             }

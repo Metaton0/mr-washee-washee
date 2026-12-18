@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using MrWashee.Economy;
+using MrWashee.Roles;
+using MrWashee.Shared;
+using UnityEngine;
+
+namespace MrWashee.Gang
+{
+    /// <summary>Çetenin bütün sayıları (docs/10 "Çete (GangConfig)", başlangıç değerleri öneri).</summary>
+    [CreateAssetMenu(fileName = "GangConfig", menuName = "MrWashee/Gang/Gang Config")]
+    public sealed class GangConfig : ScriptableObject
+    {
+        [Tooltip("Sabit metin id; kayıtta bu durur, sonradan değiştirme.")]
+        [SerializeField] private string _encounterId = "day3_harac";
+
+        [Tooltip("Çetenin geldiği gün.")]
+        [Min(1)] [SerializeField] private int _day = 3;
+
+        [Tooltip("DayEventTriggered olay kimliği. Zamanı (açılıştan ~4 dk) o günün DayDefinition'ı verir.")]
+        [SerializeField] private string _arrivalEventId = "gang_arrives";
+
+        [Tooltip("Çetecinin sabit tip id'si (ThrownOut / BrawlHappened içinde).")]
+        [SerializeField] private string _memberTypeId = "gang";
+
+        [Tooltip("Haraç (₺, 5 oyuncu). Oyuncu sayısı çarpanı PlayerScalingConfig'ten.")]
+        [Min(0)] [SerializeField] private int _harac = 800;
+
+        [Tooltip("Kavga kaybedilince alınan para (₺, 5 oyuncu).")]
+        [Min(0)] [SerializeField] private int _fightLossTake = 1200;
+
+        [Tooltip("Liderin karar için beklediği süre (sn); dolarsa ödeme reddedilmiş sayılır (docs/11).")]
+        [Min(0f)] [SerializeField] private float _decisionSeconds = 30f;
+
+        [Tooltip("Kavga süre sınırı (sn); dolarsa kavga kaybedilir.")]
+        [Min(0f)] [SerializeField] private float _fightTimeLimitSeconds = 90f;
+
+        [Tooltip("Yere düşen oyuncunun yerde kaldığı süre (sn, docs/13).")]
+        [Min(0.1f)] [SerializeField] private float _playerDownSeconds = 3f;
+
+        [Tooltip("Öneri: oyuncu kaç çeteci vuruşunda yere düşer.")]
+        [Min(1)] [SerializeField] private int _hitsToKnockDownPlayer = 2;
+
+        [Tooltip("Oyuncu sayısına göre haraç çarpanı ve çeteci sayısı (Roles).")]
+        [SerializeField] private PlayerScalingConfig _playerScaling;
+
+        [Header("Çeteci davranışı (öneri)")]
+        [Tooltip("Çetecinin vurabildiği mesafe (m).")]
+        [Min(0.1f)] [SerializeField] private float _attackRange = 1.4f;
+
+        [Tooltip("İki vuruş arası (sn).")]
+        [Min(0.1f)] [SerializeField] private float _attackCooldownSeconds = 1.2f;
+
+        [Tooltip("Vurulan oyuncunun geri itilme hızı (m/sn).")]
+        [Min(0f)] [SerializeField] private float _hitKnockbackSpeed = 5f;
+
+        [Tooltip("Hedefi yeniden seçme aralığı (sn).")]
+        [Min(0.05f)] [SerializeField] private float _retargetSeconds = 0.5f;
+
+        [Tooltip("Karşılaşma bitince çetenin mekandan çıkıp kaybolma süresi (sn).")]
+        [Min(0f)] [SerializeField] private float _leaveSeconds = 6f;
+
+        public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float LeaveSeconds => _leaveSeconds;
+
+        public float AttackRange => _attackRange;
+
+        public float AttackCooldownSeconds => _attackCooldownSeconds;
+
+        public float HitKnockbackSpeed => _hitKnockbackSpeed;
+
+        public float RetargetSeconds => _retargetSeconds;
+
+        public GangSettings Settings => new GangSettings(_encounterId, _day, _arrivalEventId, _memberTypeId, _harac,
+            _fightLossTake, _decisionSeconds, _fightTimeLimitSeconds, _playerDownSeconds, _hitsToKnockDownPlayer);
+
+        /// <summary>Oyuncu sayısına göre ölçek; <see cref="PlayerScaling"/> yoksa ×1, 3 çeteci.</summary>
+        public GangScale ScaleFor(int playerCount)
+        {
+            if (_playerScaling == null)
+            {
+                return new GangScale(1f, 3);
+            }
+
+            var row = _playerScaling.For(playerCount);
+            return new GangScale(row.ExtortionBase, row.GangMembers);
+        }
+
+        /// <summary>Host: çeteyi kurar.</summary>
+        public GangDirector CreateDirector(EventBus bus, Treasury treasury, Func<IReadOnlyCollection<PlayerId>> players) =>
+            new GangDirector(Settings, bus, treasury, players, ScaleFor);
+    }
+}

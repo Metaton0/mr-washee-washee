@@ -10,6 +10,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | ----- | ------------ |
 | `Logic/CustomerFlow.cs` | Akışın kendisi (düz C#, yalnızca host): plana göre geliş, sıra, `ICustomerDesk` (yönlendirme), hedefte bekleme, çıkış, gün sonu. Olayları yayınlar. |
 | `Logic/ArrivalPlanner.cs` | Gün içi geliş planı: adet × oyuncu sayısı çarpanı, zamanlar pencereye tohumlu rastgele dağılır, zamana göre sıralı. |
+| `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü (greybox): tabureye oturur, masaya döner, önünde kartlar açılıp kapanır, fiş yığını değişir. `CustomerAgent` kendisi ekler; oturma bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |
@@ -22,6 +23,19 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Runtime/RuntimeNavMesh.cs` | NavMesh'i host'ta çalışma anında kurar (fizik çarpıştırıcılarından, ağ nesneleri hariç). |
 | `Prefabs/Customer.prefab` | Greybox kapsül (1,8 m) + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `CustomerAgent`. `DefaultPrefabObjects`'e FishNet ekledi. |
 | `Tests/` | EditMode testleri: plan, durum makinesi, sıra, mutluluk, self servis, konumlar, asset'ler, `Venue`'de director. |
+
+Israrcı müşteri (`PersistentCustomer.asset`, tip `persistent`, #16): şifresi yok, dışarı yönlendirilince `InsistChance` ile ısrar eder; ikinci retten sonra perde önünde dolanır (`Lingering`). Kavgacı onu yere serip kapıdan atar (`ThrowOut`, `CustomerLeaveReason.ThrownOut`). Dövülen sıradan müşteri kalkınca küsüp çıkar (`Assaulted`).
+
+Sepetli NPC (#22, [docs/11](../../../../docs/11-npc.md#sepetli-npc)), `Logic/BasketCarriers.cs`: gün olayı `basket_carrier` gelince kapı dışında doğar (müşteri numarası 100000'den başlar), sıraya girmeden tezgahın sağına (`CarrierSideOffset`) yürür, başının üstünde cümlesini söyler (`basket.carrier.line1`, `Customers` tablosu), `BasketCarrierArrived` yayınlar (sepeti Baskets bırakır), `CarrierWaitSeconds` bekleyip çıkar. Ayarlar `CustomerFlowConfig`'te. Konuşma balonu `CustomerAgent.Say(lineKey)`: anahtar `SyncVar`'la gider, her oyuncu kendi dilinde görür.
+
+> **Öneri:** Sepetli sıraya girmez, yönlendirilmez; tezgahın yanına bırakıp çıkar. Gün sonunda sepeti alması görsel değil, Baskets'te hesap olarak olur.
+
+Sivil polis (#29, [docs/11](../../../../docs/11-npc.md#sivil-polis)), `Logic/CopVisits.cs` + `Runtime/CopSigns.cs`: günün polis planı `CustomerDirector.PlanCops(gün, ziyaretler)` ile gelir (kılık id'si, işaret id'leri). Polisler `cop` tipinde (`Data/CopCustomer.asset`, doğru yeri makine) açık sürenin `CopArrivalWindow` aralığına eşit dağılır; tezgaha çamaşır müşterisi gibi gelir (Entry'de `cop` cümleleri çamaşırcınınkiyle aynı). Rengi kılıktan (`CustomerFlowConfig` kılık listesi). İşaretler: `police_boots` siyah bot, `empty_bag` sarkık torba, `clean_laundry` katlı beyaz yığın, `radio_static` yakındaki oyuncunun duyduğu kısa cızırtı (kodla üretilir), `curtain_glance` beklerken ara ara perdeye döner, `counter_peek` tezgahta ara ara öne eğilir, `too_many_questions` / `unknown_price` tezgaha varınca başının üstünde cümle (`cop.sign.questions`, `cop.sign.price`). Şüpheye etkisi `SuspicionIncident` ile (miktarlar Suspicion'da): makinede yıkatıp çıkarsa `CopServedAsCustomer`, gazinoya yollanırsa `CopLedIntoCasino`, reddedilir, atılır ya da dövülürse `CopThrownOut` (ziyaret başına bir kez).
+
+- **Bağlanacak:** Suspicion'ın polis planı (PR 98, `CopVisitsPlanned`) birleşince `VenueSession` o olayı `PlanCops`'a verir. O zamana kadar editörde `TestCopDay` (4) günü plan gelmezse bir deneme polisi gelir (`TestCopDisguise`, `TestCopSigns`).
+- **Henüz yok:** Şifreyi bilen polis (`KnowsPassword`, şüphe ≥ 80) tezgahta şifreyi söylemiyor; polis yakınındaki aklama (`LaunderingNearCop`) Laundering'in işi.
+
+> **Öneri:** Polis sıradan müşteri gibi sırada sabırlıdır (bekleme kaybı 2/10 sn), kılık yalnızca renk. Replik işareti tezgaha varınca bir kez, 6 sn görünür.
 
 Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Create > MrWashee > Customers > Customer Type`) ve `CustomerArrivalConfig`'te adet satırı.
 
@@ -37,7 +51,7 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 
 ## Olaylar (Shared)
 
-Yayınlar (yalnızca host): `CustomerArrived`, `CustomerRouted`, `CustomerLeft` ([Shared README](../../Shared/README.md#müşteri-olayları-ve-tezgah-11)). Dinler: `DayStarted`, `DayEnded`.
+Yayınlar (yalnızca host): `CustomerArrived`, `CustomerRouted`, `CustomerLeft` ([Shared README](../../Shared/README.md#müşteri-olayları-ve-tezgah-11)). Dinler: `DayStarted`, `DayEnded`, `DrinkServed` (Bar, #21: `CustomerFlow.ApplyDrink` mutluluğu artırır ve oynama süresini hizmet süresinin verilen oranı kadar uzatır; oturmadan alınan içki oturunca eklenir).
 
 `CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
@@ -63,7 +77,7 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 
 > **Öneri:** NavMesh çalışma anında host'ta, mekanın fizik çarpıştırıcılarından kurulur; Venue prefab'larına dokunulmadı. Oyuncular ve müşteriler (ağ nesneleri) engel sayılmaz; müşteriler oyunculardan `NavMeshAgent` kaçınmasıyla değil, çarpıştırıcıyla ayrılır.
 
-> **Öneri:** Rastgelelik `RunSeed`'in `"Customers/dayN"` ve `"Customers/service"` alt dizilerinden. Ortak tohum ve olay yolu henüz sahneye bağlı değil: director kendi `EventBus`'ını ve yeni bir tohum kullanır; DayCycle'ın ağ bağlaması gelince `CustomerDirector.Bind(bus, seed)` çağrılır.
+> **Öneri:** Rastgelelik `RunSeed`'in `"Customers/dayN"` ve `"Customers/service"` alt dizilerinden. `Venue`'de oturum bağlayıcısı (`Session/VenueSession`, #101) host'ta `CustomerDirector.Bind(bus, seed)` çağırır: ortak olay yolu ve oyunun tohumu; günü gün düğmesi başlatır. Director'ın kendi `EventBus`'ı ve editör test günü yalnızca bağlayıcının olmadığı sahnelerde (sistemin kendi denemesi) çalışır.
 
 ## Nasıl denenir
 
@@ -74,9 +88,18 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 3. Hızlandırmak için `Test Time Scale` (yalnızca müşteri mantığı) ya da deneme sırasında `Time.timeScale`.
 4. İki oyuncu: Multiplayer Play Mode ile (Networking README). Müşteriler yalnızca host'ta yürür; istemci `NetworkTransform` ile görür.
 
+Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (oturum bağlayıcısı yapar) `CustomerFlow.MachineAvailable` bozuk ya da tamirdeki makinenin yerini vermez; çalışan boş makine yoksa çamaşır müşterisi sırada bekler (sabrı azalır).
+
 ## Henüz yapılmayanlar (başka görevler)
 
 - Konuşma/şifre ve çamaşırhanecinin yönlendirmesi: Entry (#12), `ICustomerDesk` ile.
 - Ücret, masa geliri, bahşiş: Economy / Tables (olayları dinler).
 - Israrcı, hileci, sivil polis, sepetli, çete: ayrı tipler ve görevler (yeni `CustomerTypeDefinition` + kendi davranışları).
 - Makine ve masa doluluğunun gerçek sistemden gelmesi (Machines, Tables).
+
+## Masada oyun (görünüş)
+
+Koltuğuna varan eski müşteri (`AtDestination`, hedef `Seat`) host'ta `CustomerAgent.SetSeated(true, masa)` alır: masaya döner, `SyncVar` ile herkeste oturur ve oynar (`CustomerSeatPose`). Kalkınca (çıkış, kavga) ayağa kalkar; vurulunca önce kalkar, sonra ragdoll olur.
+
+> **Öneri:** Oturma pozu, kart/fiş hareketi ve altına konan tabure greybox; görsel stil seçilince animasyon ve gerçek mobilyayla değişir. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
+

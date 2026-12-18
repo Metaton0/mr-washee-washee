@@ -6,7 +6,8 @@
         "MrWashee.Venue",
         "MrWashee.Roles",
         "MrWashee.DayCycle",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

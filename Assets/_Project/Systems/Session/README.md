@@ -1,0 +1,64 @@
+# Session
+
+Oyun oturumunun tek bağlama noktası (composition root). Assembly: `MrWashee.Session`. Issue #101.
+
+Sistemler birbirini tanımaz; `Networking` de sistemleri tanımaz. Hepsini tanıyan tek yer burası: `Venue` sahnesindeki
+`VenueSession` ortak parçaları kurar ve sahnedeki sistemlere dağıtır.
+
+## Ne kurulur
+
+| Parça | Host | İstemci |
+| ----- | ---- | ------- |
+| Olay yolu (`EventBus`) | Lobiden gelindiyse `LobbyController.Bus`, yoksa yeni | aynı |
+| Tohum (`RunSeed`) | Ana menüde seçilen oyunun tohumu (`SaveRuntime.Selected`), yoksa yeni | aynı yol |
+| Kasa (`Treasury`) | `EconomyConfig.CreateTreasury(bus, true)` — tek kasa | yetkisiz; host'un anlık görüntüsü (ObserversRpc) |
+| Şüphe (`SuspicionMeter`) | `SuspicionConfig.CreateMeter(bus, true)` | yetkisiz; anlık görüntü |
+| Gün (`DayCycleController`) | yetkili; gün tanımları `SessionConfig`'ten | yetkisiz; anlık görüntü `DayStarted`/`DayEnded` yayınlar |
+| Polis (`PoliceBribe`, `CopDirector`, #19) | ölçerden sonra, gün döngüsünden önce kurulur; oyuncu çarpanı `SessionConfig.PlayerScaling`'ten | yok; `PoliceBribeDue` ve `VenueRaided` ObserversRpc ile gelir |
+
+Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, host), `EntryController` (host),
+`GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
+`LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
+`OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`, `RaidScreenView` (herkes),
+`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
+bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.
+
+Polis (#19): host'ta günün `CopVisitsPlanned` planı `CustomerDirector.PlanCops`'a verilir (polisler müşteri olarak doğar).
+Baskında (`VenueRaided`) `SessionGraph.IsRaided` olur: gün sayacı durur, gün bitirilemez, yeni gün açılmaz; host bir sonraki
+karede müşteri akışını durdurur. Baskın ekranı açılır, "Ana menüye dön" bağlantıyı kapatır.
+
+Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable` (rüşvet dönemi ve bekleyen rüşvetle), `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` `SaveService`'e kaydolur;
+devam edilen oyunda `SaveRuntime.RestoreSelected()` durumu yükler, gün `LastCompletedDay`'den sürer. `AutoSaver` gün
+başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSave` ile kayıt istemcilere de gider.
+"Mekanı gez" ve editörde doğrudan `Venue` (seçilmiş oyun yok): kayıt yazılmaz.
+
+## Gün akışı
+
+1. Gün düğmesi (`DayButton`, çamaşırhanede tezgâhın yanında) — E: günü başlat. Host `DayStarted(N)` yayınlar, müşteriler gelir, gün olayları (`DayEventTriggered`) `SessionConfig`'teki gün tanımlarından zamanında tetiklenir.
+2. Aynı düğme — E: "Günü bitir". Host basarsa gün biter; istemci basarsa host'un da basması (onay) beklenir (docs/03).
+3. `DayEnded` → hesap defteri iki oyuncuda da açılır (`DayReportController`). Host "Devam" → `DayReportConfirmed` → kayıt; ancak bundan sonra yeni gün açılabilir.
+
+İstemcinin basışı mevcut etkileşim yolundan (`PlayerInteractor` → ServerRpc) host'a gider; oyun durumunu yalnızca host değiştirir.
+
+## İçerik
+
+| Dosya | Ne işe yarar |
+| ----- | ------------ |
+| `SessionGraph.cs` | Ortak parçalar ve gün kuralları (gün sürerken / hesap onaylanmadan yeni gün yok). Düz C#. |
+| `DayPlanBook.cs` | Gün numarası → plan; tanımsız gün varsayılan süreyle. Düz C#. |
+| `SnapshotCodec.cs` | Kasa görüntüsü ↔ RPC dizileri. Düz C#. |
+| `Runtime/VenueSession.cs` | Sahne ağ nesnesi: kurar, bağlar, görüntüleri yollar (`ObserversRpc`, `BufferLast`: geç katılan da alır). |
+| `Runtime/DayButton.cs` | Gün düğmesi (`IInteractable`). |
+| `Data/SessionConfig.cs` + `.asset` | Kasa, şüphe ayarları ve gün tanımları (`DayCycle/Data/Day*.asset`). |
+| `Tests/` | EditMode: gün sırası, devam, istemci onayı, istemci aynı bakiyeyi görür, büyük arbede şüpheyi artırır, haraç + masa geliri + yakalanmayan hileci tek kasada. |
+
+## Sistemlerin eski kendi kendine bağlanması
+
+- `CustomerDirector`: kendi olay yolu/tohumu yalnızca bağlayıcı yokken (sistemin kendi test sahnesi) kullanılır; `Venue`'de `Bind` ile ortak yola geçer. Editör test günü bağlanınca çalışmaz; günü düğme başlatır.
+- `GangController.TryAutoBind` ve ayrı kasası kaldırıldı.
+- `CheatingController.TryAutoBind` (#15) kaldırıldı.
+- `PlayerCombat` olay yolu değişince yeniden abone olur.
+
+## Metinler
+
+`UI` tablosu: `session.prompt.start_day` ("E · Günü başlat" / "E · Start the day"), `session.prompt.end_day` ("E · Günü bitir" / "E · End the day").

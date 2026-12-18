@@ -11,7 +11,7 @@ namespace MrWashee.Customers
     {
         public string Id { get; }
 
-        /// <summary>Doğru hedef: çamaşır müşterisi makine, eski müşteri gazino.</summary>
+        /// <summary>Doğru hedef: çamaşır müşterisi makine, eski müşteri gazino, ısrarcı dışarı (reddedilmeli).</summary>
         public CustomerDestination Destination { get; }
 
         /// <summary>Başlangıç mutluluğu (0-100).</summary>
@@ -24,17 +24,21 @@ namespace MrWashee.Customers
 
         public float ServiceSecondsMax { get; }
 
+        /// <summary>
+        /// Reddedilince bir kez daha ısrar etme olasılığı (0-1). docs/11 ısrarcı: %50. İkinci retten sonra
+        /// tezgahta oyalanıp perdeye yürür; kavgacı dışarı atar ya da sabrı bitince gider.
+        /// </summary>
+        public float InsistChance { get; }
+
+        /// <summary>Reddedilmesi gereken tip mi (ısrarcı / meraklı)?</summary>
+        public bool IsTrespasser => Destination == CustomerDestination.Outside;
+
         public CustomerTypeSpec(string id, CustomerDestination destination, float baseMood, float waitMoodLossPer10s,
-            float serviceSecondsMin, float serviceSecondsMax)
+            float serviceSecondsMin, float serviceSecondsMax, float insistChance = 0f)
         {
             if (string.IsNullOrEmpty(id))
             {
                 throw new ArgumentException("Müşteri tipi id'si boş olamaz.", nameof(id));
-            }
-
-            if (destination == CustomerDestination.Outside)
-            {
-                throw new ArgumentException("Bir müşteri tipinin hedefi dışarı olamaz.", nameof(destination));
             }
 
             Id = id;
@@ -43,6 +47,7 @@ namespace MrWashee.Customers
             WaitMoodLossPer10s = Math.Max(0f, waitMoodLossPer10s);
             ServiceSecondsMin = Math.Max(0f, Math.Min(serviceSecondsMin, serviceSecondsMax));
             ServiceSecondsMax = Math.Max(ServiceSecondsMin, serviceSecondsMax);
+            InsistChance = Math.Max(0f, Math.Min(1f, insistChance));
         }
     }
 }

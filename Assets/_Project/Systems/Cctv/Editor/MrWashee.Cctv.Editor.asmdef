@@ -1,0 +1,23 @@
+{
+    "name": "MrWashee.Cctv.Editor",
+    "rootNamespace": "MrWashee.Cctv.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Cctv",
+        "MrWashee.Tables",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

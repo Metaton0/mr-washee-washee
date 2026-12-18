@@ -13,6 +13,8 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
 - Gün sonu tamir bedeli kirli mi temiz mi paradan düşer? (Öneri: haraç gibi önce kirli, yetmezse temiz; Economy `RepairPayment` böyle yapıyor. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md).)
 - ~~Dövüş sistemi~~ → referans videoya göre tasarlandı. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md)
+- 5 kişilik ekipte para baskısı düşük: simülasyonda kötü oynayan 5 kişilik ekip bile CCTV'yi 4. gün alabiliyor ([10-denge.md](10-denge.md#bulgular)). Geliştirme fiyatları (ya da haraç) oyuncu sayısıyla ölçeklensin mi? (Şu an fiyatlar sabit, öneri.)
+- Tek oyuncuya hangi rol önerilsin? Simülasyonda tek başına barmen çok zorlanıyor, çamaşırhaneci rahat bitiriyor ([10-denge.md](10-denge.md#bulgular)).
 - Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
 
 **Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).

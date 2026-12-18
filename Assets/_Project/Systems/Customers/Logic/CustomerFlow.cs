@@ -31,7 +31,19 @@ namespace MrWashee.Customers
 
         internal float Timer { get; set; }
 
+        /// <summary>Masadaki/hedefteki toplam hizmet süresi (sn); içki bonusu bunun oranıdır.</summary>
+        internal float ServiceSeconds { get; set; }
+
+        /// <summary>Hedefe varmadan alınan içkilerin bekleyen süre oranı (varınca eklenir).</summary>
+        internal float PendingPlayBonus { get; set; }
+
+        /// <summary>Bugün aldığı içki sayısı (Bar).</summary>
+        public int Drinks { get; internal set; }
+
         internal int SlotIndex { get; set; } = -1;
+
+        /// <summary>Israrcı bir kez ısrar etti mi?</summary>
+        public bool Insisted { get; internal set; }
     }
 
     /// <summary>Akışın ayarları (<see cref="CustomerFlowConfig"/>'ten gelir).</summary>
@@ -117,6 +129,12 @@ namespace MrWashee.Customers
         /// <inheritdoc />
         public bool ExternalRouting { get; set; }
 
+        /// <summary>
+        /// Makine yeri kullanılabilir mi (Machines bağlıysa: makine bozuk ya da tamirde değil). Null: hepsi kullanılabilir.
+        /// Kullanılabilir makine yoksa çamaşır müşterisi sırada bekler.
+        /// </summary>
+        public Func<int, bool> MachineAvailable { get; set; }
+
         public void StartDay(int dayNumber, IReadOnlyList<PlannedArrival> plan)
         {
             if (DayRunning)
@@ -130,6 +148,24 @@ namespace MrWashee.Customers
             _plan = plan != null ? new List<PlannedArrival>(plan) : new List<PlannedArrival>();
             _nextArrival = 0;
             _frontWait = 0f;
+        }
+
+        /// <summary>
+        /// Gün sürerken plana geliş ekler (ör. sivil polis, <see cref="CopVisits"/>). Zamanı geçmişse hemen gelir.
+        /// Gün yoksa bir şey olmaz.
+        /// </summary>
+        public void AddArrivals(IEnumerable<PlannedArrival> arrivals)
+        {
+            if (!DayRunning || arrivals == null)
+            {
+                return;
+            }
+
+            var upcoming = _plan.GetRange(_nextArrival, _plan.Count - _nextArrival);
+            upcoming.AddRange(arrivals);
+            upcoming.Sort((a, b) => a.Time.CompareTo(b.Time));
+            _plan.RemoveRange(_nextArrival, _plan.Count - _nextArrival);
+            _plan.AddRange(upcoming);
         }
 
         /// <summary>Gün bitti: içerideki herkes çıkar (öneri: hesap ekranı açılırken mekan boşalır).</summary>
@@ -192,7 +228,9 @@ namespace MrWashee.Customers
             {
                 case CustomerState.ToDestination:
                     customer.State = CustomerState.AtDestination;
-                    customer.Timer = NextServiceSeconds(customer.Type);
+                    customer.ServiceSeconds = NextServiceSeconds(customer.Type);
+                    customer.Timer = customer.ServiceSeconds * (1f + customer.PendingPlayBonus);
+                    customer.PendingPlayBonus = 0f;
                     break;
                 case CustomerState.Leaving:
                     Remove(customer);
@@ -227,11 +265,13 @@ namespace MrWashee.Customers
             if (destination == CustomerDestination.Outside)
             {
                 Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
-                Leave(customer, CustomerLeaveReason.Refused);
+                Refuse(customer);
                 return true;
             }
 
-            if (destination != customer.Type.Destination)
+            // Israrcıyı içeri almak (docs/11 "İçeri alırsan +3 şüphe"): gazinoda oturur; bedeli Suspicion öder.
+            var letIn = customer.Type.IsTrespasser && destination == CustomerDestination.Casino;
+            if (destination != customer.Type.Destination && !letIn)
             {
                 // Öneri: yanlış yere yollanan müşteri şaşırıp/kırılıp çıkar (docs/11); bedeli ilgili sistemler öder.
                 Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
@@ -240,7 +280,9 @@ namespace MrWashee.Customers
             }
 
             var pool = destination == CustomerDestination.Machine ? _machines : _seats;
-            var slot = pool.Reserve(customer.Id);
+            var slot = destination == CustomerDestination.Machine
+                ? pool.Reserve(customer.Id, MachineAvailable)
+                : pool.Reserve(customer.Id);
             if (slot < 0)
             {
                 return false;
@@ -252,6 +294,65 @@ namespace MrWashee.Customers
             SetTarget(customer, new CustomerTarget(
                 destination == CustomerDestination.Machine ? CustomerTargetKind.Machine : CustomerTargetKind.Seat, slot));
             Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService, slot));
+            return true;
+        }
+
+        /// <summary>
+        /// Reddedildi. Sıradan müşteri çıkar. Israrcı (docs/11): <see cref="CustomerTypeSpec.InsistChance"/> olasılıkla
+        /// bir kez daha ısrar eder (tezgahta kalır, yeniden reddedilmeli); ikinci retten sonra perdeye yürüyüp oyalanır.
+        /// </summary>
+        private void Refuse(Customer customer)
+        {
+            if (!customer.Type.IsTrespasser)
+            {
+                Leave(customer, CustomerLeaveReason.Refused);
+                return;
+            }
+
+            if (!customer.Insisted)
+            {
+                customer.Insisted = true;
+                if (_random.NextDouble() < customer.Type.InsistChance)
+                {
+                    _frontWait = 0f;
+                    return;
+                }
+
+                Leave(customer, CustomerLeaveReason.Refused);
+                return;
+            }
+
+            RemoveFromQueue(customer);
+            customer.State = CustomerState.Lingering;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.Curtain, 0));
+        }
+
+        /// <summary>Kavga: sersem müşteri kapıdan dışarı atıldı. Sokağa yürüyüp gider.</summary>
+        public bool ThrowOut(int customerId) => ForceLeave(customerId, CustomerLeaveReason.ThrownOut);
+
+        /// <summary>
+        /// Kavga: müşteri dövüldü. Israrcı aldırmaz, geri gelir (docs/13 video 0:26); sıradan müşteri küsüp çıkar (öneri).
+        /// </summary>
+        public bool ReportAssaulted(int customerId)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.Type.IsTrespasser)
+            {
+                return false;
+            }
+
+            return ForceLeave(customerId, CustomerLeaveReason.Assaulted);
+        }
+
+        private bool ForceLeave(int customerId, CustomerLeaveReason reason)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.State == CustomerState.Leaving || customer.State == CustomerState.Gone)
+            {
+                return false;
+            }
+
+            Leave(customer, reason);
             return true;
         }
 
@@ -275,6 +376,14 @@ namespace MrWashee.Customers
             switch (customer.State)
             {
                 case CustomerState.InQueue:
+                    customer.Mood = Math.Max(0f, customer.Mood - customer.Type.WaitMoodLossPer10s * deltaTime / 10f);
+                    if (customer.Mood <= 0f)
+                    {
+                        Leave(customer, CustomerLeaveReason.Impatient);
+                    }
+
+                    break;
+                case CustomerState.Lingering:
                     customer.Mood = Math.Max(0f, customer.Mood - customer.Type.WaitMoodLossPer10s * deltaTime / 10f);
                     if (customer.Mood <= 0f)
                     {
@@ -388,6 +497,34 @@ namespace MrWashee.Customers
 
         private float NextServiceSeconds(CustomerTypeSpec type) =>
             type.ServiceSecondsMin + (float)_random.NextDouble() * (type.ServiceSecondsMax - type.ServiceSecondsMin);
+
+        /// <summary>
+        /// Host: barmen müşteriye içki verdi (<see cref="DrinkServed"/>). Mutluluk artar (en fazla 100), oynama süresi
+        /// hizmet süresinin <paramref name="playTimeBonus"/> oranı kadar uzar; müşteri henüz masaya varmadıysa varınca eklenir.
+        /// Çıkan ya da gitmiş müşteride bir şey olmaz.
+        /// </summary>
+        public bool ApplyDrink(int customerId, float moodGain, float playTimeBonus)
+        {
+            var customer = Find(customerId);
+            if (customer == null || customer.State == CustomerState.Leaving || customer.State == CustomerState.Gone)
+            {
+                return false;
+            }
+
+            customer.Drinks++;
+            customer.Mood = Math.Min(100f, customer.Mood + Math.Max(0f, moodGain));
+            var bonus = Math.Max(0f, playTimeBonus);
+            if (customer.State == CustomerState.AtDestination)
+            {
+                customer.Timer += customer.ServiceSeconds * bonus;
+            }
+            else
+            {
+                customer.PendingPlayBonus += bonus;
+            }
+
+            return true;
+        }
 
         private Customer Find(int id)
         {

@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using FishNet.Object;
+using MrWashee.Combat;
+using MrWashee.Player;
+using MrWashee.Shared;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace MrWashee.Gang
+{
+    /// <summary>
+    /// Bir çeteci (greybox). Host'ta kavga sırasında hedef seçer (<see cref="GangTargeting"/>: önce kavgacı, sonra en yakın),
+    /// NavMesh ile yürür, menzile girince vurur (<see cref="GangDirector.HitPlayer"/> + geri itme). Vurulması, sersemlemesi
+    /// ve dışarı atılması <c>Combat</c>'ın bedenidir (aynı prefab'da <c>CombatBody</c>); kimliğini <see cref="INpcIdentity"/> verir.
+    /// Kavga dışında durur ya da çıkışa yürür.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public sealed class GangMember : NetworkBehaviour, INpcIdentity
+    {
+        [SerializeField] private NavMeshAgent _agent;
+
+        private readonly List<GangTargetCandidate> _candidates = new List<GangTargetCandidate>();
+        private readonly Dictionary<PlayerId, PlayerMovement> _movements = new Dictionary<PlayerId, PlayerMovement>();
+
+        private GangDirector _director;
+        private GangConfig _config;
+        private Func<PlayerId, bool> _isBrawler;
+        private Vector3? _exit;
+        private Vector3? _thrownExit;
+        private CombatBody _body;
+        private float _cooldown;
+        private float _retarget;
+        private PlayerId _target;
+        private bool _hasTarget;
+
+        public int NpcId => ObjectId;
+
+        public string TypeId => _config != null ? _config.Settings.MemberTypeId : "gang";
+
+        /// <summary>Host: doğduktan sonra yöneticiye bağlar.</summary>
+        public void Setup(GangDirector director, GangConfig config, Func<PlayerId, bool> isBrawler)
+        {
+            _director = director;
+            _config = config;
+            _isBrawler = isBrawler ?? (_ => false);
+            _cooldown = config != null ? config.AttackCooldownSeconds : 0f; // Kavga başlar başlamaz vurmasın, oyuncu tepki verebilsin.
+            _agent = _agent != null ? _agent : GetComponent<NavMeshAgent>();
+            _body = GetComponent<CombatBody>();
+            if (_agent != null && IsServerInitialized)
+            {
+                // Prefab'da kapalı (istemcide NavMesh yok); yürütmeyi yalnızca host yapar.
+                _agent.enabled = true;
+                _agent.Warp(transform.position);
+            }
+        }
+
+        /// <summary>Dışarı atılan çeteci kalkınca kavgaya dönmez, buraya yürür.</summary>
+        public void SetThrownExit(Vector3 exit) => _thrownExit = exit;
+
+        /// <summary>Host: kavga bitti, çıkışa yürü.</summary>
+        public void Leave(Vector3 exit) => _exit = exit;
+
+        private void Update()
+        {
+            if (!IsServerInitialized || _director == null || _config == null || _agent == null || !_agent.enabled || !_agent.isOnNavMesh)
+            {
+                return;
+            }
+
+            if (_body != null && _body.Incapacitated)
+            {
+                return; // Sendeleme / yerde: Combat yönetir.
+            }
+
+            if (!_exit.HasValue && _thrownExit.HasValue && _director.WasThrownOut(BrawlAreas.NpcKey(TypeId, NpcId)))
+            {
+                _exit = _thrownExit;
+            }
+
+            if (_exit.HasValue)
+            {
+                _agent.isStopped = false;
+                _agent.SetDestination(_exit.Value);
+                return;
+            }
+
+            if (_director.Phase != GangPhase.Fighting)
+            {
+                _agent.isStopped = true;
+                return;
+            }
+
+            var dt = Time.deltaTime;
+            _cooldown -= dt;
+            _retarget -= dt;
+            if (_retarget <= 0f || !_hasTarget || _director.IsPlayerDown(_target))
+            {
+                _retarget = _config.RetargetSeconds;
+                _hasTarget = PickTarget(out _target);
+            }
+
+            if (!_hasTarget || !_movements.TryGetValue(_target, out var movement) || movement == null)
+            {
+                _agent.isStopped = true;
+                return;
+            }
+
+            var targetPos = movement.transform.position;
+            var toTarget = targetPos - transform.position;
+            toTarget.y = 0f;
+            if (toTarget.magnitude > _config.AttackRange)
+            {
+                _agent.isStopped = false;
+                _agent.SetDestination(targetPos);
+                return;
+            }
+
+            _agent.isStopped = true;
+            if (toTarget.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
+            }
+
+            if (_cooldown <= 0f)
+            {
+                _cooldown = _config.AttackCooldownSeconds;
+                _director.HitPlayer(_target);
+                movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
+            }
+        }
+
+        private bool PickTarget(out PlayerId target)
+        {
+            _candidates.Clear();
+            _movements.Clear();
+            foreach (var avatar in FindObjectsByType<PlayerAvatar>(FindObjectsSortMode.None))
+            {
+                var movement = avatar.GetComponentInChildren<PlayerMovement>();
+                if (movement == null)
+                {
+                    continue;
+                }
+
+                var id = avatar.Id;
+                _movements[id] = movement;
+                var distance = Vector3.Distance(transform.position, avatar.transform.position);
+                _candidates.Add(new GangTargetCandidate(id, _isBrawler(id), _director.IsPlayerDown(id), distance));
+            }
+
+            return GangTargeting.TryPick(_candidates, out target);
+        }
+    }
+}

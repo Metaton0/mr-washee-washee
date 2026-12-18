@@ -32,6 +32,12 @@ namespace MrWashee.Tables
             public bool Caught;
             public bool Gone;
             public readonly Dictionary<PlayerId, float> SeenAt = new Dictionary<PlayerId, float>();
+
+            /// <summary>İşaret en son ne zaman CCTV kamerasından görüldü (#23).</summary>
+            public float CameraSeenAt = float.NegativeInfinity;
+
+            /// <summary>CCTV işareti bu zamana kadar sürer; 0 = işaretli değil.</summary>
+            public float MarkedUntil;
         }
 
         private sealed class Group
@@ -150,6 +156,14 @@ namespace MrWashee.Tables
             }
 
             _time += deltaSeconds;
+            foreach (var cheater in _cheaters.Values)
+            {
+                if (cheater.MarkedUntil > 0f && _time >= cheater.MarkedUntil)
+                {
+                    Unmark(cheater);
+                }
+            }
+
             foreach (var group in _groups)
             {
                 // Uzun bir karede birden çok değişim olabilir; her biri sırayla yayınlanır.
@@ -185,10 +199,61 @@ namespace MrWashee.Tables
             return true;
         }
 
+        /// <summary>
+        /// Host: CCTV kamerası şu an bu müşteriyi görüyor (açı/mesafe bağlayıcıda ölçülür, #23). İşaret açıksa
+        /// "kameradan görüldü" kaydı düşer; ardından <see cref="TryMark"/> pencere içinde işaretleyebilir.
+        /// </summary>
+        /// <returns>İşaret görüldü mü.</returns>
+        public bool RecordCameraSighting(int customerId)
+        {
+            if (!IsSignActive(customerId))
+            {
+                return false;
+            }
+
+            _cheaters[customerId].CameraSeenAt = _time;
+            return true;
+        }
+
+        /// <summary>CCTV işareti şu an sürüyor mu.</summary>
+        public bool IsMarked(int customerId) =>
+            _cheaters.TryGetValue(customerId, out var cheater) && !cheater.Caught && !cheater.Gone
+            && cheater.MarkedUntil > 0f && _time < cheater.MarkedUntil;
+
+        /// <summary>
+        /// Host: monitördeki oyuncu kişiyi işaretledi (docs/11 CCTV). İşaret son <paramref name="sightWindowSeconds"/> içinde
+        /// kameradan görüldüyse <paramref name="markSeconds"/> boyunca işaretli kalır (<see cref="CheaterMarkChanged"/>).
+        /// Masuma ya da görülmemiş işarete bir şey olmaz.
+        /// </summary>
+        /// <returns>İşaretlendi mi.</returns>
+        public bool TryMark(int customerId, float sightWindowSeconds, float markSeconds)
+        {
+            if (!(markSeconds > 0f) || !_cheaters.TryGetValue(customerId, out var cheater) || cheater.Caught || cheater.Gone)
+            {
+                return false;
+            }
+
+            if (_time - cheater.CameraSeenAt > sightWindowSeconds)
+            {
+                return false;
+            }
+
+            var wasMarked = IsMarked(customerId);
+            cheater.MarkedUntil = _time + markSeconds;
+            if (!wasMarked)
+            {
+                _bus.Publish(new CheaterMarkChanged(customerId, cheater.Table, true));
+            }
+
+            return true;
+        }
+
         /// <summary>Host: oyuncu masadaki müşteriyi hileci diye suçladı (etkileşim).</summary>
         public CheatAccusationResult Accuse(PlayerId accuser, int customerId)
         {
-            if (!CanAccuse(accuser))
+            // CCTV'den işaretlenen hileciyi işaret süresince masadaki herhangi bir oyuncu yakalayabilir (docs/11).
+            var marked = IsMarked(customerId);
+            if (!marked && !CanAccuse(accuser))
             {
                 return CheatAccusationResult.NotAllowed;
             }
@@ -210,7 +275,8 @@ namespace MrWashee.Tables
                 return CheatAccusationResult.AlreadyCaught;
             }
 
-            var seen = cheater.SeenAt.TryGetValue(accuser, out var seenAt) && _time - seenAt <= _rules.CatchWindowSeconds;
+            var seen = marked
+                       || (cheater.SeenAt.TryGetValue(accuser, out var seenAt) && _time - seenAt <= _rules.CatchWindowSeconds);
             if (!seen)
             {
                 cheater.Group.Wary = true;
@@ -219,6 +285,7 @@ namespace MrWashee.Tables
             }
 
             cheater.Caught = true;
+            Unmark(cheater);
             if (cheater.Group.SignActive)
             {
                 _bus.Publish(new CheaterSignChanged(customerId, cheater.Method.Id, table, false));
@@ -244,6 +311,17 @@ namespace MrWashee.Tables
             }
 
             _subscriptions.Clear();
+        }
+
+        private void Unmark(Cheater cheater)
+        {
+            if (cheater.MarkedUntil <= 0f)
+            {
+                return;
+            }
+
+            cheater.MarkedUntil = 0f;
+            _bus.Publish(new CheaterMarkChanged(cheater.CustomerId, cheater.Table, false));
         }
 
         private void PickRunMethods()
@@ -272,6 +350,11 @@ namespace MrWashee.Tables
                 {
                     SetSign(group, false);
                 }
+            }
+
+            foreach (var cheater in _cheaters.Values)
+            {
+                Unmark(cheater);
             }
 
             _groups.Clear();
@@ -389,6 +472,7 @@ namespace MrWashee.Tables
                 _bus.Publish(new CheaterSignChanged(customerId, cheater.Method.Id, table, false));
             }
 
+            Unmark(cheater);
             cheater.Gone = true;
         }
 

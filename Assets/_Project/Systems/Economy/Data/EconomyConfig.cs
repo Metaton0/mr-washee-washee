@@ -12,13 +12,13 @@ namespace MrWashee.Economy
     public sealed class EconomyConfig : ScriptableObject
     {
         [Tooltip("Başlangıç sermayesi (₺, temiz).")]
-        [Min(0)] [SerializeField] private int _startingCleanMoney = 1500;
+        [Min(0)] [SerializeField] private int _startingCleanMoney = 300;
 
         [Tooltip("Çamaşır yıkatma ücreti (₺ temiz / müşteri).")]
         [Min(0)] [SerializeField] private int _laundryFee = 20;
 
         [Tooltip("Masa geliri: oturan müşteri başına, 10 sn'de (₺ kirli).")]
-        [Min(0)] [SerializeField] private int _tableIncomePerSeatPer10s = 5;
+        [Min(0)] [SerializeField] private int _tableIncomePerSeatPer10s = 3;
 
         [Tooltip("Masa başında oyuncu varsa ek oran (0.5 = +%50).")]
         [Min(0f)] [SerializeField] private float _attendedTableBonus = 0.5f;
@@ -39,7 +39,7 @@ namespace MrWashee.Economy
         [Min(0)] [SerializeField] private int _caughtCheaterBounty = 50;
 
         [Tooltip("Gün sonunda yakalanmayan hileci başına ceza (₺).")]
-        [Min(0)] [SerializeField] private int _uncaughtCheaterPenalty = 150;
+        [Min(0)] [SerializeField] private int _uncaughtCheaterPenalty = 250;
 
         public int StartingCleanMoney => _startingCleanMoney;
         public int LaundryFee => _laundryFee;

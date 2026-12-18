@@ -1,0 +1,56 @@
+# Combat
+
+Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuruş, NPC'nin sendelemesi, yere düşmesi (ragdoll), kalkması, tutulup kapıdan atılması. Assembly: `MrWashee.Combat`. Tasarım: [docs/13](../../../../docs/13-kavga-fizik.md), kavgacı rolü [docs/02](../../../../docs/02-roller.md).
+
+## Oyunda
+
+| Tuş | Ne yapar |
+| --- | -------- |
+| Sol tık | Yumruk: NPC'yi iter ve sendeletir. Kavgacı 2, diğer roller 4 yumrukta yere serer. |
+| Sol tık basılı tut, bırak | Güçlü yumruk: dolunca NPC ragdoll olup uçar (kavgacıda 2 kat). |
+| Sağ tık | İtme: hasarsız iter. Takım arkadaşına yumruk da itme de yalnızca iter. |
+| E (yerdeki NPC'ye) | Pelvisinden tut, taşı. Tutulan NPC kalkmaz. |
+| Tutarken sol tık | Fırlat. Kapının dışına düşen NPC dışarı atılmış sayılır, kalkıp gider. |
+| Elde sopa/şişe + sol tık | Eşyayla vuruş (yumruktan sert). Şişe ilk vuruşta kırılır. |
+
+## İçerik
+
+| Dosya | Ne işe yarar |
+| ----- | ------------ |
+| `Logic/Combatant.cs` | NPC'nin kavga durumu (düz C#): `Standing → Staggered / Down → GettingUp → Standing`, sersemlik sayacı, vuruş sonucu (`HitResult`). |
+| `Logic/CombatSettings.cs` | Ayar değerleri: genel (`CombatSettings`) ve role göre (`RoleCombatSettings`: yere sermek için yumruk, dolum süresi, savurma çarpanı, bekleme). |
+| `Logic/CombatRules.cs` | Kapının dışında mı, kavga nerede (çamaşırhane / gazino / sokak), bekleme süresi doğrulaması. |
+| `Data/CombatConfig.cs` + `.asset` | Tüm sayılar (ScriptableObject): roller, menzil, savurma hızları, yerde kalma, his (donma, sarsıntı). |
+| `Runtime/CombatBody.cs` | NPC kökünde (`NetworkBehaviour`). Kararı host verir; durum `SyncVar`. Sendeleme NavMesh üzerinde kısa itme, yere düşme ragdoll + savrulma. Müşteride `CustomerAgent`, diğer NPC'lerde (çeteci) doğrudan `NavMeshAgent` durur/devam eder; kimlik `INpcIdentity`'den. |
+| `Runtime/Ragdoll.cs` | Greybox ragdoll: pelvis + gövde, baş, kollar, bacaklar (`CharacterJoint`). Ayaktayken kinematik; ragdoll'da uzuvlar her makinede yerelde simüle edilir. |
+| `Runtime/PlayerCombat.cs` | Oyuncu prefab'ında. İstemci vuruşu hemen hisseder, host menzil/bekleme/rolü doğrular ve uygular. Oyuncu yere düşünce (`PlayerKnockedDown`) girdi kapanır, gövde yatar; `PlayerGotUp` ile kalkar. |
+| `Runtime/CombatFeel.cs` | Yalnızca yerel oyuncuda: kısa vuruş donması + küçük kamera sarsıntısı (tam ekran flaş yok); yerdeyken kamera yere iner. |
+| `Runtime/MeleeItem.cs` | Elde vurulan eşya; `BreaksOnHit` (şişe). Aynı nesnede `GrabbableBody` "Is Melee Weapon" açık olmalı. |
+| `Prefabs/TestBat.prefab`, `TestBottle.prefab` | Greybox deneme sopası ve şişesi (`Venue` > `TestProps`). |
+| `Tests/` | EditMode testleri (`MrWashee.Combat.Tests`). |
+
+## Ağ (docs/13)
+
+- Vuruş: istemci hedefi kendi bulur, hissi hemen oynatır, `ServerRpc` ile ister. Host menzili (cömert tolerans), bekleme süresini ve rolü (`IRoleService`) doğrular.
+- Ragdoll'da yalnızca pelvis ağda gider (istemci yetkili `NetworkTransform`, sahipsizken host). Uzuvları her makine yerelde simüle eder.
+- NPC kökünün `NetworkTransform`'u sunucu yetkili: pelvis tutulurken sahiplik oyuncuya geçse de kökü host yürütür.
+- Tutma/fırlatma `Player`'ın `GrabbableBody`'si (pelvisteki), yani eşyalarla aynı kurallar.
+
+## Olaylar
+
+Yalnızca host yayınlar, `CustomerDirector.Bus` üzerinden (tanımlar `Shared/Events/SuspicionEvents.cs`):
+
+- `BrawlHappened(BrawlScale.Small, yer)`: her hasarlı vuruşta. Yer `laundromat` / `casino` / `street`.
+- `ThrownOut(npcId)`: kapının dışına düşen NPC. Kimlik `tip_id` (ör. `persistent_12`, `gang_5`).
+
+Müşteri ayrıca akışta `ThrownOut` ya da `Assaulted` (dövülen sıradan müşteri kalkınca küsüp gider) nedeniyle çıkar.
+
+Dinlenenler: `PlayerKnockedDown` / `PlayerGotUp` (#17 çete).
+
+## Unity'de bağlama
+
+- `Customer.prefab`: kökte `CombatBody` + `Ragdoll`; `Pelvis` (Rigidbody + BoxCollider + `GrabbableBody` + `NetworkTransform`) ve altında `Chest`, `Head`, `ArmL/R`, `LegL/R`.
+- `Player.prefab`: `PlayerCombat` + `CombatFeel` (kamera, yumruklar, `CombatConfig` atanmış).
+- Yeni NPC tipi kavgaya girsin: kökte `CombatBody` + `Ragdoll`, pelviste `GrabbableBody` + `NetworkTransform`; müşteri değilse kökte `INpcIdentity` uygulayan bir bileşen.
+
+> **Öneri:** Ayarlar docs/13'teki hisse göre. Değiştirmek için `Data/CombatConfig.asset`.

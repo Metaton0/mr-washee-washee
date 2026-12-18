@@ -43,8 +43,12 @@ namespace MrWashee.UI
             {
                 bus.Subscribe<DayEnded>(e => Open(e.DayNumber)),
                 bus.Subscribe<DayStarted>(_ => Close()),
+                // İstemcide: host "Devam"a basınca oturum bu olayı istemcinin yoluna da yayınlar.
+                bus.Subscribe<DayReportConfirmed>(_ => Close()),
                 // Kalem değişince (istemcide host'un anlık görüntüsü gelince) açık defter yenilenir.
-                bus.Subscribe<MoneyChanged>(_ => Refresh())
+                bus.Subscribe<MoneyChanged>(_ => Refresh()),
+                // Ertesi günün polis rüşveti (Suspicion, docs/10): defterde önceden görünür.
+                bus.Subscribe<PoliceBribeDue>(OnBribeDue)
             };
         }
 
@@ -78,6 +82,17 @@ namespace MrWashee.UI
             return true;
         }
 
+        /// <summary>Bilinen en son rüşvet duyurusu: (rüşvetin alınacağı gün, tutar).</summary>
+        private int _bribeDay;
+        private int _bribeAmount;
+
+        private void OnBribeDue(PoliceBribeDue e)
+        {
+            _bribeDay = e.DayNumber;
+            _bribeAmount = e.Amount;
+            Refresh();
+        }
+
         private void Open(int day)
         {
             IsConfirmed = false;
@@ -86,7 +101,8 @@ namespace MrWashee.UI
 
         private void Show(int day)
         {
-            Current = DayReportModel.Build(day, _snapshot(), _layout);
+            var report = DayReportModel.Build(day, _snapshot(), _layout);
+            Current = _bribeDay == day + 1 && _bribeAmount > 0 ? report.WithUpcomingBribe(_bribeAmount) : report;
             Shown?.Invoke(Current);
         }
 

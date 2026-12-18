@@ -114,6 +114,18 @@ MonoBehaviour:
     m_Localized: "Bana \"{0}\" dediler, arkaya ge\xE7eyim mi?"
     m_Metadata:
       m_Items: []
+  - m_Id: 912000000000501
+    m_Localized: "Bunu dikkatli y\u0131kay\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000511
+    m_Localized: "Ge\xE7 saate kadar m\u0131 a\xE7\u0131ks\u0131n\u0131z? Arkada ne var?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 912000000000512
+    m_Localized: "Her hafta gelirim ama... y\u0131kama ka\xE7 parayd\u0131?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

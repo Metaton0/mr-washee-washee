@@ -43,13 +43,17 @@ Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md#gün-sonu-hesap-ekranı),
 - `DayReportController`, oyun oturumu kurulunca `Bind(bus, treasury, isHost)` ile bağlanır. `DayReportView` çizer, rakam değiştirmez.
   > **Öneri:** Defter şimdilik ekran üstü greybox (`Prefabs/DayReportBook.prefab`). Masadaki defter ve kameranın inmesi (docs/21) oyun oturumu ve `Player`'ın `IUsableDevice`'ı gelince.
 
-Henüz yok: şüphe durumu ve ertesi günün rüşveti (Suspicion sistemi gelince o sistemin değeriyle), geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra), istemcilerin defteri host onayında kapatması (şimdilik yeni gün başlayınca; ağ bağlaması oturum işinde).
+Bağlama (#101): `Session/VenueSession` `Bind`'ı çağırır; host "Devam"a basınca `DayReportConfirmed` istemcilere de gider ve istemcinin defteri de kapanır.
+
+Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.bribe.next`), yalnızca ertesi güne aitse ve tutar > 0 ise. Olay defterden önce ya da sonra gelebilir.
+
+Henüz yok: şüphe durumu, geliştirme ekranına geçiş (o ekran gelince "Devam"dan sonra).
 
 ## Metinler
 
-`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
+`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, ertesi günün rüşveti, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
 
 ## Yayınladığı / dinlediği olaylar
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
-- Dinler: `DayEnded`, `DayStarted`, `MoneyChanged` (`DayReportFlow`).
+- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged` (`DayReportFlow`).

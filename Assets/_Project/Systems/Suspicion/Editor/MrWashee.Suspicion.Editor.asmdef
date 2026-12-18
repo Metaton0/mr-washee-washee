@@ -1,0 +1,21 @@
+{
+    "name": "MrWashee.Suspicion.Editor",
+    "rootNamespace": "MrWashee.Suspicion.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Suspicion",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
