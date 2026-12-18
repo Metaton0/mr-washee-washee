@@ -32,6 +32,22 @@ namespace MrWashee.Bar.Editor
         public static void Run()
         {
             var scene = OpenVenue();
+            var anchorScenes = OpenAnchorScenes();
+            try
+            {
+                RunIn(scene);
+            }
+            finally
+            {
+                foreach (var opened in anchorScenes)
+                {
+                    EditorSceneManager.CloseScene(opened, true);
+                }
+            }
+        }
+
+        private static void RunIn(Scene scene)
+        {
             var config = AssetDatabase.LoadAssetAtPath<BarConfig>(ConfigPath);
             if (config == null)
             {
@@ -39,7 +55,7 @@ namespace MrWashee.Bar.Editor
                 return;
             }
 
-            var servePoint = FindInScene(scene, ServePointAnchor);
+            var servePoint = FindAnchor(scene, ServePointAnchor);
             if (servePoint == null)
             {
                 Debug.LogError($"[BarSetup] Venue'de '{ServePointAnchor}' (bar tezgahı) yok.");
@@ -80,6 +96,46 @@ namespace MrWashee.Bar.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"[BarSetup] Tamam: {LogicName}, {CounterName}, {tables} masa yeri ({ScenePath}).");
+        }
+
+        // Çapalar (TableSlot_N, Counter_Top, CurtainPassage, Bar_Top) Venue'nin alt sahnelerindeki prefab'larda
+        // (Venue_Laundromat, Venue_BackRoom, Venue_Bar). Kurulum onları geçici açar, yalnızca konum okur, kaydetmeden kapatır.
+        private static readonly string[] AnchorScenes =
+        {
+            "Assets/_Project/Scenes/Venue_Laundromat.unity",
+            "Assets/_Project/Scenes/Venue_BackRoom.unity",
+            "Assets/_Project/Scenes/Venue_Bar.unity",
+        };
+
+        private static System.Collections.Generic.List<Scene> OpenAnchorScenes()
+        {
+            var opened = new System.Collections.Generic.List<Scene>();
+            foreach (var path in AnchorScenes)
+            {
+                var existing = SceneManager.GetSceneByPath(path);
+                if ((!existing.IsValid() || !existing.isLoaded) && System.IO.File.Exists(path))
+                {
+                    opened.Add(EditorSceneManager.OpenScene(path, OpenSceneMode.Additive));
+                }
+            }
+
+            return opened;
+        }
+
+        /// <summary>Çapayı önce Venue'de, yoksa açık alt sahnelerde arar.</summary>
+        private static Transform FindAnchor(Scene scene, string name)
+        {
+            var found = FindInScene(scene, name);
+            for (var i = 0; found == null && i < SceneManager.sceneCount; i++)
+            {
+                var other = SceneManager.GetSceneAt(i);
+                if (other != scene && other.isLoaded)
+                {
+                    found = FindInScene(other, name);
+                }
+            }
+
+            return found;
         }
 
         private static Scene OpenVenue()
@@ -137,7 +193,7 @@ namespace MrWashee.Bar.Editor
             var found = new List<Transform>();
             for (var n = 1; ; n++)
             {
-                var t = FindInScene(scene, prefix + n);
+                var t = FindAnchor(scene, prefix + n);
                 if (t == null)
                 {
                     return found;
