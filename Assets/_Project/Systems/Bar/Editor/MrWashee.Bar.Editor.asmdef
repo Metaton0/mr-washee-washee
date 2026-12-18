@@ -1,0 +1,20 @@
+{
+    "name": "MrWashee.Bar.Editor",
+    "rootNamespace": "MrWashee.Bar.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Bar",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -23,7 +23,8 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 
 ## Geliştirme ortamı kuralları
 
-- Kullanılan MCP'ler yalnızca `UnityMCP` ve `blender`. Unity Editor'ü yalnızca Unity MCP ile yönet; bir skill Unity CLI ya da başka araç kurmayı önerirse kurma, aynı işi Unity MCP ile yap.
+- Kullanılan MCP'ler yalnızca `UnityMCP` ve `blender`. Unity'ye ek araç ya da paket kurma (ör. bir skill'in önerdiği ayrı Unity CLI aracı ya da `com.unity.pipeline`).
+- **Unity işini kurulum scriptiyle yap (karar, Ferhat 2026-12-17).** Prefab, sahne nesnesi, ayar asset'i ve bağlantıları adım adım MCP çağrılarıyla değil, sistemin `Editor/` klasöründeki tekrar çalıştırılabilir bir kurulum metoduyla kur; sonra tek seferde çalıştır: Unity açıksa tek bir MCP çağrısı (menü), kapalıysa Unity'nin kendi komut satırı (`-batchmode -executeMethod`, testler için `-runTests`). Unity MCP Console okuma, test ve küçük düzeltmeler için kalır. Ayrıntı: [docs/17](docs/17-gelistirme-ortami.md#kurulum-scriptleri).
 - Araç/sürüm ekleme ya da yükseltme yapma: `tools/agent-env/versions.json` ekip kararıdır. Gerekiyorsa kullanıcıya öner.
 - `.agents/skills/` altındaki dış paket klasörlerini düzenleme. `.claude/skills/` elle düzenlenmez, `setup` ile kopyalanır.
 - Skill önerisi `docs/` ya da bu dosyayla çelişirse repo kazanır.
@@ -59,6 +60,7 @@ Görevler **GitHub Issues**'ta: her issue tek bir sistem, `sistem:<Ad>` etiketi,
 - **Yalnızca görevin sistem klasörüne dokun.** Başka bir sistemde değişiklik gerekiyorsa yapma; görev notuna yaz.
 - `Shared/` altındaki arayüz ve olayları değiştirmek başka sistemleri etkiler. Ekleme yapabilirsin, var olanı değiştirme/silme.
 - **Sayıları koda gömme.** Ayarlanabilir her değer ilgili ScriptableObject'te olsun.
+- **Yeni mekanik ya da obje = önce envantere satır.** Oyuna elle tutulan bir şey ekliyorsan (çip, şişe, zarf, ekran…) önce [docs/25-obje-envanteri.json](docs/25-obje-envanteri.json)'a ekle; `ObjectInventoryTests` listede olmayan prefab'ı ve yerleşmemiş `hazir` objeyi kırmızı yapar. Bkz. [docs/25](docs/25-obje-envanteri.md).
 - **Sahneye doğrudan iş yapma.** Prefab oluştur/düzenle; sahneye yalnızca görev açıkça istiyorsa ve yalnızca belirtilen sahnede dokun.
 - `.meta` dosyalarını asla silme ya da elle yeniden oluşturma; asset taşırken Unity içinden (MCP ile) taşı.
 - Mantığı düz C# sınıfında yaz, `MonoBehaviour`/`NetworkBehaviour` yalnızca bağlasın.
@@ -95,4 +97,5 @@ Her PR'ı bir AI inceler (Codex otomatik review ve/veya Claude, bkz. [docs/18-ek
 - Asset'i olmayan `.meta`, `.meta`'sı olmayan asset, LFS dışında kalan ikili dosya, 50 MB üstü dosya varsa işaretle.
 - `docs/` ile çelişen davranış ya da dokümanda olmayan yeni oyun kuralı (`Öneri:` diye işaretlenmemişse) varsa işaretle.
 - Yeni mantık için EditMode testi yoksa işaretle.
+- Yeni oynanış prefab'ı ya da dokümanda geçen yeni obje [docs/25-obje-envanteri.json](docs/25-obje-envanteri.json)'da yoksa işaretle.
 - Yorumları Türkçe yaz. Stil tercihleri için yorum yapma; yalnızca hata, kural ihlali ve risk.

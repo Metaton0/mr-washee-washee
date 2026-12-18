@@ -40,6 +40,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
 | `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
+| `Events/BarEvents.cs`                | `DrinkServed` (Bar → Customers: mutluluk ve oynama süresi), `TipLeft`. #21. |
+| `Machines/ILaunderingMachines.cs`   | Aklama yükü alabilen makineler (`Machines` uygular) ve makinedeki aklama eylemi `ILaunderAction` (`Laundering` uygular). #20. |
+| `Events/LaunderingEvents.cs`         | `LaunderLoadStarted`, `MoneyLaundered`, `CashOutQueueChanged` (yayıncı `Laundering`). `MachineEvents.cs`'e `LaunderLoadFinished` eklendi. |
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
@@ -100,6 +103,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 - `ICustomerDesk`: kapı sistemi (#12) sıranın başındaki müşteriyi `TryGetWaitingCustomer` ile görür, `Route` ile yönlendirir ve `ExternalRouting = true` yapar.
 - > **Öneri:** Yanlış yere yönlendirilen müşteri çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem bu olaylardan hesaplar.
 
+`BasketCarrierArrived` (`DayNumber`): sepetli NPC tezgaha vardı. Yayıncı `Customers` (host), dinleyen `Baskets` (tezgaha sepet koyar). Olay `Shared/Events/BasketEvents.cs`'te.
+
 ## Kavga olayları (#16)
 
 `Combat` (yalnızca host) yayınlar; `Suspicion` dinler, şüpheyi kavga sistemi değiştirmez (docs/13):
@@ -136,6 +141,19 @@ ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 - Cümle ve kelime `Customers` tablosunda metin anahtarıdır; ekranda her oyuncu kendi dilinde görür.
 - Yönlendirmenin kendisi yine `CustomerRouted` (Customers) olarak gelir.
 
+## Polis olayları (#19)
+
+`Suspicion` (yalnızca host) yayınlar (`Events/PoliceEvents.cs`):
+
+| Olay               | Ne zaman                                         | Taşıdığı veri |
+| ------------------ | ------------------------------------------------ | ------------- |
+| `PoliceBribeDue`   | Gün sonu: ertesi günün rüşveti (hesap ekranı gösterir) | `DayNumber` (rüşvet günü), `Amount` (0 = yok) |
+| `PoliceBribePaid`  | Gün başı: rüşvet kasadan alındı                  | `DayNumber`, `Amount` |
+| `VenueRaided`      | Gün başı: rüşvet ödenemedi, baskın (kaybetme)    | `DayNumber`, `Bribe`, `Available` |
+| `CopVisitsPlanned` | Gün başı: günün sivil polisleri                  | `DayNumber`, `Visits` (`CopVisit`: `DisguiseId`, `SignIds`, `KnowsPassword`, `Scripted`) |
+
+- Kılık ve işaret id'leri sabit metindir (Suspicion README). Polisleri müşteri olarak doğurmak `Customers`'ın işi.
+
 ## Hile olayları (#15)
 
 `Tables` (yalnızca host) yayınlar (`Events/CheatEvents.cs`):
@@ -146,9 +164,16 @@ ve `BrawlAreas.NpcKey(typeId, id)` (ör. `gang_5`, `persistent_12`).
 | `CheatAccused`            | Biri masadaki müşteriyi suçladı            | `CustomerId`, `TableIndex`, `Accuser`, `Result` (`CheatAccusationResult`), `MethodId` |
 | `CheaterCaught`           | Hileci yakalandı                           | `CustomerId`, `MethodId`, `TableIndex`, `CaughtBy` |
 | `UncaughtCheatersCounted` | Gün sonu ceza yazıldı                      | `DayNumber`, `Count`, `Paid` |
+| `CheaterMarkChanged`      | Hileci CCTV'den işaretlendi / işaret bitti (#23) | `CustomerId`, `TableIndex`, `Marked` |
 
 - Yöntem id'leri sabit metindir (`sleeve_card`, `marked_cards`, `partner_signal`, `chip_theft`, `under_table_phone`; Tables README).
 - `CheatAccusationResult` sayı değerleri kayıt/ağ için sabittir; yeni değer sona eklenir.
+
+## Geliştirmeler (#23)
+
+- `Upgrades/IUpgradeState`: `Owns(id)` + `Changed`. `Upgrades` uygular; `Cctv` monitörü sorar.
+- `Upgrades/UpgradeIds`: sabit id'ler (`table_3`, `cctv`), kayıtta durur.
+- `Events/UpgradeEvents.cs`: `UpgradeShopChanged(DayNumber)` (ekran açıldı/kapandı, 0 = kapalı), `UpgradePurchased(UpgradeId, Price)` (host).
 
 ## Kayıt arayüzü (#25)
 

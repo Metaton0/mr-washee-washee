@@ -47,6 +47,13 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - > **Öneri:** Fiş çalma masada oyuncu varken işaret aralığı ×2 (docs/11: "daha az yapar").
 - > **Öneri:** Barmen yerine geçtiğinde yakalamada yavaşlık yok (suçlama anlık, süre yok).
 
+## CCTV'den işaretleme (#23)
+
+- `RecordCameraSighting(id)`: CCTV kamerası açık işareti gördü (Cctv, `CheatingController.ScanCamera` ile). `TryMark(id, 6, 20)`: son 6 sn içinde kameradan görüldüyse 20 sn işaretli → `CheaterMarkChanged`.
+- İşaretliyken **masadaki herhangi bir oyuncu** suçlayabilir ve yakalar (rol ve kendi görüşü gerekmez). Yakalanınca, kalkınca, süre dolunca ya da yeni günde işaret biter.
+- `CheatSuspect` işareti `SyncVar` ile herkese gösterir: prefab'da `Mark Indicator` boşsa başın üstünde işaret küpünün malzemesiyle greybox küp kurar.
+- Sayılar `Cctv/Data/CctvConfig`'te; testler `Tests/CctvMarkTests`.
+
 ## Unity'de bağlama (#15, yapıldı)
 
 - `Venue` > `Tables`: `TablesController` (`TableConfig`, `EconomyConfig`) + `CheatingController` (`CheatingConfig`, `EconomyConfig`, `TablesController`, `Roles/Data/PlayerScalingConfig`).

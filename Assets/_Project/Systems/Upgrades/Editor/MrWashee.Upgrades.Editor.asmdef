@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Upgrades.Editor",
+    "rootNamespace": "MrWashee.Upgrades.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Upgrades",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

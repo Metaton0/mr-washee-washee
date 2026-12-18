@@ -118,4 +118,25 @@ namespace MrWashee.Shared
             Paid = paid < 0 ? 0 : paid;
         }
     }
+
+    /// <summary>
+    /// Hileci CCTV'den işaretlendi ya da işareti bitti (docs/11: işaretli kişi 20 sn herkese parlak görünür, o sürede
+    /// masadaki herhangi bir oyuncu yakalayabilir). Yayıncı: <c>Tables</c> (host). Müşterinin parlaması bunu dinler.
+    /// </summary>
+    public readonly struct CheaterMarkChanged : IGameEvent
+    {
+        public int CustomerId { get; }
+
+        public int TableIndex { get; }
+
+        /// <summary>İşaret şu an sürüyor mu.</summary>
+        public bool Marked { get; }
+
+        public CheaterMarkChanged(int customerId, int tableIndex, bool marked)
+        {
+            CustomerId = customerId;
+            TableIndex = tableIndex;
+            Marked = marked;
+        }
+    }
 }

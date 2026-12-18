@@ -14,10 +14,13 @@
         "MrWashee.Gang",
         "MrWashee.Tables",
         "MrWashee.Machines",
+        "MrWashee.Laundering",
         "MrWashee.Baskets",
+        "MrWashee.Bar",
         "MrWashee.OldMan",
         "MrWashee.Props",
         "MrWashee.UI",
+        "MrWashee.Upgrades",
         "MrWashee.Networking",
         "FishNet.Runtime"
     ],
