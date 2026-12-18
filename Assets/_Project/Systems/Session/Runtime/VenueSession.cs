@@ -263,6 +263,12 @@ namespace MrWashee.Session
                     {
                         upgrades.UseMachines(machines.Machines);
                     }
+
+                    // Çete kavgasında makine devirir (docs/11); devrilen makine bozulur, çamaşırhaneci tamir eder.
+                    foreach (var gang in FindObjectsByType<GangController>(FindObjectsSortMode.None))
+                    {
+                        gang.UseMachines(machines.Machines);
+                    }
                 }
             }
 
