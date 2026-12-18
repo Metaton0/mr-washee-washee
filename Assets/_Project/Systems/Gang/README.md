@@ -62,6 +62,8 @@ Dinler: `DayEventTriggered`, `DayEnded`, `ThrownOut`, `PlayerJoined`, `PlayerLef
 - Combat uyumu: `ThrownOut` kimliği `gang_<id>` (`BrawlAreas.NpcKey`), kavga `BrawlHappened(BrawlScale.Major, "laundromat")`. Dışarı atılan çeteci kalkınca kavgaya dönmez, `ExitSpot`'a yürür. Sendelerken/yerdeyken yürümez.
 - Dene (host): `GangController.Director.Arrive()` → zarfa E (öde) ya da lidere E (defol) → güçlü yumrukla hepsini kapıdan at / herkes yere düşerse kayıp.
 
-## Henüz yapılmayanlar
+## Makine devirme (#132)
 
-- **Machines:** "Makineleri devirebilirler" (docs/11) henüz yok.
+docs/11: kavgada adamlar makineleri devirebilir, her devrilen makine bozuk olur (çamaşırhanecinin işi). `GangWrecking` (düz C#, host) kavga başlayınca `firstKnockDelaySeconds` (12) sonra bir "devirme görevi" açar; ilk isteyen çeteci (`GangMember`) görevi alır, hedef makinenin yerine (`MachineSlot_N`, makine sırası N-1) yürür, `knockRange` (1,6 m) içine girince devirir (Machines `IKnockableMachines.TryKnockOver`). Sonraki görev `knockIntervalSeconds` (25) sonra; bir kavgada en fazla `maxKnocksPerFight` (2). Çeteci `knockJobTimeoutSeconds` (15) içinde varamazsa (dövülüyor, yol kapalı) ya da dışarı atılırsa görev bırakılır. Kavga bitince devirme durur. Bağlama: oturum (`VenueSession`) `GangController.UseMachines(makineler)` çağırır.
+
+> **Öneri:** Sayılar yukarıdaki gibi (GangConfig "Makine devirme"). Boştaki makine yıkayana tercih edilir, sonra sıra numarası küçük olan. Görevdeki çeteci oyunculara vurmaz; varınca tek hamlede devirir (animasyon yok, greybox).
