@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: PlayerScalingConfig
   m_EditorClassIdentifier: MrWashee.Roles::MrWashee.Roles.PlayerScalingConfig
   _byPlayerCount:
-  - CustomerFlow: 0.5
+  - CustomerFlow: 0.6
     IncidentFrequency: 0.3
     ExtortionBase: 0.5
     GangMembers: 1
-  - CustomerFlow: 0.65
+  - CustomerFlow: 0.75
     IncidentFrequency: 0.45
     ExtortionBase: 0.65
     GangMembers: 2
-  - CustomerFlow: 0.8
+  - CustomerFlow: 0.85
     IncidentFrequency: 0.6
     ExtortionBase: 0.8
     GangMembers: 2
-  - CustomerFlow: 0.9
+  - CustomerFlow: 0.95
     IncidentFrequency: 0.8
     ExtortionBase: 0.9
     GangMembers: 3

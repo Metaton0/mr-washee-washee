@@ -34,7 +34,7 @@ namespace MrWashee.Tables.Tests
             Assert.AreEqual(6f, rules.SightRange);
             Assert.AreEqual(economy.CaughtCheaterBounty, rules.CaughtBounty);
             Assert.AreEqual(economy.UncaughtCheaterPenalty, rules.UncaughtPenalty);
-            Assert.AreEqual(150, rules.UncaughtPenalty);
+            Assert.AreEqual(250, rules.UncaughtPenalty);
             Assert.AreEqual("cheater_arrives", rules.ScriptedEventId);
         }
 

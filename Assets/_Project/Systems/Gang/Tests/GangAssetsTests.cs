@@ -19,15 +19,15 @@ namespace MrWashee.Gang.Tests
             var s = config.Settings;
             Assert.AreEqual(3, s.Day);
             Assert.AreEqual("gang_arrives", s.ArrivalEventId);
-            Assert.AreEqual(600, s.Harac);
-            Assert.AreEqual(900, s.FightLossTake);
+            Assert.AreEqual(800, s.Harac);
+            Assert.AreEqual(1200, s.FightLossTake);
             Assert.AreEqual(30f, s.DecisionSeconds);
             Assert.AreEqual(90f, s.FightTimeLimitSeconds);
             Assert.AreEqual(3f, s.PlayerDownSeconds);
 
             var five = config.ScaleFor(5);
             Assert.AreEqual(3, five.Members);
-            Assert.AreEqual(600, five.Scale(s.Harac));
+            Assert.AreEqual(800, five.Scale(s.Harac));
             Assert.AreEqual(1, config.ScaleFor(1).Members);
         }
 

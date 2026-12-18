@@ -284,6 +284,8 @@ namespace MrWashee.Session.Tests
                     hitsToKnockDownPlayer: 2), _bus, treasury, () => players, _ => new GangScale(1f, 2));
 
             graph.StartNextDay();
+            // Başlangıç sermayesi haraç + cezayı karşılamayabilir (docs/10); kasayı test için doldur.
+            treasury.Earn(MoneyKind.Clean, 1000, MoneyCategories.LaundryFee);
             _bus.Publish(new CustomerRouted(1, "regular", CustomerDestination.Casino, selfService: false));
             _bus.Publish(new DayEventTriggered(3, "cheater_arrives"));
             tables.Tick(10f);

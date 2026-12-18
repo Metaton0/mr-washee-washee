@@ -20,7 +20,7 @@ namespace MrWashee.Laundering
         [Min(1f)] [SerializeField] private float _standInSlowdown = 1.5f;
 
         [Tooltip("Kasiyer yoksa gün sonunda kirli paranın kendiliğinden temize geçen payı (0-1).")]
-        [Range(0f, 1f)] [SerializeField] private float _autoLaunderShare = 0.7f;
+        [Range(0f, 1f)] [SerializeField] private float _autoLaunderShare = 0.85f;
 
         [Tooltip("Öneri: kasiyerin nakite çevirdiği her fiş için komisyon (₺, kirli).")]
         [Min(0)] [SerializeField] private int _cashOutCommission = 10;

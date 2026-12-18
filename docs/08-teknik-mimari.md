@@ -70,6 +70,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | [21](21-kontroller-ve-arayuz.md) |
 | Arayüz (HUD, şüphe barı, hesap ekranı, defter) | `UI` | [21](21-kontroller-ve-arayuz.md), [20](20-dil.md) |
+| Denge simülasyonu (yalnızca Editor/test, oyunda yok) | `Balance` | [10](10-denge.md#simülasyon) |
 
 ## Veri dosyaları (ScriptableObject, öneri)
 
