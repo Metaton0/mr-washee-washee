@@ -9,9 +9,10 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | Dosya                                   | Ne işe yarar                                                                                                                  |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `LaundromatMachines.cs`                 | Makineler (düz C#): durum, yıkama, bozulma zarı, tamir, ücret. `Shared.ILaunderingMachines`'i (aklama yükü dahil) uygular. Yalnızca host değiştirir. |
+| `MachineRoles.cs`                      | Tamir süresi çarpanı: çamaşırhaneci ×1, yerine geçen barmen `StandInRepairScale` (#133). |
 | `MachineStatus.cs`                      | `Idle`, `Washing`, `Broken`, `Repairing`.                                                                                     |
 | `MachineRules.cs`                       | Kurallar (düz C#). `MachineConfig.CreateRules(EconomyConfig)` üretir.                                                         |
-| `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine (geliştirmeyle en fazla 4), 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn. Ücret `EconomyConfig.LaundryFee`. |
+| `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine (geliştirmeyle en fazla 4), 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn (çamaşırhanecinin yerine barmen tamir ederse ×1,5 = 12 sn, `StandInRepairScale`, docs/10). Ücret `EconomyConfig.LaundryFee`. |
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
 | `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen); boş makineye kasiyer E → aklama yükü (`MachinesController.LaunderAction`, #20). "Tamir edilebilir" ve "boş" durumları host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |

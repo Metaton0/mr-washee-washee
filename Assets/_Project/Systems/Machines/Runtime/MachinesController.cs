@@ -18,6 +18,10 @@ namespace MrWashee.Machines
         /// <summary>Çamaşırhaneci kontrolü için; boşsa herkes tamir edebilir.</summary>
         public IRoleService Roles { get; private set; }
 
+        /// <summary>Bu oyuncunun tamir süresi çarpanı: çamaşırhaneci ×1, onun yerine geçen barmen <see cref="MachineConfig.StandInRepairScale"/>.</summary>
+        public float RepairScaleFor(PlayerId actor) =>
+            MachineRoles.RepairScale(Roles, actor, _config != null ? _config.StandInRepairScale : 1f);
+
         public bool IsHost { get; private set; }
 
         /// <summary>

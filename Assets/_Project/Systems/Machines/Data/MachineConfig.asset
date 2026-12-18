@@ -18,3 +18,4 @@ MonoBehaviour:
   _washCycleSeconds: 60
   _breakChancePerCycle: 0.08
   _repairSeconds: 8
+  _standInRepairScale: 1.5

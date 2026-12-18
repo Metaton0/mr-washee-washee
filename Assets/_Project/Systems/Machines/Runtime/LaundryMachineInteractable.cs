@@ -81,7 +81,7 @@ namespace MrWashee.Machines
                 var roles = _controller.Roles;
                 if (roles == null || roles.CanActAs(actor, RoleId.Laundromat))
                 {
-                    machines.TryStartRepair(_machineIndex, actor);
+                    machines.TryStartRepair(_machineIndex, actor, _controller.RepairScaleFor(actor));
                 }
             }
             else
