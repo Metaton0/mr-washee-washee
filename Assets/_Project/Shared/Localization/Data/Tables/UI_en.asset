@@ -391,6 +391,10 @@ MonoBehaviour:
     m_Localized: "Police bribe due tomorrow: {0} \u20ba"
     m_Metadata:
       m_Items: []
+  - m_Id: 806702118051850
+    m_Localized: "Suspicion: {0} / 100"
+    m_Metadata:
+      m_Items: []
   - m_Id: 806702118051843
     m_Localized: "Suspicion"
     m_Metadata:

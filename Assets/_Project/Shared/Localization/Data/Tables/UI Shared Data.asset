@@ -387,6 +387,10 @@ MonoBehaviour:
     m_Key: report.bribe.next
     m_Metadata:
       m_Items: []
+  - m_Id: 806702118051850
+    m_Key: report.suspicion
+    m_Metadata:
+      m_Items: []
   - m_Id: 806702118051843
     m_Key: suspicion.bar.label
     m_Metadata:
