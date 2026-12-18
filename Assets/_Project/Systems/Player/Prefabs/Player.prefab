@@ -263,6 +263,154 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1537875275762062461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2921757543204103617}
+  - component: {fileID: 5346888272366947516}
+  - component: {fileID: 5262254960241190904}
+  - component: {fileID: 2548011257273171571}
+  - component: {fileID: 7093803309500705250}
+  - component: {fileID: 3807578361440272428}
+  m_Layer: 0
+  m_Name: VoiceRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2921757543204103617
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.55, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8391204028966335340}
+  m_Father: {fileID: 4882189690938073879}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5346888272366947516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6a9958e1fac70e42b5e45207ebcbc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MetaVoiceChat::MetaVoiceChat.MetaVc
+  audioInput: {fileID: 5262254960241190904}
+  audioOutput: {fileID: 3599084281755360481}
+  config:
+    application: 2048
+    complexity: 6
+    framesize: 5004
+    signal: 3001
+    jitterTimeWindow: 0.24
+    jitterMeanOffsetWindow: 100
+    outputMinBufferSize: 2
+  isEchoEnabled: 0
+  isSineOverrideEnabled: 0
+  maxCodecMilliseconds: 50
+  allowMultipleCodecWarningsPerFrame: 0
+  isDeafened:
+    value: 0
+  isInputMuted:
+    value: 0
+  isOutputMuted:
+    value: 0
+  isSpeaking:
+    value: 0
+--- !u!114 &5262254960241190904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 566ca729670e5ae419457b7ce863e32f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MetaVoiceChat::MetaVoiceChat.Input.Mic.VcMicAudioInput
+  metaVc: {fileID: 5346888272366947516}
+  optionalFirstInputFilter: {fileID: 2548011257273171571}
+--- !u!114 &2548011257273171571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40203c2070e43774b8441aa3f54ec005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Voice::MrWashee.Voice.VoiceGateFilter
+  optionalNextInputFilter: {fileID: 0}
+--- !u!114 &7093803309500705250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1117dd79caed3949abdf12674fe3b7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MetaVoiceChat::MetaVoiceChat.NetProviders.FishNet.FishNetNetProvider
+  _componentIndexCache: 4
+  _addedNetworkObject: {fileID: 6362517496208588856}
+  _networkObjectCache: {fileID: 6362517496208588856}
+--- !u!114 &3807578361440272428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537875275762062461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47e298c2dfd743b4aade93a4c4b50692, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Voice::MrWashee.Voice.PlayerVoice
+  _config: {fileID: 11400000, guid: 0733d65170a1d4f41ad1354649905224, type: 2}
+  _vc: {fileID: 5346888272366947516}
+  _gate: {fileID: 2548011257273171571}
+  _mouth: {fileID: 2132869026845360503}
+  _lowpass: {fileID: 3749029949190637595}
+  _pushToTalk:
+    m_Name: PushToTalk
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: d060b86a-16a2-4bdd-961d-dde7f6e5b03b
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 357cd3d1-cdc0-4d28-ae24-05716b5e791e
+      m_Path: <Keyboard>/v
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: PushToTalk
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &5919555928695744207
 GameObject:
   m_ObjectHideFlags: 0
@@ -356,6 +504,177 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5919555928695744207}
   m_Enabled: 1
+--- !u!1 &6046876804444307338
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8391204028966335340}
+  - component: {fileID: 2132869026845360503}
+  - component: {fileID: 3599084281755360481}
+  - component: {fileID: 3749029949190637595}
+  m_Layer: 0
+  m_Name: Mouth
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8391204028966335340
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046876804444307338}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2921757543204103617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &2132869026845360503
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046876804444307338}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 7186052969256627523, guid: 9f7fae1799bcfb14296f27259a198f5c, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 1
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &3599084281755360481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046876804444307338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec44221400eaae040b94f347a3cc0396, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MetaVoiceChat::MetaVoiceChat.Output.OnAudioFilterReadVcOutput.OnAudioFilterReadVcOutput
+  metaVc: {fileID: 5346888272366947516}
+  optionalFirstOutputFilter: {fileID: 0}
+  audioFilterReadConfig: {fileID: 11400000, guid: 8e0de2c39f0da214c99aaf8f03b0f03b, type: 2}
+--- !u!169 &3749029949190637595
+AudioLowPassFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046876804444307338}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_LowpassResonanceQ: 1
+  lowpassLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &6734420715272888992
 GameObject:
   m_ObjectHideFlags: 0
@@ -395,6 +714,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6206197069126529214}
+  - {fileID: 2921757543204103617}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6362517496208588856
@@ -427,22 +747,27 @@ MonoBehaviour:
   _spectatorInterpolation: 2
   _enableTeleport: 0
   _teleportThreshold: 1
-  <PrefabId>k__BackingField: 65535
+  <PrefabId>k__BackingField: 1
   <SpawnableCollectionId>k__BackingField: 0
   <AssetPathHash>k__BackingField: 8904832792398616985
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
-    Rotation: {x: 0, y: 0, z: 0, w: 0}
-    Scale: {x: 0, y: 0, z: 0}
-    IsValid: 0
+    Rotation: {x: 0, y: 0, z: 0, w: 1}
+    Scale: {x: 1, y: 1, z: 1}
+    IsValid: 1
   <IsNested>k__BackingField: 0
   WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 0
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
-  NetworkBehaviours: []
+  NetworkBehaviours:
+  - {fileID: 5569338804320286621}
+  - {fileID: 2849254922142697301}
+  - {fileID: 7722959469112346527}
+  - {fileID: 3314664018886706687}
+  - {fileID: 7093803309500705250}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -453,7 +778,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: 0
+  _initializedTimestamp: -8584041827908437296
 --- !u!143 &3287404537896813373
 CharacterController:
   m_ObjectHideFlags: 0
@@ -504,9 +829,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b26c5e6da2c84d8daed53298a24c3922, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.PlayerMovement
-  _componentIndexCache: 255
+  _componentIndexCache: 0
   _addedNetworkObject: {fileID: 6362517496208588856}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 6362517496208588856}
   _tickCallbacks: 6
   _config: {fileID: 11400000, guid: 2f8f3e036f358a2409015e242d4e3f97, type: 2}
   _input: {fileID: 4265660011560654128}
@@ -523,9 +848,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d54958f252546cb864d83662528db16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.PlayerInteractor
-  _componentIndexCache: 255
+  _componentIndexCache: 1
   _addedNetworkObject: {fileID: 6362517496208588856}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 6362517496208588856}
   _movement: {fileID: 5569338804320286621}
   _avatar: {fileID: 7722959469112346527}
   _input: {fileID: 4265660011560654128}
@@ -543,9 +868,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ddd91247d64487bc986d12e5edea8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.PlayerAvatar
-  _componentIndexCache: 255
+  _componentIndexCache: 2
   _addedNetworkObject: {fileID: 6362517496208588856}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 6362517496208588856}
   _input: {fileID: 4265660011560654128}
   _ownerOnlyComponents:
   - {fileID: 4546779948787982516}
@@ -566,9 +891,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 446c957a41cfb484d8650061ee2619ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.PlayerGrabber
-  _componentIndexCache: 255
+  _componentIndexCache: 3
   _addedNetworkObject: {fileID: 6362517496208588856}
-  _networkObjectCache: {fileID: 0}
+  _networkObjectCache: {fileID: 6362517496208588856}
   _movement: {fileID: 5569338804320286621}
   _input: {fileID: 4265660011560654128}
   _view: {fileID: 8692864854923990836}

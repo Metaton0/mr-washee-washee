@@ -1,0 +1,20 @@
+{
+    "name": "MrWashee.Voice",
+    "rootNamespace": "MrWashee.Voice",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Player",
+        "FishNet.Runtime",
+        "MetaVoiceChat",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
