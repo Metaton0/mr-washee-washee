@@ -43,4 +43,21 @@ namespace MrWashee.Shared
             CustomerId = customerId;
         }
     }
+
+    /// <summary>
+    /// Bir aklama yükü makinede bitti. Yayıncı: <c>Machines</c> (yalnızca host); <c>Laundering</c> temiz parayı kasaya koyar.
+    /// </summary>
+    public readonly struct LaunderLoadFinished : IGameEvent
+    {
+        public int MachineIndex { get; }
+
+        /// <summary>Yükü başlatanın verdiği numara (<see cref="ILaunderingMachines.TryStartLaunderLoad"/>).</summary>
+        public int LoadId { get; }
+
+        public LaunderLoadFinished(int machineIndex, int loadId)
+        {
+            MachineIndex = machineIndex;
+            LoadId = loadId;
+        }
+    }
 }

@@ -13,7 +13,7 @@ Gün döngüsü: günü başlat/bitir, gün süresi, güne özel olaylar. Assemb
 | `DayEventEntry.cs`                 | Gün içi olay: tetiklenme zamanı (sn) + sabit metin `EventId`.                                    |
 | `DayPhase.cs`                      | `NotStarted`, `InProgress`, `Ended` (sayılar sabit).                                             |
 | `DaySnapshot.cs`                   | Günün değişmez kopyası; host'tan istemcilere gider (gün sayısı, aşama, süre).                    |
-| `Data/DayDefinition.cs` + `Day1.asset`, `Day2.asset`, `Day3.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. Oyunda kullanılan günler `Session/Data/SessionConfig`'te. |
+| `Data/DayDefinition.cs` + `Day1.asset`, `Day2.asset`, `Day3.asset`, `Day5.asset` | ScriptableObject: gün numarası, açık süre (720 sn), olay listesi. Sayılar burada, kodda yok. Oyunda kullanılan günler `Session/Data/SessionConfig`'te. |
 | `Editor/DayCycleSetup.cs`          | Kurulum: `MrWashee/Kurulum/DayCycle` menüsü. Gün tanımlarını (olaylarıyla) oluşturur/günceller ve `SessionConfig` gün listesine sırayla ekler; tekrar çalıştırılabilir. |
 | `Tests/`                           | EditMode testleri.                                                                               |
 
@@ -56,6 +56,18 @@ Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "1. gün", sayılar [doc
 Akış: oyuncular mekâna gelir → gün düğmesi (E) → yaşlı adam gelir, konuşma bitince anahtarları verir → müşteriler gelir (çamaşırcılar yalnızca çalışan makineye, eski müşteriler şifreyle masalara) → "Günü bitir" → hesap defteri.
 
 > **Öneri:** Tasarım anahtar teslimiyle gün başlangıcının sırasını söylemiyor. En basit akış seçildi: gün düğmesiyle başlar, yaşlı adam günün başında gelir. Gün düğmesini anahtar teslimine bağlamak istenirse `DayButton` `KeysHandedOver`'ı bekleyebilir.
+
+## 5. gün: Sepet ve CCTV (#30)
+
+Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "5. gün". `Day5.asset`: 720 sn, 150. sn'de `basket_carrier` olayı.
+
+| Ne | Nerede |
+| -- | ------ |
+| Sepetli müşteri kapıdan gelir, tezgahın yanına sepeti bırakır, "Bunu dikkatli yıkayın." der, çıkar | Customers `BasketCarriers` (`basket_carrier`) |
+| İlk sepet garanti para dolu; açılınca %30 ihtimalle 90 sn sonra ikinci sepet | Baskets `BasketCounter` (`BasketCarrierArrived`) |
+| CCTV 4. gün sonunda geliştirme ekranında satılır, 5. gün monitörden kullanılır | Upgrades `Upgrade_Cctv` (4. gün), Cctv `CctvMonitor` |
+
+> **Öneri:** Sepetli günün başında değil 150. sn'de gelir: önce müşteri akışı oturur, sepet açılışını herkes görebilir.
 
 ## Akış
 

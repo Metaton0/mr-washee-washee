@@ -1,4 +1,4 @@
-# Unity CI: EditMode testleri + Windows derleme kontrolü.
+# Unity CI: EditMode testleri (her PR) + Windows derleme kontrolü (yalnızca main'e push ve elle).
 # Ayrıntı ve kurulum: docs/24-test-ve-build.md
 name: Unity CI
 
@@ -86,7 +86,8 @@ jobs:
   build:
     name: Windows build
     needs: [check, test]
-    if: needs.check.outputs.has_project == 'true'
+    # PR'da build yok (yavaş; Ferhat 2026-12-17): yalnızca main'e push'ta ve elle (Actions > Run workflow).
+    if: needs.check.outputs.has_project == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       # Unity imajı + Library önbelleği runner diskini dolduruyor ("No space left on device"); kullanılmayan araçları sil.

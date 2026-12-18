@@ -56,11 +56,43 @@ namespace MrWashee.Tables
             _boundTables.CustomerUnseated += OnUnseated;
             _subscriptions.Add(bus.Subscribe<DayStarted>(_ => Cheating.IncidentFrequency = Frequency()));
             _subscriptions.Add(bus.Subscribe<CheaterSignChanged>(OnSign));
+            _subscriptions.Add(bus.Subscribe<CheaterMarkChanged>(OnMark));
         }
 
         /// <summary>Host: müşterideki suçlama noktasından gelen istek.</summary>
         public CheatAccusationResult Accuse(PlayerId accuser, int customerId) =>
             Cheating != null ? Cheating.Accuse(accuser, customerId) : CheatAccusationResult.NotAllowed;
+
+        /// <summary>
+        /// Host: bir CCTV kamerası (konum + bakış yönü) işareti açık hilecileri görüyor mu (#23, docs/11). Görülenler
+        /// "kameradan görüldü" kaydı alır.
+        /// </summary>
+        public void ScanCamera(Vector3 position, Vector3 forward, float range, float halfAngleDegrees)
+        {
+            if (!IsHost || Cheating == null)
+            {
+                return;
+            }
+
+            Cheating.GetActiveSigns(_activeSigns);
+            foreach (var customerId in _activeSigns)
+            {
+                if (!TryGetSuspect(customerId, out var suspect))
+                {
+                    continue;
+                }
+
+                var target = suspect.transform.position + Vector3.up * _config.SightTargetHeight;
+                if (CheatSight.CanSee(position, forward, target, range, halfAngleDegrees))
+                {
+                    Cheating.RecordCameraSighting(customerId);
+                }
+            }
+        }
+
+        /// <summary>Host: CCTV monitöründen işaretleme isteği (<see cref="TableCheating.TryMark"/>).</summary>
+        public bool Mark(int customerId, float sightWindowSeconds, float markSeconds) =>
+            IsHost && Cheating != null && Cheating.TryMark(customerId, sightWindowSeconds, markSeconds);
 
         private void Update()
         {
@@ -135,6 +167,14 @@ namespace MrWashee.Tables
             if (TryGetSuspect(e.CustomerId, out var suspect))
             {
                 suspect.SetSign(e.Active, e.MethodId);
+            }
+        }
+
+        private void OnMark(CheaterMarkChanged e)
+        {
+            if (TryGetSuspect(e.CustomerId, out var suspect))
+            {
+                suspect.SetMarked(e.Marked);
             }
         }
 

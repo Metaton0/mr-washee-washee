@@ -16,12 +16,14 @@ MonoBehaviour:
   - TitleKey: section.laundry
     Categories:
     - laundry_fee
+    - laundering
   - TitleKey: section.casino
     Categories:
     - table_income
     - drink
     - basket_money
     - caught_cheater_bounty
+    - cash_out
   - TitleKey: section.tips
     Categories:
     - tip
@@ -31,6 +33,7 @@ MonoBehaviour:
     - gang_protection
     - police_bribe
     - repair
+    - upgrade
   _hidden:
   - sync
   - save_load

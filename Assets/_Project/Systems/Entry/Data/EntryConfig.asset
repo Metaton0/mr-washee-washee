@@ -35,6 +35,12 @@ MonoBehaviour:
     - entry.laundry.line1
     - entry.laundry.line2
     - entry.laundry.line3
+  - _typeId: cop
+    _words: 0
+    _lineKeys:
+    - entry.laundry.line1
+    - entry.laundry.line2
+    - entry.laundry.line3
   - _typeId: regular
     _words: 1
     _lineKeys:

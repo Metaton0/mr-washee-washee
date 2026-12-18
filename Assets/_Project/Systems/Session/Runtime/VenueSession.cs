@@ -1,21 +1,25 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Object;
+using MrWashee.Bar;
 using MrWashee.Baskets;
 using MrWashee.Customers;
 using MrWashee.DayCycle;
 using MrWashee.Economy;
 using MrWashee.Entry;
 using MrWashee.Gang;
+using MrWashee.Laundering;
 using MrWashee.Machines;
 using MrWashee.Networking;
 using MrWashee.OldMan;
 using MrWashee.Props;
+using MrWashee.Roles;
 using MrWashee.Save;
 using MrWashee.Shared;
 using MrWashee.Suspicion;
 using MrWashee.Tables;
 using MrWashee.UI;
+using MrWashee.Upgrades;
 using UnityEngine;
 
 namespace MrWashee.Session
@@ -39,6 +43,8 @@ namespace MrWashee.Session
         private AutoSaver _saver;
         private SaveBlobTransfer _transfer;
         private IDisposable _confirmed;
+        private readonly List<IDisposable> _police = new List<IDisposable>();
+        private bool _raidPending;
         private float _waitHostId;
         private bool _pendingHostBuild;
 
@@ -95,6 +101,16 @@ namespace MrWashee.Session
 
             if (Graph != null && Graph.IsHost)
             {
+                if (_raidPending)
+                {
+                    // Baskın gün başında olur; müşteri akışı aynı olayda başladığı için bir sonraki karede durdurulur.
+                    _raidPending = false;
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.EndDay();
+                    }
+                }
+
                 Graph.Tick(Time.deltaTime);
             }
         }
@@ -156,7 +172,8 @@ namespace MrWashee.Session
 
             Graph = isHost
                 ? SessionGraph.CreateHost(bus, seed, _config.Economy, _config.Suspicion, plans, hostPlayer,
-                    selection != null ? selection.LastCompletedDay : 0)
+                    selection != null ? selection.LastCompletedDay : 0,
+                    () => Scaling().ExtortionBase, () => Scaling().IncidentFrequency)
                 : SessionGraph.CreateClient(bus, seed, _config.Economy, _config.Suspicion, plans);
 
             if (isHost)
@@ -165,6 +182,9 @@ namespace MrWashee.Session
                 Graph.Suspicion.SnapshotReady += SendSuspicion;
                 Graph.Days.SnapshotReady += SendDay;
                 _confirmed = bus.Subscribe<DayReportConfirmed>(e => SendConfirmed(e.DayNumber));
+                _police.Add(bus.Subscribe<CopVisitsPlanned>(PlanCops));
+                _police.Add(bus.Subscribe<PoliceBribeDue>(e => SendBribeDue(e.DayNumber, e.Amount)));
+                _police.Add(bus.Subscribe<VenueRaided>(OnRaided));
             }
 
             var roles = FindRoles();
@@ -219,6 +239,14 @@ namespace MrWashee.Session
                 cheating.Bind(bus, treasury, isHost, seed, roles);
             }
 
+            // Geliştirmeler masalardan sonra: 3. masa geliştirmesi (alımda ve kayıttan devamda) masa açar.
+            var casinoTables = FindFirstObjectByType<TablesController>();
+            foreach (var upgrades in FindObjectsByType<UpgradesController>(FindObjectsSortMode.None))
+            {
+                upgrades.Bind(bus, treasury, isHost, casinoTables != null ? casinoTables.Tables : null);
+                Register(upgrades.Saveable);
+            }
+
             foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))
             {
                 machines.Bind(bus, treasury, isHost, seed, roles);
@@ -229,6 +257,21 @@ namespace MrWashee.Session
                     {
                         director.UseMachines(machines.Machines);
                     }
+                }
+            }
+
+            foreach (var barService in FindObjectsByType<BarController>(FindObjectsSortMode.None))
+            {
+                barService.Bind(bus, treasury, isHost, roles, seed);
+            }
+
+            // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
+            var venueMachines = FindFirstObjectByType<MachinesController>();
+            foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))
+            {
+                if (venueMachines != null && venueMachines.Machines != null)
+                {
+                    laundering.Bind(bus, treasury, isHost, roles, venueMachines.Machines, action => venueMachines.LaunderAction = action);
                 }
             }
 
@@ -258,8 +301,13 @@ namespace MrWashee.Session
                 bar.Bind(bus, graph.Suspicion);
             }
 
+            foreach (var raid in FindObjectsByType<RaidScreenView>(FindObjectsSortMode.None))
+            {
+                raid.Bind(bus);
+            }
+
             Register(new TreasurySaveable(treasury));
-            Register(new SuspicionSaveable(graph.Suspicion));
+            Register(new SuspicionSaveable(graph.Suspicion, graph.Police));
         }
 
         private void Register(ISaveable saveable)
@@ -344,6 +392,13 @@ namespace MrWashee.Session
 
             _confirmed?.Dispose();
             _confirmed = null;
+            foreach (var subscription in _police)
+            {
+                subscription.Dispose();
+            }
+
+            _police.Clear();
+            _raidPending = false;
 
             Graph.Dispose();
             Graph = null;
@@ -374,6 +429,81 @@ namespace MrWashee.Session
             {
                 RpcDay(snapshot.DayNumber, (byte)snapshot.Phase, snapshot.ElapsedSeconds, snapshot.OpenDurationSeconds);
             }
+        }
+
+        /// <summary>O anki oyuncu sayısının çarpanları (docs/10). Ayar yoksa ×1.</summary>
+        private PlayerScaling Scaling()
+        {
+            var scaling = _config != null ? _config.PlayerScaling : null;
+            return scaling != null ? scaling.For(PlayerCount()) : new PlayerScaling(1f, 1f, 1f, 3);
+        }
+
+        private int PlayerCount()
+        {
+            var directory = SessionDirectoryLookup.FindDirectory();
+            if (directory != null && directory.PlayerCount > 0)
+            {
+                return directory.PlayerCount;
+            }
+
+            return ServerManager != null ? Math.Max(1, ServerManager.Clients.Count) : 1;
+        }
+
+        /// <summary>Host: günün sivil polis planını müşteri akışına verir (Customers polisleri müşteri olarak doğurur).</summary>
+        private void PlanCops(CopVisitsPlanned plan)
+        {
+            var specs = new List<CopVisitSpec>(plan.Visits.Count);
+            foreach (var visit in plan.Visits)
+            {
+                specs.Add(new CopVisitSpec(visit.DisguiseId, visit.SignIds, visit.KnowsPassword));
+            }
+
+            foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+            {
+                director.PlanCops(plan.DayNumber, specs);
+            }
+        }
+
+        private void OnRaided(VenueRaided e)
+        {
+            _raidPending = true;
+            Debug.Log($"[VenueSession] Baskın: {e.DayNumber}. gün {e.Bribe} ₺ rüşvet ödenemedi (kasada {e.Available} ₺).", this);
+            if (IsServerInitialized)
+            {
+                RpcRaided(e.DayNumber, e.Bribe, e.Available);
+            }
+        }
+
+        private void SendBribeDue(int dayNumber, int amount)
+        {
+            if (IsServerInitialized)
+            {
+                RpcBribeDue(dayNumber, amount);
+            }
+        }
+
+        /// <summary>İstemci: baskın (kaybetme ekranı açılır, gün durur). Geç katılan da görür.</summary>
+        [ObserversRpc(BufferLast = true)]
+        private void RpcRaided(int dayNumber, int bribe, int available)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Bus.Publish(new VenueRaided(dayNumber, bribe, available));
+        }
+
+        /// <summary>İstemci: ertesi günün rüşveti (hesap defterinde gösterilir).</summary>
+        [ObserversRpc]
+        private void RpcBribeDue(int dayNumber, int amount)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Bus.Publish(new PoliceBribeDue(dayNumber, amount));
         }
 
         private void SendConfirmed(int dayNumber)

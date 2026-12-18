@@ -5,7 +5,10 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MrWashee.Shared",
-        "MrWashee.Suspicion"
+        "MrWashee.Suspicion",
+        "MrWashee.Economy",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
     ],
     "includePlatforms": [
         "Editor"

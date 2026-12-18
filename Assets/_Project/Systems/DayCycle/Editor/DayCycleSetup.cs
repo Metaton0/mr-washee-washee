@@ -21,6 +21,7 @@ namespace MrWashee.DayCycle.Editor
             // 2. gün: senaryolu (öğretici) hileci; ısrarcılar müşteri karışımından gelir (CustomerArrivalConfig).
             { 2, new[] { (180f, "cheater_arrives") } },
             { 3, new[] { (240f, "gang_arrives") } },
+            { 5, new[] { (150f, "basket_carrier") } },
         };
 
         [MenuItem("MrWashee/Kurulum/DayCycle")]

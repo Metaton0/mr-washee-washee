@@ -104,6 +104,105 @@ namespace MrWashee.Session.Tests
             Assert.AreEqual("gang_arrives", _events.OfType<DayEventTriggered>().Single().EventId);
         }
 
+        private void FillSuspicion()
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                _bus.Publish(new BrawlHappened(BrawlScale.Major, "casino")); // 4 × 25 = 100
+            }
+        }
+
+        private void EndAndConfirm(SessionGraph graph)
+        {
+            Assert.IsTrue(graph.RequestEndDay(Host));
+            _bus.Publish(new DayReportConfirmed(graph.Days.DayNumber));
+        }
+
+        [Test]
+        public void Host_FullSuspicion_ChargesBribeNextDay_FromTheOneTreasury()
+        {
+            var due = new List<PoliceBribeDue>();
+            var paid = new List<PoliceBribePaid>();
+            _bus.Subscribe<PoliceBribeDue>(due.Add);
+            _bus.Subscribe<PoliceBribePaid>(paid.Add);
+            var graph = CreateHost(lastCompletedDay: 3);
+            Assert.IsNotNull(graph.Police);
+            Assert.IsNotNull(graph.Cops);
+
+            graph.StartNextDay(); // 4. gün
+            FillSuspicion();
+            EndAndConfirm(graph);
+            Assert.AreEqual(5, due.Last().DayNumber);
+            Assert.AreEqual(_suspicion.BribeBase, due.Last().Amount);
+
+            var before = graph.Treasury.CleanBalance + graph.Treasury.DirtyBalance;
+            graph.StartNextDay(); // 5. gün
+            Assert.AreEqual(due.Last().Amount, paid.Single().Amount);
+            Assert.AreEqual(before - paid.Single().Amount, graph.Treasury.CleanBalance + graph.Treasury.DirtyBalance);
+            Assert.IsFalse(graph.IsRaided);
+        }
+
+        [Test]
+        public void Host_BribeMultiplier_ScalesTheBase()
+        {
+            var due = new List<PoliceBribeDue>();
+            _bus.Subscribe<PoliceBribeDue>(due.Add);
+            _graph = SessionGraph.CreateHost(_bus, new RunSeed(42), _economy, _suspicion, Plans(), Host, 3, () => 0.5f);
+
+            _graph.StartNextDay();
+            FillSuspicion();
+            EndAndConfirm(_graph);
+            Assert.AreEqual(Mathf.RoundToInt(_suspicion.BribeBase * 0.5f), due.Last().Amount);
+        }
+
+        [Test]
+        public void Host_UnpaidBribe_Raids_AndStopsTheDay()
+        {
+            var raids = new List<VenueRaided>();
+            _bus.Subscribe<VenueRaided>(raids.Add);
+            using var screen = new RaidScreenFlow(_bus); // tek oyunculu akış: baskın ekranı aynı yoldan açılır
+            var graph = CreateHost(lastCompletedDay: 3);
+            graph.StartNextDay();
+            FillSuspicion();
+            EndAndConfirm(graph);
+            graph.Treasury.Extract(graph.Treasury.CleanBalance + graph.Treasury.DirtyBalance, MoneyCategories.Repair);
+
+            graph.StartNextDay(); // 5. gün: rüşvet ödenemez
+            Assert.AreEqual(5, raids.Single().DayNumber);
+            Assert.IsTrue(graph.IsRaided);
+            Assert.IsTrue(screen.IsShown, "Baskın ekranı açılır.");
+            Assert.AreEqual(5, screen.DayNumber);
+            Assert.AreEqual(raids.Single().Bribe, screen.Bribe);
+
+            var elapsed = graph.Days.ElapsedSeconds;
+            graph.Tick(60f);
+            Assert.AreEqual(elapsed, graph.Days.ElapsedSeconds, "Baskından sonra gün sayacı durur.");
+            Assert.IsFalse(graph.RequestEndDay(Host));
+            Assert.IsFalse(graph.CanStartDay);
+        }
+
+        [Test]
+        public void Client_RaidFromHost_AlsoStops()
+        {
+            _graph = SessionGraph.CreateClient(_bus, new RunSeed(42), _economy, _suspicion, Plans());
+            Assert.IsNull(_graph.Police, "Rüşvet yalnızca host'ta.");
+            _bus.Publish(new VenueRaided(5, 250, 0));
+            Assert.IsTrue(_graph.IsRaided);
+        }
+
+        [Test]
+        public void Host_Day4_PlansTheScriptedCop()
+        {
+            var plans = new List<CopVisitsPlanned>();
+            _bus.Subscribe<CopVisitsPlanned>(plans.Add);
+            var graph = CreateHost(lastCompletedDay: 3);
+
+            graph.StartNextDay();
+            var plan = plans.Single();
+            Assert.AreEqual(4, plan.DayNumber);
+            Assert.IsTrue(plan.Visits.Any(v => v.Scripted), "4. gün ilk polis senaryolu gelir (docs/11).");
+        }
+
         [Test]
         public void UnplannedDay_UsesDefaultDuration()
         {
