@@ -56,6 +56,38 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void CopWhoKnowsPassword_SpeaksAsRegular_OthersDoNot()
+        {
+            _flow.SpeakAs = _cops.SpeakAs;
+            var knows = new CopVisitSpec("a", new[] { "police_boots" }, true);
+            var id = CopAtCounter(knows);
+
+            Assert.IsTrue(_flow.TryGetSpeakAs(id, out var asType));
+            Assert.AreEqual(CustomerTypeIds.Regular, asType);
+            Assert.IsFalse(_flow.TryGetSpeakAs(id + 1000, out _), "Polis olmayan kendi cümlesini söyler.");
+        }
+
+        [Test]
+        public void CopWhoDoesNotKnowPassword_SpeaksAsHimself()
+        {
+            _flow.SpeakAs = _cops.SpeakAs;
+            var id = CopAtCounter(Visit("a", "police_boots"));
+
+            Assert.IsFalse(_flow.TryGetSpeakAs(id, out _));
+        }
+
+        [Test]
+        public void CopWhoKnowsPassword_LedIntoCasino_StillCounts()
+        {
+            _flow.SpeakAs = _cops.SpeakAs;
+            var id = CopAtCounter(new CopVisitSpec("a", null, true));
+            _flow.ExternalRouting = true;
+
+            Assert.IsTrue(_flow.Route(id, CustomerDestination.Casino));
+            CollectionAssert.AreEqual(new[] { SuspicionIncidentKind.CopLedIntoCasino }, _incidents);
+        }
+
+        [Test]
         public void ArrivingCop_GetsNextVisit_InOrder()
         {
             var assigned = new List<string>();
