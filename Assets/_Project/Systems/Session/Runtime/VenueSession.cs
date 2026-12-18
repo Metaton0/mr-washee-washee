@@ -257,6 +257,12 @@ namespace MrWashee.Session
                     {
                         director.UseMachines(machines.Machines);
                     }
+
+                    // Yeni makine geliştirmesi (alımda ve kayıttan devamda) makine ekler; kayıt BindSave'de yüklenir.
+                    foreach (var upgrades in FindObjectsByType<UpgradesController>(FindObjectsSortMode.None))
+                    {
+                        upgrades.UseMachines(machines.Machines);
+                    }
                 }
             }
 

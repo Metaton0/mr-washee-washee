@@ -35,7 +35,7 @@ namespace MrWashee.DayCycle.Tests
         }
 
         [Test]
-        public void Venue_HasOldMan_ThreeMachines_AndTables()
+        public void Venue_HasOldMan_Machines_AndTables()
         {
             var open = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(VenuePath);
             var wasOpen = open.isLoaded;
@@ -53,7 +53,8 @@ namespace MrWashee.DayCycle.Tests
                 var controller = behaviours.FirstOrDefault(b => b != null && b.GetType().Name == "MachinesController");
                 Assert.IsNotNull(controller, "Venue'de MachinesController yok.");
                 var machines = behaviours.Where(b => b != null && b.GetType().Name == "LaundryMachineInteractable").ToList();
-                Assert.AreEqual(3, machines.Count);
+                // 3 makine 1. günden çalışır (MachineConfig); 4. yer "Yeni çamaşır makinesi" geliştirmesiyle açılır (#126).
+                Assert.AreEqual(4, machines.Count);
                 var indices = machines.Select(m =>
                 {
                     var mso = new SerializedObject(m);
@@ -61,7 +62,7 @@ namespace MrWashee.DayCycle.Tests
                     Assert.IsNotNull(mso.FindProperty("_brokenIndicator").objectReferenceValue);
                     return mso.FindProperty("_machineIndex").intValue;
                 }).OrderBy(i => i).ToArray();
-                CollectionAssert.AreEqual(new[] { 0, 1, 2 }, indices);
+                CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, indices);
 
                 Assert.IsTrue(behaviours.Any(b => b != null && b.GetType().Name == "TablesController"), "Venue'de TablesController yok.");
                 Assert.IsTrue(behaviours.Any(b => b != null && b.GetType().Name == "EntryController"), "Venue'de kapı masası yok.");

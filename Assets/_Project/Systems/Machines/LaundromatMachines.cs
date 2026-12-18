@@ -16,7 +16,7 @@ namespace MrWashee.Machines
     /// bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
     /// çamaşırhaneci tamir edince tekrar çalışır.
     /// </remarks>
-    public sealed class LaundromatMachines : ILaunderingMachines, IDisposable
+    public sealed class LaundromatMachines : ILaunderingMachines, IExpandableMachines, IDisposable
     {
         private sealed class Machine
         {
@@ -34,7 +34,7 @@ namespace MrWashee.Machines
         private readonly Treasury _treasury;
         private readonly bool _isAuthority;
         private readonly Random _random;
-        private readonly Machine[] _machines;
+        private readonly List<Machine> _machines;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
 
         /// <param name="treasury">Host'ta ücretin gireceği kasa; istemcide <c>null</c> olabilir.</param>
@@ -51,10 +51,10 @@ namespace MrWashee.Machines
                 _random = random ?? throw new ArgumentNullException(nameof(random));
             }
 
-            _machines = new Machine[rules.MachineCount];
-            for (var i = 0; i < _machines.Length; i++)
+            _machines = new List<Machine>(rules.MaxMachines);
+            for (var i = 0; i < rules.MachineCount; i++)
             {
-                _machines[i] = new Machine { Status = MachineStatus.Idle };
+                _machines.Add(new Machine { Status = MachineStatus.Idle });
             }
 
             if (_isAuthority)
@@ -67,7 +67,26 @@ namespace MrWashee.Machines
         /// <summary>Her değişiklikten sonra (host'ta) ağ katmanının istemcilere yollaması için.</summary>
         public event Action<MachineStatus[]> SnapshotReady;
 
-        public int Count => _machines.Length;
+        public int Count => _machines.Count;
+
+        public int MaxMachines => _rules.MaxMachines;
+
+        /// <summary>
+        /// Host: bir makine daha kurar ("Yeni çamaşır makinesi", docs/10). Yeni makine boşta başlar; sırası eski
+        /// <see cref="Count"/>. <see cref="MaxMachines"/>'e ulaşıldıysa <c>false</c>.
+        /// </summary>
+        public bool TryAddMachine()
+        {
+            RequireAuthority();
+            if (_machines.Count >= _rules.MaxMachines)
+            {
+                return false;
+            }
+
+            _machines.Add(new Machine { Status = MachineStatus.Idle });
+            RaiseSnapshot();
+            return true;
+        }
 
         public int FreeWorkingCount
         {
@@ -183,14 +202,14 @@ namespace MrWashee.Machines
         public bool TryStartWash(int customerId, int preferredIndex, out int machineIndex)
         {
             RequireAuthority();
-            if (preferredIndex >= 0 && preferredIndex < _machines.Length && _machines[preferredIndex].Status == MachineStatus.Idle)
+            if (preferredIndex >= 0 && preferredIndex < _machines.Count && _machines[preferredIndex].Status == MachineStatus.Idle)
             {
                 StartWash(preferredIndex, customerId);
                 machineIndex = preferredIndex;
                 return true;
             }
 
-            for (var i = 0; i < _machines.Length; i++)
+            for (var i = 0; i < _machines.Count; i++)
             {
                 if (_machines[i].Status != MachineStatus.Idle)
                 {
@@ -253,7 +272,7 @@ namespace MrWashee.Machines
                 return;
             }
 
-            for (var i = 0; i < _machines.Length; i++)
+            for (var i = 0; i < _machines.Count; i++)
             {
                 var machine = _machines[i];
                 if (machine.Status != MachineStatus.Washing && machine.Status != MachineStatus.Repairing)
@@ -287,12 +306,23 @@ namespace MrWashee.Machines
                 throw new InvalidOperationException("Host kendi makinelerine anlık görüntü uygulamaz.");
             }
 
-            if (statuses == null || statuses.Length != _machines.Length)
+            if (statuses == null || statuses.Length < 1 || statuses.Length > _rules.MaxMachines)
             {
                 throw new ArgumentException("Makine sayısı uyuşmuyor.", nameof(statuses));
             }
 
-            for (var i = 0; i < _machines.Length; i++)
+            // Host makine eklediyse (geliştirme) istemci de ekler.
+            while (_machines.Count < statuses.Length)
+            {
+                _machines.Add(new Machine());
+            }
+
+            if (_machines.Count > statuses.Length)
+            {
+                _machines.RemoveRange(statuses.Length, _machines.Count - statuses.Length);
+            }
+
+            for (var i = 0; i < _machines.Count; i++)
             {
                 _machines[i].Status = statuses[i];
             }
@@ -300,8 +330,8 @@ namespace MrWashee.Machines
 
         public MachineStatus[] CreateSnapshot()
         {
-            var statuses = new MachineStatus[_machines.Length];
-            for (var i = 0; i < _machines.Length; i++)
+            var statuses = new MachineStatus[_machines.Count];
+            for (var i = 0; i < _machines.Count; i++)
             {
                 statuses[i] = _machines[i].Status;
             }
@@ -327,7 +357,7 @@ namespace MrWashee.Machines
             }
 
             // 1. gün: ilk BrokenOnFirstDay makine bozuk, gerisi boşta başlar (docs/02, docs/10).
-            for (var i = 0; i < _machines.Length; i++)
+            for (var i = 0; i < _machines.Count; i++)
             {
                 var machine = _machines[i];
                 machine.Remaining = 0f;
@@ -389,7 +419,7 @@ namespace MrWashee.Machines
 
         private Machine Get(int machineIndex)
         {
-            if (machineIndex < 0 || machineIndex >= _machines.Length)
+            if (machineIndex < 0 || machineIndex >= _machines.Count)
             {
                 throw new ArgumentOutOfRangeException(nameof(machineIndex));
             }

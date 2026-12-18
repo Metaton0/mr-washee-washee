@@ -28,6 +28,7 @@ namespace MrWashee.Upgrades
         private readonly HashSet<string> _ownedCache = new HashSet<string>(StringComparer.Ordinal);
         private List<UpgradeOffer> _offers;
         private ICasinoTables _tables;
+        private IExpandableMachines _machines;
         private IDisposable _money;
 
         public UpgradeShop Shop { get; private set; }
@@ -86,6 +87,12 @@ namespace MrWashee.Upgrades
             }
         }
 
+        /// <summary>
+        /// Host: makineler (yeni makine geliştirmesi ekler). <see cref="Bind"/>'dan sonra, kayıt yüklenmeden önce çağrılır;
+        /// kayıttan devamda alınmış makine bununla yeniden kurulur.
+        /// </summary>
+        public void UseMachines(IExpandableMachines machines) => _machines = machines;
+
         public bool Owns(string upgradeId) =>
             upgradeId != null && (Shop != null ? Shop.Owns(upgradeId) : _ownedCache.Contains(upgradeId));
 
@@ -120,6 +127,8 @@ namespace MrWashee.Upgrades
             {
                 case UpgradeEffect.CasinoTable:
                     return _tables != null && _tables.TryAddTable();
+                case UpgradeEffect.LaundryMachine:
+                    return _machines != null && _machines.TryAddMachine();
                 default:
                     return true; // CCTV: monitör IUpgradeState'ten sorar.
             }

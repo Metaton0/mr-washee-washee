@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: MrWashee.Upgrades::MrWashee.Upgrades.UpgradeCatalog
   _upgrades:
   - {fileID: 11400000, guid: 73e03edb6d994cf091e754fda1c79815, type: 2}
+  - {fileID: 11400000, guid: d202e893aff9b4e18b2534c5e054887c, type: 2}
   - {fileID: 11400000, guid: 46ec8f7fc6c64958a7b685601a62dc24, type: 2}

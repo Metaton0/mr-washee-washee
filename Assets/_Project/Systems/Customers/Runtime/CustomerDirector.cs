@@ -127,8 +127,9 @@ namespace MrWashee.Customers
             }
         }
 
+        // Kurulu olmayan makine yeri (yeni makine geliştirmesi alınmadan, #126) müşteriye verilmez.
         private bool MachineAvailable(int index) =>
-            _laundryMachines == null || index >= _laundryMachines.Count || _laundryMachines.IsWorking(index);
+            _laundryMachines == null || (index < _laundryMachines.Count && _laundryMachines.IsWorking(index));
 
         public void StartDay(int dayNumber)
         {

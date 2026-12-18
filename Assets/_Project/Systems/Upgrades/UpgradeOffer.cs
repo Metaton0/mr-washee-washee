@@ -13,6 +13,9 @@ namespace MrWashee.Upgrades
 
         /// <summary>CCTV monitörünü çalıştırır (<c>Cctv</c> sistemi <c>IUpgradeState</c>'ten sorar).</summary>
         Cctv = 2,
+
+        /// <summary>Çamaşırhaneye bir makine ekler (<c>IExpandableMachines.TryAddMachine</c>, docs/10).</summary>
+        LaundryMachine = 3,
     }
 
     /// <summary>Satıştaki bir geliştirme (düz C#). <c>UpgradeDefinition</c>'dan üretilir.</summary>

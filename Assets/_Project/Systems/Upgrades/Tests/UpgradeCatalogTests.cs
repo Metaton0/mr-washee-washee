@@ -21,6 +21,10 @@ namespace MrWashee.Upgrades.Tests
             Assert.AreEqual(1, offers["table_3"].UnlockAfterDay);
             Assert.AreEqual(UpgradeEffect.CasinoTable, offers["table_3"].Effect);
 
+            Assert.AreEqual(350, offers["laundry_machine"].Price);
+            Assert.AreEqual(2, offers["laundry_machine"].UnlockAfterDay);
+            Assert.AreEqual(UpgradeEffect.LaundryMachine, offers["laundry_machine"].Effect);
+
             Assert.AreEqual(900, offers["cctv"].Price);
             Assert.AreEqual(4, offers["cctv"].UnlockAfterDay);
             Assert.AreEqual(UpgradeEffect.Cctv, offers["cctv"].Effect);
