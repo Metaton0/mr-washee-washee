@@ -319,6 +319,10 @@ MonoBehaviour:
     m_Key: upgrades.item.cctv
     m_Metadata:
       m_Items: []
+  - m_Id: 871843964669960
+    m_Key: upgrades.item.laundry_machine
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669992
     m_Key: cctv.prompt.sit
     m_Metadata:

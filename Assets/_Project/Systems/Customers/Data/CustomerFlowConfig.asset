@@ -16,11 +16,10 @@ MonoBehaviour:
   _playerScaling: {fileID: 11400000, guid: 5c6961090e44b1a439b9ae8e315404a8, type: 2}
   _dayDefinitions:
   - {fileID: 11400000, guid: 7ae0945ad221c0641b15ca213cf6fd49, type: 2}
-  _copType: {fileID: 11400000, guid: c13ae775770d404caddd26bc237c9ad3, type: 2}
   _customerPrefab: {fileID: 3775462991163006796, guid: 2abb89e31e0d20a4fab234b75c2f3501, type: 3}
   _queueSpacing: 0.8
   _selfServeDelaySeconds: 3
-  _machineSlots: 3
+  _machineSlots: 4
   _tables: 2
   _seatOffsets:
   - {x: -1.3, y: 0, z: 0}
@@ -28,8 +27,40 @@ MonoBehaviour:
   - {x: 0, y: 0, z: -1.3}
   - {x: 0, y: 0, z: 1.3}
   _machineStandOff: 0.9
+  _curtainStandOff: 1
   _streetDistance: 3
   _arriveDistance: 0.35
+  _carrierSideOffset: 0.9
+  _carrierWaitSeconds: 3
+  _carrierColor: {r: 0.55, g: 0.35, b: 0.75, a: 1}
+  _carrierWalkSpeed: 1.3
+  _carrierLineKey: basket.carrier.line1
+  _copType: {fileID: 11400000, guid: c13ae775770d404caddd26bc237c9ad3, type: 2}
+  _copArrivalWindow: {x: 0.15, y: 0.7}
+  _disguises:
+  - Id: retired_uncle
+    Color: {r: 0.55, g: 0.5, b: 0.4, a: 1}
+  - Id: student
+    Color: {r: 0.3, g: 0.65, b: 0.45, a: 1}
+  - Id: housewife
+    Color: {r: 0.85, g: 0.55, b: 0.6, a: 1}
+  - Id: courier
+    Color: {r: 0.95, g: 0.6, b: 0.15, a: 1}
+  - Id: suit_clerk
+    Color: {r: 0.25, g: 0.27, b: 0.35, a: 1}
+  - Id: tracksuit_youth
+    Color: {r: 0.2, g: 0.35, b: 0.8, a: 1}
+  _copGlance: {x: 7, y: 2.5}
+  _copPeek: {x: 8, y: 2.5}
+  _copLineSeconds: 6
+  _copQuestionsLine: cop.sign.questions
+  _copPriceLine: cop.sign.price
+  _testCopDay: 4
+  _testCopDisguise: retired_uncle
+  _testCopSigns:
+  - police_boots
+  - curtain_glance
+  - too_many_questions
   _startTestDayInEditor: 1
   _testDay: 1
   _testDayDelaySeconds: 2

@@ -322,6 +322,10 @@ MonoBehaviour:
     m_Localized: "CCTV (3 kamera)"
     m_Metadata:
       m_Items: []
+  - m_Id: 871843964669960
+    m_Localized: "Yeni \u00e7ama\u015f\u0131r makinesi"
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669992
     m_Localized: "E \xB7 Monit\xF6re otur"
     m_Metadata:

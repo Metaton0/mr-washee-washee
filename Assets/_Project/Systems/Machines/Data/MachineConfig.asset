@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MachineConfig
   m_EditorClassIdentifier: MrWashee.Machines::MrWashee.Machines.MachineConfig
   _machineCount: 3
+  _maxMachines: 4
   _brokenOnFirstDay: 2
   _washCycleSeconds: 60
   _breakChancePerCycle: 0.08

@@ -11,7 +11,7 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | `LaundromatMachines.cs`                 | Makineler (düz C#): durum, yıkama, bozulma zarı, tamir, ücret. `Shared.ILaunderingMachines`'i (aklama yükü dahil) uygular. Yalnızca host değiştirir. |
 | `MachineStatus.cs`                      | `Idle`, `Washing`, `Broken`, `Repairing`.                                                                                     |
 | `MachineRules.cs`                       | Kurallar (düz C#). `MachineConfig.CreateRules(EconomyConfig)` üretir.                                                         |
-| `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine, 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn. Ücret `EconomyConfig.LaundryFee`.       |
+| `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine (geliştirmeyle en fazla 4), 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn. Ücret `EconomyConfig.LaundryFee`. |
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
 | `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (yalnızca çamaşırhaneci ya da yerine geçebilen); boş makineye kasiyer E → aklama yükü (`MachinesController.LaunderAction`, #20). "Tamir edilebilir" ve "boş" durumları host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
@@ -20,6 +20,13 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 
 - `Venue`'de `Machines` (`MachinesController`) ve `LaundryMachine_1..3` (`Prefabs/LaundryMachine.prefab`, çamaşırhanedeki ilk üç makinenin üstünde). Prefab: `NetworkObject` + `LaundryMachineInteractable` + makineden biraz büyük çarpıştırıcı (bakınca önce bu vurulur) + bozukken yanan kırmızı levha (`BrokenSign`). İpucu `machines.prompt.repair` ("E · Tamir et").
 - Oturum bağlayıcısı `Bind` eder ve makineleri Customers'a verir (`CustomerDirector.UseMachines`): bozuk ya da tamirdeki makineye müşteri gönderilmez, çalışan makine yoksa çamaşır müşterisi sırada bekler. Yıkama müşterinin gönderildiği makinede başlar (`CustomerRouted.SlotIndex`).
+
+## Yeni çamaşır makinesi (#126)
+
+docs/10: "Yeni çamaşır makinesi, 350 ₺, 2. gün sonu, +1 makine (çamaşır + aklama)". `LaundromatMachines` `Shared.IExpandableMachines`'i uygular: host'ta `TryAddMachine()` bir makine ekler (boşta başlar, sırası eski `Count`), `MaxMachines`'e (`MachineConfig._maxMachines`, 4) ulaşınca `false`. Satın almayı Upgrades yapar (`UpgradeEffect.LaundryMachine`); kayıttan devamda Upgrades makineyi yeniden ekler, Machines'in kendi kaydı yok. İstemcide `ApplySnapshot` host'un makine sayısına büyür.
+
+- `Venue`'de `LaundryMachine_4` (`MachineSlot_4`, `_machineIndex` 3) hep durur; makine kurulmadan `Count` 3 olduğu için etkileşime kapalıdır, müşteri de gönderilmez (Customers `MachineAvailable`).
+- > **Öneri:** Alınmadan önce 4. yerdeki greybox makine (`Venue_Laundromat/Placeholders/Machine_4`) yine görünür; "kurulmadı" görüntüsü (gizleme, örtü) tasarımda yok, Venue işi.
 
 ## Olaylar
 

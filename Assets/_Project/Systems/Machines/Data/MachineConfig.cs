@@ -19,6 +19,9 @@ namespace MrWashee.Machines
         [Tooltip("Mekandaki makine sayısı (Venue'daki MachineSlot_1..N).")]
         [Min(1)] [SerializeField] private int _machineCount = 3;
 
+        [Tooltip("Geliştirmeyle ulaşılabilecek en fazla makine (Venue'da LaundryMachine_N kurulu olan yer sayısı). Makine sayısından küçükse makine sayısı sayılır.")]
+        [Min(1)] [SerializeField] private int _maxMachines = 4;
+
         [Tooltip("1. gün bozuk başlayan makine sayısı.")]
         [Min(0)] [SerializeField] private int _brokenOnFirstDay = 2;
 
@@ -32,6 +35,7 @@ namespace MrWashee.Machines
         [Min(0f)] [SerializeField] private float _repairSeconds = 8f;
 
         public int MachineCount => _machineCount;
+        public int MaxMachines => Mathf.Max(_machineCount, _maxMachines);
         public int BrokenOnFirstDay => _brokenOnFirstDay;
         public float WashCycleSeconds => _washCycleSeconds;
         public float BreakChancePerCycle => _breakChancePerCycle;
@@ -39,7 +43,7 @@ namespace MrWashee.Machines
 
         public MachineRules CreateRules(EconomyConfig economy) => new MachineRules(
             _machineCount, Mathf.Min(_brokenOnFirstDay, _machineCount), _washCycleSeconds, _breakChancePerCycle, _repairSeconds,
-            economy != null ? economy.LaundryFee : 0);
+            economy != null ? economy.LaundryFee : 0, MaxMachines);
 
         /// <summary>Makineleri kurar. Bozulma zarı oyunun tohumundan (<c>"Machines"</c> alt dizisi).</summary>
         public LaundromatMachines CreateMachines(EconomyConfig economy, EventBus bus, Treasury treasury, bool isAuthority, RunSeed seed) =>

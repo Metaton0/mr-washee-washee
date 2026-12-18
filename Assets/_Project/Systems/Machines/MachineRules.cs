@@ -8,7 +8,9 @@ namespace MrWashee.Machines
     /// </summary>
     public sealed class MachineRules
     {
-        public MachineRules(int machineCount, int brokenOnFirstDay, float washCycleSeconds, float breakChancePerCycle, float repairSeconds, int laundryFee)
+        /// <param name="maxMachines">Geliştirmeyle ulaşılabilecek en fazla makine; 0 = <paramref name="machineCount"/> (ekleme yok).</param>
+        public MachineRules(int machineCount, int brokenOnFirstDay, float washCycleSeconds, float breakChancePerCycle, float repairSeconds, int laundryFee,
+            int maxMachines = 0)
         {
             if (machineCount < 1)
             {
@@ -40,7 +42,13 @@ namespace MrWashee.Machines
                 throw new ArgumentOutOfRangeException(nameof(laundryFee), "Ücret negatif olamaz.");
             }
 
+            if (maxMachines < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maxMachines), "En fazla makine negatif olamaz.");
+            }
+
             MachineCount = machineCount;
+            MaxMachines = Math.Max(machineCount, maxMachines);
             BrokenOnFirstDay = brokenOnFirstDay;
             WashCycleSeconds = washCycleSeconds;
             BreakChancePerCycle = breakChancePerCycle;
@@ -48,7 +56,11 @@ namespace MrWashee.Machines
             LaundryFee = laundryFee;
         }
 
+        /// <summary>Başlangıçta kurulu makine sayısı.</summary>
         public int MachineCount { get; }
+
+        /// <summary>Geliştirmeyle ulaşılabilecek en fazla makine (docs/10 "Yeni çamaşır makinesi"); en az <see cref="MachineCount"/>.</summary>
+        public int MaxMachines { get; }
 
         /// <summary>1. gün bozuk başlayan makine sayısı (docs/10: 3 makineden 2'si).</summary>
         public int BrokenOnFirstDay { get; }
