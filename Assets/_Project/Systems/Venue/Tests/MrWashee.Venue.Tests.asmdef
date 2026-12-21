@@ -4,7 +4,9 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "MrWashee.Venue"
+        "MrWashee.Venue",
+        "MrWashee.Shared",
+        "FishNet.Runtime"
     ],
     "includePlatforms": [
         "Editor"

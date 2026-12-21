@@ -361,12 +361,16 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 871843964670001
     m_Key: cctv.status.nothing
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669961
     m_Key: bar.prompt.take_drink
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669962
     m_Key: bar.prompt.serve_drink
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669953
     m_Key: machines.prompt.launder
     m_Metadata:
@@ -417,6 +421,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 912000000001008
     m_Key: upgrades.decor.placing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2552367701532672
+    m_Key: venue.cabinet.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2552367852527616
+    m_Key: venue.cabinet.close
     m_Metadata:
       m_Items: []
   m_Metadata:

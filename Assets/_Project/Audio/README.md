@@ -27,10 +27,11 @@ Ses kanalları (mixer) ve mekanın ses atmosferi. Assembly: `MrWashee.Audio` (`S
 
 - Perde boğukluğu yalnızca **`Music`** grubunda. Gazino müziği dünyada çalar (pikap, diegetic); radyo ve makine sesi `Ambience`'ta olduğu için boğulmaz.
 - > **Öneri:** Perde şu an açılıp kapanan bir nesne değil, bir geçiş (`CurtainPassage`). "Açıklık", dinleyicinin perdeye göre derinliğinden hesaplanır: önünde boğuk (800 Hz), arkasında net (22 kHz), 1,5 m'lik yumuşak geçiş. Perdenin `+Z` yönü gazinoyu göstermeli, göstermiyorsa `_invert`.
+- > **Öneri (#141):** Perde yerine depodaki dönen dolap geldi. `CurtainMuffleDriver` `_curtain` boşsa `CurtainPassage` yer işaretini, `_passage` boşsa sahnedeki `IPassageState`'i (Venue `SecretCabinet`) kendisi bulur. Dolap açıkken açıklık en az `AudioConfig.OpenPassageAudibility` (0,6) olur; kapalıyken yalnızca derinlik. Prefab `Venue` sahnesine Venue kurulumuyla konur.
 - Sürgü 0 → `SilenceDb` (−80 dB). Ses ayarlarının kaydı ayar ekranı görevinde.
 - Ses dosyaları `.wav` (LFS), yalnızca **CC0**. Geçici Freesound sesleri giriş gerektirmeyen önizleme olduğu için `.mp3` (LFS); kalıcı seslerde `.wav` kaynak (docs/22: Pixabay/YouTube "royalty-free" yok). Müzik "Streaming", kısa efekt "Decompress On Load".
 
 ## Henüz yapılmayanlar
 
-- **Sahneye yerleştirme:** prefab'lar Venue sahnesine/prefab'larına konmadı (Venue sistemi ve açık #80 PR'ı aynı sahneye dokunuyor). Yerleştirme ayrı küçük PR'da.
+- **Sahneye yerleştirme:** `Audio_CurtainMuffle` #141'de `Venue` sahnesine kondu; diğer prefab'lar henüz konmadı.
 - Sesli sohbet ducking ve polis içerideyken müziğin kısılması: ilgili görevlerde.

@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Venue.Editor",
+    "rootNamespace": "MrWashee.Venue.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Venue",
+        "FishNet.Runtime",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

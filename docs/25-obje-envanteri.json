@@ -364,6 +364,34 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "kurulum-bekliyor"
+    },
+    {
+      "id": "depot_cabinet",
+      "ad": "Depo dolabı (gizli geçit)",
+      "oda": "depo",
+      "olcu": "1,6 × 2,3 m raf/dolap kapağı",
+      "etkilesim": "E: döner, gazinoya açılır; müşteri yaklaşınca kendiliğinden açılır",
+      "gun": 1,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Depot_Cabinet",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "depot_shelves",
+      "ad": "Depo rafları, çamaşır torbaları, kargo paketleri (dekor)",
+      "oda": "depo",
+      "olcu": "1,8 × 2 × 0,5 m raf",
+      "etkilesim": "yok (dekor)",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
     }
   ],
   "haric": [

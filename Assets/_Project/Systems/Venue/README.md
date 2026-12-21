@@ -1,7 +1,9 @@
 # Venue
 
-Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
+Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dönen dolabının arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
 
+> **Durum (#141):** Mekan Faz 2 ölçüsünde ([docs/26](../../../../docs/26-mekan-ve-siparis.md)): genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Eski perde yerine depo kapısı + dönen dolap. Kurulum: `Editor/VenueLayoutSetup.cs` (bkz. aşağıda).
+>
 > **Durum (#5, #6):** Greybox yerleşim ve yer işaretleri var. `Venue` sahnesinde geçici yürüyücü yerine Player sisteminin `PlayerSpawner`'ı duruyor: lobiden "Oyunu başlat" ile gelinince her oyuncuya karakter doğar; ana menüdeki "Mekanı gez" (#62) ağsız açar, yerel host kurulur ve aynı yoldan tek oyuncu doğar.
 
 ## Sahneler ve prefab'lar
@@ -10,13 +12,26 @@ Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino od
 
 | Sahne | Prefab | İçerik |
 | ----- | ------ | ------ |
-| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README). |
-| `Venue_Laundromat` | `Laundromat` | 10 × 8 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m), tezgah, bekleme bankı, arka duvarda perdeli geçiş (1,6 m). |
-| `Venue_BackRoom` | `BackRoom` | 10 × 9 m gazino odası, 3 tahta masa + tabureler. |
-| `Venue_Bar` | `Bar` | Arka odanın sol arka köşesinde bar tezgahı ve raf. |
-| `Venue_Lighting` | `VenueLights` | Güneş + odalara nokta ışıklar (çamaşırhane soğuk beyaz, arka oda sıcak). Gerçek zamanlı, bake yok. |
+| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil), `Depot_Cabinet`, `Audio_CurtainMuffle` (Audio prefab'ı) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README); dönen dolap (ağ nesnesi); müzik boğukluğu. |
+| `Venue_Laundromat` | `Laundromat` | 12 × 10 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m) ve iki vitrin, tezgah, bekleme bankı, arka duvarda depo kapısı (x 3, 1,4 m). `Depot` çocuğu: 12 × 4 m depo, raflar, çamaşır torbaları, kargo paketleri; arka duvarında dolap boşluğu (x 3, 1,6 m). |
+| `Venue_BackRoom` | `BackRoom` | 12 × 11 m gazino odası, 3 tahta masa + tabureler. |
+| `Venue_Bar` | `Bar` | Gazinonun sol arka köşesinde bar tezgahı ve raf (arka ve sol duvara yaslı). |
+| `Venue_Lighting` | `VenueLights` | Güneş + odalara nokta ışıklar (çamaşırhane soğuk beyaz, arka oda sıcak). Gerçek zamanlı, bake yok. Depoda loş sıcak `Light_Depot`. |
 
-Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip perdeden arka odaya geçebildiğini kontrol eder.
+Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, dolabın boşluğundan gazinoya geçebildiğini kontrol eder (sokak → depo → dolap → gazino).
+
+### Depo ve dönen dolap (#141)
+
+- `Runtime/SecretCabinet.cs` (`NetworkBehaviour`, `IInteractable`, `IPassageState`): E ile döner (açılır/kapanır). Durum `SyncVar`, yalnızca host değiştirir; kapak (`Leaf`) her istemcide yerelde döner. Depo yüzü raf görünümünde.
+- Mantık düz C#: `Layout/CabinetLogic.cs`. Yaklaşan müşteri (etkin `NavMeshAgent`) dolabı kendiliğinden açar, yakında kimse kalmayınca `NpcCloseDelay` sonra kapanır; oyuncunun açtığı dolap açık kalır.
+- `CurtainPassage` yer işareti adını korudu, artık dolabın önünde (3, 0, 14). Perde nesnesi kalktı. Müşteri NavMesh'i ağ nesnelerini saymadığı için dolabın boşluğundan yol geçer.
+- Ses: Audio'nun `CurtainMuffleDriver`'ı `IPassageState`'i bulur; dolap açıkken çamaşırhaneden de müzik az boğuk duyulur.
+
+> **Öneri:** (1) Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için. (2) Müşteriler dolabı kendiliğinden açar (docs'ta yok; yoksa gazinoya ulaşamazlar). (3) Kırılabilir dolap (60 ₺) ve "polis dolap açıkken gazinoyu görür" kuralı yapılmadı; Props/Police görevlerinde.
+
+### Kurulum (`Editor/VenueLayoutSetup.cs`)
+
+Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, dolabı ve depo ışığını yeniler, UI metinlerini (`venue.cabinet.open/close`) ekler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
 
 ## Yer işaretleri (diğer sistemler için)
 
@@ -24,7 +39,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 | Prefab | Yer işareti | Kullanacak sistem |
 | ------ | ----------- | ----------------- |
-| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` | Entry, Customers |
+| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` (dolabın önü, z 14) | Entry, Customers, Combat, Audio |
 | `Laundromat` | `MachineSlot_1..6` (sağ duvar, ön yüz -X) | Machines, Laundering |
 | `Laundromat` | `PlayerSpawn_1..5` | Player, Networking |
 | `BackRoom` | `TableSlot_1..3` | Tables |
@@ -44,6 +59,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Veri (ScriptableObject)
 
+- `Data/VenueLayoutConfig.asset` (#141): oda ölçüleri, kapı/dolap genişliği, dolabın açısı ve hızı, müşteri açma yarıçapı ve kapanma gecikmesi, eski düzen değerleri (taşıma için). Kod: `Layout/VenueLayout.cs` (düz C#).
 - `Data/VenueConfig.asset`: alt sahne listesi, ESC ile dönülen sahne, yürüyücünün hız/fare/yerçekimi değerleri. Yeni: `Assets > Create > MrWashee > Venue > Venue Config`.
 
 ## Malzemeler
@@ -52,8 +68,8 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Yayınladığı / dinlediği olaylar
 
-Yok.
+Yok. `Shared/Interaction/IPassageState` arayüzünü `SecretCabinet` uygular (#141).
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı ve perdeden geçilebiliyor, yürüyücü hesapları.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.

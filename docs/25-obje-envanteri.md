@@ -14,7 +14,7 @@ Demoda (1-5. gün) gereken her fiziksel obje tek listede durur: [25-obje-envante
 |---|---|
 | `id` | Sabit metin id (İngilizce, küçük harf). Kayıtta da bu kullanılır. |
 | `ad` | Türkçe kısa ad. |
-| `oda` | `camasirhane`, `gazino`, `bar`, `arka_oda` ya da `her_yer`. |
+| `oda` | `camasirhane`, `depo` (Faz 2, [docs/26](26-mekan-ve-siparis.md)), `gazino`, `bar`, `arka_oda` ya da `her_yer`. |
 | `olcu` | Gerçek dünya ölçüsü (metre). Greybox bu ölçüde olur. |
 | `etkilesim` | Oyuncunun onunla ne yaptığı. |
 | `gun` | İlk gerektiği demo günü. |
