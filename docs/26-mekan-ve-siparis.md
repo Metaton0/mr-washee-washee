@@ -25,17 +25,20 @@
 
 > **Öneri (küçük başlangıç ve büyüme sırası):**
 >
-> | Adım | Ne açılır | Başlangıç ölçüsü → sonra | Nasıl |
-> |---|---|---|---|
-> | Gün 1 | Çamaşırhane, küçük depo, küçük gazino (2 masa) | çamaşırhane 8 × 10 m, depo 6 × 4 m, gazino 6 × 6 m | — |
-> | 1. büyütme | Gazino arka yarısı | gazino 6 × 6 → 12 × 11 m (3. masa ve bar yeri) | gazino duvarı yıkılır |
-> | 2. büyütme | Çamaşırhane sol yarısı | 8 × 10 → 12 × 10 m (daha çok makine, bekleme köşesi) | çamaşırhane duvarı yıkılır |
-> | 3. büyütme | Gazino genişletme | +6 × 11 m (mevcut `room.casino_ext`) | sağ duvar yıkılır |
-> | Sonra | İkinci depo, VIP oda | — | aynı |
+> | Adım | Ne açılır | Nasıl |
+> |---|---|---|
+> | Gün 1 | Çamaşırhane, depo, gazinonun ön bölümü (masa 1 ve 2, yazar kasa) ve bara giden sol koridor | — |
+> | 1. büyütme (2. gün sonundan) | Gazinonun arka-sağ bölümü (`room.casino_back`): 3. masa ve CCTV yeri | L biçimli ara duvar yıkılır |
+> | 2. büyütme (6. gün sonundan) | Gazino genişletme (`room.casino_ext`, +6 × 11 m) | sağ duvar yıkılır |
+> | Sonra | Çamaşırhane sol şeridi, ikinci depo, VIP oda | aynı |
 >
 > - Her adım build modunda (gün sonu) temiz parayla alınır; duvar yıkma kuralı (§3) aynen geçerlidir. Fiyatlar [10](10-denge.md#mekan-ve-build-modu-venueexpansionconfig-buildconfig)'da.
-> - Kapalı kısımlar arsada hazır durur, yalnızca duvarla ayrılır; açılınca kayıtta oda id'si tutulur (`room.casino_back`, `room.laundromat_left`, `room.casino_ext`…).
+> - Kapalı kısımlar arsada hazır durur, yalnızca duvarla ayrılır; açılınca kayıtta oda id'si tutulur.
+> - 3. masa ve CCTV geliştirmeleri arka bölümde durduğu için o bölüm açılmadan satın alınamaz.
+> - Bar baştan açıktır (barmen ve içki servisi ilk günden çalışır).
 > - Gazino küçükken bile dolap → gazino geçidi aynı yerde kalır.
+>
+> **Uygulanan hali (#155):** ara duvar gazino başından 5,4 m sonra, bar koridoru 3,6 m (`VenueLayoutConfig`). Çamaşırhane sol şeridi henüz kapanmıyor: bekleme köşesi ve deneme eşyaları orada, taşınınca açılır. Eski kayıtlarda arka bölüm açık sayılır (`saveVersion` 4).
 - Yer işaretleri (`VenueAnchors`) adlarını korur; yalnızca konumları değişir. Diğer sistemler etkilenmez.
 
 ## 2. Depo ve gizli geçit
