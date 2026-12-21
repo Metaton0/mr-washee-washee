@@ -431,6 +431,122 @@ MonoBehaviour:
     m_Key: venue.cabinet.close
     m_Metadata:
       m_Items: []
+  - m_Id: 2557309380173824
+    m_Key: orders.terminal.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974464
+    m_Key: orders.terminal.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974465
+    m_Key: orders.terminal.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974466
+    m_Key: orders.terminal.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974467
+    m_Key: orders.terminal.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974468
+    m_Key: orders.terminal.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974469
+    m_Key: orders.terminal.insurance_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974470
+    m_Key: orders.terminal.insurance_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974471
+    m_Key: orders.terminal.insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974472
+    m_Key: orders.terminal.orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974473
+    m_Key: orders.terminal.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974474
+    m_Key: orders.terminal.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974475
+    m_Key: orders.terminal.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974476
+    m_Key: orders.state.in_transit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974477
+    m_Key: orders.state.courier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974478
+    m_Key: orders.state.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974479
+    m_Key: orders.state.secured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974480
+    m_Key: orders.state.stolen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974481
+    m_Key: orders.state.opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974482
+    m_Key: orders.state.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974483
+    m_Key: orders.result.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974484
+    m_Key: orders.result.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974485
+    m_Key: orders.result.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974486
+    m_Key: orders.result.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974487
+    m_Key: orders.package.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974488
+    m_Key: orders.item.drinks_crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974489
+    m_Key: orders.item.detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974490
+    m_Key: orders.item.chip_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974491
+    m_Key: orders.item.stool
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

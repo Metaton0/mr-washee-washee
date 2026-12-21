@@ -440,6 +440,122 @@ MonoBehaviour:
     m_Localized: "Dolab\u0131 kapat"
     m_Metadata:
       m_Items: []
+  - m_Id: 2557309380173824
+    m_Localized: "Bilgisayardan sipari\u015F ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974464
+    m_Localized: "Toptan sipari\u015F \xB7 depoya teslim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974465
+    m_Localized: "T\u0131kla: sipari\u015F ver \xB7 E/Esc: kalk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974466
+    m_Localized: "{0} \u20BA temiz \xB7 {1}-{2} dk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974467
+    m_Localized: "Sipari\u015F ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974468
+    m_Localized: Kalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974469
+    m_Localized: "Sigorta: a\xE7\u0131k (+%{0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974470
+    m_Localized: "Sigorta: kapal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974471
+    m_Localized: "sigortal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974472
+    m_Localized: "Sipari\u015Fler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974473
+    m_Localized: "Sipari\u015F yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974474
+    m_Localized: 'Depoda: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974475
+    m_Localized: "Yerle\u015Ftirilecek e\u015Fya: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974476
+    m_Localized: "yolda \xB7 {0} sn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974477
+    m_Localized: kurye geliyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974478
+    m_Localized: depoda bekliyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974479
+    m_Localized: "teslim al\u0131nd\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974480
+    m_Localized: "\xE7al\u0131nd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974481
+    m_Localized: "a\xE7\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974482
+    m_Localized: "kay\u0131p"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974483
+    m_Localized: "Sipari\u015F verildi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974484
+    m_Localized: Temiz para yetmiyor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974485
+    m_Localized: "\xC7ok fazla a\xE7\u0131k sipari\u015F var."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974486
+    m_Localized: "Bu \xFCr\xFCn yok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974487
+    m_Localized: "Paketi a\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974488
+    m_Localized: "\u0130\xE7ki kasas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974489
+    m_Localized: Deterjan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974490
+    m_Localized: "\xC7ip tak\u0131m\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974491
+    m_Localized: Tabure
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

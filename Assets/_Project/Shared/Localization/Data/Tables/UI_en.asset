@@ -437,6 +437,122 @@ MonoBehaviour:
     m_Localized: Close the cabinet
     m_Metadata:
       m_Items: []
+  - m_Id: 2557309380173824
+    m_Localized: Order on the computer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974464
+    m_Localized: "Wholesale orders \xB7 delivered to the storeroom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974465
+    m_Localized: "Click: order \xB7 E/Esc: leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974466
+    m_Localized: "\u20BA{0} clean \xB7 {1}-{2} min"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974467
+    m_Localized: Order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974468
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974469
+    m_Localized: 'Insurance: on (+{0}%)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974470
+    m_Localized: 'Insurance: off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974471
+    m_Localized: insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974472
+    m_Localized: Orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974473
+    m_Localized: No orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974474
+    m_Localized: 'In stock: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974475
+    m_Localized: 'Items to place: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974476
+    m_Localized: "on the way \xB7 {0}s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974477
+    m_Localized: courier arriving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974478
+    m_Localized: waiting in the storeroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974479
+    m_Localized: picked up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974480
+    m_Localized: stolen!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974481
+    m_Localized: opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974482
+    m_Localized: lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974483
+    m_Localized: Order placed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974484
+    m_Localized: Not enough clean money.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974485
+    m_Localized: Too many open orders.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974486
+    m_Localized: Unknown item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974487
+    m_Localized: Open the package
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974488
+    m_Localized: Drinks crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974489
+    m_Localized: Detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974490
+    m_Localized: Chip set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974491
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

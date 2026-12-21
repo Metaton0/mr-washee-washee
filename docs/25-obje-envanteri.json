@@ -392,6 +392,62 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "hazir"
+    },
+    {
+      "id": "order_terminal",
+      "ad": "Tezgah bilgisayarı (online sipariş)",
+      "oda": "camasirhane",
+      "olcu": "0,5 × 0,4 × 0,3 m monitör + klavye",
+      "etkilesim": "E: oturur, katalogdan sipariş verir (temiz para, sigorta seçeneği); E/Esc kalkar",
+      "gun": 1,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Orders_Terminal",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "order_package",
+      "ad": "Kargo paketi",
+      "oda": "depo",
+      "olcu": "0,6 × 0,4 × 0,45 m",
+      "etkilesim": "Tutulur/fırlatılır; E: açılır, içerik stoğa geçer. Alınmazsa hırsız kapabilir",
+      "gun": 1,
+      "prefab": "Systems/Orders/Prefabs/OrderPackage.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "order_courier",
+      "ad": "Kurye (NPC)",
+      "oda": "hepsi",
+      "olcu": "1,8 m boy (greybox insan)",
+      "etkilesim": "Sokaktan gelir, paketi depoya bırakır, gider. Dövülebilir (Combat)",
+      "gun": 1,
+      "prefab": "Systems/Orders/Prefabs/OrderCourier.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "order_thief",
+      "ad": "Paket hırsızı (NPC)",
+      "oda": "hepsi",
+      "olcu": "1,8 m boy (greybox insan)",
+      "etkilesim": "Alınmayan paketi kapıp sokağa kaçar; yere serilirse paket düşer (Combat)",
+      "gun": 1,
+      "prefab": "Systems/Orders/Prefabs/OrderThief.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
     }
   ],
   "haric": [

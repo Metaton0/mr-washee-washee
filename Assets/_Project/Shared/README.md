@@ -33,6 +33,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Economy/MoneyKind.cs`               | Para türü: `Clean` (temiz) ve `Dirty` (kirli). Sayıları sabit.         |
 | `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
 | `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
+| `Events/OrderEvents.cs`              | Gün içi sipariş (#142, Orders): `OrderPlaced`, `OrderDelivered`, `OrderStolen`, `OrderRecovered`, `OrderLost`, `OrderOpened`. |
 | `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları.   |
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Roles/RoleId.cs`                    | `RoleId` (5 rol, sabit sayılar) ve `RoleIds` (sabit metin id'leri). Bkz. Roles README. |

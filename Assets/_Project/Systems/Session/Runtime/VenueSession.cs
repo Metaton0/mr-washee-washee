@@ -19,6 +19,7 @@ using MrWashee.Shared;
 using MrWashee.Suspicion;
 using MrWashee.Tables;
 using MrWashee.UI;
+using MrWashee.Orders;
 using MrWashee.Upgrades;
 using UnityEngine;
 
@@ -284,6 +285,12 @@ namespace MrWashee.Session
             foreach (var barService in FindObjectsByType<BarController>(FindObjectsSortMode.None))
             {
                 barService.Bind(bus, treasury, isHost, roles, seed);
+            }
+
+            // Gün içi online sipariş (#142, docs/26 §4): tezgah bilgisayarı, kurye, paket, hırsız.
+            foreach (var orders in FindObjectsByType<OrdersController>(FindObjectsSortMode.None))
+            {
+                orders.Bind(bus, treasury, isHost, seed);
             }
 
             // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
