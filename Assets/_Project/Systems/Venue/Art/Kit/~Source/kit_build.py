@@ -169,12 +169,13 @@ def drop(objs):
 ACCENTS = {"Mint": mint, "Sky": sky, "Butter": butter, "Pink": pink}
 
 
-def machine(dryer, acc, inside):
+def machine(dryer, acc, inside, body=None):
+    body = body or white
     p = []
     Wd, D, Hh = 0.64, 0.64, 0.9
     x, y, z0 = 0.0, 0.0, 0.0
     fy = y - D / 2
-    p.append(B("body", (x, y, Hh / 2), (Wd, D, Hh), white, bevel=0.05, segs=4))
+    p.append(B("body", (x, y, Hh / 2), (Wd, D, Hh), body, bevel=0.05, segs=4))
     p.append(B("kick", (x, fy + 0.004, 0.05), (Wd - 0.1, 0.01, 0.06), acc, bevel=0.01))
     p.append(
         B("panel", (x, fy - 0.01, Hh - 0.09), (Wd - 0.1, 0.04, 0.13), acc, bevel=0.02)
@@ -1206,6 +1207,178 @@ def table_rim():
             B("rs", (s * (L / 2 + t / 2), 0, 0.0), (t, D, 0.05), wood_dark, bevel=0.015)
         )
     return "CasinoTableRim", p
+
+
+# ---------------- Eşya seviyeleri (#156, docs/26 §6): köhne (1) ve düzgün (2) varyantlar ----------------
+# Seviye 3 yukarıdaki Cozy eşyalardır. Köhne: sararmış, paslı, bantlı; düzgün: sade beyaz/tahta.
+old_white = M("Kit_OldWhite", (0.80, 0.76, 0.64), rough=0.7, noise=0.35, kind="noise", color2=(0.55, 0.38, 0.22))
+rust = M("Kit_Rust", (0.48, 0.30, 0.18), rough=0.85, noise=0.5, kind="noise", color2=(0.30, 0.18, 0.10))
+tape = M("Kit_Tape", (0.62, 0.62, 0.60), rough=0.6)
+steel = M("Kit_Steel", (0.62, 0.64, 0.66), rough=0.45, metal=0.6)
+plastic_w = M("Kit_PlasticWhite", (0.90, 0.90, 0.88), rough=0.55, noise=0.15, kind="noise", color2=(0.70, 0.68, 0.62))
+plastic_g = M("Kit_PlasticGrey", (0.45, 0.46, 0.47), rough=0.6)
+felt_cheap = M("Kit_FeltCheap", (0.18, 0.40, 0.24), rough=0.95, noise=0.2, kind="fabric", color2=(0.14, 0.32, 0.19))
+chipboard = M("Kit_Chipboard", (0.72, 0.60, 0.42), rough=0.9, noise=0.6, kind="noise", color2=(0.50, 0.38, 0.24))
+paint_blue = M("Kit_PaintBlue", (0.48, 0.60, 0.68), rough=0.6)
+
+
+def _broken_sign(fy, z):
+    return [
+        B("sign", (0.0, fy - 0.055, z), (0.26, 0.004, 0.18), paper, bevel=0, rot=(0, 4, 0)),
+        B("sign_ink", (0.0, fy - 0.058, z + 0.03), (0.2, 0.002, 0.035), ink, bevel=0, rot=(0, 4, 0)),
+        B("sign_ink2", (0.0, fy - 0.058, z - 0.03), (0.14, 0.002, 0.02), ink, bevel=0, rot=(0, 4, 0)),
+    ]
+
+
+def old_machine(dryer):
+    p = machine(dryer, rust, cloth_w if not dryer else None, body=old_white)
+    fy = -0.32
+    dz = 0.42 if not dryer else 0.45
+    # çapraz bant ve "ARIZALI" kağıdı, pas lekeleri, yamuk ayak
+    p.append(B("tape1", (0, fy - 0.05, dz), (0.5, 0.006, 0.05), tape, bevel=0, rot=(0, 35, 0)))
+    p.append(B("tape2", (0, fy - 0.052, dz), (0.5, 0.006, 0.05), tape, bevel=0, rot=(0, -35, 0)))
+    if not dryer:
+        p += _broken_sign(fy, 0.72)
+    for k, (rx, rz, w) in enumerate([(-0.24, 0.12, 0.09), (0.22, 0.2, 0.06), (-0.2, 0.62, 0.05)]):
+        p.append(B("rust_spot", (rx, fy - 0.001, rz), (w, 0.004, w * 0.7), rust, bevel=0))
+    p.append(B("foot_shim", (0.26, -0.26, 0.01), (0.08, 0.06, 0.02), card, bevel=0))
+    return p
+
+
+@asset
+def washer_old():
+    return "Washer_Old", old_machine(False)
+
+
+@asset
+def dryer_old():
+    return "Dryer_Old", old_machine(True)
+
+
+@asset
+def washer_plain():
+    return "Washer_Plain", machine(False, steel, cloth_w, body=white)
+
+
+@asset
+def dryer_plain():
+    return "Dryer_Plain", machine(True, steel, None, body=white)
+
+
+# Masa ve sandalye: CasinoTable / Chair prefab'larının ölçüsü (masa 1,6 × 0,9, üst 0,78; sandalye oturak 0,45, arkalık +Y).
+@asset
+def table_plastic():
+    p = [B("top", (0, 0, 0.74), (1.5, 0.85, 0.04), plastic_w, bevel=0.03, segs=4)]
+    for sx in (-0.65, 0.65):
+        for sy in (-0.33, 0.33):
+            p.append(mw.cyl("leg", (sx, sy, 0.36), 0.025, 0.72, plastic_g, verts=16))
+    p.append(B("stain", (0.3, 0.1, 0.761), (0.22, 0.16, 0.002), card, bevel=0))
+    return "CasinoTable_Plastic", p
+
+
+@asset
+def chair_folding():
+    p = [B("seat", (0, 0, 0.45), (0.42, 0.4, 0.03), plastic_g, bevel=0.01)]
+    for sx in (-0.19, 0.19):
+        p.append(B("legf", (sx, -0.12, 0.22), (0.025, 0.025, 0.46), steel, bevel=0, rot=(12, 0, 0)))
+        p.append(B("legb", (sx, 0.14, 0.46), (0.025, 0.025, 0.92), steel, bevel=0, rot=(-8, 0, 0)))
+    p.append(B("back", (0, 0.2, 0.78), (0.4, 0.03, 0.2), plastic_g, bevel=0.01))
+    return "Chair_Folding", p
+
+
+@asset
+def table_wood():
+    p = [
+        B("top", (0, 0, 0.75), (1.6, 0.9, 0.05), wood_panel, bevel=0.015),
+        B("felt", (0, 0, 0.778), (1.44, 0.74, 0.006), felt_cheap, bevel=0),
+        B("apron", (0, 0, 0.68), (1.5, 0.8, 0.08), wood_panel, bevel=0.01),
+    ]
+    for sx in (-0.7, 0.7):
+        for sy in (-0.35, 0.35):
+            p.append(B("leg", (sx, sy, 0.34), (0.07, 0.07, 0.68), wood_panel, bevel=0.01))
+    return "CasinoTable_Wood", p
+
+
+@asset
+def chair_wood():
+    p = [B("seat", (0, 0, 0.45), (0.44, 0.42, 0.045), wood_panel, bevel=0.012)]
+    for sx in (-0.18, 0.18):
+        for sy in (-0.17, 0.17):
+            p.append(B("leg", (sx, sy, 0.21), (0.04, 0.04, 0.42), wood_panel, bevel=0.006))
+    for sx in (-0.18, 0.18):
+        p.append(B("post", (sx, 0.19, 0.7), (0.04, 0.04, 0.5), wood_panel, bevel=0.006))
+    p.append(B("rail", (0, 0.19, 0.88), (0.4, 0.035, 0.1), wood_panel, bevel=0.01))
+    p.append(B("rail2", (0, 0.19, 0.66), (0.4, 0.03, 0.05), wood_panel, bevel=0.008))
+    return "Chair_Wood", p
+
+
+@asset
+def counter_old():
+    L, D, H = 2.6, 0.7, 1.06
+    p = [
+        B("c_body", (0, 0, H / 2), (L, D, H), chipboard, bevel=0.005),
+        B("c_top", (0.05, -0.02, H + 0.02), (L - 0.1, D + 0.06, 0.04), chipboard, bevel=0.004),
+        B("chip", (L / 2 - 0.08, -D / 2 - 0.01, H - 0.05), (0.12, 0.03, 0.1), rust, bevel=0),
+        B("tape", (-0.6, -D / 2 - 0.006, 0.7), (0.5, 0.004, 0.05), tape, bevel=0, rot=(0, 6, 0)),
+        B("kick", (0, -D / 2 - 0.01, 0.04), (L, 0.02, 0.08), rubber, bevel=0),
+        mw.cyl("mug", (-1.0, 0.12, H + 0.09), 0.045, 0.1, old_white, verts=16),
+    ]
+    p += [B("ledger", (1.0, 0.15, H + 0.05), (0.3, 0.22, 0.02), card, bevel=0, rot=(0, 0, -6))]
+    return "Counter_Old", p
+
+
+@asset
+def counter_plain():
+    L, D, H = 2.6, 0.7, 1.06
+    p = [
+        B("c_body", (0, 0, H / 2), (L, D, H), paint_blue, bevel=0.015),
+        B("c_top", (0, -0.03, H + 0.025), (L + 0.08, D + 0.1, 0.05), woodl, bevel=0.015),
+        B("kick", (0, -D / 2 - 0.015, 0.05), (L, 0.03, 0.1), rubber, bevel=0.005),
+        mw.cyl("bell_b", (-1.15, -0.15, H + 0.06), 0.05, 0.02, rubber, verts=24),
+        mw.sphere("bell", (-1.15, -0.15, H + 0.08), (0.09, 0.09, 0.07), chrome),
+    ]
+    return "Counter_Plain", p
+
+
+# Cozy (3) gazino masası ve sandalyesi: koyu ceviz, yeşil çuha, pirinç ayak ucu, kadife oturak.
+felt_rich = M("Kit_FeltRich", (0.10, 0.38, 0.24), rough=0.9, noise=0.15, kind="fabric", color2=(0.08, 0.30, 0.19))
+
+
+@asset
+def table_cozy():
+    L, D, H = 1.6, 0.9, 0.78
+    p = [
+        B("top", (0, 0, H - 0.04), (L, D, 0.06), wood_dark, bevel=0.02, segs=4),
+        B("felt", (0, 0, H - 0.008), (L - 0.16, D - 0.16, 0.006), felt_rich, bevel=0.002),
+        B("apron", (0, 0, H - 0.11), (L - 0.12, D - 0.12, 0.1), wood_dark, bevel=0.012),
+    ]
+    for sx in (-1, 1):
+        p.append(B("rim_l", (0, sx * (D / 2 - 0.035), H + 0.012), (L - 0.02, 0.06, 0.035), wood_dark, bevel=0.016))
+        p.append(B("rim_s", (sx * (L / 2 - 0.035), 0, H + 0.012), (0.06, D - 0.02, 0.035), wood_dark, bevel=0.016))
+    for sx in (-0.68, 0.68):
+        for sy in (-0.33, 0.33):
+            p.append(mw.cyl("leg", (sx, sy, 0.34), 0.04, 0.64, wood_dark, verts=16, bevel=0.01))
+            p.append(mw.cyl("leg_ring", (sx, sy, 0.6), 0.047, 0.03, brass, verts=16, bevel=0.005))
+            p.append(mw.cyl("foot", (sx, sy, 0.02), 0.045, 0.04, brass, verts=16, bevel=0.008))
+    p.append(B("brass_strip", (0, -D / 2 + 0.004, H - 0.075), (L - 0.1, 0.006, 0.012), brass, bevel=0))
+    return "CasinoTable_Cozy", p
+
+
+@asset
+def chair_cozy():
+    p = [
+        B("seat", (0, 0, 0.44), (0.46, 0.44, 0.05), wood_dark, bevel=0.014),
+        B("cushion", (0, -0.01, 0.485), (0.42, 0.38, 0.05), velvet, bevel=0.022, segs=4),
+    ]
+    for sx in (-0.19, 0.19):
+        for sy in (-0.17, 0.17):
+            p.append(mw.cyl("leg", (sx, sy, 0.21), 0.022, 0.42, wood_dark, verts=12, bevel=0.005))
+            p.append(mw.cyl("foot", (sx, sy, 0.015), 0.025, 0.03, brass, verts=12))
+    for sx in (-0.19, 0.19):
+        p.append(B("post", (sx, 0.2, 0.72), (0.04, 0.04, 0.56), wood_dark, bevel=0.008))
+    p.append(B("back_pad", (0, 0.205, 0.75), (0.34, 0.04, 0.3), velvet, bevel=0.018, segs=4))
+    p.append(B("crest", (0, 0.2, 0.98), (0.46, 0.05, 0.06), wood_dark, bevel=0.02))
+    return "Chair_Cozy", p
 
 
 def main():

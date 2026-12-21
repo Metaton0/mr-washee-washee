@@ -23,6 +23,9 @@ namespace MrWashee.Upgrades
         [Tooltip("Build ekranı (greybox). Boş olabilir.")]
         [SerializeField] private BuildModeView _view;
 
+        [Tooltip("Eşya ve oda seviyeleri (#156). Boşsa her şey Cozy (3) görünür, yenileme yok.")]
+        [SerializeField] private ItemTierConfig _tierConfig;
+
         [Tooltip("Yarı saydam hayalet malzemesi (rengi hayalet geçerli/geçersize göre verilir).")]
         [SerializeField] private Material _ghostMaterial;
 
@@ -31,6 +34,8 @@ namespace MrWashee.Upgrades
         private readonly List<string> _rooms = new List<string>();
         private readonly List<BuildPlacement> _placements = new List<BuildPlacement>();
         private readonly List<string> _inventory = new List<string>();
+        private readonly Dictionary<string, int> _clientTiers = new Dictionary<string, int>(StringComparer.Ordinal);
+        private int _clientTierDefault = VenueTierState.MaxTier;
         private INavigationRebuild _navigation;
         private Transform _itemsRoot;
         private GameObject _ghost;
@@ -44,6 +49,11 @@ namespace MrWashee.Upgrades
 
         /// <summary>Host: build mantığı; istemcide null.</summary>
         public VenueBuild Build { get; private set; }
+
+        /// <summary>Host: eşya ve oda seviyeleri; istemcide null.</summary>
+        public VenueTiers Tiers { get; private set; }
+
+        public ItemTierConfig TierConfig => _tierConfig;
 
         /// <summary>Host: kayda katılım (<c>state.venue</c>).</summary>
         public VenueSaveable Saveable { get; private set; }
@@ -84,11 +94,22 @@ namespace MrWashee.Upgrades
                     _config.CreateBaseAreas(), _config.CreateKeepClear(), bus, treasury);
                 Build.UseObstacles(new PhysicsBuildObstacles(_config));
                 Build.Changed += OnBuildChanged;
-                Saveable = new VenueSaveable(Build);
+                if (_tierConfig != null)
+                {
+                    Tiers = new VenueTiers(_tierConfig.CreateSpecs(), () => Build != null ? Build.OpenDay : 0, treasury,
+                        _tierConfig.StartTier);
+                    Tiers.Changed += OnTiersChanged;
+                }
+
+                Saveable = new VenueSaveable(Build, Tiers, _tierConfig != null ? _tierConfig.StartTier : VenueTiers.MaxTier);
                 _subscriptions.Add(bus.Subscribe<DayReportConfirmed>(e => Build.Open(e.DayNumber)));
                 _subscriptions.Add(bus.Subscribe<DayStarted>(_ => Build.Close()));
                 _subscriptions.Add(bus.Subscribe<OrderOpened>(OnOrderOpened));
                 OnBuildChanged();
+                if (Tiers != null)
+                {
+                    OnTiersChanged();
+                }
             }
 
             if (_view != null)
@@ -145,6 +166,41 @@ namespace MrWashee.Upgrades
             }
         }
 
+        /// <summary>Eşyanın ya da odanın seviyesi (herkeste).</summary>
+        public int TierOf(string id)
+        {
+            if (Tiers != null)
+            {
+                return Tiers.Get(id);
+            }
+
+            return id != null && _clientTiers.TryGetValue(id, out var tier) ? tier : _clientTierDefault;
+        }
+
+        public TierResult CanUpgradeTier(string id) => Tiers != null ? Tiers.CanUpgrade(id) : TierResult.Closed;
+
+        public TierResult UpgradeTier(string id) => Tiers != null ? Tiers.TryUpgrade(id) : TierResult.Closed;
+
+        /// <summary>Bir sonraki seviyenin fiyatı (config'ten; istemcide de).</summary>
+        public int NextTierPrice(string id)
+        {
+            if (_tierConfig == null)
+            {
+                return 0;
+            }
+
+            var tier = TierOf(id);
+            foreach (var entry in _tierConfig.Entries)
+            {
+                if (entry != null && entry.id == id)
+                {
+                    return tier == 1 ? entry.priceTo2 : tier == 2 ? entry.priceTo3 : 0;
+                }
+            }
+
+            return 0;
+        }
+
         public void HideGhost() => ShowGhost(null, 0, 0, 0, false);
 
         // ---- Ağ ----
@@ -171,6 +227,49 @@ namespace MrWashee.Upgrades
             _inventory.AddRange(inventory ?? Array.Empty<string>());
             ApplyScene();
             Changed?.Invoke();
+        }
+
+        [ObserversRpc(BufferLast = true, RunLocally = false)]
+        private void RpcTiers(string[] ids, int[] tiers, int defaultTier)
+        {
+            if (Tiers != null)
+            {
+                return;
+            }
+
+            _clientTiers.Clear();
+            var pairs = new List<KeyValuePair<string, int>>();
+            var count = Math.Min(ids?.Length ?? 0, tiers?.Length ?? 0);
+            for (var i = 0; i < count; i++)
+            {
+                _clientTiers[ids[i]] = tiers[i];
+                pairs.Add(new KeyValuePair<string, int>(ids[i], tiers[i]));
+            }
+
+            _clientTierDefault = defaultTier;
+            VenueTierState.Set(pairs, defaultTier);
+            Changed?.Invoke();
+        }
+
+        private void OnTiersChanged()
+        {
+            VenueTierState.Set(Tiers.Tiers, Tiers.DefaultTier);
+            Changed?.Invoke();
+            if (!IsServerInitialized)
+            {
+                return;
+            }
+
+            var ids = new string[Tiers.Tiers.Count];
+            var values = new int[ids.Length];
+            var i = 0;
+            foreach (var pair in Tiers.Tiers)
+            {
+                ids[i] = pair.Key;
+                values[i++] = pair.Value;
+            }
+
+            RpcTiers(ids, values, Tiers.DefaultTier);
         }
 
         [ObserversRpc(RunLocally = false)]
@@ -410,8 +509,15 @@ namespace MrWashee.Upgrades
                 Build.Changed -= OnBuildChanged;
             }
 
+            if (Tiers != null)
+            {
+                Tiers.Changed -= OnTiersChanged;
+            }
+
             Build = null;
+            Tiers = null;
             Saveable = null;
+            VenueTierState.Reset();
         }
 
         private void OnDestroy() => Unbind();

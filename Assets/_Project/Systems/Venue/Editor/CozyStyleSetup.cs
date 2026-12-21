@@ -72,12 +72,15 @@ namespace MrWashee.Venue.Editor
 
             // Eşyalar, dokular, lambri (stil denemesinin gerçek mekandaki hali); pişirmeden önce yerinde olmalı.
             CozyKitSetup.Apply(materials);
+            // Eşya seviyeleri (#156): köhne/düzgün parçalar Cozy'nin yanına, çizicileri kapalı (pişirmeye girmez).
+            VenueTierSetup.ApplyPrefabs();
 
             var profile = EnsureProfile(config);
             var lighting = EnsureLightingSettings(config);
             var scenes = OpenScenes();
             SceneManager.SetActiveScene(scenes[0]);
             ApplyAmbient(config);
+            VenueTierSetup.ApplyScene(scenes[0]);
             foreach (var root in scenes[0].GetRootGameObjects())
             {
                 ApplySwaps(root, config, materials);

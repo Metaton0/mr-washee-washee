@@ -69,6 +69,37 @@ namespace MrWashee.Upgrades.Editor
             new[] { "build.room.status.notenoughmoney", "Temiz para yetmiyor.", "Not enough clean money." }
         };
 
+        /// <summary>Eşya seviyeleri (#156).</summary>
+        private static readonly string[][] TierTexts =
+        {
+            new[] { "build.section.tiers", "Yenileme", "Refurbish" },
+            new[] { "tier.level.1", "Köhne", "Shabby" },
+            new[] { "tier.level.2", "Düzgün", "Decent" },
+            new[] { "tier.level.3", "Cozy", "Cozy" },
+            new[] { "tier.upgrade", "Yenile ({0} ₺)", "Refurbish (₺{0})" },
+            new[] { "tier.max", "En iyi hali", "Fully refurbished" },
+            new[] { "tier.status.ok", "Yenilendi.", "Refurbished." },
+            new[] { "tier.status.closed", "Build modu kapalı.", "Build mode is closed." },
+            new[] { "tier.status.unknown", "Bu eşya tanınmıyor.", "Unknown item." },
+            new[] { "tier.status.maxtier", "Zaten en iyi hali.", "Already fully refurbished." },
+            new[] { "tier.status.locked", "Henüz yenilenemez.", "Can't refurbish yet." },
+            new[] { "tier.status.notenoughmoney", "Temiz para yetmiyor.", "Not enough clean money." },
+            new[] { "tier.item.machine_1", "Makine 1 (yıkama + kurutma)", "Machine 1 (washer + dryer)" },
+            new[] { "tier.item.machine_2", "Makine 2 (yıkama + kurutma)", "Machine 2 (washer + dryer)" },
+            new[] { "tier.item.machine_3", "Makine 3 (yıkama + kurutma)", "Machine 3 (washer + dryer)" },
+            new[] { "tier.item.machine_4", "Makine 4 (yıkama + kurutma)", "Machine 4 (washer + dryer)" },
+            new[] { "tier.item.machine_5", "Makine 5 (yıkama + kurutma)", "Machine 5 (washer + dryer)" },
+            new[] { "tier.item.machine_6", "Makine 6 (yıkama + kurutma)", "Machine 6 (washer + dryer)" },
+            new[] { "tier.item.table_1", "Gazino masası 1 (sandalyeleriyle)", "Casino table 1 (with chairs)" },
+            new[] { "tier.item.table_2", "Gazino masası 2 (sandalyeleriyle)", "Casino table 2 (with chairs)" },
+            new[] { "tier.item.table_3", "Gazino masası 3 (sandalyeleriyle)", "Casino table 3 (with chairs)" },
+            new[] { "tier.item.counter", "Tezgah", "Counter" },
+            new[] { "tier.room.laundromat.surface", "Çamaşırhane: duvar ve zemin", "Laundromat: walls and floor" },
+            new[] { "tier.room.casino.surface", "Gazino: duvar ve zemin", "Casino: walls and floor" },
+            new[] { "tier.room.laundromat.light", "Çamaşırhane: ışık", "Laundromat: lighting" },
+            new[] { "tier.room.casino.light", "Gazino: ışık", "Casino: lighting" }
+        };
+
         private static readonly string[][] LedgerTexts =
         {
             new[] { "category." + VenueBuild.SellCategory, "Eşya satışı", "Item sold" },
@@ -102,15 +133,68 @@ namespace MrWashee.Upgrades.Editor
             so.FindProperty("_config").objectReferenceValue = config;
             so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_ghostMaterial").objectReferenceValue = ghost;
+            so.FindProperty("_tierConfig").objectReferenceValue = EnsureTierConfig();
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EnsureTexts("UI", UiTexts);
+            EnsureTexts("UI", TierTexts);
             EnsureTexts("Ledger", LedgerTexts);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[BuildSetup] Tamam");
+        }
+
+        public const string TierConfigPath = "Assets/_Project/Systems/Upgrades/Data/ItemTierConfig.asset";
+
+        /// <summary>
+        /// Eşya seviyeleri (#156, docs/10 "Eşya seviyeleri"): makine 250/600, masa 300/800, tezgah 200/500, oda duvar ve zemini
+        /// 400/900, oda ışığı 150/400. Yalnızca asset yoksa doldurur; sonra asset'ten ayarlanır.
+        /// </summary>
+        public static ItemTierConfig EnsureTierConfig()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<ItemTierConfig>(TierConfigPath);
+            if (config != null)
+            {
+                return config;
+            }
+
+            config = ScriptableObject.CreateInstance<ItemTierConfig>();
+            AssetDatabase.CreateAsset(config, TierConfigPath);
+            var so = new SerializedObject(config);
+            var entries = so.FindProperty("_entries");
+            void Add(string id, int to2, int to3)
+            {
+                entries.InsertArrayElementAtIndex(entries.arraySize);
+                var e = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+                e.FindPropertyRelative("id").stringValue = id;
+                e.FindPropertyRelative("nameKey").stringValue = "tier." + id;
+                e.FindPropertyRelative("priceTo2").intValue = to2;
+                e.FindPropertyRelative("priceTo3").intValue = to3;
+                e.FindPropertyRelative("unlockDay").intValue = 1;
+            }
+
+            Add(VenueTierState.Light("laundromat"), 150, 400);
+            Add(VenueTierState.Surface("laundromat"), 400, 900);
+            Add(VenueTierState.Counter, 200, 500);
+            for (var k = 1; k <= 6; k++)
+            {
+                Add(VenueTierState.Machine(k), 250, 600);
+            }
+
+            Add(VenueTierState.Light("casino"), 150, 400);
+            Add(VenueTierState.Surface("casino"), 400, 900);
+            for (var k = 1; k <= 3; k++)
+            {
+                Add(VenueTierState.Table(k), 300, 800);
+            }
+
+            so.FindProperty("_startTier").intValue = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+            return config;
         }
 
         private static BuildConfig EnsureConfig()

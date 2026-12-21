@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MrWashee.Shared;
+using MrWashee.Venue;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -298,6 +299,36 @@ namespace MrWashee.Upgrades
                         row.First(Format("build.room.open", room.price), check == RoomResult.Ok, () =>
                         {
                             _statusKey = StatusKey(_controller.OpenRoom(id));
+                            Refresh();
+                        });
+                    }
+                }
+            }
+
+            var tiers = _controller.TierConfig;
+            if (tiers != null && tiers.Entries.Count > 0)
+            {
+                Header(ref used, "build.section.tiers");
+                foreach (var entry in tiers.Entries)
+                {
+                    if (entry == null || string.IsNullOrEmpty(entry.id))
+                    {
+                        continue;
+                    }
+
+                    var id = entry.id;
+                    var tier = _controller.TierOf(id);
+                    var check = _controller.CanUpgradeTier(id);
+                    var row = Row(ref used);
+                    var info = tier >= VenueTierState.MaxTier ? Text("tier.max")
+                        : check == TierResult.Locked ? Format("build.room.locked", entry.unlockDay)
+                        : Text("tier.level." + (tier + 1));
+                    row.Show(Text(entry.nameKey) + " · " + Text("tier.level." + tier), info);
+                    if (tier < VenueTierState.MaxTier)
+                    {
+                        row.First(Format("tier.upgrade", _controller.NextTierPrice(id)), check == TierResult.Ok, () =>
+                        {
+                            _statusKey = "tier.status." + _controller.UpgradeTier(id).ToString().ToLowerInvariant();
                             Refresh();
                         });
                     }

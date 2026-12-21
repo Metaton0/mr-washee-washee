@@ -135,3 +135,10 @@ Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); di
 ## Testler
 
 `Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
+
+## Eşya seviyeleri (#156, docs/26 §6)
+
+- `Layout/VenueTierState.cs`: seviye durumu (1 köhne, 2 düzgün, 3 Cozy) ve grup id'leri (`item.machine_N`, `item.table_N`, `item.counter`, `room.<oda>.surface`, `room.<oda>.light`). Oyun yokken her şey 3.
+- `Runtime/TierOnly.cs`: grubun belirli seviyelerinde çizici/Volume açar (nesne ve çarpışma yerinde kalır).
+- `Editor/VenueTierSetup.cs` (menü `MrWashee/Kurulum/Venue Esya Seviyeleri`, Cozy Stil de çağırır): makine/tezgah/masa/sandalyeye köhne ve düzgün modeller, seviye 1'de kir lekeleri, 1-2'de oda ışık hacmi. Köhne/düzgün parçalar pişirmeye girmez.
+- Modeller: `Art/Kit/~Source/kit_build.py` (`Washer_Old`, `Washer_Plain`, `CasinoTable_Cozy`, `Chair_Cozy` …).

@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_Chipboard
+    second: {fileID: 2100000, guid: 30c426b75d27fec45a33f952e4a57fc0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Chrome
     second: {fileID: 2100000, guid: 0c60698e284e14544acc38ec2c81f346, type: 2}
   - first:
@@ -92,6 +97,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_FeltCheap
+    second: {fileID: 2100000, guid: 7492aef48faba0b499718c3efd3354e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_FeltRich
+    second: {fileID: 2100000, guid: 05ea72f90cb3b1d4dafa4c6d07610d29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Glass
     second: {fileID: 2100000, guid: 83e12435a141e7f408f919f5143bafea, type: 2}
   - first:
@@ -122,6 +137,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_OldWhite
+    second: {fileID: 2100000, guid: e8638842a9773db48803115080d2de46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PaintBlue
+    second: {fileID: 2100000, guid: ecf8d04c13b6bc243bcdbb84db145a3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Painting
     second: {fileID: 2100000, guid: 8760104672250dd43ba8db485a34a31d, type: 2}
   - first:
@@ -142,8 +167,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_PlasticGrey
+    second: {fileID: 2100000, guid: a0e23595a570447469fead6febb7f104, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PlasticWhite
+    second: {fileID: 2100000, guid: 99507844880adb24189cdea6406499e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Rubber
     second: {fileID: 2100000, guid: f63ea32cc0846b14aa55ec4d93ac017b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Rust
+    second: {fileID: 2100000, guid: 0e3f1959ee770684eb687a4946db6cb4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -154,6 +194,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Sky
     second: {fileID: 2100000, guid: 9d9cf39d776cfdf48bde57d9d38ff77d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Steel
+    second: {fileID: 2100000, guid: cc76347d78b4b1c48b145c1c0cd017ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Tape
+    second: {fileID: 2100000, guid: b43dd2caf1a41d54683d21a81d5ebbb9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

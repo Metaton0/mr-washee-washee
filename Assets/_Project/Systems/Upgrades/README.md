@@ -122,3 +122,9 @@ Olaylar (Shared `BuildEvents.cs`): `BuildModeChanged`, `RoomOpened`, `BuildItemC
 > **Öneri:** Yerleştirme tek E ile başlar ve 5 sn sürer (`DecorConfig.placeSeconds`); tespitçi o sırada masalara bakmıyorsa hileci kaçabilir (docs/02 "dekor yaparken gözü kayar"). Barmen ancak tespitçi boşken yerleştirebildiği ve o durumda herkes yerleştirebildiği için vekil yavaşlığı yok.
 
 > **Öneri:** Kayıt yalnızca "alındı"yı tutar (`state.upgrades.owned`, şekil değişmedi); kayıttan devam edince alınmış dekor yerleşmiş sayılır.
+
+## Eşya seviyeleri (#156)
+
+- `Build/VenueTiers.cs`: gün sonu build modunda temiz parayla bir seviye yenileme (host). Kayıt: `state.venue.tiers` + `tierDefault`.
+- `Data/ItemTierConfig.asset`: fiyatlar ve açılış günü (docs/10). Build ekranında "Yenileme" bölümü; istemcilere tamponlu `RpcTiers`.
+- Oynanış etkisi yok (docs/07 açık soru).

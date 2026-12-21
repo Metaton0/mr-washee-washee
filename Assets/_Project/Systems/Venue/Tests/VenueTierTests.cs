@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using MrWashee.Venue.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace MrWashee.Venue.Tests
+{
+    /// <summary>Eşya ve oda seviyeleri (#156, docs/26 §6): her grubun üç seviyesi var, editörde/pişirmede Cozy görünür.</summary>
+    public sealed class VenueTierTests
+    {
+        [TearDown]
+        public void TearDown() => VenueTierState.Reset();
+
+        private static List<TierOnly> InPrefab(string path) =>
+            new List<TierOnly>(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<TierOnly>(true));
+
+        private static bool Covers(List<TierOnly> all, string group, int tier) =>
+            all.Exists(t => t.GroupId == group && t.IsVisibleAt(tier));
+
+        [Test]
+        public void Laundromat_EveryMachineSlotAndCounter_HasAllThreeTiers()
+        {
+            var all = InPrefab(VenueTierSetup.LaundromatPrefab);
+            var groups = new List<string> { VenueTierState.Counter };
+            for (var k = 1; k <= VenueTierSetup.MachineSlots; k++)
+            {
+                groups.Add(VenueTierState.Machine(k));
+            }
+
+            foreach (var group in groups)
+            {
+                for (var tier = 1; tier <= 3; tier++)
+                {
+                    Assert.IsTrue(Covers(all, group, tier), $"{group} seviye {tier}");
+                }
+            }
+        }
+
+        [Test]
+        public void Rooms_HaveGrimeAtOneAndLightVolumesAtOneAndTwo()
+        {
+            foreach (var (path, room) in new[] { (VenueTierSetup.LaundromatPrefab, "laundromat"), (VenueTierSetup.BackRoomPrefab, "casino") })
+            {
+                var all = InPrefab(path);
+                Assert.IsTrue(all.Exists(t => t.GroupId == VenueTierState.Surface(room) && t.MaxTier == 1), room + " kir");
+                Assert.IsTrue(all.Exists(t => t.GroupId == VenueTierState.Surface(room) && t.MinTier == 2), room + " lambri");
+                foreach (var tier in new[] { 1, 2 })
+                {
+                    var volume = all.Find(t => t.GroupId == VenueTierState.Light(room) && t.MinTier == tier && t.MaxTier == tier &&
+                                               t.GetComponent<Volume>() != null);
+                    Assert.IsNotNull(volume, $"{room} ışık {tier}");
+                    Assert.IsFalse(volume.GetComponent<Volume>().isGlobal, "oda hacmi yerel");
+                    Assert.IsTrue(volume.GetComponent<Collider>().isTrigger, "hacmin çarpışması yok");
+                    Assert.AreEqual(2, volume.gameObject.layer, "etkileşim ışını hacme çarpmaz (Ignore Raycast)");
+                }
+            }
+        }
+
+        [Test]
+        public void ShabbyAndDecentParts_AreHiddenInEditorAndNotBaked()
+        {
+            foreach (var path in new[] { VenueTierSetup.LaundromatPrefab, VenueTierSetup.BackRoomPrefab })
+            {
+                foreach (var tier in InPrefab(path))
+                {
+                    var cozy = tier.IsVisibleAt(VenueTierState.MaxTier);
+                    foreach (var r in tier.GetComponentsInChildren<Renderer>(true))
+                    {
+                        Assert.AreEqual(cozy, r.enabled, $"{tier.name}/{r.name}: editörde yalnızca Cozy çizilir");
+                        if (!cozy)
+                        {
+                            Assert.IsFalse(GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.ContributeGI),
+                                $"{r.name} pişirmeye girmez");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void TierState_DefaultsToCozyAndClamps()
+        {
+            Assert.AreEqual(3, VenueTierState.Get("item.anything"));
+
+            VenueTierState.Set(new[] { new KeyValuePair<string, int>(VenueTierState.Counter, 9) }, 0);
+
+            Assert.AreEqual(3, VenueTierState.Get(VenueTierState.Counter));
+            Assert.AreEqual(1, VenueTierState.Get(VenueTierState.Machine(1)));
+        }
+
+        [Test]
+        public void TierOnly_Range()
+        {
+            var go = new GameObject("t");
+            try
+            {
+                var tier = go.AddComponent<TierOnly>();
+                tier.Configure(VenueTierState.Surface("casino"), 2, 3);
+
+                Assert.IsFalse(tier.IsVisibleAt(1));
+                Assert.IsTrue(tier.IsVisibleAt(2));
+                Assert.IsTrue(tier.IsVisibleAt(3));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+    }
+}

@@ -777,6 +777,110 @@ MonoBehaviour:
       modu, B)."
     m_Metadata:
       m_Items: []
+  - m_Id: 2659387737874432
+    m_Localized: Yenileme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229504
+    m_Localized: "K\xF6hne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229505
+    m_Localized: "D\xFCzg\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229506
+    m_Localized: Cozy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229507
+    m_Localized: "Yenile ({0} \u20BA)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229508
+    m_Localized: En iyi hali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229509
+    m_Localized: Yenilendi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229510
+    m_Localized: "Build modu kapal\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229511
+    m_Localized: "Bu e\u015Fya tan\u0131nm\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229512
+    m_Localized: Zaten en iyi hali.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229513
+    m_Localized: "Hen\xFCz yenilenemez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229514
+    m_Localized: Temiz para yetmiyor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229515
+    m_Localized: "Makine 1 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229516
+    m_Localized: "Makine 2 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229517
+    m_Localized: "Makine 3 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229518
+    m_Localized: "Makine 4 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229519
+    m_Localized: "Makine 5 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229520
+    m_Localized: "Makine 6 (y\u0131kama + kurutma)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229521
+    m_Localized: "Gazino masas\u0131 1 (sandalyeleriyle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229522
+    m_Localized: "Gazino masas\u0131 2 (sandalyeleriyle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229523
+    m_Localized: "Gazino masas\u0131 3 (sandalyeleriyle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229524
+    m_Localized: Tezgah
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229525
+    m_Localized: "\xC7ama\u015F\u0131rhane: duvar ve zemin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229526
+    m_Localized: 'Gazino: duvar ve zemin'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229527
+    m_Localized: "\xC7ama\u015F\u0131rhane: \u0131\u015F\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229528
+    m_Localized: "Gazino: \u0131\u015F\u0131k"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

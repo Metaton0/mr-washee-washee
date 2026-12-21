@@ -79,3 +79,5 @@ var days = new DayCycleController(bus, isHost, hostPlayer, run.LastCompletedDay)
 - Yukarıdaki oturum bağlaması (gün sahnesi / oturum görevi). `Save`, `Networking` koduna bağımlı değildir; yalnızca `Shared` arayüzlerini uygular.
 - Demo 5. gün sonunda `flags.demoCompleted` (docs/19) ve şüphe, geliştirme, öde/kavga seçimleri: o sistemler kendi `ISaveable`'larını eklediğinde.
 - `companyName`/`productName` kalıcı adları: #59 (kayıt klasörü bunlara bağlı).
+
+- v5 (#156): `SaveV4ToV5` eski kayda `state.venue.tierDefault = 3` yazar (mekan Cozy kalır). Fixture `save_v5.json`.

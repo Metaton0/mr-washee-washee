@@ -770,6 +770,110 @@ MonoBehaviour:
     m_Localized: Open the casino back section first (build mode, B).
     m_Metadata:
       m_Items: []
+  - m_Id: 2659387737874432
+    m_Localized: Refurbish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229504
+    m_Localized: Shabby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229505
+    m_Localized: Decent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229506
+    m_Localized: Cozy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229507
+    m_Localized: "Refurbish (\u20BA{0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229508
+    m_Localized: Fully refurbished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229509
+    m_Localized: Refurbished.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229510
+    m_Localized: Build mode is closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229511
+    m_Localized: Unknown item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229512
+    m_Localized: Already fully refurbished.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229513
+    m_Localized: Can't refurbish yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229514
+    m_Localized: Not enough clean money.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229515
+    m_Localized: Machine 1 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229516
+    m_Localized: Machine 2 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229517
+    m_Localized: Machine 3 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229518
+    m_Localized: Machine 4 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229519
+    m_Localized: Machine 5 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229520
+    m_Localized: Machine 6 (washer + dryer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229521
+    m_Localized: Casino table 1 (with chairs)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229522
+    m_Localized: Casino table 2 (with chairs)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229523
+    m_Localized: Casino table 3 (with chairs)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229524
+    m_Localized: Counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229525
+    m_Localized: 'Laundromat: walls and floor'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229526
+    m_Localized: 'Casino: walls and floor'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229527
+    m_Localized: 'Laundromat: lighting'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229528
+    m_Localized: 'Casino: lighting'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

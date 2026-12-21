@@ -759,6 +759,110 @@ MonoBehaviour:
     m_Key: upgrades.status.room_required
     m_Metadata:
       m_Items: []
+  - m_Id: 2659387737874432
+    m_Key: build.section.tiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229504
+    m_Key: tier.level.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229505
+    m_Key: tier.level.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229506
+    m_Key: tier.level.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229507
+    m_Key: tier.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229508
+    m_Key: tier.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229509
+    m_Key: tier.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229510
+    m_Key: tier.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229511
+    m_Key: tier.status.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229512
+    m_Key: tier.status.maxtier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229513
+    m_Key: tier.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229514
+    m_Key: tier.status.notenoughmoney
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229515
+    m_Key: tier.item.machine_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229516
+    m_Key: tier.item.machine_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229517
+    m_Key: tier.item.machine_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229518
+    m_Key: tier.item.machine_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229519
+    m_Key: tier.item.machine_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229520
+    m_Key: tier.item.machine_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229521
+    m_Key: tier.item.table_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229522
+    m_Key: tier.item.table_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229523
+    m_Key: tier.item.table_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229524
+    m_Key: tier.item.counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229525
+    m_Key: tier.room.laundromat.surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229526
+    m_Key: tier.room.casino.surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229527
+    m_Key: tier.room.laundromat.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229528
+    m_Key: tier.room.casino.light
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -53,7 +53,17 @@ namespace MrWashee.Venue.Tests
                 var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(anchor.Prefab));
                 var kit = root.transform.Find(CozyKitSetup.RoomKitPath(anchor));
                 Assert.IsNotNull(kit, anchor.Id);
-                Assert.AreEqual(expected, kit.childCount, anchor.Id);
+                var placed = 0;
+                foreach (Transform child in kit)
+                {
+                    // Seviye modelleri (#156, Tier_) yerleşim değil, Cozy eşyanın yanına eklenir.
+                    if (!child.name.StartsWith(VenueTierSetup.TierPrefix, System.StringComparison.Ordinal))
+                    {
+                        placed++;
+                    }
+                }
+
+                Assert.AreEqual(expected, placed, anchor.Id);
                 Assert.AreEqual(anchor.Origin, kit.localPosition, anchor.Id);
             }
         }

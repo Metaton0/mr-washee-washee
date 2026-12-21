@@ -96,6 +96,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_Chipboard",
+      "color": [
+        0.72,
+        0.6,
+        0.42
+      ],
+      "color2": [
+        0.5,
+        0.38,
+        0.24
+      ],
+      "smoothness": 0.1,
+      "metallic": 0.0,
+      "kind": "noise",
+      "scale": 1.0,
+      "noise": 0.6,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Chrome",
       "color": [
         0.85,
@@ -324,6 +343,44 @@
       "emission": 2.5
     },
     {
+      "name": "Kit_FeltCheap",
+      "color": [
+        0.18,
+        0.4,
+        0.24
+      ],
+      "color2": [
+        0.14,
+        0.32,
+        0.19
+      ],
+      "smoothness": 0.05,
+      "metallic": 0.0,
+      "kind": "fabric",
+      "scale": 1.0,
+      "noise": 0.2,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_FeltRich",
+      "color": [
+        0.1,
+        0.38,
+        0.24
+      ],
+      "color2": [
+        0.08,
+        0.3,
+        0.19
+      ],
+      "smoothness": 0.1,
+      "metallic": 0.0,
+      "kind": "fabric",
+      "scale": 1.0,
+      "noise": 0.15,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Glass",
       "color": [
         0.6,
@@ -438,6 +495,44 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_OldWhite",
+      "color": [
+        0.8,
+        0.76,
+        0.64
+      ],
+      "color2": [
+        0.55,
+        0.38,
+        0.22
+      ],
+      "smoothness": 0.3,
+      "metallic": 0.0,
+      "kind": "noise",
+      "scale": 1.0,
+      "noise": 0.35,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_PaintBlue",
+      "color": [
+        0.48,
+        0.6,
+        0.68
+      ],
+      "color2": [
+        0.48,
+        0.6,
+        0.68
+      ],
+      "smoothness": 0.4,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Painting",
       "color": [
         0.3,
@@ -514,6 +609,44 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_PlasticGrey",
+      "color": [
+        0.45,
+        0.46,
+        0.47
+      ],
+      "color2": [
+        0.45,
+        0.46,
+        0.47
+      ],
+      "smoothness": 0.4,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_PlasticWhite",
+      "color": [
+        0.9,
+        0.9,
+        0.88
+      ],
+      "color2": [
+        0.7,
+        0.68,
+        0.62
+      ],
+      "smoothness": 0.45,
+      "metallic": 0.0,
+      "kind": "noise",
+      "scale": 1.0,
+      "noise": 0.15,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Rubber",
       "color": [
         0.18,
@@ -530,6 +663,25 @@
       "kind": "flat",
       "scale": 1.0,
       "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Rust",
+      "color": [
+        0.48,
+        0.3,
+        0.18
+      ],
+      "color2": [
+        0.3,
+        0.18,
+        0.1
+      ],
+      "smoothness": 0.15,
+      "metallic": 0.0,
+      "kind": "noise",
+      "scale": 1.0,
+      "noise": 0.5,
       "emission": 0.0
     },
     {
@@ -564,6 +716,44 @@
         0.95
       ],
       "smoothness": 0.55,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Steel",
+      "color": [
+        0.62,
+        0.64,
+        0.66
+      ],
+      "color2": [
+        0.62,
+        0.64,
+        0.66
+      ],
+      "smoothness": 0.55,
+      "metallic": 0.6,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Tape",
+      "color": [
+        0.62,
+        0.62,
+        0.6
+      ],
+      "color2": [
+        0.62,
+        0.62,
+        0.6
+      ],
+      "smoothness": 0.4,
       "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,

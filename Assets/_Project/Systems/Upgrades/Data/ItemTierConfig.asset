@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75b4f62821433a446bab56eb44ac8426, type: 3}
+  m_Name: ItemTierConfig
+  m_EditorClassIdentifier: MrWashee.Upgrades::MrWashee.Upgrades.ItemTierConfig
+  _startTier: 1
+  _entries:
+  - id: room.laundromat.light
+    nameKey: tier.room.laundromat.light
+    priceTo2: 150
+    priceTo3: 400
+    unlockDay: 1
+  - id: room.laundromat.surface
+    nameKey: tier.room.laundromat.surface
+    priceTo2: 400
+    priceTo3: 900
+    unlockDay: 1
+  - id: item.counter
+    nameKey: tier.item.counter
+    priceTo2: 200
+    priceTo3: 500
+    unlockDay: 1
+  - id: item.machine_1
+    nameKey: tier.item.machine_1
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: item.machine_2
+    nameKey: tier.item.machine_2
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: item.machine_3
+    nameKey: tier.item.machine_3
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: item.machine_4
+    nameKey: tier.item.machine_4
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: item.machine_5
+    nameKey: tier.item.machine_5
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: item.machine_6
+    nameKey: tier.item.machine_6
+    priceTo2: 250
+    priceTo3: 600
+    unlockDay: 1
+  - id: room.casino.light
+    nameKey: tier.room.casino.light
+    priceTo2: 150
+    priceTo3: 400
+    unlockDay: 1
+  - id: room.casino.surface
+    nameKey: tier.room.casino.surface
+    priceTo2: 400
+    priceTo3: 900
+    unlockDay: 1
+  - id: item.table_1
+    nameKey: tier.item.table_1
+    priceTo2: 300
+    priceTo3: 800
+    unlockDay: 1
+  - id: item.table_2
+    nameKey: tier.item.table_2
+    priceTo2: 300
+    priceTo3: 800
+    unlockDay: 1
+  - id: item.table_3
+    nameKey: tier.item.table_3
+    priceTo2: 300
+    priceTo3: 800
+    unlockDay: 1
