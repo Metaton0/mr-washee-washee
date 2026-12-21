@@ -35,6 +35,9 @@ Ayrıntı ve issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslakl
 
 **Karar verildi:** 5'ten az oyuncuda boş roller doldurulmaz, oyun kolaylaşır (Ferhat, 2026-12-13). Bkz. [02-roller.md](02-roller.md#5ten-az-oyuncu).
 
+- Eşya seviyeleri ([26 §6](26-mekan-ve-siparis.md#6-eşya-seviyeleri-köhneden-cozyye)) oynanışı etkilesin mi, yoksa yalnızca görünüş mü?
+  > **Öneri:** Küçük bir etki olsun: köhne makine daha sık bozulur (bugünkü bakım kuralı, [#132](https://github.com/Metaton0/mr-washee-washee/issues/132)), mekanın ortalama seviyesi müşteri harcamasını biraz artırır. Şüpheye etkisi olmasın. Sayılar [10](10-denge.md#eşya-seviyeleri-itemtierconfig)'da.
+
 ## Teknik
 
 Teknik öneriler: [08-teknik-mimari.md](08-teknik-mimari.md), [09-ag.md](09-ag.md).

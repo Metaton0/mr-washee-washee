@@ -309,3 +309,19 @@ Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yava
 | Yaptırım süresi | 5 gün | `penaltyDays` |
 | Oyun biter | 2. ödenemeyen vade | `strikesToLose` |
 | Oyuncu sayısı | "Haraç, rüşvet tabanı" çarpanı | `PlayerScalingConfig` |
+
+### Eşya seviyeleri (`ItemTierConfig`)
+
+> **Öneri** ([26 §6](26-mekan-ve-siparis.md#6-eşya-seviyeleri-köhneden-cozyye)). Simülasyonla henüz denenmedi. Fiyatlar temiz para.
+
+| Değer | 1 → 2 | 2 → 3 | SO alanı |
+|---|---|---|---|
+| Çamaşır makinesi / kurutucu (tanesi) | 250 ₺ | 600 ₺ | `ItemTierDefinition.upgradePrices` |
+| Gazino masası (sandalyeleriyle) | 300 ₺ | 800 ₺ | aynı |
+| Tezgah | 200 ₺ | 500 ₺ | aynı |
+| Duvar ve zemin (oda başına) | 400 ₺ | 900 ₺ | `RoomTierDefinition.upgradePrices` |
+| Işık (oda başına) | 150 ₺ | 400 ₺ | aynı |
+| Köhne makinenin bozulma şansı (seviye 1 / 2 / 3) | ×2 / ×1,3 / ×1 (bugünkü bakım kuralına çarpan) | | `ItemTierConfig.breakdownMultiplier` |
+| Müşteri harcaması (mekanın ortalama seviyesi 1 / 2 / 3) | ×1 / ×1,08 / ×1,15 | | `ItemTierConfig.spendMultiplier` |
+
+Etki satırları yalnızca [07](07-acik-sorular.md#oyun-tasarımı)'deki açık soru "oynanışı etkilesin" diye kapanırsa kullanılır.

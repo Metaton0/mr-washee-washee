@@ -138,6 +138,30 @@
 - Gün sonu defterinde tamir satırı **kim kırdı** bilgisini de taşır (`PropBroken` olayına oyuncu kimliği eklenir; ödül ekranı bunu kullanır).
 - Ödeme kuralı değişmez: önce kirli, yetmezse temiz ([07](07-acik-sorular.md) öneri).
 
+## 6. Eşya seviyeleri: köhneden Cozy'ye
+
+**Karar (Efe, 2026-12-21):** Mekan **köhne eşyalarla ve köhne bir ortamla** başlar. Oyuncu para kazandıkça eşyaları ve ortamı yeniler; mekan gün gün güzelleşir. Bugünkü Cozy görünüm ([12](12-gorsel-ve-assetler.md), [#145](https://github.com/Metaton0/mr-washee-washee/issues/145)) mekanın **son hali**dir. Bu, [04](04-sistemler.md#büyüme)'teki "kademeli geliştirmeler: dekor, masalar, makineler" maddesinin görsel karşılığıdır ve [§1](#1-mekan-ölçüsü)'deki küçük başlangıçla birlikte çalışır: mekan hem büyür hem güzelleşir.
+
+> **Öneri (seviyeler ve görünüş):**
+>
+> | Ne | 1 · Köhne (başlangıç) | 2 · Düzgün | 3 · Cozy (son hal) |
+> |---|---|---|---|
+> | Çamaşır makinesi, kurutucu | Paslı, ezik, bantlı; biri "ARIZALI" kağıtlı | Düz beyaz, eski model | Pastel, yuvarlak, parlak |
+> | Gazino masası ve sandalyesi | Plastik masa, katlanır sandalye | Tahta masa, ucuz yeşil keçe | Keçe masa, kadife sandalye |
+> | Tezgah | Sunta, kenarı kırık | Boyalı tahta | Lambri ve laminat (bugünkü) |
+> | Duvar ve zemin (oda başına) | Dökülen sıva, rutubet lekesi, çatlak muşamba | Boyalı duvar, düz fayans | Mint fayans, damalı zemin |
+> | Işık (oda başına) | Titreyen soğuk floresan, çıplak ampul, loş | Düz beyaz ışık | Sıcak Cozy ışık, sarkıt lambalar |
+> | Dekor | Yok ya da kırık (yırtık poster) | Birkaç parça | Bayrak süs, bitki, tablo, kedi köşesi |
+>
+> - Seviye eşya **tipine** değil **tek tek eşyaya** bağlıdır: 4 makineden 2'si Cozy, 2'si köhne olabilir. Duvar, zemin ve ışık **oda** başına yükselir.
+> - Satın alma gün sonu geliştirme ekranında ya da build modunda ([§3](#3-build-modu-ve-duvar-yıkma)) temiz parayla olur; seviye atlanmaz (1 → 2 → 3). Fiyatlar [10](10-denge.md#eşya-seviyeleri-itemtierconfig)'da.
+> - Yeni açılan oda ([§1](#1-mekan-ölçüsü)) seviye 1 ile açılır.
+> - Görsel kaynak: her eşyanın üç seviyesi aynı Blender modelinden türetilir (`Venue/Art/Kit/~Source`), köhne hal için ezik, pas ve leke eklenir. Işık her seviye bileşimi için ayrı pişirilmez; oda başına 3 ışık ayarı (`Venue_Lighting`) yeterlidir.
+> - Kayıt: `state.venue.tiers = { "<eşya ya da oda id>": 1..3 }`. `saveVersion` artar; migration eski kayda **seviye 3** yazar (oyuncunun gördüğü mekan bozulmasın), fixture eklenir ([19](19-kayit.md)).
+> - Host yetkisi: seviyeyi yalnızca host değiştirir, istemciler `ObserversRpc` + tamponlu olayla görünüşü günceller.
+>
+> **Oynanışa etkisi henüz karar değil:** [07](07-acik-sorular.md#oyun-tasarımı)'de açık soru. Öneri: küçük bir etki olsun ki para harcamanın sebebi yalnızca görüntü olmasın (köhne makine daha sık bozulur, mekan seviyesi müşteri harcamasını biraz artırır). Sayılar [10](10-denge.md#eşya-seviyeleri-itemtierconfig)'da.
+
 ## Sistemler
 
 | İş                                         | Sistem                        | Not                                                              |
@@ -146,5 +170,6 @@
 | Build modu (grid, yerleştir/taşı/sat)      | `Upgrades`                    | Dekor yerleştirme (`DecorPlacement`) genişler                    |
 | Sipariş, kurye, paket, hırsız              | `Orders` (yeni)               | [08](08-teknik-mimari.md#sistem-listesi-öneri) listesine eklenir |
 | Hasar kimliği                              | `Props` + `Shared` olay alanı | Mevcut olaya **ekleme**; var olanı değiştirmez                   |
+| Eşya seviyeleri (görünüş, satın alma, kayıt) | `Venue` + `Upgrades` | Seviye görünüşü `Venue`'de, satın alma `Upgrades`'te |
 
 Issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslaklari.md).
