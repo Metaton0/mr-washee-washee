@@ -20,6 +20,22 @@
 | Bar               | arka odanın köşesi                                                 | gazinonun köşesi (aynı)                   |
 
 - Tavan 3,2 m, oyuncu kapsülü ve kapı genişlikleri değişmez.
+
+**Karar (Efe, 2026-12-21):** Mekan **küçük başlar**, para kazandıkça büyür ([04](04-sistemler.md#büyüme): "başlangıç 2-3 tahta masa, hedef dev bir mekan"). Yukarıdaki tablo binanın **arsası**dır (en büyük hali); oyun bunun küçük bir parçasıyla başlar.
+
+> **Öneri (küçük başlangıç ve büyüme sırası):**
+>
+> | Adım | Ne açılır | Başlangıç ölçüsü → sonra | Nasıl |
+> |---|---|---|---|
+> | Gün 1 | Çamaşırhane, küçük depo, küçük gazino (2 masa) | çamaşırhane 8 × 10 m, depo 6 × 4 m, gazino 6 × 6 m | — |
+> | 1. büyütme | Gazino arka yarısı | gazino 6 × 6 → 12 × 11 m (3. masa ve bar yeri) | gazino duvarı yıkılır |
+> | 2. büyütme | Çamaşırhane sol yarısı | 8 × 10 → 12 × 10 m (daha çok makine, bekleme köşesi) | çamaşırhane duvarı yıkılır |
+> | 3. büyütme | Gazino genişletme | +6 × 11 m (mevcut `room.casino_ext`) | sağ duvar yıkılır |
+> | Sonra | İkinci depo, VIP oda | — | aynı |
+>
+> - Her adım build modunda (gün sonu) temiz parayla alınır; duvar yıkma kuralı (§3) aynen geçerlidir. Fiyatlar [10](10-denge.md#mekan-ve-build-modu-venueexpansionconfig-buildconfig)'da.
+> - Kapalı kısımlar arsada hazır durur, yalnızca duvarla ayrılır; açılınca kayıtta oda id'si tutulur (`room.casino_back`, `room.laundromat_left`, `room.casino_ext`…).
+> - Gazino küçükken bile dolap → gazino geçidi aynı yerde kalır.
 - Yer işaretleri (`VenueAnchors`) adlarını korur; yalnızca konumları değişir. Diğer sistemler etkilenmez.
 
 ## 2. Depo ve gizli geçit
