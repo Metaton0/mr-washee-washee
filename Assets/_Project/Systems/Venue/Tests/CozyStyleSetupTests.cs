@@ -43,6 +43,12 @@ namespace MrWashee.Venue.Tests
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(CozyStyleSetup.MaterialPath(p.Name));
                 Assert.IsNotNull(material, p.Name);
+                if (material.GetTexture("_BaseMap") != null)
+                {
+                    // Cozy dekor dokusu verilmiş yüzey: rengi dokuda (CozyKitConfig), taban beyaz.
+                    continue;
+                }
+
                 var actual = material.GetColor("_BaseColor");
                 Assert.That(Mathf.Abs(p.Color.r - actual.r) + Mathf.Abs(p.Color.g - actual.g) + Mathf.Abs(p.Color.b - actual.b), Is.LessThan(1e-3f), p.Name);
             }

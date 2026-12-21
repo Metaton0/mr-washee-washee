@@ -1,0 +1,422 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6f110d249ec0d34ba864522c73e9ad1, type: 3}
+  m_Name: CozyKitConfig
+  m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.CozyKitConfig
+  _placements:
+  - _model: Washer_Mint
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 1.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Butter
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 1.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Washer_Sky
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 2.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Pink
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 2.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Washer_Butter
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 3.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Mint
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 3.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Washer_Pink
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 4.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Sky
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 4.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Washer_Mint
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 5.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Butter
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 5.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Washer_Sky
+    _room: 0
+    _position: {x: 5.6, y: 0, z: 6.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Dryer_Pink
+    _room: 0
+    _position: {x: 5.6, y: 0.92, z: 6.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Counter
+    _room: 0
+    _position: {x: -2.5, y: 0, z: 2.5}
+    _yaw: 90
+    _collider: 0
+  - _model: WaitingChairs
+    _room: 0
+    _position: {x: -5.6, y: 0, z: 6}
+    _yaw: 90
+    _collider: 0
+  - _model: LaundrySacks
+    _room: 0
+    _position: {x: 5.4, y: 0, z: 10.8}
+    _yaw: 0
+    _collider: 0
+  - _model: CurtainDoor
+    _room: 0
+    _position: {x: 3, y: 0, z: 10}
+    _yaw: 180
+    _collider: 0
+  - _model: ShelfBottles
+    _room: 0
+    _position: {x: -6, y: 1.7, z: 6}
+    _yaw: 90
+    _collider: 0
+  - _model: WallClock
+    _room: 0
+    _position: {x: -6, y: 2.3, z: 4}
+    _yaw: 90
+    _collider: 0
+  - _model: PosterSun
+    _room: 0
+    _position: {x: -6, y: 1.7, z: 8.8}
+    _yaw: 90
+    _collider: 0
+  - _model: HookRail
+    _room: 0
+    _position: {x: -6, y: 1.75, z: 1}
+    _yaw: 90
+    _collider: 0
+  - _model: Corkboard
+    _room: 0
+    _position: {x: -1.5, y: 1.7, z: 10}
+    _yaw: 180
+    _collider: 0
+  - _model: PriceBoard
+    _room: 0
+    _position: {x: -3.5, y: 1.9, z: 10}
+    _yaw: 180
+    _collider: 0
+  - _model: SoapDispenser
+    _room: 0
+    _position: {x: 0.4, y: 1.45, z: 10}
+    _yaw: 180
+    _collider: 0
+  - _model: Bunting
+    _room: 0
+    _position: {x: -2, y: 2.85, z: 9.95}
+    _yaw: 180
+    _collider: 0
+  - _model: RetroTV
+    _room: 0
+    _position: {x: 5, y: 2.2, z: 10}
+    _yaw: 180
+    _collider: 0
+  - _model: Clothesline
+    _room: 0
+    _position: {x: 5, y: 2.6, z: 4}
+    _yaw: 90
+    _collider: 0
+  - _model: OpenSign
+    _room: 0
+    _position: {x: 3.35, y: 1.5, z: 0.15}
+    _yaw: 0
+    _collider: 0
+  - _model: Doormat
+    _room: 0
+    _position: {x: 0, y: 0, z: 0.6}
+    _yaw: 0
+    _collider: 0
+  - _model: FoldingTable
+    _room: 0
+    _position: {x: -1.5, y: 0, z: 8.3}
+    _yaw: 0
+    _collider: 1
+  - _model: WireCart
+    _room: 0
+    _position: {x: 4.6, y: 0, z: 8}
+    _yaw: -30
+    _collider: 1
+  - _model: LaundryBasket_Butter
+    _room: 0
+    _position: {x: 4.7, y: 0, z: 7.4}
+    _yaw: 15
+    _collider: 1
+  - _model: LaundryBasket_Mint
+    _room: 0
+    _position: {x: 4.75, y: 0, z: 0.7}
+    _yaw: -10
+    _collider: 1
+  - _model: PottedPlant
+    _room: 0
+    _position: {x: 5.5, y: 0, z: 0.5}
+    _yaw: 0
+    _collider: 1
+  - _model: PottedPlant
+    _room: 0
+    _position: {x: -5.5, y: 0, z: 9.5}
+    _yaw: 40
+    _collider: 1
+  - _model: WaterCooler
+    _room: 0
+    _position: {x: -5.65, y: 0, z: 8.4}
+    _yaw: 90
+    _collider: 1
+  - _model: TrashBin
+    _room: 0
+    _position: {x: -1.9, y: 0, z: 0.5}
+    _yaw: 0
+    _collider: 1
+  - _model: LostBox
+    _room: 0
+    _position: {x: -1.9, y: 0, z: 4.2}
+    _yaw: 15
+    _collider: 1
+  - _model: ClothBundle
+    _room: 0
+    _position: {x: 2, y: 0, z: 9.4}
+    _yaw: 0
+    _collider: 1
+  - _model: WetFloorSign
+    _room: 0
+    _position: {x: 1.2, y: 0, z: 1.6}
+    _yaw: 30
+    _collider: 1
+  - _model: HangingPlant
+    _room: 0
+    _position: {x: 4, y: 3.2, z: 0.6}
+    _yaw: 0
+    _collider: 0
+  - _model: CeilingFan
+    _room: 0
+    _position: {x: 0, y: 3.2, z: 4.5}
+    _yaw: 0
+    _collider: 0
+  - _model: FluorescentLight
+    _room: 0
+    _position: {x: 0, y: 3.2, z: 2.2}
+    _yaw: 0
+    _collider: 0
+  - _model: FluorescentLight
+    _room: 0
+    _position: {x: 0, y: 3.2, z: 6}
+    _yaw: 0
+    _collider: 0
+  - _model: FluorescentLight
+    _room: 0
+    _position: {x: 0, y: 3.2, z: 12}
+    _yaw: 0
+    _collider: 0
+  - _model: PendantLamp
+    _room: 0
+    _position: {x: -2.5, y: 3.2, z: 2.5}
+    _yaw: 0
+    _collider: 0
+  - _model: BoxStack
+    _room: 0
+    _position: {x: -4, y: 0, z: 13.4}
+    _yaw: 10
+    _collider: 1
+  - _model: CasinoLamp
+    _room: 1
+    _position: {x: -1.8, y: 3.2, z: 17}
+    _yaw: 0
+    _collider: 0
+  - _model: CasinoLamp
+    _room: 1
+    _position: {x: 2, y: 3.2, z: 17.5}
+    _yaw: 0
+    _collider: 0
+  - _model: CasinoLamp
+    _room: 1
+    _position: {x: 0.6, y: 3.2, z: 20.3}
+    _yaw: 0
+    _collider: 0
+  - _model: WallSconce
+    _room: 1
+    _position: {x: -6, y: 1.9, z: 16}
+    _yaw: 90
+    _collider: 0
+  - _model: WallSconce
+    _room: 1
+    _position: {x: -6, y: 1.9, z: 19}
+    _yaw: 90
+    _collider: 0
+  - _model: WallSconce
+    _room: 1
+    _position: {x: -6, y: 1.9, z: 22}
+    _yaw: 90
+    _collider: 0
+  - _model: WallSconce
+    _room: 1
+    _position: {x: 6, y: 1.9, z: 15}
+    _yaw: -90
+    _collider: 0
+  - _model: WallSconce
+    _room: 1
+    _position: {x: 6, y: 1.9, z: 23.5}
+    _yaw: -90
+    _collider: 0
+  - _model: Painting
+    _room: 1
+    _position: {x: -6, y: 1.8, z: 17.5}
+    _yaw: 90
+    _collider: 0
+  - _model: Painting
+    _room: 1
+    _position: {x: -6, y: 1.8, z: 20.5}
+    _yaw: 90
+    _collider: 0
+  - _model: Painting
+    _room: 1
+    _position: {x: 2.5, y: 1.8, z: 25}
+    _yaw: 180
+    _collider: 0
+  - _model: PalmPlant
+    _room: 1
+    _position: {x: -5.4, y: 0, z: 15}
+    _yaw: 0
+    _collider: 1
+  - _model: PalmPlant
+    _room: 1
+    _position: {x: 5.4, y: 0, z: 24.4}
+    _yaw: 30
+    _collider: 1
+  _hiddenParts:
+  - _room: 0
+    _path: Placeholders/Machine_1
+  - _room: 0
+    _path: Placeholders/Machine_2
+  - _room: 0
+    _path: Placeholders/Machine_3
+  - _room: 0
+    _path: Placeholders/Machine_4
+  - _room: 0
+    _path: Placeholders/Machine_5
+  - _room: 0
+    _path: Placeholders/Machine_6
+  - _room: 0
+    _path: Shell/Counter
+  - _room: 0
+    _path: Shell/Counter_Top
+  - _room: 0
+    _path: Shell/Bench
+  - _room: 0
+    _path: Depot/Props/LaundryBags
+  _surfaces:
+  - _material: Floor
+    _pattern: 1
+    _colorA: {r: 0.96, g: 0.92, b: 0.84, a: 1}
+    _colorB: {r: 0.95, g: 0.72, b: 0.66, a: 1}
+    _meters: 0.8
+    _count: 2
+  - _material: Wall
+    _pattern: 2
+    _colorA: {r: 0.98, g: 0.88, b: 0.72, a: 1}
+    _colorB: {r: 0.93, g: 0.81, b: 0.64, a: 1}
+    _meters: 2
+    _count: 1
+  - _material: Ceiling
+    _pattern: 3
+    _colorA: {r: 0.98, g: 0.95, b: 0.88, a: 1}
+    _colorB: {r: 0.88, g: 0.84, b: 0.76, a: 1}
+    _meters: 1.2
+    _count: 2
+  - _material: Wood
+    _pattern: 4
+    _colorA: {r: 0.86, g: 0.62, b: 0.38, a: 1}
+    _colorB: {r: 0.7, g: 0.46, b: 0.25, a: 1}
+    _meters: 1
+    _count: 3
+  - _material: DarkWood
+    _pattern: 4
+    _colorA: {r: 0.42, g: 0.22, b: 0.14, a: 1}
+    _colorB: {r: 0.3, g: 0.15, b: 0.09, a: 1}
+    _meters: 1
+    _count: 3
+  - _material: CasinoWall
+    _pattern: 9
+    _colorA: {r: 0.5, g: 0.13, b: 0.12, a: 1}
+    _colorB: {r: 0.36, g: 0.08, b: 0.07, a: 1}
+    _meters: 0.6
+    _count: 4
+  - _material: CasinoFloor
+    _pattern: 8
+    _colorA: {r: 0.5, g: 0.12, b: 0.14, a: 1}
+    _colorB: {r: 0.3, g: 0.06, b: 0.08, a: 1}
+    _meters: 0.8
+    _count: 4
+  - _material: Felt
+    _pattern: 5
+    _colorA: {r: 0.16, g: 0.46, b: 0.3, a: 1}
+    _colorB: {r: 0.13, g: 0.4, b: 0.26, a: 1}
+    _meters: 0.5
+    _count: 24
+  - _material: Velvet
+    _pattern: 5
+    _colorA: {r: 0.7, g: 0.13, b: 0.17, a: 1}
+    _colorB: {r: 0.55, g: 0.08, b: 0.11, a: 1}
+    _meters: 0.5
+    _count: 16
+  - _material: Street
+    _pattern: 7
+    _colorA: {r: 0.55, g: 0.55, b: 0.56, a: 1}
+    _colorB: {r: 0.45, g: 0.45, b: 0.47, a: 1}
+    _meters: 2
+    _count: 32
+  - _material: Kit_WallTile
+    _pattern: 3
+    _colorA: {r: 0.64, g: 0.84, b: 0.74, a: 1}
+    _colorB: {r: 0.95, g: 0.93, b: 0.86, a: 1}
+    _meters: 0.6
+    _count: 4
+  - _material: Kit_Wainscot
+    _pattern: 4
+    _colorA: {r: 0.36, g: 0.19, b: 0.12, a: 1}
+    _colorB: {r: 0.26, g: 0.13, b: 0.08, a: 1}
+    _meters: 1
+    _count: 3
+  _wainscots:
+  - _room: 0
+    _wallMaterial: Wall
+    _excludePath: Depot
+    _height: 1.15
+    _material: Kit_WallTile
+    _railMaterial: Kit_White
+  - _room: 1
+    _wallMaterial: CasinoWall
+    _excludePath: 
+    _height: 1
+    _material: Kit_Wainscot
+    _railMaterial: Kit_Brass
+  _wainscotDepth: 0.015
+  _railHeight: 0.05
+  _railDepth: 0.03
+  _textureSize: 512
+  _modelUvMeters: 2

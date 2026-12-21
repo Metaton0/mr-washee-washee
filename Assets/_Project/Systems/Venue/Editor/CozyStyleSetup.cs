@@ -70,6 +70,9 @@ namespace MrWashee.Venue.Editor
                 }
             }
 
+            // Eşyalar, dokular, lambri (stil denemesinin gerçek mekandaki hali); pişirmeden önce yerinde olmalı.
+            CozyKitSetup.Apply(materials);
+
             var profile = EnsureProfile(config);
             var lighting = EnsureLightingSettings(config);
             var scenes = OpenScenes();
