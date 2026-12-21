@@ -94,6 +94,10 @@ namespace MrWashee.Venue
 
             // Depo
             new("BoxStack", KitRoom.Laundromat, new Vector3(-4f, 0f, 13.4f), 10f, true),
+            new("WireCart", KitRoom.Laundromat, new Vector3(5.1f, 0f, 12.5f), 90f, true),
+            new("LaundryBasket_Mint", KitRoom.Laundromat, new Vector3(5.3f, 0f, 13.5f), 20f, true),
+            new("ClothBundle", KitRoom.Laundromat, new Vector3(4.6f, 0f, 13.6f), 0f, true),
+            new("PosterSun", KitRoom.Laundromat, new Vector3(-1f, 1.6f, 14f), 180f, false),
 
             // Gazino
             new("CasinoLamp", KitRoom.BackRoom, new Vector3(-1.8f, 3.2f, 17f), 0f, false),

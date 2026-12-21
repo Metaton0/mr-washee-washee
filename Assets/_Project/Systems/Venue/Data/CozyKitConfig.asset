@@ -243,6 +243,26 @@ MonoBehaviour:
     _position: {x: -4, y: 0, z: 13.4}
     _yaw: 10
     _collider: 1
+  - _model: WireCart
+    _room: 0
+    _position: {x: 5.1, y: 0, z: 12.5}
+    _yaw: 90
+    _collider: 1
+  - _model: LaundryBasket_Mint
+    _room: 0
+    _position: {x: 5.3, y: 0, z: 13.5}
+    _yaw: 20
+    _collider: 1
+  - _model: ClothBundle
+    _room: 0
+    _position: {x: 4.6, y: 0, z: 13.6}
+    _yaw: 0
+    _collider: 1
+  - _model: PosterSun
+    _room: 0
+    _position: {x: -1, y: 1.6, z: 14}
+    _yaw: 180
+    _collider: 0
   - _model: CasinoLamp
     _room: 1
     _position: {x: -1.8, y: 3.2, z: 17}
