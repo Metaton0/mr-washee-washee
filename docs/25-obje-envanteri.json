@@ -226,6 +226,20 @@
       "durum": "hazir"
     },
     {
+      "id": "mafia_notice",
+      "ad": "Mafya bildirimi (haber, vade, yaptırım, kaybetme)",
+      "oda": "ekran",
+      "olcu": "-",
+      "etkilesim": "5. gün sonu haber (ödeme yok); vade günü ödeme / eksik ödeme / yaptırım; ikinci ödenemeyen vadede kaybetme, ana menüye dön",
+      "gun": 5,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Economy_Debt",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "basket",
       "ad": "Çamaşır sepeti",
       "oda": "camasirhane",

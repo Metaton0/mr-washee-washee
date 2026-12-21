@@ -1,0 +1,24 @@
+{
+    "name": "MrWashee.Economy.Editor",
+    "rootNamespace": "MrWashee.Economy.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

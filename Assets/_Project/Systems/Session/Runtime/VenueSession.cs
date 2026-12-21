@@ -301,6 +301,14 @@ namespace MrWashee.Session
                 Register(build.Saveable);
             }
 
+            // Büyük mafyanın vadesi (#144, docs/28): 5. gün sonu haber, 10. günden itibaren her 5 günde temiz para.
+            // Tutar "Haraç, rüşvet tabanı" oyuncu çarpanıyla ölçeklenir (docs/10).
+            foreach (var debt in FindObjectsByType<DebtController>(FindObjectsSortMode.None))
+            {
+                debt.Bind(bus, treasury, isHost, seed.CreateRandom("Debt"), Scaling().ExtortionBase);
+                Register(debt.Saveable);
+            }
+
             // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
             var venueMachines = FindFirstObjectByType<MachinesController>();
             foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))

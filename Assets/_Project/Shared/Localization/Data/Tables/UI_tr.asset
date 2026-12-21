@@ -701,6 +701,69 @@ MonoBehaviour:
     m_Localized: Temiz para yetmiyor.
     m_Metadata:
       m_Items: []
+  - m_Id: 2567680971218944
+    m_Localized: "Mafya vadesine {0} g\xFCn: {1} \u20BA (temiz)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379712
+    m_Localized: "B\xFCy\xFCk mafyan\u0131n adamlar\u0131 geldi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379713
+    m_Localized: "\"Bu mekan bize bor\xE7lu. \u0130htiyar s\xF6ylemedi mi? \u0130lk
+      vade {0}. g\xFCn sonu: {1} \u20BA, temiz para. Kirli para getirme. Her 5 g\xFCnde
+      bir u\u011Frayaca\u011F\u0131z.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379714
+    m_Localized: "Vade \xF6dendi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379715
+    m_Localized: "{0} \u20BA temiz para al\u0131nd\u0131. S\u0131radaki vade {1}.
+      g\xFCn sonu: {2} \u20BA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379716
+    m_Localized: "Vade \xF6denemedi!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379717
+    m_Localized: "Kasada yaln\u0131zca {0} \u20BA temiz para vard\u0131. Kalan {1}
+      \u20BA sonraki vadeye iki kat\u0131yla eklendi (+{2} \u20BA). Bir daha olursa
+      mekan bizim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379718
+    m_Localized: "Mafyan\u0131n cezas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379719
+    m_Localized: "Gazinonun bir k\xF6\u015Fesi {0}. g\xFCn sonuna kadar kilitli."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379720
+    m_Localized: "Bir \xE7ama\u015F\u0131r makinesine {0}. g\xFCn sonuna kadar el
+      konuldu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379721
+    m_Localized: "Mekan mafyaya ge\xE7ti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379722
+    m_Localized: "\u0130kinci vade de \xF6denemedi. Anahtarlar\u0131 teslim ettiniz.
+      Oyun bitti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379723
+    m_Localized: Tamam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379724
+    m_Localized: "Ana men\xFC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -51,6 +51,31 @@ treasury.SnapshotReady += snapshot => /* ağ katmanı istemcilere yollar */;
 treasury.Earn(MoneyKind.Dirty, 30, MoneyCategories.TableIncome);
 ```
 
+## Büyük mafyanın borcu (#144)
+
+Tasarım: [docs/28](../../../../docs/28-borc-ve-mafya.md), sayılar [docs/10 "Mafya vadesi"](../../../../docs/10-denge.md). Mantık düz C#, yalnızca host.
+
+| Dosya | Ne işe yarar |
+| --- | --- |
+| `Debt/DebtRules.cs` | Vade sayıları (haber günü, ilk vade, aralık, tutar, büyüme, kalan çarpanı, yaptırım süresi, kaç kez). `BaseAmount(index, oyuncuÇarpanı)`, `DueDay(index)`. |
+| `Debt/MafiaDebt.cs` | Borç mantığı. `DayEnded`'i dinler: haber günü `DebtAnnounced` (ödeme yok), vade günü temiz paradan `TrySpendClean` (kalem `mafia`); yetmezse kasada olan kadarı alınır, kalan ×2 sonraki vadeye eklenir, seed'le bir yaptırım başlar (`MafiaPenaltyStarted`: oda kilidi ya da makineye el koyma, 5 gün). `StrikesToLose` kez ödenemeyince `MafiaTookOver` (oyun biter). Her değişimde `DebtStatusChanged`. |
+| `Debt/DebtSaveable.cs` | Kayıt anahtarı `debt`: `{announced, index, carry, strikes, lost, penalty, penaltyUntil}`. Tutar ve gün yazılmaz, kurallardan hesaplanır; yaptırım sabit metin id'siyle (`room_locked`, `machine_seized`). saveVersion 3 (Save `SaveV2ToV3`). |
+| `Data/DebtConfig.cs`+`.asset` | Sayılar: haber 5. gün, ilk vade 10. gün 3.000 ₺ (5 oyuncu), her 5 günde ×1,5, kalan ×2, yaptırım 5 gün, 2. kez kaybetme. |
+| `Runtime/DebtController.cs` | `NetworkBehaviour`. Host'ta `MafiaDebt`'i kurar; durumu tamponlu `ObserversRpc` ile yollar (istemci kendi yolunda `DebtStatusChanged` yayınlar), bildirimleri `RpcNotice` ile. Session `Bind(bus, treasury, isHost, seed.CreateRandom("Debt"), Scaling().ExtortionBase)` çağırır. |
+| `Runtime/MafiaNoticeView.cs` | Greybox bildirim ekranı: haber, ödendi, eksik ödeme, yaptırım (sırayla, "Tamam"); kaybetmede kapanmaz, "Ana menü" bağlantıyı kesip `MainMenu`'ye döner (baskın ekranı gibi). |
+| `Editor/DebtSetup.cs` | Menü `MrWashee/Kurulum/Mafya Vadesi`: config, sahnede `Economy_Debt` (NetworkObject + DebtController + `Mafia_Notice` canvas, sortingOrder 30), UI metinleri `mafia.notice.*`, `report.debt.next`, Ledger `category.mafia`. |
+
+- Tutar oyuncu sayısıyla "Haraç, rüşvet tabanı" çarpanıyla ölçeklenir (`PlayerScalingConfig`, docs/10).
+- Demo 1-5. gün değişmez: 5. gün sonu yalnızca haber, ödeme 10. günde.
+- Hesap defteri satırı "Mafya vadesine N gün: X ₺" UI'da (`DayReportFlow`, `DebtStatusChanged`).
+- Testler: `MafiaDebtTests` (haber, tam ödeme, kirli para sayılmaz, eksik ödeme ×2 + yaptırım, yaptırım bitişi, ikinci kaçırmada kaybetme, oyuncu çarpanı, kayıt), `DebtSetupTests` (sayılar docs/10, sahne bağlantısı).
+
+> **Öneri:** Kaybetmiş (`lost`) bir kayıt yüklenirse kaybetme ekranı yeniden açılır. Haber günü geçmiş v2 kaydında haber, yüklemeden sonraki ilk gün sonunda verilir.
+
+> **Öneri:** Yaptırımda "oda kilidi" ve "makineye el koyma" eşit olasılıklı (seed'li `Random`).
+
+**Yapılmadı (sonraki görev):** yaptırımın oyundaki etkisi. `MafiaPenaltyStarted` / `MafiaPenaltyEnded` yayınlanıyor ama Tables (odanın masaları çalışmaz) ve Machines (bir makine kilitli) henüz dinlemiyor; bu sistemlerin klasörüne bu görevde dokunulmadı.
+
 ## Henüz yapılmayanlar (başka görevler)
 
 - **Ağ bağlaması:** `SnapshotReady` → FishNet yayını, istemcide `ApplySnapshot`. Kayıt baytı taşıma gibi `Networking` tarafı (#4 sonrası); bu PR'da yalnızca `Treasury` tarafı hazır.

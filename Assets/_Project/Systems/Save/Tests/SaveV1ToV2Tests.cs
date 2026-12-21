@@ -45,14 +45,14 @@ namespace MrWashee.Save.Tests
         }
 
         [Test]
-        public void FixtureV1_ReadsAsV2WithEmptyVenue()
+        public void FixtureV1_ReadsAsCurrentWithEmptyVenue()
         {
             var path = Path.Combine(Application.dataPath, "_Project/Systems/Save/Tests/Fixtures/save_v1.json");
 
             var result = SaveSerializer.Read(File.ReadAllText(path), SaveBuild.Full);
 
             Assert.AreEqual(SaveReadStatus.Ok, result.Status, result.Error);
-            Assert.AreEqual(2, result.File.SaveVersion);
+            Assert.AreEqual(SaveFormat.CurrentVersion, result.File.SaveVersion);
             Assert.IsNotNull(result.File.State["venue"]);
             Assert.AreEqual(1350, (int)result.File.State["economy"]["clean"]);
         }

@@ -8,7 +8,7 @@ namespace MrWashee.Save
     public sealed class SaveMigrator
     {
         /// <summary>Üretimdeki migration'lar. <see cref="SaveFormat.CurrentVersion"/> artınca buraya eklenir.</summary>
-        private static readonly ISaveMigration[] ProductionMigrations = { new SaveV1ToV2() };
+        private static readonly ISaveMigration[] ProductionMigrations = { new SaveV1ToV2(), new SaveV2ToV3() };
 
         private readonly Dictionary<int, ISaveMigration> _steps = new Dictionary<int, ISaveMigration>();
 

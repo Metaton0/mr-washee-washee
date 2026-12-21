@@ -697,6 +697,67 @@ MonoBehaviour:
     m_Localized: Not enough clean money.
     m_Metadata:
       m_Items: []
+  - m_Id: 2567680971218944
+    m_Localized: "Mafia payment in {0} days: \u20BA{1} (clean)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379712
+    m_Localized: The big mafia's men are here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379713
+    m_Localized: "\"This place owes us. Didn't the old man tell you? First payment
+      at the end of day {0}: \u20BA{1}, clean money. Don't bring dirty cash. We'll
+      drop by every 5 days.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379714
+    m_Localized: Payment made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379715
+    m_Localized: "\u20BA{0} clean money taken. Next payment at the end of day {1}:
+      \u20BA{2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379716
+    m_Localized: Payment missed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379717
+    m_Localized: "Only \u20BA{0} clean money in the till. The remaining \u20BA{1}
+      is added to the next payment, doubled (+\u20BA{2}). Next time, the place is
+      ours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379718
+    m_Localized: The mafia's penalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379719
+    m_Localized: Part of the casino is locked until the end of day {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379720
+    m_Localized: A washing machine is seized until the end of day {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379721
+    m_Localized: The mafia took the place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379722
+    m_Localized: Another payment missed. You handed over the keys. Game over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379723
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379724
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

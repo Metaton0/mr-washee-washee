@@ -110,6 +110,10 @@ MonoBehaviour:
     m_Localized: Tadilat
     m_Metadata:
       m_Items: []
+  - m_Id: 2567676814663680
+    m_Localized: Mafya vadesi
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

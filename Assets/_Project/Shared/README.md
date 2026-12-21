@@ -49,6 +49,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
+| `Events/DebtEvents.cs`               | Büyük mafyanın vadesi (#144, Economy): `DebtStatusChanged` (defter satırı), `DebtAnnounced`, `DebtSettled`, `MafiaPenaltyStarted` / `MafiaPenaltyEnded` (`MafiaPenaltyKind`: oda kilidi, makineye el koyma), `MafiaTookOver` (oyun biter). |
 | `Customers/INavigationRebuild.cs`    | Müşteri yürüme yüzeyini (NavMesh) yeniden kurar. `Customers` (`CustomerDirector`) uygular; Upgrades build modu oda açılınca ve yerleşim değişince çağırır (#143). |
 | `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
 | `Customers/ICustomerSpeakAs.cs`      | Tezgahta başka bir tipin cümlesini söyleyen müşteri (şifreyi bilen polis → `regular`, #131). `Customers` uygular, kapı kullanır. |

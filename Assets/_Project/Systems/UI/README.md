@@ -47,6 +47,8 @@ Bağlama (#101): `Session/VenueSession` `Bind`'ı çağırır; host "Devam"a bas
 
 Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.bribe.next`), yalnızca ertesi güne aitse ve tutar > 0 ise. Olay defterden önce ya da sonra gelebilir.
 
+Büyük mafyanın vadesi (#144): `DebtStatusChanged` (host'ta Economy yayınlar, istemciye ağdan gelir) vade haber verildiyse defterde "Mafya vadesine N gün: X ₺" satırı olarak görünür (`report.debt.next`, `DayReport.DebtDaysLeft/DebtAmount`). Haber verilmeden satır yok.
+
 Şüphe durumu (docs/03): `SuspicionChanged` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.suspicion`, "Şüphe durumu: 63 / 100"), yalnızca bar açıksa (`IsRevealed`, 4. günden itibaren, docs/10). Olay defterden önce ya da sonra gelebilir; açık defter yenilenir.
 
 > **Öneri:** Satırın biçimi (0-100 tam sayı, en yakına yuvarlanır; bar doluyken biriken fazla gösterilmez, o rüşvet satırına yansır) ve yeri (rüşvetin üstü) docs/03'te yok.
@@ -60,4 +62,4 @@ Geliştirme ekranına geçiş: "Devam"dan sonra yayınlanan `DayReportConfirmed`
 ## Yayınladığı / dinlediği olaylar
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
-- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged` (`DayReportFlow`).
+- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged`, `DebtStatusChanged` (`DayReportFlow`).

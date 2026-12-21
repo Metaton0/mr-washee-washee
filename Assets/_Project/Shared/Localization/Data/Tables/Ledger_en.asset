@@ -110,6 +110,10 @@ MonoBehaviour:
     m_Localized: Renovation
     m_Metadata:
       m_Items: []
+  - m_Id: 2567676814663680
+    m_Localized: Mafia payment
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

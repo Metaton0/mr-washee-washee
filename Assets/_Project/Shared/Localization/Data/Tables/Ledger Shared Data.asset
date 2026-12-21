@@ -107,6 +107,10 @@ MonoBehaviour:
     m_Key: category.renovation
     m_Metadata:
       m_Items: []
+  - m_Id: 2567676814663680
+    m_Key: category.mafia
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

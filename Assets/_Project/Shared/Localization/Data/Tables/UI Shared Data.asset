@@ -691,6 +691,62 @@ MonoBehaviour:
     m_Key: build.room.status.notenoughmoney
     m_Metadata:
       m_Items: []
+  - m_Id: 2567680971218944
+    m_Key: report.debt.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379712
+    m_Key: mafia.notice.title.announced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379713
+    m_Key: mafia.notice.announced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379714
+    m_Key: mafia.notice.title.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379715
+    m_Key: mafia.notice.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379716
+    m_Key: mafia.notice.title.partial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379717
+    m_Key: mafia.notice.partial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379718
+    m_Key: mafia.notice.title.penalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379719
+    m_Key: mafia.notice.room_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379720
+    m_Key: mafia.notice.machine_seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379721
+    m_Key: mafia.notice.title.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379722
+    m_Key: mafia.notice.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379723
+    m_Key: mafia.notice.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379724
+    m_Key: mafia.notice.menu
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
