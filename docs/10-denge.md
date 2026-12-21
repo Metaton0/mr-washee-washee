@@ -316,10 +316,10 @@ Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yava
 
 | Değer | 1 → 2 | 2 → 3 | SO alanı |
 |---|---|---|---|
-| Çamaşır makinesi / kurutucu (tanesi) | 250 ₺ | 600 ₺ | `ItemTierDefinition.upgradePrices` |
+| Çamaşır makinesi / kurutucu (tanesi) | 250 ₺ | 600 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
 | Gazino masası (sandalyeleriyle) | 300 ₺ | 800 ₺ | aynı |
 | Tezgah | 200 ₺ | 500 ₺ | aynı |
-| Duvar ve zemin (oda başına) | 400 ₺ | 900 ₺ | `RoomTierDefinition.upgradePrices` |
+| Duvar ve zemin (oda başına) | 400 ₺ | 900 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
 | Işık (oda başına) | 150 ₺ | 400 ₺ | aynı |
 | Köhne makinenin bozulma şansı (seviye 1 / 2 / 3) | ×2 / ×1,3 / ×1 (bugünkü bakım kuralına çarpan) | | `ItemTierConfig.breakdownMultiplier` |
 | Müşteri harcaması (mekanın ortalama seviyesi 1 / 2 / 3) | ×1 / ×1,08 / ×1,15 | | `ItemTierConfig.spendMultiplier` |
