@@ -83,6 +83,7 @@ namespace MrWashee.Upgrades.Editor
             new[] { "tier.status.unknown", "Bu eşya tanınmıyor.", "Unknown item." },
             new[] { "tier.status.maxtier", "Zaten en iyi hali.", "Already fully refurbished." },
             new[] { "tier.status.locked", "Henüz yenilenemez.", "Can't refurbish yet." },
+            new[] { "tier.status.notowned", "Önce geliştirmelerden alınmalı", "Buy it from upgrades first" },
             new[] { "tier.status.notenoughmoney", "Temiz para yetmiyor.", "Not enough clean money." },
             new[] { "tier.item.machine_1", "Makine 1 (yıkama + kurutma)", "Machine 1 (washer + dryer)" },
             new[] { "tier.item.machine_2", "Makine 2 (yıkama + kurutma)", "Machine 2 (washer + dryer)" },
@@ -146,6 +147,8 @@ namespace MrWashee.Upgrades.Editor
             Debug.Log("[BuildSetup] Tamam");
         }
 
+        private const string Table3Upgrade = "table_3";
+
         public const string TierConfigPath = "Assets/_Project/Systems/Upgrades/Data/ItemTierConfig.asset";
 
         /// <summary>
@@ -157,6 +160,7 @@ namespace MrWashee.Upgrades.Editor
             var config = AssetDatabase.LoadAssetAtPath<ItemTierConfig>(TierConfigPath);
             if (config != null)
             {
+                EnsureTable3Requirement(config);
                 return config;
             }
 
@@ -192,9 +196,27 @@ namespace MrWashee.Upgrades.Editor
 
             so.FindProperty("_startTier").intValue = 1;
             so.ApplyModifiedPropertiesWithoutUndo();
+            EnsureTable3Requirement(config);
+            return config;
+        }
+
+        /// <summary>Üçüncü masa geliştirmeyle gelir: alınmadan yenilenmesin (oyuncu görmediği masaya para vermesin).</summary>
+        private static void EnsureTable3Requirement(ItemTierConfig config)
+        {
+            var so = new SerializedObject(config);
+            var entries = so.FindProperty("_entries");
+            for (var i = 0; i < entries.arraySize; i++)
+            {
+                var e = entries.GetArrayElementAtIndex(i);
+                if (e.FindPropertyRelative("id").stringValue == VenueTierState.Table(3))
+                {
+                    e.FindPropertyRelative("requiresUpgrade").stringValue = Table3Upgrade;
+                }
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
-            return config;
         }
 
         private static BuildConfig EnsureConfig()
@@ -331,13 +353,13 @@ namespace MrWashee.Upgrades.Editor
 
             var title = Text("Title", panel, font, 38, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(30f, -24f), new Vector2(700f, 52f));
             var balance = Text("Balance", panel, font, 26, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(30f, -80f), new Vector2(700f, 36f));
-            var rows = Rect("Rows", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -130f), new Vector2(700f, 620f));
-            rows.pivot = new Vector2(0f, 1f);
+            var rows = BuildScroll(panel, new Vector2(30f, -130f), new Vector2(700f, 610f));
             var layout = rows.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 6f;
             layout.childControlHeight = false;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
+            rows.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var template = BuildRow(rows, font);
 
             var status = Text("Status", panel, font, 26, TextAlignmentOptions.Left, new Vector2(0f, 0f), new Vector2(30f, 100f), new Vector2(700f, 44f));
@@ -359,12 +381,50 @@ namespace MrWashee.Upgrades.Editor
             return view;
         }
 
+        /// <summary>Kaydırılan satır listesi (yenileme satırları panele sığmaz, #156). Satırların konduğu içeriği döner.</summary>
+        private static RectTransform BuildScroll(RectTransform panel, Vector2 position, Vector2 size)
+        {
+            const float BarWidth = 12f;
+            var scrollRect = Rect("Scroll", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
+            var viewport = Rect("Viewport", scrollRect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            // Görünmez ama fare tekerleğini yakalar.
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            var content = Rect("Rows", viewport, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(size.x - BarWidth - 6f, size.y));
+
+            var bar = Rect("Scrollbar", scrollRect, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(BarWidth, size.y));
+            bar.gameObject.AddComponent<Image>().color = new Color(0.2f, 0.15f, 0.1f, 1f);
+            var handle = Rect("Handle", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = new Color(0.75f, 0.5f, 0.28f, 1f);
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = handle;
+            scrollbar.targetGraphic = handleImage;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+
+            var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return content;
+        }
+
         private static BuildModeRow BuildRow(Transform parent, TMP_FontAsset font)
         {
             var row = Rect("RowTemplate", parent, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(700f, 58f));
             row.gameObject.AddComponent<Image>().color = new Color(0.2f, 0.15f, 0.1f, 1f);
-            var name = Text("Name", row, font, 26, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(12f, -2f), new Vector2(330f, 32f));
-            var info = Text("Info", row, font, 18, TextAlignmentOptions.Left, new Vector2(0f, 0f), new Vector2(12f, 2f), new Vector2(330f, 24f));
+            var name = Text("Name", row, font, 26, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(12f, -2f), new Vector2(314f, 32f));
+            var info = Text("Info", row, font, 18, TextAlignmentOptions.Left, new Vector2(0f, 0f), new Vector2(12f, 2f), new Vector2(314f, 24f));
+            // Uzun adlar ("Gazino masası 1 (sandalyeleriyle)") tek satırda kalsın, alttaki bilgiyi ezmesin.
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 16f;
+            name.fontSizeMax = 26f;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
             var first = Button("First", row, font, new Vector2(1f, 0.5f), new Vector2(-180f, 0f), new Vector2(170f, 46f), out var firstLabel);
             var second = Button("Second", row, font, new Vector2(1f, 0.5f), new Vector2(-6f, 0f), new Vector2(170f, 46f), out var secondLabel);
             var component = row.gameObject.AddComponent<BuildModeRow>();
@@ -425,7 +485,11 @@ namespace MrWashee.Upgrades.Editor
             image.color = new Color(0.55f, 0.36f, 0.2f, 1f);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            label = Text("Label", rect, font, 22, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            label = Text("Label", rect, font, 22, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(12f, 6f));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 14f;
+            label.fontSizeMax = 22f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             return button;
         }
 

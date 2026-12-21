@@ -320,10 +320,12 @@ namespace MrWashee.Upgrades
                     var tier = _controller.TierOf(id);
                     var check = _controller.CanUpgradeTier(id);
                     var row = Row(ref used);
-                    var info = tier >= VenueTierState.MaxTier ? Text("tier.max")
-                        : check == TierResult.Locked ? Format("build.room.locked", entry.unlockDay)
-                        : Text("tier.level." + (tier + 1));
-                    row.Show(Text(entry.nameKey) + " · " + Text("tier.level." + tier), info);
+                    var level = Text("tier.level." + tier);
+                    var info = tier >= VenueTierState.MaxTier ? level + " · " + Text("tier.max")
+                        : check == TierResult.NotOwned ? Text("tier.status.notowned")
+                        : check == TierResult.Locked ? level + " · " + Format("build.room.locked", entry.unlockDay)
+                        : level + " → " + Text("tier.level." + (tier + 1));
+                    row.Show(Text(entry.nameKey), info);
                     if (tier < VenueTierState.MaxTier)
                     {
                         row.First(Format("tier.upgrade", _controller.NextTierPrice(id)), check == TierResult.Ok, () =>

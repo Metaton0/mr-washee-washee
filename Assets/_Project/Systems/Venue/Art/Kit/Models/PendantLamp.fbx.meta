@@ -12,13 +12,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_BottleAmber
+    second: {fileID: 2100000, guid: 172af201eb7e6f04d8dfe17c05f522d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BottleBlue
     second: {fileID: 2100000, guid: a47ea34f67c1b49458307c6476b7c73d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_BottleGreen
+    second: {fileID: 2100000, guid: 957dfc4352d6232489eee18b749d09fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Brass
     second: {fileID: 2100000, guid: f941cafcc10933840afe34373c37d734, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BucketTin
+    second: {fileID: 2100000, guid: da0545a66a5dc35418b884a058eda3e7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -72,13 +87,38 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_Crystal
+    second: {fileID: 2100000, guid: 36023d2a442913f488e0a863e2242822, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DirtyWater
+    second: {fileID: 2100000, guid: ce2a6f729c5903246a67412e4a680438, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Drum
     second: {fileID: 2100000, guid: 456ced617ee0e5047adf23f0ff9377ee, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EmitAmber
+    second: {fileID: 2100000, guid: 9eb4f3eceaaa080459f23a0acf0becdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitBulb
+    second: {fileID: 2100000, guid: dd466922784e54e49a02d325e486af60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_EmitNeon
     second: {fileID: 2100000, guid: b99666e01c0de184db11cb11f9ed985a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitRose
+    second: {fileID: 2100000, guid: 923ddefef1a519d4697e4c4d5ede6579, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -189,6 +229,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_ShadeGreen
     second: {fileID: 2100000, guid: dc7a1920b19f8914e90a7f7614c77037, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SignBlack
+    second: {fileID: 2100000, guid: c8e46f7dbd536224dbc5564a3cfbc0d4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

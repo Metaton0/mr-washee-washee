@@ -176,6 +176,115 @@ namespace MrWashee.Venue.Tests
             }
         }
 
+        [Test]
+        public void SharedWall_WainscotOnlyOnLaundromatSide()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(KitRoom.Laundromat));
+            var checkedAny = false;
+            foreach (var strip in root.GetComponentsInChildren<Transform>(true))
+            {
+                if ((strip.name != CozyKitSetup.WainscotName && strip.name != CozyKitSetup.RailName) ||
+                    strip.parent.parent != root.transform.Find("Shell/Wall_Back"))
+                {
+                    continue;
+                }
+
+                checkedAny = true;
+                Assert.LessOrEqual(CozyKitSetup.BoxBounds(strip).max.z, CozyKitSetup.BoxBounds(strip.parent).min.z + 1e-3f,
+                    strip.parent.name + ": lambri depo tarafına taşıyor");
+            }
+
+            Assert.IsTrue(checkedAny);
+        }
+
+        [Test]
+        public void DepotCasinoWall_LooksLikeCasinoFromCasinoSide()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(KitRoom.Laundromat));
+            var wall = root.transform.Find("Depot/Shell/Wall_Back");
+            Assert.IsNotNull(wall);
+            foreach (Transform part in wall)
+            {
+                var facing = part.Find(CozyKitSetup.FacingName);
+                Assert.IsNotNull(facing, part.name + ": gazino kaplaması yok");
+                Assert.GreaterOrEqual(CozyKitSetup.BoxBounds(facing).min.z, CozyKitSetup.BoxBounds(part).max.z - 1e-3f, part.name);
+            }
+        }
+
+        [Test]
+        public void ModelLights_AreAddedToPlacedLamps()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(KitRoom.BackRoom));
+            var kit = root.transform.Find("Shell/" + CozyKitSetup.RoomKitName("casino"));
+            foreach (var spec in Config().ModelLights)
+            {
+                foreach (Transform item in kit)
+                {
+                    if (item.name == spec.Model)
+                    {
+                        var light = item.GetComponentInChildren<Light>(true);
+                        Assert.IsNotNull(light, spec.Model);
+                        Assert.AreEqual(LightShadows.None, light.shadows, spec.Model);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void PhotoDetails_HaveSourceFiles()
+        {
+            foreach (var s in Config().Surfaces)
+            {
+                if (string.IsNullOrEmpty(s.Detail.Photo))
+                {
+                    continue;
+                }
+
+                foreach (var map in new[] { "Diffuse", "nor_gl", "Rough" })
+                {
+                    Assert.IsTrue(System.IO.File.Exists(CozyPhotoDetail.SourcePath(s.Detail.Photo, map)), s.Material + " " + map);
+                }
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PhotoDetail_AcceptsNonSquarePhoto(bool rotate)
+        {
+            // 4x2 piksellik fotoğraf (Poly Haven'daki kadife 1024x985).
+            var gray = new Color32[8];
+            for (var i = 0; i < gray.Length; i++)
+            {
+                gray[i] = new Color32(128, 128, 255, 255);
+            }
+
+            var maps = new CozyPhotoDetail.Maps(gray, gray, gray, 4);
+            var pixels = new Color32[8 * 8];
+            var detail = new CozyKitConfig.PhotoDetail("x", 2, 1f, 1f, rotate);
+            Assert.DoesNotThrow(() => maps.ApplyColor(pixels, 8, detail));
+            Assert.DoesNotThrow(() => maps.ApplyMaps(new Color32[8 * 8], new Color32[8 * 8], 8, detail));
+        }
+
+        [Test]
+        public void PhotoDetail_KeepsAverageColor()
+        {
+            // Yarısı koyu, yarısı açık fotoğraf: doku eklenir ama ortalama renk aynı kalır.
+            var diffuse = new[] { new Color32(50, 50, 50, 255), new Color32(150, 150, 150, 255), new Color32(150, 150, 150, 255), new Color32(50, 50, 50, 255) };
+            var flat = new Color32(128, 128, 255, 255);
+            var maps = new CozyPhotoDetail.Maps(diffuse, new[] { flat, flat, flat, flat }, diffuse, 2);
+            var pixels = new Color32[4];
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = new Color32(100, 80, 60, 255);
+            }
+
+            maps.ApplyColor(pixels, 2, new CozyKitConfig.PhotoDetail("x", 1, 1f, 1f));
+
+            Assert.AreEqual(50, pixels[0].r);
+            Assert.AreEqual(150, pixels[1].r);
+            Assert.AreEqual(100, (pixels[0].r + pixels[1].r + pixels[2].r + pixels[3].r) / 4);
+        }
+
         [TestCase(KitPattern.Checker)]
         [TestCase(KitPattern.Tiles)]
         [TestCase(KitPattern.Plaster)]

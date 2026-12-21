@@ -77,8 +77,8 @@ namespace MrWashee.Venue
             new LightSpec("Light_Laundromat_Front", new Color(1f, 0.95f, 0.88f), 2.6f, true),
             new LightSpec("Light_Laundromat_Back", new Color(1f, 0.95f, 0.88f), 2.6f, true),
             new LightSpec("Light_Depot", new Color(1f, 0.84f, 0.66f), 1.2f, false),
-            new LightSpec("Light_BackRoom_Front", new Color(1f, 0.52f, 0.36f), 2.3f, true),
-            new LightSpec("Light_BackRoom_Back", new Color(1f, 0.52f, 0.36f), 2.3f, true),
+            new LightSpec("Light_BackRoom_Front", new Color(1f, 0.66f, 0.46f), 2.6f, true),
+            new LightSpec("Light_BackRoom_Back", new Color(1f, 0.66f, 0.46f), 2.6f, true),
             new LightSpec("Light_Bar", new Color(1f, 0.62f, 0.38f), 1.3f, false),
             new LightSpec("Light_Extension", new Color(1f, 0.50f, 0.34f), 1.5f, false),
             new LightSpec("Sun", new Color(1f, 0.93f, 0.80f), 1.4f, true)
@@ -111,7 +111,7 @@ namespace MrWashee.Venue
         [Tooltip("Adı bu önekle başlayan parçalar sabit (ContributeGI). Kırılabilir duvar ve kapalı odalar hariç.")]
         [SerializeField] private List<string> _staticPrefixes = new List<string> { "Wall", "Floor", "Ceiling", "Pier", "Header", "Sill" };
         [SerializeField] private List<string> _staticExcludePrefixes = new List<string> { "Wall_Breakable", "Room_" };
-        [Min(1f)][SerializeField] private float _lightmapResolution = 6f;
+        [Min(1f)][SerializeField] private float _lightmapResolution = 12f;
         [Min(256)][SerializeField] private int _lightmapMaxSize = 1024;
         [Min(1)][SerializeField] private int _indirectSamples = 128;
         [Min(1)][SerializeField] private int _directSamples = 16;

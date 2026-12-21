@@ -1,6 +1,7 @@
 # Mr Washee Washee - Cozy eşya seti (#145). Onaylanan stil denemesindeki (diorama) eşyaları gerçek mekana
 # yerleşecek ayrı modeller olarak üretir. Çalıştırma (Blender açık olmasa da):
-#   blender -b --factory-startup -P kit_build.py
+#   blender -b --factory-startup -P kit_build.py                 (hepsi)
+#   blender -b --factory-startup -P kit_build.py -- bare_bulb    (yalnızca o fonksiyonun eşyası, hızlı)
 # Çıktı: ../Models/<Ad>.fbx ve ../kit_materials.json. Kurallar: köken eşyanın zemine değen merkezi, ön yüz -Y
 # (duvar eşyasında arka yüz y=0, tavan eşyasında köken tavana değen nokta). Unity tarafı: Editor/CozyKitSetup.cs.
 import bpy, sys, os, math, random, types, json
@@ -1381,13 +1382,187 @@ def chair_cozy():
     return "Chair_Cozy", p
 
 
+# Köhne gazino (1): çıplak ampul (kökeni tavan) ve damlayan tavanın altındaki kova.
+bulb_on = mw.emit("Kit_EmitBulb", (1.0, 0.80, 0.50), 5.0)
+bucket_m = M("Kit_BucketTin", (0.55, 0.57, 0.58), rough=0.5, metal=0.6)
+puddle = M("Kit_DirtyWater", (0.30, 0.27, 0.20), rough=0.08)
+
+
+@asset
+def bare_bulb():
+    p = [
+        mw.cyl("rose", (0, 0, -0.015), 0.05, 0.03, old_white, verts=20, bevel=0.006),
+        mw.cyl("cable", (0, 0, -0.5), 0.006, 0.95, rubber, verts=8),
+        mw.cyl("tape", (0.0, 0, -0.62), 0.011, 0.06, tape, verts=10),
+        mw.cyl("socket", (0, 0, -1.0), 0.024, 0.08, rubber, verts=16, bevel=0.005),
+        mw.sphere("bulb", (0, 0, -1.085), (0.085, 0.085, 0.105), bulb_on),
+    ]
+    return "BareBulb", p
+
+
+@asset
+def leak_bucket():
+    p = []
+    for k in range(6):
+        p.append(mw.cyl("side", (0, 0, 0.025 + k * 0.045), 0.115 + k * 0.007, 0.047, bucket_m, verts=28))
+    p.append(mw.torus("lip", (0, 0, 0.275), 0.152, 0.008, bucket_m))
+    p.append(mw.cyl("water", (0, 0, 0.272), 0.143, 0.006, puddle, verts=28))
+    p.append(mw.torus("handle", (0, 0.02, 0.285), 0.15, 0.005, rubber, rot=(12, 0, 0)))
+    p.append(mw.cyl("puddle", (0.12, -0.08, 0.002), 0.3, 0.003, puddle, verts=32))
+    p.append(mw.cyl("puddle2", (-0.16, -0.17, 0.002), 0.17, 0.003, puddle, verts=28))
+    return "LeakBucket", p
+
+
+# Cozy gazino (3): avize, neon iskambil panosu, kadife ipli bariyer, içki arabası.
+# Renk doygun, güç düşük: fazlası kamerada beyaza patlıyor.
+amber = mw.emit("Kit_EmitAmber", (1.0, 0.42, 0.06), 1.5)
+rose = mw.emit("Kit_EmitRose", (1.0, 0.07, 0.13), 1.9)
+crystal = M("Kit_Crystal", (0.98, 0.93, 0.84), rough=0.04)
+sign_black = M("Kit_SignBlack", (0.05, 0.035, 0.04), rough=0.35)
+bottle_a = M("Kit_BottleAmber", (0.52, 0.24, 0.06), rough=0.12)
+bottle_g = M("Kit_BottleGreen", (0.08, 0.26, 0.14), rough=0.12)
+
+
+def tube(name, pts, r, m, closed=False):
+    """Noktalardan geçen boru (neon, halat)."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = r
+    cu.bevel_resolution = 3
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for q, co in zip(sp.points, pts):
+        q.co = (co[0], co[1], co[2], 1)
+    sp.use_cyclic_u = closed
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.convert(target="MESH")
+    o = bpy.context.active_object
+    o.data.materials.clear()
+    o.data.materials.append(m)
+    bpy.ops.object.shade_smooth()
+    return o
+
+
+@asset
+def chandelier():
+    p = [
+        mw.cyl("rose", (0, 0, -0.02), 0.09, 0.04, brass, verts=28, bevel=0.01),
+        mw.cyl("stem", (0, 0, -0.27), 0.012, 0.5, brass, verts=12),
+        mw.sphere("ball", (0, 0, -0.5), (0.12, 0.12, 0.12), brass),
+        mw.torus("ring", (0, 0, -0.62), 0.42, 0.014, brass),
+        mw.torus("ring_low", (0, 0, -0.72), 0.2, 0.011, brass),
+        mw.sphere("drop", (0, 0, -0.84), (0.09, 0.09, 0.12), crystal),
+    ]
+    for k in range(8):
+        a = k * math.pi / 4
+        c, s = math.cos(a), math.sin(a)
+        p.append(tube("arm", [(c * 0.04, s * 0.04, -0.5), (c * 0.2, s * 0.2, -0.47), (c * 0.34, s * 0.34, -0.54), (c * 0.42, s * 0.42, -0.62)], 0.007, brass))
+        p.append(mw.cyl("cup", (c * 0.42, s * 0.42, -0.595), 0.03, 0.03, brass, verts=16, bevel=0.005))
+        p.append(mw.cyl("candle", (c * 0.42, s * 0.42, -0.545), 0.012, 0.08, old_white, verts=12))
+        p.append(mw.sphere("flame", (c * 0.42, s * 0.42, -0.48), (0.034, 0.034, 0.06), warm, segs=12))
+        b = a + math.pi / 8
+        p.append(mw.sphere("tear", (math.cos(b) * 0.42, math.sin(b) * 0.42, -0.675), (0.032, 0.032, 0.06), crystal, segs=10))
+        p.append(mw.sphere("tear_low", (c * 0.2, s * 0.2, -0.765), (0.028, 0.028, 0.055), crystal, segs=10))
+    return "Chandelier", p
+
+
+@asset
+def neon_suits():
+    W, H = 1.7, 0.5
+    p = [
+        B("board", (0, -0.02, 0), (W, 0.04, H), sign_black, bevel=0.015),
+        B("frame_t", (0, -0.028, H / 2), (W + 0.05, 0.056, 0.03), brass, bevel=0.006),
+        B("frame_b", (0, -0.028, -H / 2), (W + 0.05, 0.056, 0.03), brass, bevel=0.006),
+        B("frame_l", (-W / 2, -0.028, 0), (0.03, 0.056, H), brass, bevel=0.006),
+        B("frame_r", (W / 2, -0.028, 0), (0.03, 0.056, H), brass, bevel=0.006),
+    ]
+    y, r = -0.062, 0.009
+
+    def heart(cx, flip):
+        pts = []
+        for k in range(40):
+            t = k / 40 * 2 * math.pi
+            hx = 16 * math.sin(t) ** 3
+            hz = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+            pts.append((cx + hx * 0.0092, y, (-hz if flip else hz) * 0.0092 + (0.03 if flip else 0.02)))
+        return pts
+
+    # maça, kupa, sinek, karo (soldan sağa; ön yüz -Y)
+    p.append(tube("spade", heart(-0.6, True), r, amber, True))
+    p.append(tube("spade_stem", [(-0.6, y, -0.06), (-0.64, y, -0.16), (-0.56, y, -0.16)], r, amber, True))
+    p.append(tube("heart", heart(-0.2, False), r, rose, True))
+    for cx, cz in ((0.2, 0.09), (0.13, -0.03), (0.27, -0.03)):
+        p.append(tube("club", [(cx + 0.066 * math.cos(k / 20 * 2 * math.pi), y, cz + 0.066 * math.sin(k / 20 * 2 * math.pi)) for k in range(20)], r, amber, True))
+    p.append(tube("club_stem", [(0.2, y, -0.03), (0.16, y, -0.16), (0.24, y, -0.16)], r, amber, True))
+    p.append(tube("diamond", [(0.6, y, 0.17), (0.72, y, 0), (0.6, y, -0.17), (0.48, y, 0)], r, rose, True))
+    return "NeonSuits", p
+
+
+@asset
+def velvet_rope():
+    p = []
+    for sx in (-0.6, 0.6):
+        p.append(mw.cyl("base", (sx, 0, 0.015), 0.15, 0.03, brass, verts=32, bevel=0.01))
+        p.append(mw.cyl("base2", (sx, 0, 0.04), 0.06, 0.03, brass, verts=24, bevel=0.01))
+        p.append(mw.cyl("pole", (sx, 0, 0.48), 0.02, 0.9, brass, verts=20))
+        p.append(mw.cyl("collar", (sx, 0, 0.88), 0.032, 0.05, brass, verts=20, bevel=0.006))
+        p.append(mw.sphere("knob", (sx, 0, 0.96), (0.075, 0.075, 0.075), brass))
+        p.append(mw.cyl("hook", (sx * 0.94, 0, 0.87), 0.024, 0.05, brass, rot=(0, 90, 0), verts=16, bevel=0.005))
+    p.append(tube("rope", [(x / 12 * 0.55, 0, 0.62 + 0.25 * (x / 12) ** 2) for x in range(-12, 13)], 0.022, velvet))
+    return "VelvetRope", p
+
+
+@asset
+def drink_cart():
+    p = []
+    for z in (0.28, 0.78):
+        p.append(B("shelf", (0, 0, z), (0.8, 0.42, 0.025), wood_dark, bevel=0.006))
+        for sy in (-0.215, 0.215):
+            p.append(mw.cyl("rail", (0, sy, z + 0.06), 0.008, 0.8, brass, rot=(0, 90, 0), verts=12))
+    for sx in (-0.4, 0.4):
+        for sy in (-0.215, 0.215):
+            p.append(mw.cyl("leg", (sx, sy, 0.5), 0.011, 0.84, brass, verts=14))
+            p.append(mw.sphere("cap", (sx, sy, 0.925), (0.034, 0.034, 0.034), brass, segs=12))
+            p.append(mw.cyl("wheel", (sx, sy, 0.045), 0.045, 0.022, rubber, rot=(90, 0, 0), verts=20, bevel=0.004))
+        p.append(mw.cyl("side", (sx, 0, 0.84), 0.008, 0.43, brass, rot=(90, 0, 0), verts=12))
+
+    def bottle(x, y, z, m, h=0.2, r=0.036):
+        p.append(mw.cyl("body", (x, y, z + h / 2), r, h, m, verts=20, bevel=0.01))
+        p.append(mw.cyl("neck", (x, y, z + h + 0.045), r * 0.36, 0.09, m, verts=14))
+        p.append(mw.cyl("cork", (x, y, z + h + 0.1), r * 0.42, 0.025, brass, verts=14))
+        p.append(mw.cyl("label", (x, y, z + h * 0.45), r + 0.001, h * 0.4, old_white, verts=20))
+
+    top = 0.793
+    bottle(-0.3, 0.09, top, bottle_a)
+    bottle(-0.2, 0.12, top, bottle_g, 0.23, 0.033)
+    bottle(-0.1, 0.09, top, bottle_a, 0.17, 0.042)
+    bottle(-0.28, 0.05, 0.293, bottle_g, 0.23, 0.033)
+    bottle(-0.16, 0.05, 0.293, bottle_a)
+    bottle(-0.04, 0.05, 0.293, bottle_g, 0.2)
+    p.append(mw.cyl("bucket", (0.22, 0.06, top + 0.075), 0.085, 0.15, brass, verts=28, bevel=0.01))
+    for k, (x, y) in enumerate(((0.2, 0.05), (0.26, 0.04), (0.22, 0.1))):
+        p.append(B("ice", (x, y, top + 0.155), (0.045, 0.045, 0.045), crystal, bevel=0.006, rot=(20 * k, 30, 15 * k)))
+    for x in (-0.22, -0.08, 0.06):
+        p.append(mw.cyl("glass", (x, -0.1, top + 0.045), 0.03, 0.09, crystal, verts=20, bevel=0.004))
+        p.append(mw.cyl("drink", (x, -0.1, top + 0.092), 0.025, 0.004, bottle_a, verts=20))
+    return "DrinkCart", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []
+    # Fonksiyon adıyla istenirse (ör. bare_bulb) öbür eşyalar hiç kurulmaz: hepsi dakikalar sürüyor.
+    by_function = bool(ONLY) and ONLY <= {fn.__name__ for fn in ASSETS}
     for fn in ASSETS:
+        if by_function and fn.__name__ not in ONLY:
+            continue
         mw.clear()
         name, parts = fn()
-        if ONLY and name not in ONLY:
+        if ONLY and not by_function and name not in ONLY:
             drop([o for o in parts if o.name in bpy.data.objects])
             continue
         o = mw.join(name, parts)
@@ -1395,11 +1570,16 @@ def main():
         mw.export_fbx(o, os.path.join(OUT, name + ".fbx"))
         done.append(name)
         print("KIT", name, len(o.data.polygons), [round(v, 2) for v in o.dimensions])
-    with open(
-        os.path.join(HERE, "..", "kit_materials.json"), "w", encoding="utf-8"
-    ) as f:
+    spec_path = os.path.join(HERE, "..", "kit_materials.json")
+    specs = dict(mw.SPEC)
+    if ONLY and os.path.exists(spec_path):
+        # Kısmi üretim: kurulmayan eşyaların içinde tanımlanan malzemeler listeden düşmesin.
+        with open(spec_path, encoding="utf-8") as f:
+            for old in json.load(f)["materials"]:
+                specs.setdefault(old["name"], old)
+    with open(spec_path, "w", encoding="utf-8") as f:
         json.dump(
-            {"materials": sorted(mw.SPEC.values(), key=lambda s: s["name"])},
+            {"materials": sorted(specs.values(), key=lambda s: s["name"])},
             f,
             indent=2,
         )

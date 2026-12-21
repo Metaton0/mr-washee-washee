@@ -21,7 +21,10 @@ namespace MrWashee.Upgrades
         /// <summary>Bu günün sonundan itibaren yenilenebilir.</summary>
         public int UnlockDay { get; }
 
-        public TierSpec(string id, string nameKey, int priceTo2, int priceTo3, int unlockDay)
+        /// <summary>Önce alınmış olması gereken geliştirme (ör. üçüncü masa); boşsa koşul yok.</summary>
+        public string RequiresUpgrade { get; }
+
+        public TierSpec(string id, string nameKey, int priceTo2, int priceTo3, int unlockDay, string requiresUpgrade = null)
         {
             if (string.IsNullOrEmpty(id))
             {
@@ -38,6 +41,7 @@ namespace MrWashee.Upgrades
             PriceTo2 = priceTo2;
             PriceTo3 = priceTo3;
             UnlockDay = Math.Max(1, unlockDay);
+            RequiresUpgrade = string.IsNullOrEmpty(requiresUpgrade) ? null : requiresUpgrade;
         }
     }
 
@@ -48,7 +52,10 @@ namespace MrWashee.Upgrades
         Unknown,
         MaxTier,
         Locked,
-        NotEnoughMoney
+        NotEnoughMoney,
+
+        /// <summary>Eşya henüz alınmadı (ör. üçüncü masa).</summary>
+        NotOwned
     }
 
     /// <summary>
@@ -65,10 +72,14 @@ namespace MrWashee.Upgrades
         private readonly Dictionary<string, int> _tiers = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Func<int> _openDay;
         private readonly Treasury _treasury;
+        private readonly Func<string, bool> _ownsUpgrade;
 
         /// <param name="openDay">Build modunun açık olduğu gün (kapalıyken 0).</param>
-        public VenueTiers(IEnumerable<TierSpec> specs, Func<int> openDay, Treasury treasury, int startTier = MinTier)
+        /// <param name="ownsUpgrade">Geliştirme alındı mı? Verilmezse koşul aranmaz.</param>
+        public VenueTiers(IEnumerable<TierSpec> specs, Func<int> openDay, Treasury treasury, int startTier = MinTier,
+            Func<string, bool> ownsUpgrade = null)
         {
+            _ownsUpgrade = ownsUpgrade;
             _specs = specs != null ? new List<TierSpec>(specs) : new List<TierSpec>();
             _openDay = openDay ?? throw new ArgumentNullException(nameof(openDay));
             _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
@@ -120,6 +131,11 @@ namespace MrWashee.Upgrades
             if (Get(id) >= MaxTier)
             {
                 return TierResult.MaxTier;
+            }
+
+            if (spec.RequiresUpgrade != null && _ownsUpgrade != null && !_ownsUpgrade(spec.RequiresUpgrade))
+            {
+                return TierResult.NotOwned;
             }
 
             if (_openDay() < spec.UnlockDay)

@@ -34,6 +34,29 @@ namespace MrWashee.Upgrades.Tests
         }
 
         [Test]
+        public void TierConfig_Table3NeedsItsUpgrade()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<ItemTierConfig>("Assets/_Project/Systems/Upgrades/Data/ItemTierConfig.asset");
+            var upgrade = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>("Assets/_Project/Systems/Upgrades/Data/Upgrade_Table3.asset");
+
+            var found = false;
+            foreach (var entry in config.Entries)
+            {
+                if (entry.id == VenueTierState.Table(3))
+                {
+                    found = true;
+                    Assert.AreEqual(upgrade.Id, entry.requiresUpgrade);
+                }
+                else
+                {
+                    Assert.IsTrue(string.IsNullOrEmpty(entry.requiresUpgrade), entry.id);
+                }
+            }
+
+            Assert.IsTrue(found);
+        }
+
+        [Test]
         public void BuildConfig_ItemPricesMatchOrdersCatalog()
         {
             var config = AssetDatabase.LoadAssetAtPath<BuildConfig>(ConfigPath);
@@ -98,6 +121,16 @@ namespace MrWashee.Upgrades.Tests
                 Assert.IsNotNull(so.FindProperty("_view").objectReferenceValue);
                 Assert.IsNotNull(so.FindProperty("_ghostMaterial").objectReferenceValue);
                 Assert.IsNotNull(controller.GetComponent<FishNet.Object.NetworkObject>());
+
+                // Yenileme satırları panele sığmaz: liste kaydırılabilir olmalı.
+                var view = new SerializedObject(so.FindProperty("_view").objectReferenceValue);
+                var scroll = false;
+                for (var t = (Transform)view.FindProperty("_rowsParent").objectReferenceValue; t != null; t = t.parent)
+                {
+                    scroll |= t.GetComponent("ScrollRect") != null;
+                }
+
+                Assert.IsTrue(scroll, "satır listesi kaydırılamıyor");
             }
             finally
             {

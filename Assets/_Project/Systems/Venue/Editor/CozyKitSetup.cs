@@ -24,6 +24,9 @@ namespace MrWashee.Venue.Editor
         public const string MaterialSpecPath = KitFolder + "/kit_materials.json";
         public const string KitRootName = "CozyKit";
         public const string WainscotName = "Cozy_Wainscot";
+        /// <summary>Başka odaya ait duvarın bu odaya bakan kaplaması (duvar kağıdı).</summary>
+        public const string FacingName = "Cozy_Facing";
+        public const string SunCapName = "Cozy_SunCap";
         public const string RailName = "Cozy_Rail";
         public const string GeneratedMeshPrefix = "KitBox_";
 
@@ -66,6 +69,14 @@ namespace MrWashee.Venue.Editor
 
             var kit = EnsureKitMaterials(config);
             var textured = ApplySurfaces(config, palette, kit);
+            CozyPhotoDetail.ClearCache();
+            // Duvar kaplamaları palet malzemesini de (ör. CasinoWall) kullanabilir.
+            var surfaces = new Dictionary<string, Material>(kit);
+            foreach (var entry in palette)
+            {
+                surfaces.TryAdd(entry.Key, entry.Value);
+            }
+
             ConfigureModels(kit);
 
             foreach (KitRoom room in Enum.GetValues(typeof(KitRoom)))
@@ -79,7 +90,12 @@ namespace MrWashee.Venue.Editor
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    BuildRoom(root, room, config, textured, kit);
+                    BuildRoom(root, room, config, textured, surfaces);
+                    if (room == KitRoom.Laundromat)
+                    {
+                        AddSunCap(root.transform);
+                    }
+
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
                 finally
@@ -89,6 +105,81 @@ namespace MrWashee.Venue.Editor
             }
 
             AssetDatabase.SaveAssets();
+        }
+
+        public static CozyKitConfig LoadConfig() => AssetDatabase.LoadAssetAtPath<CozyKitConfig>(ConfigPath);
+
+        /// <summary>Modelin ışığını (<see cref="CozyKitConfig.ModelLights"/>) çocuğu olarak ekler.</summary>
+        public static void AddLights(GameObject go, string model, CozyKitConfig config, LightmapBakeType bakeType)
+        {
+            foreach (var spec in config.ModelLights)
+            {
+                if (spec.Model != model)
+                {
+                    continue;
+                }
+
+                var child = new GameObject("Light_" + model);
+                child.transform.SetParent(go.transform, false);
+                child.transform.localPosition = spec.Offset;
+                var light = child.AddComponent<Light>();
+                light.type = spec.SpotAngle > 0f ? LightType.Spot : LightType.Point;
+                if (spec.SpotAngle > 0f)
+                {
+                    child.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    light.spotAngle = spec.SpotAngle;
+                    light.innerSpotAngle = spec.SpotAngle * 0.4f;
+                }
+
+                light.color = spec.Color;
+                light.intensity = spec.Intensity;
+                light.range = spec.Range;
+                light.shadows = LightShadows.None;
+                light.lightmapBakeType = bakeType;
+            }
+        }
+
+        /// <summary>
+        /// Çamaşırhanenin ön duvarı ile tavanı yalnızca kenarda buluşuyor; güneş aradan sızıp duvara çizgi çekiyordu.
+        /// Yalnızca gölge veren iki görünmez kutu ek yerini kapatır.
+        /// </summary>
+        private static void AddSunCap(Transform root)
+        {
+            var old = root.Find(SunCapName);
+            if (old != null)
+            {
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            }
+
+            var wall = root.Find("Shell/Wall_Left");
+            var ceiling = root.Find("Shell/Ceiling");
+            if (wall == null || ceiling == null)
+            {
+                Debug.LogWarning("[CozyKitSetup] Güneş kapağı: duvar ya da tavan yok");
+                return;
+            }
+
+            var c = BoxBounds(ceiling);
+            var front = BoxBounds(wall).min.z;
+            var cap = new GameObject(SunCapName).transform;
+            cap.SetParent(root, false);
+            // Duvarın üst ucunun içi + tavanın üstü.
+            CapBox(cap, new Vector3(c.min.x, c.min.y - 0.1f, front), new Vector3(c.max.x, c.max.y, c.min.z - 0.005f));
+            CapBox(cap, new Vector3(c.min.x, c.min.y + 0.02f, front), new Vector3(c.max.x, c.max.y + 0.1f, c.min.z + 0.4f));
+        }
+
+        private static void CapBox(Transform parent, Vector3 min, Vector3 max)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Cap";
+            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = (min + max) * 0.5f;
+            go.transform.localScale = max - min;
+            var r = go.GetComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ContributeGI);
+            r.receiveGI = ReceiveGI.LightProbes;
         }
 
         private static CozyKitConfig LoadOrCreateConfig()
@@ -172,14 +263,15 @@ namespace MrWashee.Venue.Editor
                 if (pattern != KitPattern.Flat)
                 {
                     var count = Mathf.Clamp(Mathf.RoundToInt(spec.scale), 1, 64);
-                    var tex = EnsureTexture(spec.name, pattern, spec.Color, spec.Color2, count, config.TextureSize);
+                    var detail = pattern == KitPattern.Wood ? config.KitWood : default;
+                    var tex = EnsureTexture(spec.name, pattern, spec.Color, spec.Color2, count, config, detail);
                     m.SetTexture("_BaseMap", tex);
                     m.SetColor("_BaseColor", Color.white);
                     // FBX'te 1 UV birimi ModelUvMeters metre; doku 1 metreyi kaplar.
                     m.SetTextureScale("_BaseMap", Vector2.one * config.ModelUvMeters);
                     if (pattern != KitPattern.Stripes)
                     {
-                        ApplyDetailMaps(m, spec.name, pattern, count, config);
+                        ApplyDetailMaps(m, spec.name, pattern, count, config, detail);
                     }
                 }
 
@@ -258,12 +350,12 @@ namespace MrWashee.Venue.Editor
                     continue;
                 }
 
-                var tex = EnsureTexture(s.Material, s.Pattern, s.ColorA, s.ColorB, s.Count, config.TextureSize);
+                var tex = EnsureTexture(s.Material, s.Pattern, s.ColorA, s.ColorB, s.Count, config, s.Detail);
                 m.SetTexture("_BaseMap", tex);
                 m.SetColor("_BaseColor", Color.white);
                 // Dünya-uzayı UV: 1 birim = 1 metre; doku s.Meters metreyi kaplar.
                 m.SetTextureScale("_BaseMap", Vector2.one / s.Meters);
-                ApplyDetailMaps(m, s.Material, s.Pattern, s.Count, config);
+                ApplyDetailMaps(m, s.Material, s.Pattern, s.Count, config, s.Detail);
                 EditorUtility.SetDirty(m);
             }
 
@@ -272,20 +364,64 @@ namespace MrWashee.Venue.Editor
 
         public static string TexturePath(string name) => $"{TextureFolder}/{name}.png";
 
-        private static Texture2D EnsureTexture(string name, KitPattern pattern, Color a, Color b, int count, int size) =>
-            WriteTexture(TexturePath(name), CozyTextures.Generate(pattern, a, b, count, size), size, TextureImporterType.Default, true);
+        private static int SizeOf(CozyKitConfig config, CozyPhotoDetail.Maps photo) =>
+            photo != null ? config.PhotoTextureSize : config.TextureSize;
+
+        private static Texture2D EnsureTexture(string name, KitPattern pattern, Color a, Color b, int count, CozyKitConfig config,
+            CozyKitConfig.PhotoDetail detail)
+        {
+            var stamp = Stamp(pattern, count, config, detail) + $"|{a}|{b}";
+            if (TryReuse(TexturePath(name), stamp, out var ready))
+            {
+                return ready;
+            }
+
+            var photo = CozyPhotoDetail.Load(detail.Photo);
+            var size = SizeOf(config, photo);
+            var pixels = CozyTextures.Generate(pattern, a, b, count, size);
+            photo?.ApplyColor(pixels, size, detail);
+            return WriteTexture(TexturePath(name), pixels, size, TextureImporterType.Default, true, stamp);
+        }
+
+        /// <summary>Doku üreten kod değişince artır: eski dokular yeniden üretilir.</summary>
+        private const int TextureVersion = 1;
+
+        /// <summary>Dokuyu belirleyen her şey; aynıysa yeniden üretilmez (hepsini üretmek dakikalar sürüyor).</summary>
+        private static string Stamp(KitPattern pattern, int count, CozyKitConfig config, CozyKitConfig.PhotoDetail d) =>
+            FormattableString.Invariant(
+                $"v{TextureVersion}|{pattern}|{count}|{config.TextureSize}|{config.PhotoTextureSize}|{d.Photo}|{d.Repeat}|{d.Strength}|{d.Relief}|{d.Rotate}");
+
+        private static bool TryReuse(string path, string stamp, out Texture2D texture)
+        {
+            texture = null;
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && importer.userData == stamp)
+            {
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+
+            return texture != null;
+        }
 
         public static string NormalPath(string name) => $"{TextureFolder}/{name}_N.png";
 
         public static string MaskPath(string name) => $"{TextureFolder}/{name}_M.png";
 
         /// <summary>Desenden normal ve parlaklık haritası üretip malzemeye bağlar (kabartma, derzlerde mat).</summary>
-        private static void ApplyDetailMaps(Material m, string name, KitPattern pattern, int count, CozyKitConfig config)
+        private static void ApplyDetailMaps(Material m, string name, KitPattern pattern, int count, CozyKitConfig config,
+            CozyKitConfig.PhotoDetail detail)
         {
-            var size = config.TextureSize;
-            CozyTextures.GenerateMaps(pattern, count, size, config.NormalStrength, config.GroutSmoothness, out var normal, out var mask);
-            var n = WriteTexture(NormalPath(name), normal, size, TextureImporterType.NormalMap, false);
-            var g = WriteTexture(MaskPath(name), mask, size, TextureImporterType.Default, false);
+            var stamp = Stamp(pattern, count, config, detail) +
+                FormattableString.Invariant($"|{config.NormalStrength}|{config.GroutSmoothness}");
+            if (!TryReuse(NormalPath(name), stamp, out var n) || !TryReuse(MaskPath(name), stamp, out var g))
+            {
+                var photo = CozyPhotoDetail.Load(detail.Photo);
+                var size = SizeOf(config, photo);
+                CozyTextures.GenerateMaps(pattern, count, size, config.NormalStrength, config.GroutSmoothness, out var normal, out var mask);
+                photo?.ApplyMaps(normal, mask, size, detail);
+                n = WriteTexture(NormalPath(name), normal, size, TextureImporterType.NormalMap, false, stamp);
+                g = WriteTexture(MaskPath(name), mask, size, TextureImporterType.Default, false, stamp);
+            }
+
             m.SetTexture("_BumpMap", n);
             m.SetFloat("_BumpScale", 1f);
             m.EnableKeyword("_NORMALMAP");
@@ -303,7 +439,8 @@ namespace MrWashee.Venue.Editor
             m.DisableKeyword("_METALLICSPECGLOSSMAP");
         }
 
-        private static Texture2D WriteTexture(string path, Color32[] pixels, int size, TextureImporterType type, bool srgb)
+        private static Texture2D WriteTexture(string path, Color32[] pixels, int size, TextureImporterType type, bool srgb,
+            string stamp)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             tex.SetPixels32(pixels);
@@ -318,8 +455,9 @@ namespace MrWashee.Venue.Editor
 
             if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
                 (importer.wrapMode != TextureWrapMode.Repeat || importer.maxTextureSize != size || importer.anisoLevel != 4 ||
-                 importer.textureType != type || importer.sRGBTexture != srgb))
+                 importer.textureType != type || importer.sRGBTexture != srgb || importer.userData != stamp))
             {
+                importer.userData = stamp;
                 importer.textureType = type;
                 importer.wrapMode = TextureWrapMode.Repeat;
                 importer.mipmapEnabled = true;
@@ -523,6 +661,7 @@ namespace MrWashee.Venue.Editor
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
 
+            AddLights(go, p.Model, config, LightmapBakeType.Mixed);
             if (p.Collider)
             {
                 var filter = go.GetComponentInChildren<MeshFilter>();
@@ -544,13 +683,14 @@ namespace MrWashee.Venue.Editor
                 return;
             }
 
-            kit.TryGetValue(spec.RailMaterial, out var railMaterial);
+            kit.TryGetValue(spec.RailMaterial ?? "", out var railMaterial);
             var wallName = "Cozy_" + spec.WallMaterial;
             var walls = new List<MeshRenderer>();
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var path = RelativePath(r.transform, root.transform);
-                if (r.sharedMaterial != null && r.sharedMaterial.name == wallName && BoxBounds(r.transform).min.y < 0.05f &&
+                if (r.sharedMaterial != null && r.sharedMaterial.name == wallName && BoxBounds(r.transform).min.y < (spec.OnlyOneSided ? spec.Height - 0.05f : 0.05f) &&
+                    (!spec.OnlyOneSided || path.Contains(spec.OneSidedPath)) &&
                     (string.IsNullOrEmpty(spec.ExcludePath) || !path.Contains(spec.ExcludePath)))
                 {
                     walls.Add(r);
@@ -562,13 +702,35 @@ namespace MrWashee.Venue.Editor
                 var b = BoxBounds(wall.transform);
                 var alongX = b.size.x >= b.size.z;
                 var height = Mathf.Min(spec.Height, b.max.y);
-                Strip(wall.transform, WainscotName, b, alongX, 0f, height, config.WainscotDepth, material, room, ref meshIndex);
+                var oneSided = !string.IsNullOrEmpty(spec.OneSidedPath) &&
+                    RelativePath(wall.transform, root.transform).Contains(spec.OneSidedPath);
+                Bounds Around(float depth) => oneSided ? FaceSlab(b, spec.OneSidedFacing, depth) : b;
+                float Overhang(float depth) => oneSided ? 0f : depth;
+                var depth = spec.Depth > 0f ? spec.Depth : config.WainscotDepth;
+                Strip(wall.transform, railMaterial != null ? WainscotName : FacingName, Around(depth), alongX, Mathf.Max(0f, b.min.y), height,
+                    Overhang(depth), material, room, ref meshIndex);
                 if (railMaterial != null && b.max.y > spec.Height + config.RailHeight)
                 {
-                    Strip(wall.transform, RailName, b, alongX, spec.Height - config.RailHeight * 0.5f, spec.Height + config.RailHeight * 0.5f,
-                        config.RailDepth, railMaterial, room, ref meshIndex);
+                    Strip(wall.transform, RailName, Around(config.RailDepth), alongX, spec.Height - config.RailHeight * 0.5f, spec.Height + config.RailHeight * 0.5f,
+                        Overhang(config.RailDepth), railMaterial, room, ref meshIndex);
                 }
             }
+        }
+
+        /// <summary>Duvarın yalnızca <paramref name="facing"/> yüzüne yapışan ince dilim (öbür odadan görünmez).</summary>
+        private static Bounds FaceSlab(Bounds wall, Vector3 facing, float depth)
+        {
+            var alongFacing = Mathf.Abs(Vector3.Dot(wall.size, facing));
+            var size = wall.size;
+            for (var axis = 0; axis < 3; axis++)
+            {
+                if (Mathf.Abs(facing[axis]) > 0.5f)
+                {
+                    size[axis] = depth;
+                }
+            }
+
+            return new Bounds(wall.center + facing * (alongFacing * 0.5f + depth * 0.5f), size);
         }
 
         /// <summary>Duvarın iki yüzüne taşan ince kutu; duvarın çocuğu (yıkılan duvarla birlikte gider).</summary>

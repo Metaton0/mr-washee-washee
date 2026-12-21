@@ -20,6 +20,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_BottleAmber",
+      "color": [
+        0.52,
+        0.24,
+        0.06
+      ],
+      "color2": [
+        0.52,
+        0.24,
+        0.06
+      ],
+      "smoothness": 0.88,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_BottleBlue",
       "color": [
         0.55,
@@ -32,6 +51,25 @@
         0.95
       ],
       "smoothness": 0.92,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BottleGreen",
+      "color": [
+        0.08,
+        0.26,
+        0.14
+      ],
+      "color2": [
+        0.08,
+        0.26,
+        0.14
+      ],
+      "smoothness": 0.88,
       "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,
@@ -52,6 +90,25 @@
       ],
       "smoothness": 0.7,
       "metallic": 1.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BucketTin",
+      "color": [
+        0.55,
+        0.57,
+        0.58
+      ],
+      "color2": [
+        0.55,
+        0.57,
+        0.58
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.6,
       "kind": "flat",
       "scale": 1.0,
       "noise": 0.0,
@@ -248,6 +305,44 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_Crystal",
+      "color": [
+        0.98,
+        0.93,
+        0.84
+      ],
+      "color2": [
+        0.98,
+        0.93,
+        0.84
+      ],
+      "smoothness": 0.96,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_DirtyWater",
+      "color": [
+        0.3,
+        0.27,
+        0.2
+      ],
+      "color2": [
+        0.3,
+        0.27,
+        0.2
+      ],
+      "smoothness": 0.92,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Drum",
       "color": [
         0.55,
@@ -267,6 +362,44 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_EmitAmber",
+      "color": [
+        1.0,
+        0.42,
+        0.06
+      ],
+      "color2": [
+        1.0,
+        0.42,
+        0.06
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.5
+    },
+    {
+      "name": "Kit_EmitBulb",
+      "color": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "color2": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 5.0
+    },
+    {
       "name": "Kit_EmitNeon",
       "color": [
         1.0,
@@ -284,6 +417,25 @@
       "scale": 1.0,
       "noise": 0.0,
       "emission": 4.0
+    },
+    {
+      "name": "Kit_EmitRose",
+      "color": [
+        1.0,
+        0.07,
+        0.13
+      ],
+      "color2": [
+        1.0,
+        0.07,
+        0.13
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.9
     },
     {
       "name": "Kit_EmitScreen",
@@ -697,6 +849,25 @@
         0.25
       ],
       "smoothness": 0.6,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_SignBlack",
+      "color": [
+        0.05,
+        0.035,
+        0.04
+      ],
+      "color2": [
+        0.05,
+        0.035,
+        0.04
+      ],
+      "smoothness": 0.65,
       "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,

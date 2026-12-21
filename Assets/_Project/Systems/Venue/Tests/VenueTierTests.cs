@@ -90,6 +90,57 @@ namespace MrWashee.Venue.Tests
             Assert.AreEqual(1, VenueTierState.Get(VenueTierState.Machine(1)));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TierOnly_Hidden_TurnsOffLight_ColliderOnlyWhenAsked(bool colliders)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                var light = new GameObject("l").AddComponent<Light>();
+                light.transform.SetParent(go.transform);
+                var tier = go.AddComponent<TierOnly>();
+                tier.Configure(VenueTierState.Surface("casino"), 3, 3, colliders);
+
+                tier.Show(false);
+                Assert.IsFalse(go.GetComponent<Renderer>().enabled);
+                Assert.IsFalse(light.enabled);
+                Assert.AreEqual(!colliders, go.GetComponent<Collider>().enabled);
+
+                tier.Show(true);
+                Assert.IsTrue(light.enabled);
+                Assert.IsTrue(go.GetComponent<Collider>().enabled);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void PlayerCamera_SeesRoomLightVolumes()
+        {
+            var go = new GameObject("cam");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                VenueCameraStyle.Apply(camera, UnityEngine.Rendering.Universal.AntialiasingMode.None);
+                var mask = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).volumeLayerMask.value;
+
+                var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Systems/Venue/Prefabs/Laundromat.prefab");
+                var volumes = root.GetComponentsInChildren<Volume>(true);
+                Assert.IsNotEmpty(volumes);
+                foreach (var volume in volumes)
+                {
+                    Assert.AreNotEqual(0, mask & (1 << volume.gameObject.layer), volume.name + ": kamera bu katmanı okumuyor");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
         [Test]
         public void TierOnly_Range()
         {

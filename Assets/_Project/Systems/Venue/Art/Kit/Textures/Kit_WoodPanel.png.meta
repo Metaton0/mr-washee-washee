@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 512
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -112,6 +112,7 @@ TextureImporter:
     nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 
+  userData: v1|Wood|4|512|1024|dark_wood|1|0.7|0.7|True|RGBA(0.950, 0.800, 0.550,
+    1.000)|RGBA(0.860, 0.660, 0.420, 1.000)
   assetBundleName: 
   assetBundleVariant: 

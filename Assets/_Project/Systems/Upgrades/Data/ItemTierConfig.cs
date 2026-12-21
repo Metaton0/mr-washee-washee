@@ -25,6 +25,9 @@ namespace MrWashee.Upgrades
 
             [Tooltip("Bu günün sonundan itibaren yenilenebilir.")]
             [Min(1)] public int unlockDay = 1;
+
+            [Tooltip("Önce alınmış olması gereken geliştirmenin id'si (ör. table_3). Boş: koşul yok.")]
+            public string requiresUpgrade = "";
         }
 
         [Tooltip("Yeni oyunda her şeyin seviyesi (1 = köhne).")]
@@ -42,7 +45,7 @@ namespace MrWashee.Upgrades
             {
                 if (e != null && !string.IsNullOrEmpty(e.id))
                 {
-                    list.Add(new TierSpec(e.id, e.nameKey, e.priceTo2, e.priceTo3, e.unlockDay));
+                    list.Add(new TierSpec(e.id, e.nameKey, e.priceTo2, e.priceTo3, e.unlockDay, e.requiresUpgrade));
                 }
             }
 

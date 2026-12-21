@@ -19,68 +19,82 @@ MonoBehaviour:
     priceTo2: 150
     priceTo3: 400
     unlockDay: 1
+    requiresUpgrade: 
   - id: room.laundromat.surface
     nameKey: tier.room.laundromat.surface
     priceTo2: 400
     priceTo3: 900
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.counter
     nameKey: tier.item.counter
     priceTo2: 200
     priceTo3: 500
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_1
     nameKey: tier.item.machine_1
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_2
     nameKey: tier.item.machine_2
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_3
     nameKey: tier.item.machine_3
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_4
     nameKey: tier.item.machine_4
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_5
     nameKey: tier.item.machine_5
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.machine_6
     nameKey: tier.item.machine_6
     priceTo2: 250
     priceTo3: 600
     unlockDay: 1
+    requiresUpgrade: 
   - id: room.casino.light
     nameKey: tier.room.casino.light
     priceTo2: 150
     priceTo3: 400
     unlockDay: 1
+    requiresUpgrade: 
   - id: room.casino.surface
     nameKey: tier.room.casino.surface
     priceTo2: 400
     priceTo3: 900
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.table_1
     nameKey: tier.item.table_1
     priceTo2: 300
     priceTo3: 800
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.table_2
     nameKey: tier.item.table_2
     priceTo2: 300
     priceTo3: 800
     unlockDay: 1
+    requiresUpgrade: 
   - id: item.table_3
     nameKey: tier.item.table_3
     priceTo2: 300
     priceTo3: 800
     unlockDay: 1
+    requiresUpgrade: table_3

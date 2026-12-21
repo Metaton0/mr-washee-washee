@@ -97,7 +97,7 @@ namespace MrWashee.Upgrades
                 if (_tierConfig != null)
                 {
                     Tiers = new VenueTiers(_tierConfig.CreateSpecs(), () => Build != null ? Build.OpenDay : 0, treasury,
-                        _tierConfig.StartTier);
+                        _tierConfig.StartTier, OwnsUpgrade);
                     Tiers.Changed += OnTiersChanged;
                 }
 
@@ -175,6 +175,19 @@ namespace MrWashee.Upgrades
             }
 
             return id != null && _clientTiers.TryGetValue(id, out var tier) ? tier : _clientTierDefault;
+        }
+
+        private UpgradesController _upgrades;
+
+        /// <summary>Geliştirme alındı mı? Sahnede geliştirme yoksa koşul aranmaz.</summary>
+        private bool OwnsUpgrade(string upgradeId)
+        {
+            if (_upgrades == null)
+            {
+                _upgrades = FindFirstObjectByType<UpgradesController>();
+            }
+
+            return _upgrades == null || _upgrades.Owns(upgradeId);
         }
 
         public TierResult CanUpgradeTier(string id) => Tiers != null ? Tiers.CanUpgrade(id) : TierResult.Closed;

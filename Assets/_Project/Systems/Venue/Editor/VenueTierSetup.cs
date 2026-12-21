@@ -22,6 +22,10 @@ namespace MrWashee.Venue.Editor
         public const string TierFolder = "Assets/_Project/Systems/Venue/Art/Tiers";
         public const string GrimeTexturePath = TierFolder + "/Tier_Grime.png";
         public const string GrimeMaterialPath = TierFolder + "/Tier_Grime.mat";
+        public const string WornMaterialPath = TierFolder + "/Tier_Worn.mat";
+        public const string PeelTexturePath = TierFolder + "/Tier_Peel.png";
+        public const string PeelMaterialPath = TierFolder + "/Tier_Peel.mat";
+        public const string BreakableBackWall = "Shell/Wall_Breakable_casino_back";
         public const string TierPrefix = "Tier_";
         public const string LaundromatPrefab = "Assets/_Project/Systems/Venue/Prefabs/Laundromat.prefab";
         public const string BackRoomPrefab = "Assets/_Project/Systems/Venue/Prefabs/BackRoom.prefab";
@@ -40,7 +44,8 @@ namespace MrWashee.Venue.Editor
             { "ShelfBottles", (false, 3) }, { "Painting", (false, 3) }, { "PalmPlant", (false, 3) },
             { "WallClock", (false, 2) }, { "Corkboard", (false, 2) }, { "PriceBoard", (false, 2) },
             { "OpenSign", (false, 2) }, { "Doormat", (false, 2) }, { "HookRail", (false, 2) },
-            { "CeilingFan", (true, 2) }, { "PendantLamp", (true, 3) }, { "WallSconce", (true, 2) }
+            { "CeilingFan", (true, 2) }, { "CasinoLamp", (true, 2) }, { "PendantLamp", (true, 3) }, { "WallSconce", (true, 2) },
+            { "Chandelier", (true, 3) }, { "NeonSuits", (false, 3) }, { "VelvetRope", (false, 3) }, { "DrinkCart", (false, 3) }
         };
 
         [MenuItem("MrWashee/Kurulum/Venue Esya Seviyeleri")]
@@ -64,7 +69,12 @@ namespace MrWashee.Venue.Editor
         public static void ApplyPrefabs()
         {
             EnsureFolder(TierFolder);
-            var grime = EnsureGrimeMaterial();
+            WriteGrimeTexture();
+            WritePeelTexture();
+            var grime = EnsureStainMaterial(GrimeMaterialPath, GrimeTexturePath, new Color(0.32f, 0.26f, 0.17f, 0.75f));
+            // Koyu halıda koyu leke görünmez: ağarmış, tüyü dökülmüş yerler.
+            var worn = EnsureStainMaterial(WornMaterialPath, GrimeTexturePath, new Color(0.62f, 0.50f, 0.42f, 0.9f));
+            var peel = EnsureStainMaterial(PeelMaterialPath, PeelTexturePath, Color.white);
             var light1 = EnsureProfile(1, -0.2f, -35f, new Color(0.9f, 1f, 0.86f));
             var light2 = EnsureProfile(2, -0.05f, -12f, new Color(1f, 0.98f, 0.95f));
 
@@ -90,7 +100,12 @@ namespace MrWashee.Venue.Editor
                 }
 
                 TagWainscots(root.transform, LaundromatRoom);
-                AddGrime(root.transform, LaundromatRoom, grime, new Rect(-6f, 0f, 12f, 10f), 11);
+                var grimeRoot = AddGrime(root.transform, LaundromatRoom, grime, new Rect(-6f, 0f, 12f, 10f), 11);
+                Patch(grimeRoot, peel, new Vector3(-5.985f, 1.9f, 3.1f), Vector3.right, 1.3f, 20f);
+                Patch(grimeRoot, peel, new Vector3(5.985f, 2.5f, 8.2f), Vector3.left, 1.1f, 200f);
+                Patch(grimeRoot, peel, new Vector3(-3.4f, 2.3f, 9.985f), Vector3.back, 1.2f, 90f);
+                // Yamalar sonradan eklendi: onlar da yalnızca köhnede görünsün.
+                Tag(grimeRoot.gameObject, VenueTierState.Surface(LaundromatRoom), 1, 1);
                 AddLightVolumes(root.transform, LaundromatRoom, new Bounds(new Vector3(0f, 1.6f, 5f), new Vector3(12f, 3.2f, 10f)), light1, light2);
             });
 
@@ -107,7 +122,7 @@ namespace MrWashee.Venue.Editor
                 }
 
                 TagWainscots(root.transform, CasinoRoom);
-                AddGrime(root.transform, CasinoRoom, grime, new Rect(-6f, 14f, 12f, 11f), 23);
+                AddCasinoWear(root.transform, grime, worn, peel);
                 AddLightVolumes(root.transform, CasinoRoom, new Bounds(new Vector3(0f, 1.6f, 19.5f), new Vector3(12f, 3.2f, 11f)), light1, light2);
             });
         }
@@ -171,9 +186,14 @@ namespace MrWashee.Venue.Editor
                 return;
             }
 
+            if (model == "CasinoLamp")
+            {
+                AddVariant(item, VenueTierState.Light(room), 1, "BareBulb");
+            }
+
             if (Decor.TryGetValue(model, out var rule))
             {
-                Tag(item.gameObject, rule.light ? VenueTierState.Light(room) : VenueTierState.Surface(room), rule.min, 3);
+                Tag(item.gameObject, rule.light ? VenueTierState.Light(room) : VenueTierState.Surface(room), rule.min, 3, true);
             }
         }
 
@@ -250,6 +270,8 @@ namespace MrWashee.Venue.Editor
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
 
+            // Seviye parçası pişirmeye girmez: ışığı da canlı.
+            CozyKitSetup.AddLights(go, model, CozyKitSetup.LoadConfig(), LightmapBakeType.Realtime);
             Tag(go, group, tier, tier);
         }
 
@@ -261,12 +283,75 @@ namespace MrWashee.Venue.Editor
             {
                 if (t.name == CozyKitSetup.WainscotName || t.name == CozyKitSetup.RailName)
                 {
-                    Tag(t.gameObject, VenueTierState.Surface(room), 2, 3);
+                    // Depo ile gazino arasındaki duvar çamaşırhane prefab'ında ama lambrisi gazinoya bakıyor.
+                    var casinoSide = AssetDatabase.GetAssetPath(t.GetComponent<Renderer>().sharedMaterial)
+                        .EndsWith("Kit_Wainscot.mat", StringComparison.Ordinal) || t.parent.Find(CozyKitSetup.FacingName) != null;
+                    Tag(t.gameObject, VenueTierState.Surface(casinoSide ? CasinoRoom : room), 2, 3);
                 }
             }
         }
 
-        private static void AddGrime(Transform root, string room, Material grime, Rect floor, int seed)
+        /// <summary>
+        /// Köhne gazino: ağarmış halı, dökülen duvar kağıdı, damlayan tavan ve kova. Yıkılabilen duvarlara konan parçalar o
+        /// duvarın çocuğudur (duvar yıkılınca havada kalmaz); sağdaki yıkılabilir duvara (<c>casino_ext</c>) hiç konmaz.
+        /// </summary>
+        private static void AddCasinoWear(Transform root, Material grime, Material worn, Material peel)
+        {
+            var parent = NewChild(root, TierPrefix + "Grime_" + CasinoRoom);
+            var random = new System.Random(23);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (var i = 0; i < 14; i++)
+            {
+                // İlk sekizi açık ön bölümde, gerisi arka bölümde.
+                var z = i < 8 ? Range(14.8f, 18.9f) : Range(20f, 24.4f);
+                var size = Range(0.9f, 2f);
+                Quad(parent, worn, new Vector3(Range(-5.2f, 5.2f), 0.004f + i * 0.0004f, z), Quaternion.Euler(90f, Range(0f, 360f), 0f),
+                    new Vector3(size, size * Range(0.6f, 1f), 1f));
+            }
+
+            // Sol duvar ve depo tarafındaki ön duvar sağlam: doğrudan odaya.
+            Patch(parent, peel, new Vector3(-5.985f, 2.2f, 15.6f), Vector3.right, 1.6f, 30f);
+            Patch(parent, peel, new Vector3(-5.985f, 1.1f, 17.9f), Vector3.right, 1.1f, 250f);
+            Patch(parent, peel, new Vector3(-5.985f, 2.4f, 21.4f), Vector3.right, 1.4f, 120f);
+            Patch(parent, grime, new Vector3(-5.98f, 0.6f, 16.6f), Vector3.right, 1.9f, 0f);
+
+            // Tavandan damlıyor: leke, altında kova.
+            var drip = new Vector3(-5.1f, 0f, 15.1f);
+            Quad(parent, worn, new Vector3(drip.x, 3.194f, drip.z), Quaternion.Euler(-90f, 40f, 0f), new Vector3(1.7f, 1.4f, 1f));
+            Tag(parent.gameObject, VenueTierState.Surface(CasinoRoom), 1, 1);
+            AddModel(root, VenueTierState.Surface(CasinoRoom), 1, "LeakBucket", drip, Quaternion.identity);
+
+            var wall = root.Find(BreakableBackWall);
+            if (wall == null)
+            {
+                Debug.LogWarning($"[VenueTierSetup] Ara duvar yok: {BreakableBackWall}");
+                return;
+            }
+
+            var onWall = NewChild(wall, TierPrefix + "Grime_casino_back");
+            onWall.SetPositionAndRotation(root.position, root.rotation);
+            var box = CozyKitSetup.BoxBounds(wall.GetChild(0));
+            for (var i = 0; i < wall.childCount; i++)
+            {
+                if (wall.GetChild(i).name.EndsWith("_Across", StringComparison.Ordinal))
+                {
+                    box = CozyKitSetup.BoxBounds(wall.GetChild(i));
+                }
+            }
+
+            var face = box.min.z - 0.015f;
+            Patch(onWall, peel, new Vector3(box.min.x + 1.7f, 2.15f, face), Vector3.back, 1.9f, 10f);
+            Patch(onWall, peel, new Vector3(box.max.x - 2.2f, 1.2f, face), Vector3.back, 1.4f, 160f);
+            Patch(onWall, peel, new Vector3(box.max.x - 0.9f, 2.6f, face), Vector3.back, 1.1f, 280f);
+            Patch(onWall, grime, new Vector3(box.center.x, 0.55f, face - 0.004f), Vector3.back, 2.4f, 0f);
+            Tag(onWall.gameObject, VenueTierState.Surface(CasinoRoom), 1, 1);
+        }
+
+        /// <summary>Duvara leke/dökülme: <paramref name="normal"/> odaya bakan yön, <paramref name="roll"/> duvar düzleminde dönüş.</summary>
+        private static void Patch(Transform parent, Material material, Vector3 position, Vector3 normal, float size, float roll) =>
+            Quad(parent, material, position, Quaternion.LookRotation(-normal) * Quaternion.Euler(0f, 0f, roll), new Vector3(size, size * 0.8f, 1f));
+
+        private static Transform AddGrime(Transform root, string room, Material grime, Rect floor, int seed)
         {
             var parent = NewChild(root, TierPrefix + "Grime_" + room);
             var random = new System.Random(seed);
@@ -291,6 +376,7 @@ namespace MrWashee.Venue.Editor
             }
 
             Tag(parent.gameObject, VenueTierState.Surface(room), 1, 1);
+            return parent;
         }
 
         private static void Quad(Transform parent, Material material, Vector3 position, Quaternion rotation, Vector3 scale)
@@ -305,6 +391,11 @@ namespace MrWashee.Venue.Editor
             r.sharedMaterial = material;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveGI = ReceiveGI.LightProbes;
+            // Yüzeyin içindeki prob karanlık: ışık odanın içinden okunsun (yama kara delik gibi durmasın).
+            var anchor = new GameObject(TierPrefix + "ProbeAnchor").transform;
+            anchor.SetParent(parent, false);
+            anchor.localPosition = position + rotation * Vector3.back * 0.9f;
+            r.probeAnchor = anchor;
         }
 
         // ---- Işık ----
@@ -318,7 +409,7 @@ namespace MrWashee.Venue.Editor
         private static void LightVolume(Transform root, string room, Bounds bounds, VolumeProfile profile, int tier)
         {
             var go = NewChild(root, TierPrefix + "Light" + tier + "_" + room).gameObject;
-            go.layer = 2; // Ignore Raycast: etkileşim ışınları tetikleyiciye çarpmasın.
+            go.layer = VenueCameraStyle.LightVolumeLayer;
             go.transform.localPosition = bounds.center;
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
@@ -357,20 +448,26 @@ namespace MrWashee.Venue.Editor
 
         // ---- Kir dokusu ----
 
-        private static Material EnsureGrimeMaterial()
+        private static Material EnsureStainMaterial(string path, string texturePath, Color color)
         {
-            WriteGrimeTexture();
-            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(GrimeTexturePath);
-            var material = AssetDatabase.LoadAssetAtPath<Material>(GrimeMaterialPath);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                AssetDatabase.CreateAsset(material, GrimeMaterialPath);
+                AssetDatabase.CreateAsset(material, path);
             }
 
             material.SetTexture("_BaseMap", texture);
-            material.SetColor("_BaseColor", new Color(0.32f, 0.26f, 0.17f, 0.75f));
-            material.SetFloat("_Smoothness", 0.15f);
+            material.SetColor("_BaseColor", color);
+            // Parlama ve yansıma kapalı: alfa 0 olan köşelerde yamanın karesi belli oluyordu.
+            material.SetFloat("_Smoothness", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            material.SetFloat("_EnvironmentReflections", 0f);
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            material.SetFloat("_BlendModePreserveSpecular", 0f);
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             material.SetFloat("_Surface", 1f);
             material.SetFloat("_Blend", 0f);
             material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -417,18 +514,50 @@ namespace MrWashee.Venue.Editor
                 }
             }
 
+            SaveTexture(GrimeTexturePath, pixels, size);
+        }
+
+        /// <summary>Dökülmüş duvar kağıdı/boya: keskin kenarlı yama, içinde sıva, kenarında kalkmış açık kağıt (sabit tohum).</summary>
+        private static void WritePeelTexture()
+        {
+            const int size = 512;
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    float u = (x + 0.5f) / size, v = (y + 0.5f) / size;
+                    var d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+                    var edge = 0.62f + (Mathf.PerlinNoise(u * 4f + 3.1f, v * 4f + 7.7f) - 0.5f) * 0.75f +
+                               (Mathf.PerlinNoise(u * 17f, v * 17f) - 0.5f) * 0.18f;
+                    var inside = edge - d;
+                    var alpha = Mathf.Clamp01(inside * 90f);
+                    var n = Mathf.PerlinNoise(u * 22f + 40f, v * 22f) * 0.5f + Mathf.PerlinNoise(u * 60f, v * 60f + 9f) * 0.5f;
+                    var plaster = Color.Lerp(new Color(0.52f, 0.47f, 0.40f), new Color(0.70f, 0.65f, 0.56f), n);
+                    // Kalkmış kağıdın açık kenarı ve hemen içindeki gölge.
+                    var color = inside < 0.022f ? new Color(0.88f, 0.82f, 0.70f) : Color.Lerp(plaster * 0.5f, plaster, Mathf.Clamp01((inside - 0.022f) * 14f));
+                    color.a = alpha;
+                    pixels[y * size + x] = color;
+                }
+            }
+
+            SaveTexture(PeelTexturePath, pixels, size);
+        }
+
+        private static void SaveTexture(string path, Color32[] pixels, int size)
+        {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             texture.SetPixels32(pixels);
             var bytes = texture.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(texture);
-            var full = System.IO.Path.GetFullPath(GrimeTexturePath);
+            var full = System.IO.Path.GetFullPath(path);
             if (!System.IO.File.Exists(full) || !System.Linq.Enumerable.SequenceEqual(System.IO.File.ReadAllBytes(full), bytes))
             {
                 System.IO.File.WriteAllBytes(full, bytes);
-                AssetDatabase.ImportAsset(GrimeTexturePath);
+                AssetDatabase.ImportAsset(path);
             }
 
-            if (AssetImporter.GetAtPath(GrimeTexturePath) is TextureImporter importer && !importer.alphaIsTransparency)
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && !importer.alphaIsTransparency)
             {
                 importer.alphaIsTransparency = true;
                 importer.wrapMode = TextureWrapMode.Clamp;
@@ -438,21 +567,16 @@ namespace MrWashee.Venue.Editor
 
         // ---- Yardımcılar ----
 
-        private static void Tag(GameObject go, string group, int min, int max)
+        private static void Tag(GameObject go, string group, int min, int max, bool colliders = false)
         {
-            var tier = go.GetComponent<TierOnly>() ?? go.AddComponent<TierOnly>();
-            tier.Configure(group, min, max);
-            var visible = tier.IsVisibleAt(VenueTierState.MaxTier);
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            // "??" Unity'nin sahte null'ını görmez.
+            if (!go.TryGetComponent<TierOnly>(out var tier))
             {
-                r.enabled = visible;
+                tier = go.AddComponent<TierOnly>();
             }
 
-            foreach (var v in go.GetComponentsInChildren<Volume>(true))
-            {
-                v.enabled = visible;
-            }
-
+            tier.Configure(group, min, max, colliders);
+            tier.Show(tier.IsVisibleAt(VenueTierState.MaxTier));
             EditorUtility.SetDirty(tier);
         }
 

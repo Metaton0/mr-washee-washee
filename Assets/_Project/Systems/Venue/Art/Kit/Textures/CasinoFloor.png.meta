@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 512
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -112,6 +112,7 @@ TextureImporter:
     nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 
+  userData: v1|Carpet|4|512|1024|dirty_carpet|1|0.8|1|False|RGBA(0.500, 0.120, 0.140,
+    1.000)|RGBA(0.300, 0.060, 0.080, 1.000)
   assetBundleName: 
   assetBundleVariant: 

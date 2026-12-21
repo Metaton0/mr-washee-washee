@@ -9,6 +9,12 @@ namespace MrWashee.Venue
     /// </summary>
     public sealed class VenueCameraStyle : MonoBehaviour
     {
+        /// <summary>
+        /// Oda ışığı Volume'larının katmanı (Ignore Raycast: etkileşim ışınları tetikleyiciye çarpmasın). Kamera varsayılan
+        /// olarak bu katmanı okumaz; <see cref="Apply"/> ekler, yoksa köhne ışık oyuncuya hiç görünmez (#156).
+        /// </summary>
+        public const int LightVolumeLayer = 2;
+
         [Tooltip("Kameralara kaç saniyede bir bakılır.")]
         [Min(0.1f)][SerializeField] private float _checkInterval = 0.5f;
 
@@ -39,7 +45,13 @@ namespace MrWashee.Venue
             }
 
             var data = camera.GetUniversalAdditionalCameraData();
-            if (data == null || data.renderPostProcessing)
+            if (data == null)
+            {
+                return false;
+            }
+
+            data.volumeLayerMask |= 1 << LightVolumeLayer;
+            if (data.renderPostProcessing)
             {
                 return false;
             }

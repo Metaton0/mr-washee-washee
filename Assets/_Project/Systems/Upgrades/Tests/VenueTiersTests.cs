@@ -89,6 +89,20 @@ namespace MrWashee.Upgrades.Tests
         }
 
         [Test]
+        public void Upgrade_ItemNotBoughtYet_RefusedUntilOwned()
+        {
+            var owned = false;
+            var tiers = new VenueTiers(new[] { new TierSpec("item.table_3", "t", 300, 800, 1, "table_3") }, () => 1, _treasury,
+                ownsUpgrade: id => owned && id == "table_3");
+
+            Assert.AreEqual(TierResult.NotOwned, tiers.TryUpgrade("item.table_3"));
+            Assert.AreEqual(1000, _treasury.CleanBalance);
+
+            owned = true;
+            Assert.AreEqual(TierResult.Ok, tiers.TryUpgrade("item.table_3"));
+        }
+
+        [Test]
         public void Upgrade_Unknown_Refused()
         {
             Assert.AreEqual(TierResult.Unknown, _tiers.TryUpgrade("item.nope"));

@@ -341,6 +341,31 @@ MonoBehaviour:
     _position: {x: 5.4, y: 0, z: 10.4}
     _yaw: 30
     _collider: 1
+  - _model: Chandelier
+    _room: casino
+    _position: {x: 0, y: 3.2, z: 3}
+    _yaw: 0
+    _collider: 0
+  - _model: NeonSuits
+    _room: casino
+    _position: {x: -1.6, y: 2.05, z: 0.215}
+    _yaw: 0
+    _collider: 0
+  - _model: VelvetRope
+    _room: casino
+    _position: {x: 1.5, y: 0, z: 0.95}
+    _yaw: 90
+    _collider: 1
+  - _model: VelvetRope
+    _room: casino
+    _position: {x: 4.6, y: 0, z: 0.95}
+    _yaw: 90
+    _collider: 1
+  - _model: DrinkCart
+    _room: casino
+    _position: {x: -5.65, y: 0, z: 3.5}
+    _yaw: 90
+    _collider: 1
   _hiddenParts:
   - _room: 0
     _path: Placeholders/Machine_1
@@ -362,6 +387,37 @@ MonoBehaviour:
     _path: Shell/Bench
   - _room: 0
     _path: Depot/Props/LaundryBags
+  _modelLights:
+  - _model: CasinoLamp
+    _offset: {x: 0, y: -1.12, z: 0}
+    _color: {r: 1, g: 0.8, b: 0.52, a: 1}
+    _intensity: 7
+    _range: 4.5
+    _spotAngle: 115
+  - _model: BareBulb
+    _offset: {x: 0, y: -1.15, z: 0}
+    _color: {r: 1, g: 0.78, b: 0.45, a: 1}
+    _intensity: 0.9
+    _range: 4
+    _spotAngle: 0
+  - _model: WallSconce
+    _offset: {x: 0, y: 0.15, z: 0.25}
+    _color: {r: 1, g: 0.62, b: 0.36, a: 1}
+    _intensity: 0.7
+    _range: 2.4
+    _spotAngle: 0
+  - _model: Chandelier
+    _offset: {x: 0, y: -0.75, z: 0}
+    _color: {r: 1, g: 0.78, b: 0.5, a: 1}
+    _intensity: 1.6
+    _range: 6
+    _spotAngle: 0
+  - _model: NeonSuits
+    _offset: {x: 0, y: 0, z: 0.35}
+    _color: {r: 1, g: 0.42, b: 0.3, a: 1}
+    _intensity: 0.8
+    _range: 2.6
+    _spotAngle: 0
   _surfaces:
   - _material: Floor
     _pattern: 1
@@ -369,72 +425,162 @@ MonoBehaviour:
     _colorB: {r: 0.95, g: 0.72, b: 0.66, a: 1}
     _meters: 0.8
     _count: 2
+    _detail:
+      _photo: 
+      _repeat: 1
+      _strength: 0
+      _relief: 0
+      _rotate: 0
   - _material: Wall
     _pattern: 2
     _colorA: {r: 0.98, g: 0.88, b: 0.72, a: 1}
     _colorB: {r: 0.93, g: 0.81, b: 0.64, a: 1}
     _meters: 2
     _count: 1
+    _detail:
+      _photo: painted_plaster_wall
+      _repeat: 1
+      _strength: 0.4
+      _relief: 0.8
+      _rotate: 0
   - _material: Ceiling
     _pattern: 3
     _colorA: {r: 0.98, g: 0.95, b: 0.88, a: 1}
     _colorB: {r: 0.88, g: 0.84, b: 0.76, a: 1}
     _meters: 1.2
     _count: 2
+    _detail:
+      _photo: 
+      _repeat: 1
+      _strength: 0
+      _relief: 0
+      _rotate: 0
   - _material: Wood
     _pattern: 4
     _colorA: {r: 0.86, g: 0.62, b: 0.38, a: 1}
     _colorB: {r: 0.7, g: 0.46, b: 0.25, a: 1}
     _meters: 1
     _count: 3
+    _detail:
+      _photo: fine_grained_wood
+      _repeat: 1
+      _strength: 0.6
+      _relief: 0.8
+      _rotate: 0
   - _material: DarkWood
     _pattern: 4
     _colorA: {r: 0.42, g: 0.22, b: 0.14, a: 1}
     _colorB: {r: 0.3, g: 0.15, b: 0.09, a: 1}
     _meters: 1
     _count: 3
+    _detail:
+      _photo: dark_wood
+      _repeat: 1
+      _strength: 0.8
+      _relief: 0.8
+      _rotate: 1
   - _material: CasinoWall
     _pattern: 9
     _colorA: {r: 0.5, g: 0.13, b: 0.12, a: 1}
     _colorB: {r: 0.36, g: 0.08, b: 0.07, a: 1}
     _meters: 0.6
     _count: 4
+    _detail:
+      _photo: velour_velvet
+      _repeat: 1
+      _strength: 0.5
+      _relief: 0.5
+      _rotate: 0
+  - _material: CasinoCeiling
+    _pattern: 3
+    _colorA: {r: 0.4, g: 0.2, b: 0.14, a: 1}
+    _colorB: {r: 0.58, g: 0.4, b: 0.2, a: 1}
+    _meters: 2.4
+    _count: 2
+    _detail:
+      _photo: dark_wood
+      _repeat: 2
+      _strength: 0.7
+      _relief: 0.6
+      _rotate: 1
   - _material: CasinoFloor
     _pattern: 8
     _colorA: {r: 0.5, g: 0.12, b: 0.14, a: 1}
     _colorB: {r: 0.3, g: 0.06, b: 0.08, a: 1}
     _meters: 0.8
     _count: 4
+    _detail:
+      _photo: dirty_carpet
+      _repeat: 1
+      _strength: 0.8
+      _relief: 1
+      _rotate: 0
   - _material: Felt
     _pattern: 5
     _colorA: {r: 0.16, g: 0.46, b: 0.3, a: 1}
     _colorB: {r: 0.13, g: 0.4, b: 0.26, a: 1}
     _meters: 0.5
     _count: 24
+    _detail:
+      _photo: 
+      _repeat: 1
+      _strength: 0
+      _relief: 0
+      _rotate: 0
   - _material: Velvet
     _pattern: 5
     _colorA: {r: 0.7, g: 0.13, b: 0.17, a: 1}
     _colorB: {r: 0.55, g: 0.08, b: 0.11, a: 1}
     _meters: 0.5
     _count: 16
+    _detail:
+      _photo: velour_velvet
+      _repeat: 1
+      _strength: 0.7
+      _relief: 0.7
+      _rotate: 0
   - _material: Street
     _pattern: 7
     _colorA: {r: 0.55, g: 0.55, b: 0.56, a: 1}
     _colorB: {r: 0.45, g: 0.45, b: 0.47, a: 1}
     _meters: 2
     _count: 32
+    _detail:
+      _photo: asphalt_02
+      _repeat: 1
+      _strength: 0.8
+      _relief: 1
+      _rotate: 0
   - _material: Kit_WallTile
     _pattern: 3
     _colorA: {r: 0.64, g: 0.84, b: 0.74, a: 1}
     _colorB: {r: 0.95, g: 0.93, b: 0.86, a: 1}
     _meters: 0.6
     _count: 4
+    _detail:
+      _photo: 
+      _repeat: 1
+      _strength: 0
+      _relief: 0
+      _rotate: 0
   - _material: Kit_Wainscot
     _pattern: 4
     _colorA: {r: 0.36, g: 0.19, b: 0.12, a: 1}
     _colorB: {r: 0.26, g: 0.13, b: 0.08, a: 1}
     _meters: 1
     _count: 3
+    _detail:
+      _photo: dark_wood
+      _repeat: 1
+      _strength: 0.8
+      _relief: 0.8
+      _rotate: 1
+  _kitWood:
+    _photo: dark_wood
+    _repeat: 1
+    _strength: 0.7
+    _relief: 0.7
+    _rotate: 1
   _wainscots:
   - _room: 0
     _wallMaterial: Wall
@@ -442,16 +588,45 @@ MonoBehaviour:
     _height: 1.15
     _material: Kit_WallTile
     _railMaterial: Kit_White
+    _oneSidedPath: Wall_Back
+    _oneSidedFacing: {x: 0, y: 0, z: -1}
+    _onlyOneSided: 0
+    _depth: 0
   - _room: 1
     _wallMaterial: CasinoWall
     _excludePath: 
     _height: 1
     _material: Kit_Wainscot
     _railMaterial: Kit_Brass
+    _oneSidedPath: 
+    _oneSidedFacing: {x: 0, y: 0, z: 0}
+    _onlyOneSided: 0
+    _depth: 0
+  - _room: 0
+    _wallMaterial: Wall
+    _excludePath: 
+    _height: 3.2
+    _material: CasinoWall
+    _railMaterial: 
+    _oneSidedPath: Depot/Shell/Wall_Back
+    _oneSidedFacing: {x: 0, y: 0, z: 1}
+    _onlyOneSided: 1
+    _depth: 0.006
+  - _room: 0
+    _wallMaterial: Wall
+    _excludePath: 
+    _height: 1
+    _material: Kit_Wainscot
+    _railMaterial: Kit_Brass
+    _oneSidedPath: Depot/Shell/Wall_Back
+    _oneSidedFacing: {x: 0, y: 0, z: 1}
+    _onlyOneSided: 1
+    _depth: 0
   _wainscotDepth: 0.015
   _railHeight: 0.05
   _railDepth: 0.03
   _textureSize: 512
+  _photoTextureSize: 1024
   _modelUvMeters: 2
   _normalStrength: 4
   _groutSmoothness: 0.25

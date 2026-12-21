@@ -152,12 +152,12 @@ MonoBehaviour:
     _intensity: 1.2
     _softShadows: 0
   - _name: Light_BackRoom_Front
-    _color: {r: 1, g: 0.52, b: 0.36, a: 1}
-    _intensity: 2.3
+    _color: {r: 1, g: 0.66, b: 0.46, a: 1}
+    _intensity: 2.6
     _softShadows: 1
   - _name: Light_BackRoom_Back
-    _color: {r: 1, g: 0.52, b: 0.36, a: 1}
-    _intensity: 2.3
+    _color: {r: 1, g: 0.66, b: 0.46, a: 1}
+    _intensity: 2.6
     _softShadows: 1
   - _name: Light_Bar
     _color: {r: 1, g: 0.62, b: 0.38, a: 1}
@@ -195,7 +195,7 @@ MonoBehaviour:
   _staticExcludePrefixes:
   - Wall_Breakable
   - Room_
-  _lightmapResolution: 6
+  _lightmapResolution: 12
   _lightmapMaxSize: 1024
   _indirectSamples: 128
   _directSamples: 16

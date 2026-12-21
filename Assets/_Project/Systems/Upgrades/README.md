@@ -126,5 +126,5 @@ Olaylar (Shared `BuildEvents.cs`): `BuildModeChanged`, `RoomOpened`, `BuildItemC
 ## Eşya seviyeleri (#156)
 
 - `Build/VenueTiers.cs`: gün sonu build modunda temiz parayla bir seviye yenileme (host). Kayıt: `state.venue.tiers` + `tierDefault`.
-- `Data/ItemTierConfig.asset`: fiyatlar ve açılış günü (docs/10). Build ekranında "Yenileme" bölümü; istemcilere tamponlu `RpcTiers`.
+- `Data/ItemTierConfig.asset`: fiyatlar ve açılış günü (docs/10). `requiresUpgrade`: eşya bir geliştirmeyle geliyorsa (3. masa → `table_3`) alınmadan yenilenemez (`TierResult.NotOwned`). Build ekranında "Yenileme" bölümü; istemcilere tamponlu `RpcTiers`.
 - Oynanış etkisi yok (docs/07 açık soru).
