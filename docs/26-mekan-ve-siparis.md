@@ -68,6 +68,18 @@
 - **Host yetkisi:** Yalnızca host yıkar, tüm istemcilere `ObserversRpc` + tamponlu (geç katılan da görür).
 - **Kayıt etkisi:** `state.venue = { rooms: [id…], placements: [{item, cell, rot}…] }` eklenir. `saveVersion` artar, migration eski kayda varsayılan yerleşimi yazar, fixture eklenir ([19](19-kayit.md#taşınabilirlik-kuralları-önemli)).
 
+> **Öneri (uygulanan hali, #143 / PR #150):**
+> - Build modu hesap defteri onayıyla açılır, yeni gün başlarken kapanır. Host B ile paneli açar; R döndürür, E koyar, Esc vazgeçer.
+> - Bugün yalnızca build moduyla gelen eşya (siparişten gelen bar taburesi) taşınır ve satılır. Masalar, makineler ve dekor kendi sistemlerine bağlı olduğu için henüz taşınmıyor.
+> - "Müşteri kapıdan masalara ulaşamıyorsa reddet" kuralı yerine şu iki denetim kullanılır:
+>   - sabit "boş kalacak yol" alanları (dolabın önü, yıkılan duvarın iki yanı)
+>   - fiziksel çarpışma denetimi (masa, makine, tezgah)
+>
+>   Değişiklikten sonra müşteri NavMesh'i yeniden kurulur.
+> - Yıkılabilir duvar, gazinonun sağ duvarının 5,2 m'lik orta parçasıdır. Yazar kasa ve CCTV masası duvarın uçlarına yaslı kalır.
+> - Yapılan tek oda gazino genişletme. VIP oda ve ikinci depo yapılmadı, çünkü Venue'de duvar ve oda geometrisi gerekir.
+> - Kayıtta yerleşim `{item, x, z, rot}` olarak durur (`cell` yerine hücre x/z). Ayrıca yerleşmemiş eşyalar için `inventory` alanı var. `saveVersion` 2.
+
 ## 4. Online sipariş
 
 > **Öneri.** Mevcut gün sonu geliştirme ekranına ek olarak, **gün içinde** sipariş verilebilir.
@@ -88,6 +100,18 @@
   - **Kaçarsa** (sokağın ucuna ulaşırsa): paket kayıp.
 - **Sigorta:** sipariş verirken seçenek. Fiyatın %15'i; paket kaybolursa bedeli temiz para olarak geri gelir (gün sonu defterinde satır).
 - Hırsızlık gün sonu ödül ekranına veri verir ("Hırsıza kaçıran", [27](27-gun-sonu-odul-ekrani.md)).
+
+> **Öneri (uygulanan hali, #142 / PR #149):**
+> - Katalog: içki kasası 120 ₺, deterjan 60 ₺, çip takımı 150 ₺, tabure 80 ₺ (yerleşebilir). Aynı anda en fazla 3 açık sipariş.
+> - Kurye paketi depo kapısının önüne bırakır. 40 sn içinde yolu bulamazsa paketi olduğu yere bırakır.
+> - Hırsız zarı paket başına bir kez atılır (45 sn sonra, %40).
+> - Gün sonunda bekleyen paketler açılmış sayılır. Kaçmakta olan hırsızın paketi kaybolur.
+> - Tezgah bilgisayarını herkes kullanabilir.
+> - Yapılmadı:
+>   - stoğun kullanılması (Bar ve Laundering'de stok yok)
+>   - paketin kırılması
+>   - stoğun kayda yazılması
+>   - "Hırsıza kaçıran" ödülü
 
 ## 5. Hasar
 
