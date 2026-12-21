@@ -556,6 +556,151 @@ MonoBehaviour:
     m_Localized: Tabure
     m_Metadata:
       m_Items: []
+  - m_Id: 2563087793102848
+    m_Localized: "Build modu \xB7 {0}. g\xFCn sonu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263616
+    m_Localized: "Temiz para: {0} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263617
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263618
+    m_Localized: "B \xB7 Build modu (yerle\u015Ftir, ta\u015F\u0131, sat, duvar y\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263619
+    m_Localized: "Host yerle\u015Ftiriyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263620
+    m_Localized: "E \xB7 Koy    R \xB7 D\xF6nd\xFCr    Esc \xB7 Vazge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263621
+    m_Localized: Tadilat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263622
+    m_Localized: "Yerle\u015Fmemi\u015F e\u015Fyalar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263623
+    m_Localized: "Yerle\u015Fenler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263624
+    m_Localized: Yok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263625
+    m_Localized: "\xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263626
+    m_Localized: "Yerle\u015Ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263627
+    m_Localized: "Ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263628
+    m_Localized: "Sat (+{0} \u20BA)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263629
+    m_Localized: Bar taburesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263630
+    m_Localized: "Gazino geni\u015Fletme (duvar\u0131 y\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263631
+    m_Localized: "Duvar\u0131 y\u0131k ({0} \u20BA)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263632
+    m_Localized: "{0}. g\xFCn sonu a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263633
+    m_Localized: "A\xE7\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263634
+    m_Localized: "Kal\u0131c\u0131 \xB7 in\u015Faat g\xFCr\xFClt\xFCs\xFC \u015F\xFCphe
+      getirir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263635
+    m_Localized: Tamam.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263636
+    m_Localized: "Build modu kapal\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263637
+    m_Localized: "Bu e\u015Fya tan\u0131nm\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263638
+    m_Localized: "Yerle\u015Fecek e\u015Fya kalmad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263639
+    m_Localized: "E\u015Fya bulunamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263640
+    m_Localized: "Buraya konmaz: gazinonun d\u0131\u015F\u0131nda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263641
+    m_Localized: "Buraya konmaz: yol ya da kap\u0131 \xF6n\xFC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263642
+    m_Localized: "Buraya konmaz: ba\u015Fka e\u015Fya var."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263643
+    m_Localized: "Buraya konmaz: bir \u015Feye \xE7arp\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263644
+    m_Localized: "Duvar y\u0131k\u0131ld\u0131, oda a\xE7\u0131ld\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263645
+    m_Localized: "Build modu kapal\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263646
+    m_Localized: "Oda tan\u0131nm\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263647
+    m_Localized: "Bu oda zaten a\xE7\u0131k."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263648
+    m_Localized: "Hen\xFCz a\xE7\u0131lmad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263649
+    m_Localized: "\xD6nce \xF6nceki oda a\xE7\u0131lmal\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263650
+    m_Localized: Temiz para yetmiyor.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

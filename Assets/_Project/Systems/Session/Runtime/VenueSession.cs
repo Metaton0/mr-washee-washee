@@ -293,6 +293,14 @@ namespace MrWashee.Session
                 orders.Bind(bus, treasury, isHost, seed);
             }
 
+            // Gün sonu build modu ve duvar yıkma (#143, docs/26 §3). Siparişten sonra: açılan paketteki eşya envantere girer.
+            var navigation = FindFirstObjectByType<CustomerDirector>();
+            foreach (var build in FindObjectsByType<BuildController>(FindObjectsSortMode.None))
+            {
+                build.Bind(bus, treasury, isHost, navigation);
+                Register(build.Saveable);
+            }
+
             // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
             var venueMachines = FindFirstObjectByType<MachinesController>();
             foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))

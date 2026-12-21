@@ -553,6 +553,150 @@ MonoBehaviour:
     m_Localized: Stool
     m_Metadata:
       m_Items: []
+  - m_Id: 2563087793102848
+    m_Localized: "Build mode \xB7 end of day {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263616
+    m_Localized: "Clean money: \u20BA{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263617
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263618
+    m_Localized: "B \xB7 Build mode (place, move, sell, knock down walls)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263619
+    m_Localized: "Host is arranging\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263620
+    m_Localized: "E \xB7 Place    R \xB7 Rotate    Esc \xB7 Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263621
+    m_Localized: Renovation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263622
+    m_Localized: Unplaced items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263623
+    m_Localized: Placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263624
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263625
+    m_Localized: "\xD7{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263626
+    m_Localized: Place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263627
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263628
+    m_Localized: "Sell (+\u20BA{0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263629
+    m_Localized: Bar stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263630
+    m_Localized: Casino extension (knock down wall)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263631
+    m_Localized: "Knock down (\u20BA{0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263632
+    m_Localized: Unlocks at end of day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263633
+    m_Localized: Opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263634
+    m_Localized: "Permanent \xB7 construction noise raises suspicion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263635
+    m_Localized: Done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263636
+    m_Localized: Build mode is closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263637
+    m_Localized: Unknown item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263638
+    m_Localized: No item left to place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263639
+    m_Localized: Item not found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263640
+    m_Localized: 'Can''t place: outside the casino.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263641
+    m_Localized: 'Can''t place: path or doorway.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263642
+    m_Localized: 'Can''t place: another item is there.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263643
+    m_Localized: 'Can''t place: something is in the way.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263644
+    m_Localized: Wall knocked down, room opened.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263645
+    m_Localized: Build mode is closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263646
+    m_Localized: Unknown room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263647
+    m_Localized: This room is already open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263648
+    m_Localized: Not unlocked yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263649
+    m_Localized: Open the previous room first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263650
+    m_Localized: Not enough clean money.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

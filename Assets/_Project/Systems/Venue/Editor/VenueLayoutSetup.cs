@@ -49,6 +49,36 @@ namespace MrWashee.Venue.Editor
             new[] { "venue.cabinet.close", "Dolabı kapat", "Close the cabinet" }
         };
 
+        /// <summary>
+        /// Yalnızca gazino kabuğunu (yıkılabilir duvar + genişletme odası, #143) ve müşteri NavMesh sınırını yeniler; diğer
+        /// prefab'lara ve sahne nesnelerine dokunmaz. Mekan zaten büyütülmüşse (<see cref="Run"/>) bunu kullan.
+        /// </summary>
+        [MenuItem("MrWashee/Kurulum/Venue Genisletme Odasi")]
+        public static void RunExtension()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath);
+            if (config == null || !config.LegacyMigrated)
+            {
+                Debug.LogError("[VenueLayoutSetup] Önce MrWashee/Kurulum/Venue Buyut çalışmalı.");
+                return;
+            }
+
+            var layout = config.CreateLayout();
+            EditPrefab(BackRoomPath, root =>
+            {
+                var shell = Child(root.transform, "Shell");
+                Clear(shell);
+                BuildCasino(shell, layout, config);
+            });
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            WidenNavigation(scene, layout, AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[VenueLayoutSetup] Genişletme odası tamam.");
+        }
+
         [MenuItem("MrWashee/Kurulum/Venue Buyut")]
         public static void Run()
         {
@@ -127,7 +157,7 @@ namespace MrWashee.Venue.Editor
 
             BuildCabinet(scene, layout, AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath));
             EnsureMuffle(scene);
-            WidenNavigation(scene, layout);
+            WidenNavigation(scene, layout, AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath));
             EnsureTexts();
 
             // Sahne açılışı kullanılmayan asset'leri boşaltır: ayarı yeniden yükle.
@@ -257,8 +287,36 @@ namespace MrWashee.Venue.Editor
             Box(shell, "Floor", new Vector3(0f, -0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_FloorWood"));
             Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_Ceiling"));
             Box(shell, "Wall_Left", new Vector3(-w - t / 2f, h / 2f, mid), new Vector3(t, h, depth), wall);
-            Box(shell, "Wall_Right", new Vector3(w + t / 2f, h / 2f, mid), new Vector3(t, h, depth), wall);
             Box(shell, "Wall_Back", new Vector3(0f, h / 2f, z1 + t / 2f), new Vector3(2f * w + 2f * t, h, t), wall);
+
+            // Sağ duvar üç parça: ortası yıkılabilir (gazino genişletme, #143). Uçlar yazar kasaya ve CCTV masasına yaslı kalır.
+            var room = VenueRooms.CasinoExtension;
+            c.BreakableRange(out var b0, out var b1);
+            var x = w + t / 2f;
+            Box(shell, "Wall_Right_Front", new Vector3(x, h / 2f, (z0 + b0) / 2f), new Vector3(t, h, b0 - z0), wall);
+            Box(shell, VenueRooms.WallObjectName(room), new Vector3(x, h / 2f, (b0 + b1) / 2f), new Vector3(t, h, b1 - b0), Mat("Greybox_Counter"));
+            Box(shell, "Wall_Right_Back", new Vector3(x, h / 2f, (b1 + z1) / 2f), new Vector3(t, h, z1 - b1), wall);
+
+            // Yıkınca açılan oda: kapalı durur; Upgrades (build modu) etkinleştirir.
+            var ext = Child(shell.parent, VenueRooms.RoomObjectName(room));
+            Clear(ext);
+            var ew = c.ExtensionWidth;
+            var cx = w + t + ew / 2f;
+            // Zemin ve tavan gazinonun bittiği x = w'den başlar: duvar yıkılınca arada boşluk kalmaz.
+            var fx = w + (t + ew) / 2f;
+            Box(ext, "Floor", new Vector3(fx, -0.05f, mid), new Vector3(ew + t, 0.1f, depth), Mat("Greybox_FloorWood"));
+            Box(ext, "Ceiling", new Vector3(fx, h + 0.05f, mid), new Vector3(ew + t, 0.1f, depth), Mat("Greybox_Ceiling"));
+            Box(ext, "Wall_Right", new Vector3(w + t + ew + t / 2f, h / 2f, mid), new Vector3(t, h, depth + 2f * t), wall);
+            Box(ext, "Wall_Front", new Vector3(cx, h / 2f, z0 - t / 2f), new Vector3(ew + t, h, t), wall);
+            Box(ext, "Wall_Back", new Vector3(cx, h / 2f, z1 + t / 2f), new Vector3(ew + t, h, t), wall);
+            var lamp = new GameObject("Light_Extension", typeof(Light)).GetComponent<Light>();
+            lamp.transform.SetParent(ext, false);
+            lamp.transform.position = new Vector3(cx, h - 0.2f, mid);
+            lamp.type = LightType.Point;
+            lamp.range = 9f;
+            lamp.intensity = 2.5f;
+            lamp.color = new Color(1f, 0.82f, 0.6f);
+            ext.gameObject.SetActive(false);
         }
 
         private static void EnsureDepotLight(Transform lights, VenueLayout l, VenueLayoutConfig c)
@@ -337,7 +395,7 @@ namespace MrWashee.Venue.Editor
         }
 
         /// <summary>Müşteri NavMesh'i (Customers, <c>CustomerDirector._navigationBounds</c>) yeni mekanı kapsasın.</summary>
-        private static void WidenNavigation(Scene scene, VenueLayout l)
+        private static void WidenNavigation(Scene scene, VenueLayout l, VenueLayoutConfig c)
         {
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -358,7 +416,9 @@ namespace MrWashee.Venue.Editor
                     var old = bounds.boundsValue;
                     var minZ = Mathf.Min(old.min.z, -8f);
                     var maxZ = l.CasinoEndZ + 2f;
-                    var sizeX = Mathf.Max(old.size.x, l.HalfWidth * 2f + 8f);
+                    // Gazino genişletme odası (#143) da kapsansın: sağ duvar + oda + 1 m pay, x'te simetrik.
+                    var reach = l.HalfWidth + c.WallThickness + c.ExtensionWidth + 1f;
+                    var sizeX = Mathf.Max(old.size.x, l.HalfWidth * 2f + 8f, reach * 2f);
                     bounds.boundsValue = new Bounds(new Vector3(old.center.x, old.center.y, (minZ + maxZ) / 2f), new Vector3(sizeX, old.size.y, maxZ - minZ));
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }

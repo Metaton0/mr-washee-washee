@@ -99,6 +99,14 @@ MonoBehaviour:
     m_Key: category.order_refund
     m_Metadata:
       m_Items: []
+  - m_Id: 2563083636547584
+    m_Key: category.build_sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563083699462144
+    m_Key: category.renovation
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

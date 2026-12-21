@@ -547,6 +547,150 @@ MonoBehaviour:
     m_Key: orders.item.stool
     m_Metadata:
       m_Items: []
+  - m_Id: 2563087793102848
+    m_Key: build.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263616
+    m_Key: build.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263617
+    m_Key: build.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263618
+    m_Key: build.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263619
+    m_Key: build.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263620
+    m_Key: build.ghost.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263621
+    m_Key: build.section.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263622
+    m_Key: build.section.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263623
+    m_Key: build.section.placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263624
+    m_Key: build.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263625
+    m_Key: build.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263626
+    m_Key: build.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263627
+    m_Key: build.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263628
+    m_Key: build.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263629
+    m_Key: build.item.stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263630
+    m_Key: build.room.casino_ext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263631
+    m_Key: build.room.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263632
+    m_Key: build.room.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263633
+    m_Key: build.room.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263634
+    m_Key: build.room.warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263635
+    m_Key: build.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263636
+    m_Key: build.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263637
+    m_Key: build.status.unknownitem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263638
+    m_Key: build.status.notininventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263639
+    m_Key: build.status.unknownplacement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263640
+    m_Key: build.status.outofarea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263641
+    m_Key: build.status.keepclear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263642
+    m_Key: build.status.occupied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263643
+    m_Key: build.status.obstructed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263644
+    m_Key: build.room.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263645
+    m_Key: build.room.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263646
+    m_Key: build.room.status.unknownroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263647
+    m_Key: build.room.status.alreadyopen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263648
+    m_Key: build.room.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263649
+    m_Key: build.room.status.previousroomfirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263650
+    m_Key: build.room.status.notenoughmoney
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

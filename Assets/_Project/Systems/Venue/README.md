@@ -33,6 +33,15 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dön
 
 Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, dolabı ve depo ışığını yeniler, UI metinlerini (`venue.cabinet.open/close`) ekler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
 
+### Gazino genişletme: yıkılabilir duvar (#143)
+
+- Gazinonun sağ duvarı üç parçadır: `Wall_Right_Front`, yıkılabilir `Wall_Breakable_casino_ext` (gazino başından 2 m sonra, 5,2 m boy) ve `Wall_Right_Back`.
+- Arkadaki 6 × 11 m oda `Room_casino_ext` olarak `BackRoom` prefab'ında baştan kapalı durur; zemini, tavanı, duvarları ve ışığı vardır.
+- Duvarı build modu yıkar (Upgrades `BuildController`): duvarı kapatır, odayı açar.
+- Adlar ve oda id'si (`room.casino_ext`): `Layout/VenueRooms.cs`.
+- Ölçüler `VenueLayoutConfig`'te: `ExtensionWidth`, `BreakableStart`, `BreakableLength`. Alanları Upgrades'e `CasinoArea()`, `ExtensionArea()` ve `BreakableRange()` verir.
+- Yalnızca bu kısmı yeniden kurmak için: `MrWashee/Kurulum/Venue Genisletme Odasi`, ya da `-executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.RunExtension`. BackRoom kabuğunu ve müşteri NavMesh sınırını yeniler; diğer prefab'lara dokunmaz.
+
 ## Yer işaretleri (diğer sistemler için)
 
 Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'te sabit; kodda bu sabitleri kullan.

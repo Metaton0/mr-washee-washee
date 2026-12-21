@@ -43,6 +43,9 @@ namespace MrWashee.Suspicion
         [Tooltip("Tuzak sepetteki işaretli para aklandı.")]
         [Min(0f)][SerializeField] private float _markedMoneyLaundered = 10f;
 
+        [Tooltip("Tadilat: duvar yıkılıp oda açıldı (docs/26 §3, Faz 2 öneri).")]
+        [Min(0f)][SerializeField] private float _renovation = 10f;
+
         [Header("Azaltanlar (pozitif yazılır, düşüş olarak uygulanır)")]
         [Tooltip("Her gece (gün başında).")]
         [Min(0f)][SerializeField] private float _nightlyDecay = 5f;
@@ -129,6 +132,7 @@ namespace MrWashee.Suspicion
             deltas[(int)SuspicionIncidentKind.MarkedMoneyLaundered] = _markedMoneyLaundered;
             deltas[(int)SuspicionIncidentKind.CopServedAsCustomer] = -_copServedAsCustomer;
             deltas[(int)SuspicionIncidentKind.LaundryCustomerServed] = -_laundryCustomerServed;
+            deltas[(int)SuspicionIncidentKind.Renovation] = _renovation;
 
             return new SuspicionRules(
                 _revealDay,

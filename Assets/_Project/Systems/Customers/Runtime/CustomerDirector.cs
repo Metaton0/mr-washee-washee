@@ -14,7 +14,7 @@ namespace MrWashee.Customers
     /// Müşteri akışını sahneye bağlar (yalnızca host): gün başlayınca planı üretir, müşteriyi kapıda doğurur,
     /// NavMesh'le yürütür, çıkışta kaldırır. Mantık <see cref="CustomerFlow"/>'da. <c>Venue</c> sahnesinde durur.
     /// </summary>
-    public sealed class CustomerDirector : MonoBehaviour
+    public sealed class CustomerDirector : MonoBehaviour, INavigationRebuild
     {
         private const string SeedSystemId = "Customers";
 
@@ -229,6 +229,20 @@ namespace MrWashee.Customers
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
             _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
+        }
+
+        /// <summary>
+        /// Mekanın şekli değişti (ör. duvar yıkıldı, #143): NavMesh'i aynı sınırla yeniden kurar. Yolda olan müşteri yeni yüzeye oturur.
+        /// </summary>
+        public bool RebuildNavigation()
+        {
+            var built = RuntimeNavMesh.Build(_navigationBounds, _agentRadius, ref _navMesh);
+            if (!built)
+            {
+                Debug.LogWarning("[CustomerDirector] NavMesh yeniden kurulamadı.", this);
+            }
+
+            return built;
         }
 
         private void OnDestroy()

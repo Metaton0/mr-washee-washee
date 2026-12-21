@@ -24,6 +24,14 @@ namespace MrWashee.Venue
         [Min(0.8f)][SerializeField] private float _cabinetWidth = 1.6f;
         [Min(1.8f)][SerializeField] private float _doorHeight = 2.3f;
 
+        [Header("Gazino genişletme (duvar yıkma, docs/26 §3, #143)")]
+        [Tooltip("Yıkınca açılan odanın genişliği (x): 6 m.")]
+        [Min(1f)][SerializeField] private float _extensionWidth = 6f;
+        [Tooltip("Gazinonun sağ duvarında yıkılabilir parçanın gazino başından uzaklığı (m); öncesi yazar kasaya yaslı kalır.")]
+        [Min(0f)][SerializeField] private float _breakableStart = 2f;
+        [Tooltip("Yıkılabilir parçanın boyu (m); sonrası CCTV masasına yaslı kalır.")]
+        [Min(1f)][SerializeField] private float _breakableLength = 5.2f;
+
         [Header("Dolap (gizli geçit)")]
         [Tooltip("Açıkken dolabın dönme açısı (derece).")]
         [Range(10f, 180f)][SerializeField] private float _cabinetOpenAngle = 90f;
@@ -46,6 +54,9 @@ namespace MrWashee.Venue
         [SerializeField] private bool _legacyMigrated;
 
         public float CeilingHeight => _ceilingHeight;
+        public float ExtensionWidth => _extensionWidth;
+        public float BreakableStart => _breakableStart;
+        public float BreakableLength => _breakableLength;
         public float WallThickness => _wallThickness;
         public float DepotDoorWidth => _depotDoorWidth;
         public float CabinetWidth => _cabinetWidth;
@@ -59,6 +70,29 @@ namespace MrWashee.Venue
         {
             get => _legacyMigrated;
             set => _legacyMigrated = value;
+        }
+
+        /// <summary>Gazino zemini (x, z) metre cinsinden; <c>Rect.y</c> = z.</summary>
+        public Rect CasinoArea()
+        {
+            var l = CreateLayout();
+            return Rect.MinMaxRect(-l.HalfWidth, l.CasinoStartZ, l.HalfWidth, l.CasinoEndZ);
+        }
+
+        /// <summary>Gazino genişletme odasının zemini (sağ duvarın arkası, duvar kalınlığı hariç); <c>Rect.y</c> = z.</summary>
+        public Rect ExtensionArea()
+        {
+            var l = CreateLayout();
+            var x0 = l.HalfWidth + _wallThickness;
+            return Rect.MinMaxRect(x0, l.CasinoStartZ, x0 + _extensionWidth, l.CasinoEndZ);
+        }
+
+        /// <summary>Gazinonun sağ duvarındaki yıkılabilir parçanın z aralığı.</summary>
+        public void BreakableRange(out float startZ, out float endZ)
+        {
+            var l = CreateLayout();
+            startZ = Mathf.Clamp(l.CasinoStartZ + _breakableStart, l.CasinoStartZ, l.CasinoEndZ);
+            endZ = Mathf.Clamp(startZ + _breakableLength, startZ, l.CasinoEndZ);
         }
 
         public VenueLayout CreateLayout() => new VenueLayout(_halfWidth, _laundromatDepth, _depotDepth, _casinoDepth, _passageX,

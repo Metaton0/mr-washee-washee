@@ -22,6 +22,9 @@ MonoBehaviour:
   _depotDoorWidth: 1.4
   _cabinetWidth: 1.6
   _doorHeight: 2.3
+  _extensionWidth: 6
+  _breakableStart: 2
+  _breakableLength: 5.2
   _cabinetOpenAngle: 90
   _cabinetTurnSpeed: 240
   _npcOpenRadius: 1.8

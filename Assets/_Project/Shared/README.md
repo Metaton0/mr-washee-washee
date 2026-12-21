@@ -34,6 +34,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
 | `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
 | `Events/OrderEvents.cs`              | Gün içi sipariş (#142, Orders): `OrderPlaced`, `OrderDelivered`, `OrderStolen`, `OrderRecovered`, `OrderLost`, `OrderOpened`. |
+| `Events/BuildEvents.cs`              | Gün sonu build modu (#143, Upgrades): `BuildModeChanged`, `RoomOpened` (oda id'si, ör. `room.casino_ext`), `BuildItemChanged` (yerleşti / taşındı / satıldı). `SuspicionIncidentKind.Renovation` duvar yıkmanın şüphesidir. |
 | `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları.   |
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Roles/RoleId.cs`                    | `RoleId` (5 rol, sabit sayılar) ve `RoleIds` (sabit metin id'leri). Bkz. Roles README. |
@@ -48,6 +49,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
+| `Customers/INavigationRebuild.cs`    | Müşteri yürüme yüzeyini (NavMesh) yeniden kurar. `Customers` (`CustomerDirector`) uygular; Upgrades build modu oda açılınca ve yerleşim değişince çağırır (#143). |
 | `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
 | `Customers/ICustomerSpeakAs.cs`      | Tezgahta başka bir tipin cümlesini söyleyen müşteri (şifreyi bilen polis → `regular`, #131). `Customers` uygular, kapı kullanır. |
 | `Customers/CustomerTypeIds.cs`      | Müşteri türlerinin sabit metin id'leri (`laundry`, `regular`, `persistent`, `cop`). |

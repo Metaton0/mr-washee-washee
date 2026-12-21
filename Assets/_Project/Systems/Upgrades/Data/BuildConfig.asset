@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cc87f2fca3b19649b7d8e76ba90669b, type: 3}
+  m_Name: BuildConfig
+  m_EditorClassIdentifier: MrWashee.Upgrades::MrWashee.Upgrades.BuildConfig
+  _layout: {fileID: 11400000, guid: 718f544460272a340b063bd87aedad12, type: 2}
+  _cellSize: 0.5
+  _sellRefundRatio: 0.5
+  _items:
+  - id: stool
+    price: 80
+    widthCells: 1
+    depthCells: 1
+    size: {x: 0.42, y: 0.75, z: 0.42}
+    material: {fileID: 2100000, guid: 31baa2dc68958c345bd8c8f0d9c14ffd, type: 2}
+  _rooms:
+  - id: room.casino_ext
+    price: 1500
+    unlockDay: 6
+  _keepClear:
+  - note: "Depo dolab\u0131n\u0131n \xF6n\xFC"
+    min: {x: 2.1, y: 14}
+    max: {x: 3.9, y: 15.6}
+  - note: "Y\u0131k\u0131lan duvar\u0131n iki yan\u0131"
+    min: {x: 5, y: 16}
+    max: {x: 7.2, y: 21.2}
+  _obstacleHeight: {x: 0.08, y: 1.6}
+  _ghostReach: 8
+  _ghostValid: {r: 0.3, g: 1, b: 0.45, a: 0.45}
+  _ghostInvalid: {r: 1, g: 0.25, b: 0.2, a: 0.45}

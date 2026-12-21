@@ -11,8 +11,9 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `SaveService.cs` | Kayda katılan sistemleri (`Shared.ISaveable`) toplar: `Capture(meta)` → `SaveFile`, `Restore(file)`. Sistemlerin içini bilmez. |
 | `SaveFile.cs`, `SaveMeta.cs` | Kayıt içeriği (docs/19 kök alanları) ve sistem dışı kök bilgiler (`runId`, seed, gün, sürüm). |
 | `SaveSerializer.cs` | JSON yaz/oku: checksum → `saveVersion` → migration → kök alanlar. Sonuç `SaveReadResult` (`SaveReadStatus`). |
-| `SaveFormat.cs` | `CurrentVersion` (şu an 1) ve `runId` biçim denetimi. |
+| `SaveFormat.cs` | `CurrentVersion` (şu an 2) ve `runId` biçim denetimi. |
 | `ISaveMigration.cs`, `SaveMigrator.cs` | Sürüm yükseltme zinciri (v1 → v2 → …). Üretimdeki liste `SaveMigrator.ProductionMigrations`. |
+| `SaveV1ToV2.cs` | v1 → v2 (#143): `state.venue` (açılan odalar, build modu yerleşimleri, yerleşmemiş eşyalar) eklendi; eski kayda boş mekan yazılır. Sahibi Upgrades (`VenueSaveable`). Fixture: `Tests/Fixtures/save_v2.json` (genişletme açık, bir tabure yerleşmiş, biri envanterde). |
 | `SaveStorage.cs` | `<kök>/Saves/<runId>/day_<N>.json`: `.tmp` + yerine koyma, son 3 gün, en yeni kayıt, "Devam et" listesi (`ListRuns`). |
 | `ISaveFileSystem.cs`, `DiskSaveFileSystem.cs` | Dosya işlemleri soyutlaması ve gerçek disk uygulaması. |
 | `SaveSync.cs` | `Shared.ISaveBlobSource` (host: son kaydın baytları) + `ISaveBlobStore` (istemci: gelen kaydı doğrula ve sakla). |

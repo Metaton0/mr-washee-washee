@@ -20,7 +20,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Data/CustomerFlowConfig.cs` + `.asset` | Sıra aralığı, self servis bekleme, makine/masa sayısı, koltuk yerleri, prefab, `PlayerScalingConfig` (Roles), `DayDefinition` (DayCycle, açık süre), deneme ayarları. |
 | `Runtime/CustomerDirector.cs` | `Venue` sahnesinde. Host'ta akışı kurar, gün başlayınca planı üretir, müşteriyi kapı dışında doğurur, yürütür, çıkışta kaldırır. `Desk` (kapı sistemi için), `Bus`, `Bind(bus, seed)`. |
 | `Runtime/CustomerAgent.cs` | Müşteri prefab'ının davranışı: `NavMeshAgent` yalnızca host'ta açık; istemci konumu `NetworkTransform`'dan, rengi `SyncVar`'dan alır. |
-| `Runtime/RuntimeNavMesh.cs` | NavMesh'i host'ta çalışma anında kurar (fizik çarpıştırıcılarından, ağ nesneleri hariç). |
+| `Runtime/RuntimeNavMesh.cs` | NavMesh'i host'ta çalışma anında kurar (fizik çarpıştırıcılarından, ağ nesneleri hariç). Mekan değişince (duvar yıkıldı, build modunda eşya yerleşti, #143) `CustomerDirector.RebuildNavigation()` (Shared `INavigationRebuild`) aynı sınırla yeniden kurar. |
 | `Prefabs/Customer.prefab` | Greybox kapsül (1,8 m) + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `CustomerAgent`. `DefaultPrefabObjects`'e FishNet ekledi. |
 | `Tests/` | EditMode testleri: plan, durum makinesi, sıra, mutluluk, self servis, konumlar, asset'ler, `Venue`'de director. |
 

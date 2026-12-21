@@ -448,6 +448,48 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "hazir"
+    },
+    {
+      "id": "build_stool",
+      "ad": "Bar taburesi (build modu)",
+      "oda": "gazino",
+      "olcu": "0,42 × 0,75 × 0,42 m (1 hücre)",
+      "etkilesim": "Siparişle gelir; gün sonu build modunda host yerleştirir, taşır (bedava) ya da satar (%50 temiz). Kutuyu sahnedeki Upgrades_Build kurar",
+      "gun": 6,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Upgrades_Build",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "breakable_wall",
+      "ad": "Yıkılabilir duvar (gazino sağ duvarı)",
+      "oda": "gazino",
+      "olcu": "5,2 × 3,2 m",
+      "etkilesim": "Build modunda host 'Duvarı yık' der (1.500 ₺ temiz, 6. gün sonundan itibaren, +10 şüphe): kalıcı kaybolur. BackRoom prefab'ında Wall_Breakable_casino_ext",
+      "gun": 6,
+      "prefab": "Systems/Venue/Prefabs/BackRoom.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "casino_extension",
+      "ad": "Gazino genişletme odası",
+      "oda": "gazino",
+      "olcu": "6 × 11 m",
+      "etkilesim": "Duvar yıkılınca açılır; build modunda eşya konabilir. BackRoom prefab'ında Room_casino_ext (baştan kapalı)",
+      "gun": 6,
+      "prefab": "Systems/Venue/Prefabs/BackRoom.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
     }
   ],
   "haric": [
