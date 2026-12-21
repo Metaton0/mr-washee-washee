@@ -260,3 +260,48 @@ Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama b
 | Barmen | İçki ve bahşiş yok. Başka etkisi yok. |
 
 Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yavaş: tamir, yakalama, aklama süreleri ×1,5).
+
+## Faz 2 öneri sayıları
+
+> **Öneri** (Efe'nin Faz 2 kapsamı, [#139](https://github.com/Metaton0/mr-washee-washee/issues/139)). Kurallar: [26](26-mekan-ve-siparis.md), [27](27-gun-sonu-odul-ekrani.md), [28](28-borc-ve-mafya.md). Simülasyonla henüz denenmedi.
+
+### Mekan ve build modu (`VenueExpansionConfig`, `BuildConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Grid hücresi | 0,5 m | `BuildConfig.cellSize` |
+| Satışta geri gelen | alış fiyatının %50'si (temiz) | `BuildConfig.sellRefundRatio` |
+| Gazino genişletme (duvar yıkma) | 1.500 ₺ temiz, 6. gün sonu açılır | `RoomDefinition.price`, `unlockDay` |
+| VIP oda | 3.000 ₺ temiz, 10. gün sonu | aynı |
+| İkinci depo | 800 ₺ temiz, 8. gün sonu | aynı |
+| Yıkım günü şüphesi | +10 | `RoomDefinition.suspicionOnBuild` |
+| Depo dolabı tamiri | 60 ₺ | `BreakablePropDefinition` |
+
+### Sipariş ve hırsız (`OrdersConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Teslimat süresi | 120-240 sn | `deliveryMinSeconds`, `deliveryMaxSeconds` |
+| Paket alınmazsa hırsız bekleme | 45 sn | `unattendedSeconds` |
+| Hırsız gelme olasılığı (bekleme dolunca) | %40 | `thiefChance` |
+| Sigorta | fiyatın %15'i | `insuranceRatio` |
+| Hırsızı dövmek | +2 şüphe (sokak olayı, mevcut) | `SuspicionConfig` |
+
+### Gün sonu ödülleri (`AwardsConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Ekranda en fazla ödül | 6 (MVP her zaman) | `maxAwards` |
+| MVP puanı | hileci ×3, dışarı atılan ×2, aklanan / 100, tamir ×1 | `mvpWeights` |
+| Ekran süresi | 25 sn (atlanabilir) | `showSeconds` |
+
+### Mafya vadesi (`DebtConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Vade aralığı | 5 gün (ilk vade 10. gün sonu; 5. gün sonu yalnızca haber) | `intervalDays`, `firstDueDay` |
+| İlk vade | 3.000 ₺ temiz (5 oyuncu), sonra her vadede ×1,5 | `firstAmount`, `growth` |
+| Ödenemeyen kalan | sonraki vadeye ×2 | `unpaidMultiplier` |
+| Yaptırım süresi | 5 gün | `penaltyDays` |
+| Oyun biter | 2. ödenemeyen vade | `strikesToLose` |
+| Oyuncu sayısı | "Haraç, rüşvet tabanı" çarpanı | `PlayerScalingConfig` |

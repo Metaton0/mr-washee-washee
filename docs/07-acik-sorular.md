@@ -10,12 +10,24 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Geliştirme ağacının demo sonrası kısmı.
 - NPC çalışan işe alma ne zaman açılır, maliyeti nedir?
 - Yaşlı adamın gizli hikayesi.
-- Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi?
+- Kaybetme durumu (baskın) sonrasında ne olur: kayıt silinir mi, geri dönülebilir mi? (Öneri: son 3 günün kaydından "Geri dön"; bkz. [28-borc-ve-mafya.md](28-borc-ve-mafya.md#kaybetme-durumları-ve-sonrası).)
 - Gün sonu tamir bedeli kirli mi temiz mi paradan düşer? (Öneri: haraç gibi önce kirli, yetmezse temiz; Economy `RepairPayment` böyle yapıyor. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md).)
 - ~~Dövüş sistemi~~ → referans videoya göre tasarlandı. Bkz. [13-kavga-fizik.md](13-kavga-fizik.md)
-- 5 kişilik ekipte para baskısı düşük: simülasyonda kötü oynayan 5 kişilik ekip bile CCTV'yi 4. gün alabiliyor ([10-denge.md](10-denge.md#bulgular)). Geliştirme fiyatları (ya da haraç) oyuncu sayısıyla ölçeklensin mi? (Şu an fiyatlar sabit, öneri.)
+- 5 kişilik ekipte para baskısı düşük: simülasyonda kötü oynayan 5 kişilik ekip bile CCTV'yi 4. gün alabiliyor ([10-denge.md](10-denge.md#bulgular)). Geliştirme fiyatları (ya da haraç) oyuncu sayısıyla ölçeklensin mi? (Şu an fiyatlar sabit, öneri. Faz 2 önerisi: fiyatlar sabit kalır, mafya vadesi oyuncu sayısıyla ölçeklenir; bkz. [28](28-borc-ve-mafya.md#oyuncu-sayısına-göre).)
 - Tek oyuncuya hangi rol önerilsin? Simülasyonda tek başına barmen çok zorlanıyor, çamaşırhaneci rahat bitiriyor ([10-denge.md](10-denge.md#bulgular)).
-- Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md).
+- Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md). Efe + Claude önerisi (2026-12-21): 4. aday Cozy pastel stilize.
+
+### Faz 2 (Efe'nin kapsamı, öneri; Ferhat'ın onayı bekleniyor)
+
+Ayrıntı ve issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslaklari.md).
+
+- Mekan ~1,5 kat, perde yerine depo + gizli dolap geçidi, build modu, duvar yıkma ([26](26-mekan-ve-siparis.md)). Perde kalkarsa 3. gün "perde yırtılır" satırı dolap kapısına geçer; uygun mu?
+- Gün içinde online sipariş, kurye, hırsız ve sigorta ([26](26-mekan-ve-siparis.md#4-online-sipariş)).
+- Her gün sonunda tüm oyunculara gazete biçiminde ödül ekranı ([27](27-gun-sonu-odul-ekrani.md)); hesap defterinden önce mi sonra mı? (Öneri: önce.)
+- Gün sonu olay kartları (2-3 seçenek) ([27](27-gun-sonu-odul-ekrani.md#gün-sonu-olay-kartı)).
+- Büyük mafya ve 5 günlük temiz para vadesi; ikinci ödenemeyen vadede oyun biter ([28](28-borc-ve-mafya.md)). Demo 5. gün sonunda yalnızca "haber" sahnesi mi olsun?
+- Gün geçtikçe artan gerilim çarpanları ([28](28-borc-ve-mafya.md#gerilim-eğrisi)).
+- Rastgele günlük olaylar (elektrik kesintisi, müfettiş, düğün kafilesi, bakkalın ihbarı, ünlü müşteri) ve mekanın kişiliği (kedi, müdavimler, müzisyen) ([30](30-rastgele-olaylar-ve-mekan-kisiligi.md)).
 
 **Öneri olarak cevaplandı, Ferhat'ın onayı bekleniyor:** sayılar ve denge, şüphe artıran/azaltan etkenler, rüşvet artışı, aklama eşiği, demo geliştirmeleri → [10-denge.md](10-denge.md); müşteri tipleri, polis işaretleri, hile yöntemleri, sepet ve çete davranışı → [11-npc.md](11-npc.md).
 

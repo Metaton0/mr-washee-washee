@@ -1,0 +1,103 @@
+# 26 · Mekan büyütme, depo, build modu ve online sipariş
+
+> **Durum (2026-12-21):** Bu dosyanın tamamı **Öneri**dir (Efe'nin Faz 2 kapsamı, issue [#139](https://github.com/Metaton0/mr-washee-washee/issues/139)). Ferhat onaylayana kadar onaylı kararlarla karıştırılmaz. Demo 1-5. gün akışı ([05](05-demo-gunler.md)) değişmez; buradaki her şey demo akışının üstüne eklenir. Sayılar [10-denge.md](10-denge.md#faz-2-öneri-sayıları)'da.
+
+## Neden
+
+- Demo mekânı küçük: 5 oyuncu çamaşırhanede ve gazinoda birbirinin ayağına basıyor.
+- "Dev bir mekana büyüme" onaylı hedef ([04](04-sistemler.md#büyüme)), ama bugün yalnızca 3. masa, makine ve dekor alınabiliyor.
+- Yayıncı anı ister: kapıda paketi kapıp kaçan hırsızı sokakta kovalamak, duvarı yıkıp gazinoyu büyütmek.
+
+## 1. Mekan ölçüsü
+
+> **Öneri:** Odalar alan olarak ~1,5 katına çıkar.
+
+| Oda               | Bugün ([Venue README](../Assets/_Project/Systems/Venue/README.md)) | Faz 2                                     |
+| ----------------- | ------------------------------------------------------------------ | ----------------------------------------- |
+| Çamaşırhane       | 10 × 8 m                                                           | 12 × 10 m                                 |
+| Depo (yeni)       | —                                                                  | 12 × 4 m, çamaşırhane ile gazino arasında |
+| Gazino (arka oda) | 10 × 9 m                                                           | 12 × 11 m                                 |
+| Bar               | arka odanın köşesi                                                 | gazinonun köşesi (aynı)                   |
+
+- Tavan 3,2 m, oyuncu kapsülü ve kapı genişlikleri değişmez.
+- Yer işaretleri (`VenueAnchors`) adlarını korur; yalnızca konumları değişir. Diğer sistemler etkilenmez.
+
+## 2. Depo ve gizli geçit
+
+> **Öneri:** Perde yerine **depo** gelir. "Gizli gazino" fikri korunur, daha da gizli olur.
+
+- Çamaşırhanenin arka duvarında sıradan bir **depo kapısı** açılır. Depo: deterjan rafları, çamaşır torbaları, kargo paketleri.
+- Deponun arka duvarında **raf/dolap kapısı** vardır. Dolap E ile döner ve gazinoya açılır (gizli geçit).
+- Dolap kapalıyken çamaşırhaneden gazino görünmez ve duyulmaz. Açıkken ses geçer; ses kısması [15](15-sesli-sohbet.md) ve `Audio` `CurtainMuffle` ile aynı kurala bağlanır (perde yerine dolap kapısı).
+- **Şüphe:** Sivil polis depoya girerse ve dolap açıksa gazinoyu görür. Kural mevcut "şifresiz biri gazinoya" olayıyla aynıdır (+3, [10](10-denge.md#artıranlar)).
+- Perdenin kırılabilir eşya satırı ([13](13-kavga-fizik.md#kırılabilir-eşyalar)) dolap kapısına geçer: kırılınca açık kalır, tamir 60 ₺.
+- Depo ayrıca **teslim noktası**dır (bkz. 4. bölüm).
+
+## 3. Build modu ve duvar yıkma
+
+### Build modu
+
+> **Öneri.**
+
+- Gün sonunda (hesap defteri onaylandıktan sonra, geliştirme ekranıyla aynı zamanda) ve gün başlamadan önce açılır. Gün içinde kapalıdır.
+- **Yalnızca host** kalıcı değişiklik yapar; istemciler hayalet önizleme görür ve "Host yerleştiriyor…" yazar. Bu, geliştirme ekranının bugünkü kuralıyla aynıdır ([Upgrades README](../Assets/_Project/Systems/Upgrades/README.md)).
+- İşlemler: **yerleştir**, **taşı**, **sat**.
+  - Yerleştir: satın alınmış ama yerleşmemiş bir eşyayı seç, hayalet önizleme, E ile koy.
+  - Taşı: yerleşmiş eşyayı al, yeni yere koy. Bedava.
+  - Sat: alış fiyatının **%50**'si temiz para olarak geri gelir.
+- **Grid:** 0,5 m kare, 90° döndürme (R). Eşyanın kapladığı hücreler doluysa ya da kapı/yol önünü kesiyorsa yerleşmez (kırmızı hayalet).
+- Yürüme yolu: yerleştirmeden sonra NavMesh yeniden pişirilir; müşteri kapıdan masalara ve makinelere ulaşamıyorsa yerleştirme reddedilir.
+- Taşınabilir eşyalar: masalar, makineler, dekor, bar tabureleri. Sabit: kapı, tezgah, bar tezgahı, depo dolabı, gün düğmesi.
+
+### Duvar yıkma ve oda ekleme
+
+> **Öneri.**
+
+- Belirli duvarlar **yıkılabilir duvar**dır (bina sınırı değil, iç ve arka duvarlar). Yıkınca arkasındaki boş arsa yeni bir oda olur.
+- Oda paketleri (sırayla açılır): gazino genişletme (+6 × 11 m), VIP oda, ikinci depo.
+- **Maliyet:** temiz para (dükkân/faturalı iş, [10](10-denge.md#kirli-ve-temiz) kararıyla tutarlı). Rakamlar [10](10-denge.md#faz-2-öneri-sayıları)'da.
+- **Şüphe:** Tadilat dikkat çeker: yıkım günü +10 şüphe (inşaat gürültüsü).
+- **Kalıcı:** Yıkılan duvar geri örülmez. Kayıtta oda id'si durur (`room.casino_ext`), duvarın konumu değil.
+- **Host yetkisi:** Yalnızca host yıkar, tüm istemcilere `ObserversRpc` + tamponlu (geç katılan da görür).
+- **Kayıt etkisi:** `state.venue = { rooms: [id…], placements: [{item, cell, rot}…] }` eklenir. `saveVersion` artar, migration eski kayda varsayılan yerleşimi yazar, fixture eklenir ([19](19-kayit.md#taşınabilirlik-kuralları-önemli)).
+
+## 4. Online sipariş
+
+> **Öneri.** Mevcut gün sonu geliştirme ekranına ek olarak, **gün içinde** sipariş verilebilir.
+
+- **Katalog:** Tezgahtaki eski bilgisayar (diegetic UI, [21](21-kontroller-ve-arayuz.md)). Satır: eşya, fiyat (temiz para), teslimat süresi.
+  - Sarf: içki kasası (barmenin stoğu), deterjan (çamaşır geliri için), çip takımı.
+  - Eşya: dekor, tabure, masa (masa yalnız gün sonu kurulur).
+- **Teslimat süresi:** oyun içi 2-4 dk (gerçek saniye). Uzun bekleme yok, gün içinde gelir.
+- **Kurye:** NPC olarak sokaktan gelir, paketi **depo kapısına** bırakır, gider.
+- **Teslim noktası = depo kapısı.** Paket fiziksel bir kutudur (`GrabbableBody`): taşınır, fırlatılır, kırılabilir (içindeki şişeler).
+- Paket açılınca (E) içerik envantere/stoğa geçer; eşya ise build modunda yerleştirilmeyi bekler.
+
+### Hırsız
+
+- Kurye paketi bıraktıktan sonra, paket **N saniye** içinde alınmazsa bir **hırsız** NPC gelebilir (olasılık [10](10-denge.md#faz-2-öneri-sayıları)'da).
+- Hırsız paketi kapıp sokağa kaçar. Oyuncular kovalar:
+  - **Yakalanırsa:** kavga sistemiyle ([13](13-kavga-fizik.md)) dövülür, sersemleyince paket düşer ve geri alınır. Dövmek mevcut sokak olayı gibi +2 şüphe.
+  - **Kaçarsa** (sokağın ucuna ulaşırsa): paket kayıp.
+- **Sigorta:** sipariş verirken seçenek. Fiyatın %15'i; paket kaybolursa bedeli temiz para olarak geri gelir (gün sonu defterinde satır).
+- Hırsızlık gün sonu ödül ekranına veri verir ("Hırsıza kaçıran", [27](27-gun-sonu-odul-ekrani.md)).
+
+## 5. Hasar
+
+> **Öneri.** Bugünkü "Tamir" satırı ([13](13-kavga-fizik.md#kırılabilir-eşyalar), Economy `RepairPayment`) genişler:
+
+- Yeni kırılabilirler: depo dolabı (60 ₺), kargo paketi (içeriği kadar), raf (40 ₺).
+- Çete makineyi devirirse ([#132](https://github.com/Metaton0/mr-washee-washee/issues/132)) bugünkü bakım kuralı aynen kalır.
+- Gün sonu defterinde tamir satırı **kim kırdı** bilgisini de taşır (`PropBroken` olayına oyuncu kimliği eklenir; ödül ekranı bunu kullanır).
+- Ödeme kuralı değişmez: önce kirli, yetmezse temiz ([07](07-acik-sorular.md) öneri).
+
+## Sistemler
+
+| İş                                         | Sistem                        | Not                                                              |
+| ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------- |
+| Ölçü, depo, gizli dolap, yıkılabilir duvar | `Venue`                       | Prefab + kurulum scripti                                         |
+| Build modu (grid, yerleştir/taşı/sat)      | `Upgrades`                    | Dekor yerleştirme (`DecorPlacement`) genişler                    |
+| Sipariş, kurye, paket, hırsız              | `Orders` (yeni)               | [08](08-teknik-mimari.md#sistem-listesi-öneri) listesine eklenir |
+| Hasar kimliği                              | `Props` + `Shared` olay alanı | Mevcut olaya **ekleme**; var olanı değiştirmez                   |
+
+Issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslaklari.md).
