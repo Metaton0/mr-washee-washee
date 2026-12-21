@@ -46,6 +46,8 @@ Bir ödül, değeri sıfır olan oyuncuya verilmez. Eşitlikte önce sayısı ay
 - Ekranda en fazla **6** ödül: MVP her zaman, kalanlar o gün değeri en yüksek olanlardan. Böylece her gün farklı ödüller çıkar.
 - Tek oyuncuda: ödüller "rekor" olarak gösterilir (dünkünden iyi mi).
 
+> **Öneri (#140'ta uygulanan hali):** MVP'den sonraki ödüller sabit bir öncelik sırasıyla seçilir (`AwardsConfig`: hileci avcısı, kabadayı, kapı görevlisi, fil dükkanda, pahalı dost, usta eller, zen), kazananı olmayan atlanır; "o gün değeri en yüksek" farklı birimleri (₺, adet) karşılaştırmayı gerektirdiği için ertelendi. Tek oyuncuda "rekor" gösterimi yok (önceki günün sayaçları kaydedilmiyor); tek oyuncu da ödül alır, yalnızca `award.zen` çıkmaz. Eklenen: `award.fixer` (Usta eller, en çok makine tamir eden). Henüz yok: `award.thief_lost` (#142), `award.reckless`, `award.bartender`, `award.cat_friend` (olayları yayınlanmıyor).
+
 ## Veri toplama (teknik)
 
 - **Host hesaplar.** `DayStats` (düz C#) gün boyunca olayları dinler, oyuncu kimliğine (`PlayerId`) göre sayar. Gün sonunda `AwardCalculator` (düz C#, test edilir) ödülleri seçer.

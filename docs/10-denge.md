@@ -292,8 +292,10 @@ Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yava
 | Değer | Başlangıç | SO alanı |
 |---|---|---|
 | Ekranda en fazla ödül | 6 (MVP her zaman) | `maxAwards` |
-| MVP puanı | hileci ×3, dışarı atılan ×2, aklanan / 100, tamir ×1 | `mvpWeights` |
-| Ekran süresi | 25 sn (atlanabilir) | `showSeconds` |
+| MVP puanı | hileci ×3, dışarı atılan ×2, yere serilen ×1, tamir ×1 | `mvp*Weight` |
+| Manşet eşikleri | 3 eşya kırıldıysa "eşyalar kırıldı", 3 arbedede "arbede" | `smashedHeadlineMinProps`, `brawlHeadlineMinBrawls` |
+| Ekran süresi | 25 sn (atlanabilir) | `DayReportConfig.awardsShowSeconds` |
+| Kim yaptı penceresi | eşya kırma 4 sn, dışarı atma 10 sn | `PropsConfig` / `CombatConfig` `attributionWindowSeconds` |
 
 ### Mafya vadesi (`DebtConfig`)
 
