@@ -73,3 +73,5 @@ Demo sonrası her gün (6+) için çarpanlar gün numarasıyla büyür, `DayDefi
 | Vade günü, gerilim çarpanları | `DayCycle` (`DayDefinition`) |
 | Oyun sonu, "Geri dön"         | `Session` + `Save` + `UI`    |
 | Polis sıklığı çarpanı         | `Suspicion`                  |
+
+> **Öneri (uygulanan hali, #144 / PR #151):** Vade mantığı `Economy/Debt/MafiaDebt` (host, `DayEnded`), sayılar `DebtConfig`. 5. gün sonu yalnızca haber; vade günü ödeme temiz paradan, kirli para sayılmaz. Eksik ödemede kasada olan kadarı alınır, kalan ×2 sonraki vadeye eklenir. Yaptırım türü seed'le eşit olasılıklı seçilir. İkinci ödenemeyen vade "Mekan mafyaya geçti" bildirimiyle biter, ana menüye döner (baskın ekranı gibi). Hesap defterinde "Mafya vadesine N gün: X ₺" satırı. Kayıt `state.debt`, saveVersion 3. Henüz yapılmadı: yaptırımın Tables/Machines'teki etkisi (olaylar yayınlanıyor), gerilim eğrisi çarpanları (DayCycle, Suspicion) ve "Geri dön".
