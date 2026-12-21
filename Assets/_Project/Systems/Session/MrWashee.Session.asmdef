@@ -23,6 +23,7 @@
         "MrWashee.Upgrades",
         "MrWashee.Orders",
         "MrWashee.Networking",
+        "MrWashee.Venue",
         "FishNet.Runtime"
     ],
     "includePlatforms": [],

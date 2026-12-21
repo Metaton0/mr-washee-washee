@@ -747,6 +747,10 @@ MonoBehaviour:
     m_Key: mafia.notice.menu
     m_Metadata:
       m_Items: []
+  - m_Id: 2574335389704192
+    m_Key: venue.cat.pet
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

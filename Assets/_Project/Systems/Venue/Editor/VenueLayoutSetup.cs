@@ -79,6 +79,43 @@ namespace MrWashee.Venue.Editor
             Debug.Log("[VenueLayoutSetup] Genişletme odası tamam.");
         }
 
+        /// <summary>Tavan genişliği: iki yan duvarın üstünü de örter (köşeden ışık sızmasın).</summary>
+        public static float CeilingWidth(float halfWidth, float wallThickness) => 2f * halfWidth + 2f * wallThickness;
+
+        /// <summary>
+        /// Var olan prefab'larda yalnızca tavanları duvarları örtecek kadar genişletir (#145). Tam kurulumu (<see cref="Run"/>)
+        /// yeniden çalıştırmadan; başka nesneye dokunmaz.
+        /// </summary>
+        [MenuItem("MrWashee/Kurulum/Venue Tavan Kenarlari")]
+        public static void RunCeilingSeal()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath);
+            if (config == null)
+            {
+                Debug.LogError("[VenueLayoutSetup] VenueLayoutConfig yok.");
+                return;
+            }
+
+            var width = CeilingWidth(config.CreateLayout().HalfWidth, config.WallThickness);
+            foreach (var path in new[] { LaundromatPath, BackRoomPath })
+            {
+                EditPrefab(path, root =>
+                {
+                    foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name == "Ceiling" && t.parent != null && t.parent.name == "Shell")
+                        {
+                            var scale = t.localScale;
+                            t.localScale = new Vector3(width, scale.y, scale.z);
+                        }
+                    }
+                });
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[VenueLayoutSetup] Tavan kenarları tamam.");
+        }
+
         [MenuItem("MrWashee/Kurulum/Venue Buyut")]
         public static void Run()
         {
@@ -231,7 +268,8 @@ namespace MrWashee.Venue.Editor
             var wall = Mat("Greybox_Wall");
 
             Box(shell, "Floor", new Vector3(0f, -0.05f, d / 2f), new Vector3(2f * w, 0.1f, d), floor);
-            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, d / 2f), new Vector3(2f * w, 0.1f, d), Mat("Greybox_Ceiling"));
+            // Tavan duvarların üstünü de örter: kenar kenara değerse güneşin gölgesi köşeden sızar (#145, docs/12 bilinen sorun 6).
+            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, d / 2f), new Vector3(CeilingWidth(w, t), 0.1f, d), Mat("Greybox_Ceiling"));
             Box(shell, "Street", new Vector3(0f, -0.05f, -3.5f), new Vector3(2f * w + 6f, 0.1f, 7f), Mat("Greybox_Street"));
             Box(shell, "Wall_Left", new Vector3(-w - t / 2f, h / 2f, d / 2f), new Vector3(t, h, d + 2f * t), wall);
             Box(shell, "Wall_Right", new Vector3(w + t / 2f, h / 2f, d / 2f), new Vector3(t, h, d + 2f * t), wall);
@@ -256,7 +294,7 @@ namespace MrWashee.Venue.Editor
             var depth = z1 - z0;
 
             Box(shell, "Floor", new Vector3(0f, -0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_Floor"));
-            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_Ceiling"));
+            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, mid), new Vector3(CeilingWidth(w, t), 0.1f, depth), Mat("Greybox_Ceiling"));
             Box(shell, "Wall_Left", new Vector3(-w - t / 2f, h / 2f, mid), new Vector3(t, h, depth), wall);
             Box(shell, "Wall_Right", new Vector3(w + t / 2f, h / 2f, mid), new Vector3(t, h, depth), wall);
             Wall(shell, "Wall_Back", z1 + t / 2f, -w - t, w + t, h, t, wall, new Opening(l.PassageX, c.CabinetWidth, 0f, c.DoorHeight));
@@ -285,7 +323,7 @@ namespace MrWashee.Venue.Editor
             var depth = z1 - z0;
 
             Box(shell, "Floor", new Vector3(0f, -0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_FloorWood"));
-            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, mid), new Vector3(2f * w, 0.1f, depth), Mat("Greybox_Ceiling"));
+            Box(shell, "Ceiling", new Vector3(0f, h + 0.05f, mid), new Vector3(CeilingWidth(w, t), 0.1f, depth), Mat("Greybox_Ceiling"));
             Box(shell, "Wall_Left", new Vector3(-w - t / 2f, h / 2f, mid), new Vector3(t, h, depth), wall);
             Box(shell, "Wall_Back", new Vector3(0f, h / 2f, z1 + t / 2f), new Vector3(2f * w + 2f * t, h, t), wall);
 

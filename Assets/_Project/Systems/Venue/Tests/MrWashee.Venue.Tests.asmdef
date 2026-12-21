@@ -6,7 +6,10 @@
         "UnityEditor.TestRunner",
         "MrWashee.Venue",
         "MrWashee.Shared",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "MrWashee.Venue.Editor"
     ],
     "includePlatforms": [
         "Editor"

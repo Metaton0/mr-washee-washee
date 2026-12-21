@@ -73,12 +73,44 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Malzemeler
 
-`Materials/Greybox_*.mat`: URP Lit, düz renk. Yalnızca bölgeleri ayırt etmek için (zemin, duvar, ahşap, perde, makine, sokak). **Görsel stil kararı değildir** ([docs/12](../../../../docs/12-gorsel-ve-assetler.md)).
+`Materials/Greybox_*.mat`: URP Lit, düz renk. Yalnızca bölgeleri ayırt etmek için (zemin, duvar, ahşap, perde, makine, sokak). Cozy stil kurulumu sahnelerde ve prefab'larda bunları `Materials/Cozy/` ile değiştirir; dosyalar silinmez.
+
+## Cozy stil (#145, öneri: Ferhat'ın onayını bekler)
+
+> **Öneri:** Mekanın görünüşü "cozy": çamaşırhane krem duvar, mint zemin ve makine, sarı tezgah, sıcak beyaz ışık; gazino koyu kırmızı duvar, yeşil çuha masa, kadife sandalye, turuncu loş ışık. Stil kararı [docs/12](../../../../docs/12-gorsel-ve-assetler.md) gereği Ferhat'ındır; geri almak için Greybox malzemeleri yerinde durur.
+
+- **Ayar:** `Data/CozyStyleConfig.asset` (palet, Greybox→Cozy eşleşmeleri, prefab parça kuralları, ışık rengi/şiddeti, ortam ışığı, post-process, lightmap ve ışık probu ayarları). Sayı koda gömülü değil.
+- **Kurulum:** `Editor/CozyStyleSetup.cs`. Menü `MrWashee/Kurulum/Cozy Stil` (pişirir, ~1-2 dk) ya da `Cozy Stil (pisirmeden)`. Kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.CozyStyleSetup.Run -quit` (**`-nographics` olmadan**, pişirme GPU ister). Tekrar çalıştırılabilir.
+- **Ne kurar:** `Materials/Cozy/Cozy_*.mat`; Laundromat/BackRoom/Bar prefab'larında ve Props (masa, sandalye, kırık halleri), Baskets (sepet) prefab'larında malzeme; mimari parçalar (duvar, zemin, tavan) statik + lightmap; ışıklar Mixed ve yumuşak gölgeli; `Venue_Lighting` sahnesinde `Cozy_Volume` (global Volume + `Data/CozyVolumeProfile.asset` + `VenueCameraStyle`), `Cozy_LightProbes` (hareketli eşya ve oyuncular için), `Cozy_Reflections` (oda başına kutu yansıma probu); `Data/CozyLighting.lighting` ve pişmiş `Scenes/Venue/` (lightmap ~1,7 MB, LFS).
+- **Sıra:** oda ölçüsü değişirse önce `VenueLayoutSetup` (ya da `Venue Tavan Kenarlari`), sonra `Cozy Stil`. Pişmiş ışık eski kalırsa duvar ışığı yanlış görünür.
+- `Runtime/VenueCameraStyle.cs`: oyuncu kamerasında (Player prefab'ına dokunmadan) post-process ve SMAA'yı açar.
+- Tavanlar duvar üstünü örter (`VenueLayoutSetup.CeilingWidth`): köşedeki ışık sızıntısı çizgisi bunun için.
+
+### Cozy denemesindeki 12 bilinen sorunun durumu (docs/12)
+
+| # | Durum |
+|---|---|
+| 1 | Çözüldü: mimari statik ve pişmiş, eşyalar ışık probundan aydınlanıyor |
+| 2 | Zaten var: Props'ta `*_Fractured` prefab'ları; Cozy malzemesi onlara da uygulandı |
+| 3 | Lightmap küçük tutuldu (~1,7 MB); oda değişince kurulum yeniden çalışır |
+| 6 | Çözüldü: duvar/tavan köşesindeki ışık sızıntısı (tavan genişletildi, gölge bias ayarlı) |
+| 11 | Mekan kedisi eklendi (aşağıda) |
+| 12 | Game kamerasından (göz hizası 1,65 m) ekran görüntüsüyle kontrol edildi |
+| 4, 5, 7, 8, 9, 10 | Deneme dioramasının (yuvarlak Blender modelleri) sorunlarıydı; diorama gerçek mekana uymadığı için alınmadı. Yeni yuvarlak modeller yapılmadı, açık iş |
+
+## Mekan kedisi (#145)
+
+> **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino dolabının önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
+
+- **Mantık:** `Cat/CatBrain.cs` (düz C#, durum makinesi: Idle, Walking, Sleeping, Knocking, Guarding, Purring), `Cat/CatSpot.cs`, `Cat/CatRules.cs`.
+- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet), hız, süreler, ağırlıklar, itme yarıçapı/kuvveti, renkler, ağ senkron aralığı.
+- **Bağlantı:** `Runtime/CatController.cs` (NetworkBehaviour, `IInteractable`). Akıl yalnızca host'ta çalışır; durum ve konum `ObserversRpc(BufferLast)` ile gider. `VenueSession` bağlar.
+- **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, ilkel şekillerle görünüş), `Cozy_CatFur/CatAccent` malzemeleri, UI metni `venue.cat.pet`.
 
 ## Yayınladığı / dinlediği olaylar
 
-Yok. `Shared/Interaction/IPassageState` arayüzünü `SecretCabinet` uygular (#141).
+Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); dinler `CustomerArrived/Left` (polis), `DayStarted`. `Shared/Interaction/IPassageState` arayüzünü `SecretCabinet` uygular (#141).
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.

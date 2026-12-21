@@ -240,6 +240,20 @@
       "durum": "hazir"
     },
     {
+      "id": "venue_cat",
+      "ad": "Mekan kedisi (maskot)",
+      "oda": "camasirhane",
+      "olcu": "0,25 × 0,45 × 0,45 m",
+      "etkilesim": "E: sev (mırlar). Gezer, makine üstünde uyur, raftan eşya iter; polis içerideyken gazino dolabının önünde oturur. Dövülemez",
+      "gun": 1,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Venue_Cat",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "basket",
       "ad": "Çamaşır sepeti",
       "oda": "camasirhane",

@@ -309,6 +309,12 @@ namespace MrWashee.Session
                 Register(debt.Saveable);
             }
 
+            // Mekan kedisi (#145, docs/30): host'ta gezer, polis içerideyken dolabın önüne oturur, E ile sevilir.
+            foreach (var cat in FindObjectsByType<MrWashee.Venue.CatController>(FindObjectsSortMode.None))
+            {
+                cat.Bind(bus, isHost, seed.CreateRandom("Cat"));
+            }
+
             // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
             var venueMachines = FindFirstObjectByType<MachinesController>();
             foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))
