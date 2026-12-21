@@ -14,7 +14,7 @@ namespace MrWashee.Combat
     /// uzuvları her makine yerelde simüle eder. Sersemken pelvis <see cref="GrabbableBody"/> ile tutulur ve fırlatılır;
     /// kapının dışına düşen NPC dışarı atılmış sayılır (<see cref="ThrownOut"/>).
     /// </summary>
-    public sealed class CombatBody : NetworkBehaviour
+    public sealed class CombatBody : NetworkBehaviour, IPlayerAttributable
     {
         [SerializeField] private CombatConfig _config;
         [SerializeField] private Ragdoll _ragdoll;
@@ -33,6 +33,7 @@ namespace MrWashee.Combat
         private float _pushRecoverLeft;
         private bool _thrownOut;
         private bool _reportedAssault;
+        private PlayerTouch _lastHitter;
 
         public CombatState State => _state.Value;
 
@@ -91,8 +92,20 @@ namespace MrWashee.Combat
 
         /// <summary>Host: vuruşu uygular. <paramref name="charge"/> etkin dolum (0-1), <paramref name="direction"/> vuruş yönü.</summary>
         [Server]
-        public HitResult ServerHit(HitKind kind, float charge, RoleCombatSettings attacker, Vector3 direction)
+        public HitResult ServerHit(HitKind kind, float charge, RoleCombatSettings attacker, Vector3 direction) =>
+            ServerHit(kind, charge, attacker, direction, null);
+
+        /// <summary>
+        /// Vuranı bilinen vuruş (docs/27): yere serdiyse <see cref="NpcKnockedDownBy"/> yayınlanır, vuran
+        /// dışarı atma ve eşya kırma için "son dokunan" olarak tutulur.
+        /// </summary>
+        public HitResult ServerHit(HitKind kind, float charge, RoleCombatSettings attacker, Vector3 direction, PlayerId? by)
         {
+            if (by.HasValue)
+            {
+                _lastHitter.Record(by.Value, Time.time);
+            }
+
             var settings = _config.Settings;
             var wasDown = _logic.State == CombatState.Down;
             var result = _logic.Hit(kind, charge, attacker, settings);
@@ -124,6 +137,10 @@ namespace MrWashee.Combat
                         _pushRecoverLeft = 0f;
                         _state.Value = CombatState.Down;
                         Apply(CombatState.Down, CombatState.Standing);
+                        if (by.HasValue && NpcKey(out var downKey))
+                        {
+                            Publish(new NpcKnockedDownBy(downKey, by.Value));
+                        }
                     }
 
                     // Tutulan (başka makinenin simüle ettiği) gövdeye kuvvet uygulanamaz; yalnızca serbestken savrulur.
@@ -235,18 +252,58 @@ namespace MrWashee.Combat
             }
 
             _thrownOut = true;
+            var thrown = false;
             if (_agent != null)
             {
                 if (_director.ThrowOut(_agent.CustomerId))
                 {
                     Publish(new ThrownOut(BrawlAreas.NpcKey(TypeId, _agent.CustomerId)));
+                    thrown = true;
                 }
             }
             else if (_identity != null)
             {
                 // Müşteri olmayan NPC (ör. çeteci, #17): akışta kaydı yok, olayı yalnızca Combat yayınlar.
                 Publish(new ThrownOut(BrawlAreas.NpcKey(TypeId, _identity.NpcId)));
+                thrown = true;
             }
+
+            // Ödül ekranı (docs/27): atanı biliniyorsa ek olay.
+            if (thrown && NpcKey(out var key) && TryGetResponsiblePlayer(Time.time, _config.AttributionWindowSeconds, out var by))
+            {
+                Publish(new NpcThrownOutBy(key, by));
+            }
+        }
+
+        /// <summary>
+        /// Host: bu NPC'nin "kimin işi" olduğu (docs/27): şu an ya da yakın zamanda tutan/fırlatan, yoksa son vuran.
+        /// </summary>
+        public bool TryGetResponsiblePlayer(float now, float windowSeconds, out PlayerId player)
+        {
+            if (_grab != null && _grab.TryGetResponsiblePlayer(now, windowSeconds, out player))
+            {
+                return true;
+            }
+
+            return _lastHitter.TryGet(now, windowSeconds, out player);
+        }
+
+        private bool NpcKey(out string key)
+        {
+            if (_agent != null)
+            {
+                key = BrawlAreas.NpcKey(TypeId, _agent.CustomerId);
+                return true;
+            }
+
+            if (_identity != null)
+            {
+                key = BrawlAreas.NpcKey(TypeId, _identity.NpcId);
+                return true;
+            }
+
+            key = null;
+            return false;
         }
 
         private BrawlArea AreaOf(Vector3 position)

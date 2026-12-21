@@ -1,6 +1,7 @@
 using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Player
@@ -18,7 +19,7 @@ namespace MrWashee.Player
     /// Bırakılınca her oyuncuyla çarpışma ayrı açılır: eşya o oyuncudan açılınca ya da kısa süre sonra (<see cref="GrabRules.ShouldRestoreHolderCollision"/>).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class GrabbableBody : NetworkBehaviour
+    public sealed class GrabbableBody : NetworkBehaviour, IPlayerAttributable
     {
         [SerializeField] private Rigidbody _body;
         [Tooltip("Sahipliğin host'a dönüş süreleri buradan okunur.")]
@@ -36,6 +37,7 @@ namespace MrWashee.Player
         private Collider[] _colliders = new Collider[0];
         private readonly System.Collections.Generic.List<Collider[]> _ignoredPlayers = new System.Collections.Generic.List<Collider[]>();
         private float _holderReleasedAt = -1f;
+        private PlayerTouch _lastHolder;
 
         public float Mass => _body != null ? _body.mass : 0f;
         public Vector3 Position => _body != null ? _body.position : transform.position;
@@ -199,6 +201,7 @@ namespace MrWashee.Player
 
             _holderClientId.Value = connection.ClientId;
             _releasedAt = -1f;
+            _lastHolder.Record(ResolvePlayer(connection.ClientId), Time.time);
 
             if (Owner != connection)
             {
@@ -220,6 +223,7 @@ namespace MrWashee.Player
 
             _holderClientId.Value = -1;
             _releasedAt = Time.time;
+            _lastHolder.Record(ResolvePlayer(clientId), Time.time);
             _lastServerPosition = transform.position;
             ApplyAuthority();
         }
@@ -233,6 +237,24 @@ namespace MrWashee.Player
             RemoveOwnership();
             ApplyAuthority();
         }
+
+        /// <summary>
+        /// Host: eşyanın "kimin işi" olduğu (docs/27, ödül ekranı): şu an tutan, yoksa son <paramref name="windowSeconds"/>
+        /// saniye içinde bırakan/fırlatan oyuncu.
+        /// </summary>
+        public bool TryGetResponsiblePlayer(float now, float windowSeconds, out PlayerId player)
+        {
+            if (_holderClientId.Value >= 0)
+            {
+                player = ResolvePlayer(_holderClientId.Value);
+                return true;
+            }
+
+            return _lastHolder.TryGet(now, windowSeconds, out player);
+        }
+
+        private static PlayerId ResolvePlayer(int clientId) =>
+            SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), clientId);
 
         // ---- Oyuncularla çarpışma (her makinede) ----
 

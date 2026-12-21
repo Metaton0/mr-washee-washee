@@ -47,6 +47,7 @@ namespace MrWashee.Session
         private bool _raidPending;
         private float _waitHostId;
         private bool _pendingHostBuild;
+        private DayAwardsTracker _awards;
 
         /// <summary>Açık oturum (sahnede tek). Gün düğmesi ve testler buradan ulaşır.</summary>
         public static VenueSession Current { get; private set; }
@@ -185,6 +186,13 @@ namespace MrWashee.Session
                 _police.Add(bus.Subscribe<CopVisitsPlanned>(PlanCops));
                 _police.Add(bus.Subscribe<PoliceBribeDue>(e => SendBribeDue(e.DayNumber, e.Amount)));
                 _police.Add(bus.Subscribe<VenueRaided>(OnRaided));
+                if (_config.Awards != null)
+                {
+                    // Gün sonu gazetesi (docs/27): host sayar ve hesaplar, sonucu istemcilere yollar.
+                    _awards = new DayAwardsTracker(bus, _config.Awards.CreateSettings(), Roster);
+                    _police.Add(bus.Subscribe<DayAwardsReady>(SendAwards));
+                    _police.Add(bus.Subscribe<DayAwardsDismissed>(e => SendAwardsDismissed(e.DayNumber)));
+                }
             }
 
             var roles = FindRoles();
@@ -317,6 +325,11 @@ namespace MrWashee.Session
                 report.Bind(bus, treasury, isHost);
             }
 
+            foreach (var paper in FindObjectsByType<DayAwardsController>(FindObjectsSortMode.None))
+            {
+                paper.Bind(bus, isHost);
+            }
+
             foreach (var bar in FindObjectsByType<SuspicionBarView>(FindObjectsSortMode.None))
             {
                 bar.Bind(bus, graph.Suspicion);
@@ -419,6 +432,8 @@ namespace MrWashee.Session
             }
 
             _police.Clear();
+            _awards?.Dispose();
+            _awards = null;
             _raidPending = false;
 
             Graph.Dispose();
@@ -525,6 +540,81 @@ namespace MrWashee.Session
             }
 
             Graph.Bus.Publish(new PoliceBribeDue(dayNumber, amount));
+        }
+
+        /// <summary>Host: ödül ekranındaki oyuncular (Sakin kalan ödülü hiç olay yaşamayanı da bilmeli).</summary>
+        private static IReadOnlyCollection<PlayerId> Roster()
+        {
+            var roster = new List<PlayerId>();
+            foreach (var avatar in FindObjectsByType<MrWashee.Player.PlayerAvatar>(FindObjectsSortMode.None))
+            {
+                if (avatar.Id.Value >= 0 && !roster.Contains(avatar.Id))
+                {
+                    roster.Add(avatar.Id);
+                }
+            }
+
+            return roster;
+        }
+
+        private void SendAwards(DayAwardsReady e)
+        {
+            if (!IsServerInitialized)
+            {
+                return;
+            }
+
+            var count = e.Awards.Count;
+            var ids = new string[count];
+            var players = new int[count];
+            var values = new int[count];
+            for (var i = 0; i < count; i++)
+            {
+                ids[i] = e.Awards[i].AwardId;
+                players[i] = e.Awards[i].Player.Value;
+                values[i] = e.Awards[i].Value;
+            }
+
+            RpcAwards(e.DayNumber, e.HeadlineKey, ids, players, values);
+        }
+
+        /// <summary>İstemci: gün sonu gazetesi (docs/27).</summary>
+        [ObserversRpc]
+        private void RpcAwards(int dayNumber, string headlineKey, string[] ids, int[] players, int[] values)
+        {
+            if (IsServerInitialized || Graph == null || ids == null || players == null || values == null)
+            {
+                return;
+            }
+
+            var count = Math.Min(ids.Length, Math.Min(players.Length, values.Length));
+            var awards = new AwardResult[count];
+            for (var i = 0; i < count; i++)
+            {
+                awards[i] = new AwardResult(ids[i], new PlayerId(players[i]), values[i]);
+            }
+
+            Graph.Bus.Publish(new DayAwardsReady(dayNumber, headlineKey, awards));
+        }
+
+        private void SendAwardsDismissed(int dayNumber)
+        {
+            if (IsServerInitialized)
+            {
+                RpcAwardsDismissed(dayNumber);
+            }
+        }
+
+        /// <summary>İstemci: host gazeteyi geçti, herkeste kapanır.</summary>
+        [ObserversRpc]
+        private void RpcAwardsDismissed(int dayNumber)
+        {
+            if (IsServerInitialized || Graph == null)
+            {
+                return;
+            }
+
+            Graph.Bus.Publish(new DayAwardsDismissed(dayNumber));
         }
 
         private void SendConfirmed(int dayNumber)

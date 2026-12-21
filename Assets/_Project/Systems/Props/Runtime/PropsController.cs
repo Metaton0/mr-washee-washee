@@ -57,6 +57,10 @@ namespace MrWashee.Props
             var definition = prop.Definition;
             var rules = definition.CreateRules();
             _bus?.Publish(new PropBroken(prop.ObjectId, rules.TypeId, rules.RepairCost, prop.transform.position));
+            if (prop.TryGetBreaker(out var breaker))
+            {
+                _bus?.Publish(new PropBrokenBy(prop.ObjectId, breaker, rules.RepairCost));
+            }
         }
 
         private static void RepairAll()

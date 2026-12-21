@@ -58,6 +58,20 @@
       "durum": "hazir"
     },
     {
+      "id": "day_awards_paper",
+      "ad": "Gün sonu gazetesi (ödül ekranı)",
+      "oda": "camasirhane",
+      "olcu": "ekran (gazete sayfası)",
+      "etkilesim": "gün sonu / Geç, Fotoğraf çek",
+      "gun": 1,
+      "prefab": "Systems/UI/Prefabs/DayAwardsPaper.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "casino_table",
       "ad": "Ahşap gazino masası",
       "oda": "gazino",

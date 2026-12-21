@@ -69,6 +69,17 @@ Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "5. gün". `Day5.asset`:
 
 > **Öneri:** Sepetli günün başında değil 150. sn'de gelir: önce müşteri akışı oturur, sepet açılışını herkes görebilir.
 
+## Gün sonu gazetesi (#140)
+
+Tasarım: docs/27, sayılar docs/10 "Faz 2 öneri sayıları".
+
+- `Awards/DayAwardsTracker` (düz C#, yalnızca host): gün boyunca olayları `DayStats`'a sayar (`PropBrokenBy`, `NpcKnockedDownBy`, `NpcThrownOutBy`, `CheaterCaught`, `CheatAccused`, `MachineRepaired`, `BrawlHappened`, `GangResolved`, `VenueRaided`, `PropBroken`). `DayStarted`'ta sıfırlar, `DayEnded`'da `AwardCalculator` ile hesaplayıp `DayAwardsReady` yayınlar. Sayaçlar kaydedilmez.
+- `Awards/AwardCalculator` (düz C#, deterministik): MVP her zaman ilk (ağırlıklı puan: hileci, dışarı atma, yere serme, tamir); kalan ödüller `AwardsConfig` öncelik sırasıyla, en fazla `MaxAwards`. Değeri 0 olan oyuncu ödül almaz; eşitlikte küçük oyuncu kimliği kazanır. Manşet önceliği: baskın, çete, eşya kırımı, hileci, arbede, sakin.
+- `Awards/AwardIds`, `HeadlineKeys`: sabit metin id'leri (metinleri `Ledger` tablosunda).
+- `Data/AwardsConfig.asset`: en fazla ödül (6), MVP ağırlıkları (3/2/1/1), manşet eşikleri (3 eşya, 3 arbede), öncelik sırası. `Session/Data/SessionConfig._awards`'a bağlı.
+
+> **Öneri:** `award.fixer` (en çok makine tamir eden) docs/27 listesinde yoktu, eklendi. `award.thief_lost`, `award.reckless`, `award.bartender`, `award.cat_friend` sonraya kaldı: hırsız (#142), içki servisi yapan oyuncu ve kedi henüz olay yayınlamıyor.
+
 ## Akış
 
 1. Host `StartDay(plan)`: gün başlar, `DayStarted` yayınlanır. Plan numarası bir sonraki gün olmalı (kayıttan devamda `lastCompletedDay`).

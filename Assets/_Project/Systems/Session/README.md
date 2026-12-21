@@ -62,3 +62,7 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 ## Metinler
 
 `UI` tablosu: `session.prompt.start_day` ("E · Günü başlat" / "E · Start the day"), `session.prompt.end_day` ("E · Günü bitir" / "E · End the day").
+
+## Gün sonu gazetesi (#140)
+
+Host'ta `SessionConfig.Awards` doluysa `DayAwardsTracker` kurulur (oyuncu listesi sahnedeki `PlayerAvatar`'lardan). `DayAwardsReady` ve `DayAwardsDismissed` istemcilere `ObserversRpc` ile gider (tampon yok: geç katılan eski gazeteyi görmez). `DayAwardsController`'lar `Bind(bus, isHost)` ile bağlanır.

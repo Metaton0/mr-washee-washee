@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Props
@@ -35,6 +36,8 @@ namespace MrWashee.Props
         private RigidbodyConstraints _constraints;
         private Vector3 _startPosition;
         private Quaternion _startRotation;
+        private bool _hasBreaker;
+        private PlayerId _breaker;
 
         /// <summary>Host: bir eşya kırıldı (eşya, çarpma yönü). <c>PropsController</c> olay yoluna taşır.</summary>
         public static event Action<BreakableProp, Vector3> BrokenOnServer;
@@ -45,6 +48,13 @@ namespace MrWashee.Props
         public BreakablePropDefinition Definition => _definition;
 
         public bool IsBroken => _broken.Value;
+
+        /// <summary>Host: son kırılmada kıran oyuncu (docs/27); NPC tek başına kırdıysa ya da bilinmiyorsa false.</summary>
+        public bool TryGetBreaker(out PlayerId player)
+        {
+            player = _breaker;
+            return _hasBreaker;
+        }
 
         private PropDamage Damage => _damage ??= new PropDamage(_definition.CreateRules());
 
@@ -119,7 +129,7 @@ namespace MrWashee.Props
 
             if (IsServerInitialized)
             {
-                Impact(speed, direction);
+                Impact(speed, direction, Responsible(collision.rigidbody != null ? collision.rigidbody.gameObject : null, null));
             }
             else if (SimulatedHere(_body))
             {
@@ -154,16 +164,46 @@ namespace MrWashee.Props
                 return;
             }
 
-            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction);
+            // Bildiren çarpan cismin sahibidir: tutan/fırlatan bilinmiyorsa kırılma bildirene yazılır.
+            var reporter = SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), sender.ClientId);
+            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction,
+                Responsible(impactor.gameObject, reporter));
         }
 
-        private void Impact(float speed, Vector3 direction)
+        /// <summary>
+        /// Kırılmanın sorumlusu (docs/27): çarpan cismin, yoksa eşyanın kendisinin son tutan/fırlatan/vuran oyuncusu;
+        /// ikisi de yoksa <paramref name="fallback"/>.
+        /// </summary>
+        private PlayerId? Responsible(GameObject impactor, PlayerId? fallback)
+        {
+            var window = _config != null ? _config.AttributionWindowSeconds : 0f;
+            if (impactor != null && impactor != gameObject)
+            {
+                var other = impactor.GetComponentInParent<IPlayerAttributable>();
+                if (other != null && other.TryGetResponsiblePlayer(Time.time, window, out var by))
+                {
+                    return by;
+                }
+            }
+
+            var self = GetComponentInParent<IPlayerAttributable>();
+            if (self != null && self.TryGetResponsiblePlayer(Time.time, window, out var mine))
+            {
+                return mine;
+            }
+
+            return fallback;
+        }
+
+        private void Impact(float speed, Vector3 direction, PlayerId? by)
         {
             if (_broken.Value || !Damage.RegisterImpact(speed, Time.time))
             {
                 return;
             }
 
+            _hasBreaker = by.HasValue;
+            _breaker = by ?? default;
             _broken.Value = true;
             ApplyBroken(true);
             Shatter(direction);

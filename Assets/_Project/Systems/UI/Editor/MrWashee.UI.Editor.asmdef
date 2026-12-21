@@ -1,0 +1,24 @@
+{
+    "name": "MrWashee.UI.Editor",
+    "rootNamespace": "MrWashee.UI.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.UI",
+        "MrWashee.DayCycle",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

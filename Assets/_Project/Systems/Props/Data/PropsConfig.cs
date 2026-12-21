@@ -32,6 +32,10 @@ namespace MrWashee.Props
         [Tooltip("Bildirim bütçesinin penceresi (sn).")]
         [Min(0.1f)] [SerializeField] private float _reportWindowSeconds = 1f;
 
+        [Header("Ödül ekranı (docs/27)")]
+        [Tooltip("Eşya kırılınca bu kadar saniye içinde çarpan cismi (ya da eşyanın kendisini) tutan/fırlatan/vuran oyuncu 'kırdı' sayılır.")]
+        [Min(0f)] [SerializeField] private float _attributionWindowSeconds = 4f;
+
         public float DebrisLifetimeSeconds => _debrisLifetimeSeconds;
 
         public float DebrisShrinkSeconds => _debrisShrinkSeconds;
@@ -47,5 +51,7 @@ namespace MrWashee.Props
         public int MaxReportsPerWindow => _maxReportsPerWindow;
 
         public float ReportWindowSeconds => _reportWindowSeconds;
+
+        public float AttributionWindowSeconds => _attributionWindowSeconds;
     }
 }

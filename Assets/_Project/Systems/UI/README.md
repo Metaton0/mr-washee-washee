@@ -53,11 +53,23 @@ Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayın
 
 Geliştirme ekranına geçiş: "Devam"dan sonra yayınlanan `DayReportConfirmed` ile Upgrades açar (`UpgradeShop`), bkz. [Upgrades README](../Upgrades/README.md).
 
+## Gün sonu gazetesi (#140)
+
+Tasarım: docs/27.
+
+- `DayAwards/DayAwardsFlow` (düz C#): `DayAwardsReady` gelince açılır, hesap defterinin üstünde durur (canvas sırası 15; defter 10, baskın 20). `AwardsShowSeconds` (25 sn, `DayReportConfig`) dolunca kendiliğinden kapanır. Host "Geç" → `DayAwardsDismissed`, herkeste kapanır; istemcinin "Geç"i yalnızca kendinde kapatır. `DayStarted`'ta da kapanır.
+- `DayAwardsView`: başlık, manşet, ödül satırları, "Geç" ve "Fotoğraf çek". Açılırken gazete dönerek büyür (`AwardsPrintSeconds`). Fotoğraf `persistentDataPath/Screenshots/dayN_tarih.png`. Klavye/gamepad için "Geç" seçili gelir.
+- `DayAwardsController`: oturum kurulunca `Bind(bus, isHost)` (`Session/VenueSession`).
+- `Editor/DayAwardsSetup`: `MrWashee/Kurulum/Gun Sonu Gazetesi`. `AwardsConfig` + `SessionConfig` bağı, TR+EN metinler, `Prefabs/DayAwardsPaper.prefab` ve Venue'de örneği; tekrar çalıştırılabilir.
+  > **Öneri:** Oyuncu adı şimdilik "Oyuncu N" (`awards.screen.player`); Steam adı oturum rehberine gelince değişir. Görünüş greybox; Cozy stil (#145) gelince değişir.
+
 ## Metinler
 
-`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, ertesi günün rüşveti, şüphe durumu, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları).
+`UI` tablosu: `report.*` (defter başlığı, satır kalıbı, tutar, bakiye, ertesi günün rüşveti, şüphe durumu, "Devam", "Host bekleniyor"), `menu.main.play`, `menu.main.new_game`, `menu.main.continue`, `menu.main.continue_entry` (`{0}` gün, `{1}` tarih), `menu.main.continue_demo_entry`, `menu.main.explore`, `menu.main.quit` (TR + EN). `awards.screen.*` (gazete başlığı, satır kalıbı, "Geç", "Fotoğraf çek", "Oyuncu N", boş gün). `Ledger` tablosu: `section.*` (defter bölümleri) ve `category.<MoneyCategories id>` (kalem adları). `ledger.headline.*` (gazete manşetleri), `award.<ad>.name` ve `award.<ad>.stamp` (ödül adı ve damgası).
 
 ## Yayınladığı / dinlediği olaylar
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
+- Yayınlar: `DayAwardsDismissed` (yalnızca host, gazetede "Geç").
 - Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged` (`DayReportFlow`).
+- Dinler: `DayAwardsReady`, `DayAwardsDismissed`, `DayStarted` (`DayAwardsFlow`).

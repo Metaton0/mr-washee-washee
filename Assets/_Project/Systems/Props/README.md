@@ -116,3 +116,7 @@ Doğrulama (host, Play Mode, 2026-12-16):
 - **Perde:** "Yırtılır" (40 ₺) durumu Venue'deki perdeye bağlı; bu görevde yok.
 - **Saçılan eşyalar:** Kağıt, kart, fiş, çamaşır (kırılmaz, saçılır) bu görevde yok.
 - **Fırlayan beden:** Ragdoll NPC'nin (Combat, #16) çarpması aynı yoldan sayılır. Ragdoll host'ta simüle edildiği için host doğrudan görür.
+
+## Kıranı bilinen kırılma (#140)
+
+Gün sonu gazetesi (docs/27) için kırılmanın sorumlusu bulunursa `PropBroken`'a ek olarak `PropBrokenBy(PropId, Player, RepairCost)` yayınlanır. Sorumlu: çarpan cismin (`IPlayerAttributable`: fırlatılan eşya, savrulan NPC) son tutan/fırlatan/vuran oyuncusu; yoksa eşyanın kendisininki; istemci bildirdiyse bildiren. Pencere `PropsConfig.AttributionWindowSeconds` (4 sn). NPC'nin tek başına kırdığı eşya kimseye yazılmaz.
