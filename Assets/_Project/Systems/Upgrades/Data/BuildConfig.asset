@@ -23,6 +23,9 @@ MonoBehaviour:
     size: {x: 0.42, y: 0.75, z: 0.42}
     material: {fileID: 2100000, guid: 31baa2dc68958c345bd8c8f0d9c14ffd, type: 2}
   _rooms:
+  - id: room.casino_back
+    price: 600
+    unlockDay: 2
   - id: room.casino_ext
     price: 1500
     unlockDay: 6

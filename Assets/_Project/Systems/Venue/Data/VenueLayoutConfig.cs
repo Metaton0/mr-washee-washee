@@ -32,6 +32,12 @@ namespace MrWashee.Venue
         [Tooltip("Yıkılabilir parçanın boyu (m); sonrası CCTV masasına yaslı kalır.")]
         [Min(1f)][SerializeField] private float _breakableLength = 5.2f;
 
+        [Header("Küçük başlangıç: gazinonun kapalı arka bölümü (docs/26 §1, #155)")]
+        [Tooltip("Ara duvarın gazino başından uzaklığı (m). Önü (masa 1 ve 2, yazar kasa) baştan açık.")]
+        [Min(1f)][SerializeField] private float _casinoBackStart = 5.4f;
+        [Tooltip("Bara giden sol koridorun genişliği (m); bar hep açık kalır.")]
+        [Min(1f)][SerializeField] private float _casinoBackCorridor = 3.6f;
+
         [Header("Dolap (gizli geçit)")]
         [Tooltip("Açıkken dolabın dönme açısı (derece).")]
         [Range(10f, 180f)][SerializeField] private float _cabinetOpenAngle = 90f;
@@ -85,6 +91,38 @@ namespace MrWashee.Venue
             var l = CreateLayout();
             var x0 = l.HalfWidth + _wallThickness;
             return Rect.MinMaxRect(x0, l.CasinoStartZ, x0 + _extensionWidth, l.CasinoEndZ);
+        }
+
+        /// <summary>Kapalı başlayan arka bölüm (L duvarın içi, duvar kalınlığı hariç); <c>Rect.y</c> = z.</summary>
+        public Rect CasinoBackArea()
+        {
+            var l = CreateLayout();
+            var z0 = CasinoBackWallZ() + _wallThickness / 2f;
+            var x0 = CasinoBackWallX() + _wallThickness / 2f;
+            return Rect.MinMaxRect(x0, z0, l.HalfWidth, l.CasinoEndZ);
+        }
+
+        /// <summary>Arka bölüm kapalıyken gazinonun açık kısmı: ön bölüm ve bara giden sol koridor (duvar payı hariç).</summary>
+        public Rect[] CasinoOpenAreas()
+        {
+            var l = CreateLayout();
+            var front = Rect.MinMaxRect(-l.HalfWidth, l.CasinoStartZ, l.HalfWidth, CasinoBackWallZ() - _wallThickness / 2f);
+            var corridor = Rect.MinMaxRect(-l.HalfWidth, front.yMax, CasinoBackWallX() - _wallThickness / 2f, l.CasinoEndZ);
+            return new[] { front, corridor };
+        }
+
+        /// <summary>Ara duvarın enine parçasının z'si (orta çizgi).</summary>
+        public float CasinoBackWallZ()
+        {
+            var l = CreateLayout();
+            return Mathf.Clamp(l.CasinoStartZ + _casinoBackStart, l.CasinoStartZ + 1f, l.CasinoEndZ - 1f);
+        }
+
+        /// <summary>Ara duvarın boyuna parçasının x'i (orta çizgi): sol duvardan koridor kadar içeride.</summary>
+        public float CasinoBackWallX()
+        {
+            var l = CreateLayout();
+            return Mathf.Clamp(-l.HalfWidth + _casinoBackCorridor, -l.HalfWidth + 1f, l.HalfWidth - 1f);
         }
 
         /// <summary>Gazinonun sağ duvarındaki yıkılabilir parçanın z aralığı.</summary>

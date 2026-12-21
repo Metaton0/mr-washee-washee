@@ -99,7 +99,9 @@ namespace MrWashee.Upgrades
 
             if (isHost && bus != null && treasury != null)
             {
-                Shop = new UpgradeShop(_offers, bus, treasury, true, Apply);
+                var build = FindFirstObjectByType<BuildController>();
+                Shop = new UpgradeShop(_offers, bus, treasury, true, Apply,
+                    room => build == null || build.IsRoomOpen(room));
                 Shop.Changed += PushState;
                 Shop.Restored += OnRestored;
                 if (_decor != null)

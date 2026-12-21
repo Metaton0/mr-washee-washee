@@ -1,0 +1,33 @@
+{
+  "saveVersion": 4,
+  "gameVersion": "0.3.0",
+  "build": "full",
+  "runId": "8f1c2d3e4a5b46c7980a1b2c3d4e5f60",
+  "seed": 123456,
+  "day": 3,
+  "createdAtUtc": "2026-12-21T12:00:00Z",
+  "state": {
+    "economy": {
+      "clean": 450,
+      "dirty": 900
+    },
+    "flags": {
+      "demoCompleted": false
+    },
+    "venue": {
+      "rooms": [],
+      "placements": [],
+      "inventory": []
+    },
+    "debt": {
+      "announced": false,
+      "index": 0,
+      "carry": 0,
+      "strikes": 0,
+      "lost": false,
+      "penalty": "",
+      "penaltyUntil": 0
+    }
+  },
+  "checksum": "e7c22bd36882c89c98e2f401872538b1ae46c783b7a64ffcf1438ed90984f72a"
+}

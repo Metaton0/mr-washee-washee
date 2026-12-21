@@ -762,6 +762,14 @@ MonoBehaviour:
     m_Localized: Pet the cat
     m_Metadata:
       m_Items: []
+  - m_Id: 2653565137952768
+    m_Localized: Casino back section (knock down wall)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2653565406388224
+    m_Localized: Open the casino back section first (build mode, B).
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

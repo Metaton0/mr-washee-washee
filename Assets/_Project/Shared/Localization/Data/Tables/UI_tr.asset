@@ -768,6 +768,15 @@ MonoBehaviour:
     m_Localized: Kediyi sev
     m_Metadata:
       m_Items: []
+  - m_Id: 2653565137952768
+    m_Localized: "Gazinonun arka b\xF6l\xFCm\xFC (duvar\u0131 y\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2653565406388224
+    m_Localized: "\xD6nce gazinonun arka b\xF6l\xFCm\xFC a\xE7\u0131lmal\u0131 (build
+      modu, B)."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

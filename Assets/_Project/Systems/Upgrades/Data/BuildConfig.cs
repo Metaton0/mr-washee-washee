@@ -67,7 +67,12 @@ namespace MrWashee.Upgrades
         [SerializeField] private List<ItemEntry> _items = new List<ItemEntry> { new ItemEntry() };
 
         [Header("Odalar (sırayla açılır)")]
-        [SerializeField] private List<RoomEntry> _rooms = new List<RoomEntry> { new RoomEntry() };
+        [SerializeField]
+        private List<RoomEntry> _rooms = new List<RoomEntry>
+        {
+            new RoomEntry { id = VenueRooms.CasinoBack, price = 600, unlockDay = 2 },
+            new RoomEntry()
+        };
 
         [Header("Boş kalacak yollar (x, z metre)")]
         [SerializeField]
@@ -115,7 +120,7 @@ namespace MrWashee.Upgrades
             return list;
         }
 
-        /// <summary>Odalar; alanı Venue ölçüsünden (bugün yalnızca gazino genişletme tanınıyor).</summary>
+        /// <summary>Odalar; alanı Venue ölçüsünden (gazino arka bölümü ve gazino genişletme tanınıyor).</summary>
         public List<RoomSpec> CreateRooms()
         {
             var list = new List<RoomSpec>();
@@ -126,18 +131,42 @@ namespace MrWashee.Upgrades
                     continue;
                 }
 
-                var area = room.id == VenueRooms.CasinoExtension && _layout != null ? Inside(_layout.ExtensionArea()) : default;
+                var area = default(CellRect);
+                if (_layout != null && room.id == VenueRooms.CasinoExtension)
+                {
+                    area = Inside(_layout.ExtensionArea());
+                }
+                else if (_layout != null && room.id == VenueRooms.CasinoBack)
+                {
+                    area = Inside(_layout.CasinoBackArea());
+                }
+
                 list.Add(new RoomSpec(room.id, room.price, room.unlockDay, area));
             }
 
             return list;
         }
 
-        /// <summary>Baştan açık yerleşim alanı: gazino.</summary>
+        /// <summary>
+        /// Baştan açık yerleşim alanı: gazino. Odalar arasında gazino arka bölümü varsa (küçük başlangıç, #155) yalnızca
+        /// gazinonun açık kısmı (ön bölüm ve bar koridoru); arka bölüm odası açılınca kendi alanıyla eklenir.
+        /// </summary>
         public List<CellRect> CreateBaseAreas()
         {
             var list = new List<CellRect>();
-            if (_layout != null)
+            if (_layout == null)
+            {
+                return list;
+            }
+
+            if (_rooms.Exists(r => r != null && r.id == VenueRooms.CasinoBack))
+            {
+                foreach (var area in _layout.CasinoOpenAreas())
+                {
+                    list.Add(Inside(area));
+                }
+            }
+            else
             {
                 list.Add(Inside(_layout.CasinoArea()));
             }

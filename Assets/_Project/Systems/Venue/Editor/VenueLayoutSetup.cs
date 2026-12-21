@@ -355,6 +355,60 @@ namespace MrWashee.Venue.Editor
             lamp.intensity = 2.5f;
             lamp.color = new Color(1f, 0.82f, 0.6f);
             ext.gameObject.SetActive(false);
+
+            BuildCasinoBack(shell, c);
+        }
+
+        /// <summary>
+        /// Küçük başlangıç (#155, docs/26 §1): gazinonun arka-sağ bölümünü L biçimli ara duvarla kapatır. Duvar
+        /// <see cref="VenueRooms.WallObjectName"/>, oda kökü <see cref="VenueRooms.RoomObjectName"/> (boş, kapalı); ikisini de build
+        /// modu (Upgrades) oda açılınca çevirir. Tekrar çalıştırılabilir: yalnızca kendi iki nesnesini yeniden kurar.
+        /// </summary>
+        private static void BuildCasinoBack(Transform shell, VenueLayoutConfig c)
+        {
+            var l = c.CreateLayout();
+            var room = VenueRooms.CasinoBack;
+            var h = c.CeilingHeight;
+            var t = c.WallThickness;
+            var wz = c.CasinoBackWallZ();
+            var wx = c.CasinoBackWallX();
+            var w = l.HalfWidth;
+            var z1 = l.CasinoEndZ;
+            var wall = Mat("Greybox_Wall");
+
+            var old = shell.Find(VenueRooms.WallObjectName(room));
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            var parent = new GameObject(VenueRooms.WallObjectName(room)).transform;
+            parent.SetParent(shell, false);
+            var name = VenueRooms.WallObjectName(room);
+            Box(parent, name + "_Across", new Vector3((wx - t / 2f + w) / 2f, h / 2f, wz), new Vector3(w - wx + t / 2f, h, t), wall);
+            Box(parent, name + "_Along", new Vector3(wx, h / 2f, (wz + z1) / 2f), new Vector3(t, h, z1 - wz), wall);
+
+            var roomRoot = Child(shell.parent, VenueRooms.RoomObjectName(room));
+            roomRoot.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Yalnızca küçük başlangıç ara duvarını (#155) kurar; kabuğun geri kalanına ve Cozy eşyalarına dokunmaz.
+        /// Sonra <c>Cozy Stil</c> kurulumu malzemeyi ve ışığı yeniler.
+        /// </summary>
+        [MenuItem("MrWashee/Kurulum/Venue Kucuk Baslangic")]
+        public static void RunSmallStart()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath);
+            if (config == null || !config.LegacyMigrated)
+            {
+                Debug.LogError("[VenueLayoutSetup] Önce MrWashee/Kurulum/Venue Buyut çalışmalı.");
+                return;
+            }
+
+            EditPrefab(BackRoomPath, root => BuildCasinoBack(Child(root.transform, "Shell"), config));
+            AssetDatabase.SaveAssets();
+            Debug.Log("[VenueLayoutSetup] Küçük başlangıç duvarı tamam.");
         }
 
         private static void EnsureDepotLight(Transform lights, VenueLayout l, VenueLayoutConfig c)

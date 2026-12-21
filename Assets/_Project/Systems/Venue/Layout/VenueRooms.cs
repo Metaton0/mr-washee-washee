@@ -7,6 +7,12 @@ namespace MrWashee.Venue
     /// </summary>
     public static class VenueRooms
     {
+        /// <summary>
+        /// Gazinonun arka-sağ bölümü (3. masa ve CCTV yeri, #155): mekan küçük başlar, bu bölüm L biçimli ara duvarla kapalıdır.
+        /// Bar ve ona giden sol koridor hep açıktır.
+        /// </summary>
+        public const string CasinoBack = "room.casino_back";
+
         /// <summary>Gazino genişletme: gazinonun sağ duvarının arkası.</summary>
         public const string CasinoExtension = "room.casino_ext";
 

@@ -80,7 +80,9 @@ Tasarım: [docs/26 §3](../../../../docs/26-mekan-ve-siparis.md), sayılar [docs
   - Bedeli 1.500 ₺ temiz para (`renovation` kalemi); 6. gün sonundan itibaren açılabilir, böylece demo 1-5. günler etkilenmez.
   - +10 şüphe: `SuspicionIncident(Renovation)`.
   - Kalıcıdır; kayıtta oda id'si (`room.casino_ext`) durur.
-  - Odalar sırayla açılır (`PreviousRoomFirst`).
+  - Odalar sırayla açılır (`PreviousRoomFirst`): önce gazinonun arka bölümü (`room.casino_back`, 600 ₺, 2. gün sonu; küçük başlangıç #155), sonra gazino genişletme (`room.casino_ext`).
+  - Arka bölüm kapalıyken yerleşim alanı gazinonun yalnızca açık kısmıdır (ön bölüm + bar koridoru, `BuildConfig.CreateBaseAreas`).
+  - 3. masa ve CCTV geliştirmeleri arka bölümde durur: `UpgradeDefinition._requiresRoom = room.casino_back`; oda açılmadan `UpgradeBuyResult.RoomRequired` döner, para alınmaz. Kayıttan devamda oda sorulmaz.
 - **Yürüme yüzeyi:** oda açılınca ve yerleşim değişince host müşteri NavMesh'ini yeniden kurar (`Shared.INavigationRebuild`, Customers uygular). Yerleşen eşyanın kutusu engel olur.
 - **Kayıt** (`Build/VenueSaveable.cs`, saveVersion 2): `state.venue = { rooms: [id…], placements: [{item, x, z, rot}…], inventory: [id…] }`. Konum hücre olarak durur (0,5 m grid), sahne nesnesi durmaz. Eski kayda Save'in `SaveV1ToV2` migration'ı boş mekan yazar.
 

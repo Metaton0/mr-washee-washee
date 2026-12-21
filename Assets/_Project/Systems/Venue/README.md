@@ -39,6 +39,15 @@ Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -execute
 - Arkadaki 6 × 11 m oda `Room_casino_ext` olarak `BackRoom` prefab'ında baştan kapalı durur; zemini, tavanı, duvarları ve ışığı vardır.
 - Duvarı build modu yıkar (Upgrades `BuildController`): duvarı kapatır, odayı açar.
 - Adlar ve oda id'si (`room.casino_ext`): `Layout/VenueRooms.cs`.
+
+### Küçük başlangıç: gazinonun kapalı arka bölümü (#155)
+
+- Mekan küçük başlar (karar Efe, docs/26 §1). Gazinonun arka-sağ bölümü (3. masa ve CCTV yeri) L biçimli ara duvarla kapalıdır: `Wall_Breakable_casino_back` (`_Across` ve `_Along` iki parça), oda kökü `Room_casino_back` (boş, kapalı). Oda id'si `room.casino_back`.
+- Baştan açık: gazinonun ön bölümü (masa 1 ve 2, yazar kasa, dolap) ve bara giden sol koridor (bar hep açık).
+- Ölçüler `VenueLayoutConfig`'te: `_casinoBackStart` (ara duvarın gazino başından uzaklığı, 5,4 m), `_casinoBackCorridor` (bar koridoru, 3,6 m). Alanlar: `CasinoBackArea()`, `CasinoOpenAreas()`.
+- Odayı build modu (Upgrades) açar; açılış sırası ve fiyatı `BuildConfig`'te (önce arka bölüm, sonra genişletme).
+- Kurulum: `MrWashee/Kurulum/Venue Kucuk Baslangic` (yalnızca ara duvar, kabuğun geri kalanına dokunmaz), sonra `Cozy Stil` (malzeme + pişirme). Tam kurulum (`Venue Buyut`) ara duvarı da kurar.
+- Çamaşırhanenin sol şeridi henüz kapanmıyor: bekleme köşesi ve deneme eşyaları orada (docs/26 §1 notu).
 - Ölçüler `VenueLayoutConfig`'te: `ExtensionWidth`, `BreakableStart`, `BreakableLength`. Alanları Upgrades'e `CasinoArea()`, `ExtensionArea()` ve `BreakableRange()` verir.
 - Yalnızca bu kısmı yeniden kurmak için: `MrWashee/Kurulum/Venue Genisletme Odasi`, ya da `-executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.RunExtension`. BackRoom kabuğunu ve müşteri NavMesh sınırını yeniler; diğer prefab'lara dokunmaz.
 

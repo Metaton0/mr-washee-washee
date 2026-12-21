@@ -751,6 +751,14 @@ MonoBehaviour:
     m_Key: venue.cat.pet
     m_Metadata:
       m_Items: []
+  - m_Id: 2653565137952768
+    m_Key: build.room.casino_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2653565406388224
+    m_Key: upgrades.status.room_required
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

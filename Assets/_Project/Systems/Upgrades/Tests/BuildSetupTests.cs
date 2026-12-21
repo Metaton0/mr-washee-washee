@@ -21,7 +21,12 @@ namespace MrWashee.Upgrades.Tests
             Assert.IsNotNull(config, "BuildConfig yok: MrWashee/Kurulum/Build Modu");
             Assert.AreEqual(0.5f, config.CellSize, 1e-5f);
             Assert.AreEqual(0.5f, config.SellRefundRatio, 1e-5f);
-            var room = config.RoomEntries[0];
+            // Odalar sırayla açılır: önce gazinonun arka bölümü (küçük başlangıç, #155), sonra genişletme (#143).
+            var back = config.RoomEntries[0];
+            Assert.AreEqual(VenueRooms.CasinoBack, back.id);
+            Assert.AreEqual(600, back.price);
+            Assert.AreEqual(2, back.unlockDay);
+            var room = config.RoomEntries[1];
             Assert.AreEqual(VenueRooms.CasinoExtension, room.id);
             Assert.AreEqual(1500, room.price);
             Assert.AreEqual(6, room.unlockDay, "demo 1-5. günler etkilenmesin");
@@ -60,12 +65,19 @@ namespace MrWashee.Upgrades.Tests
         {
             var config = AssetDatabase.LoadAssetAtPath<BuildConfig>(ConfigPath);
 
-            var casino = config.CreateBaseAreas()[0];
-            var extension = config.CreateRooms()[0].Area;
+            var open = config.CreateBaseAreas();
+            var back = config.CreateRooms()[0].Area;
+            var extension = config.CreateRooms()[1].Area;
 
-            Assert.AreEqual(new CellRect(-12, 28, 12, 50), casino);
+            Assert.AreEqual(2, open.Count, "küçük başlangıç: gazinonun ön bölümü ve bar koridoru (#155)");
             Assert.AreEqual(new CellRect(13, 28, 24, 50), extension);
-            Assert.IsFalse(casino.Overlaps(extension), "iki alanın arasında duvar var");
+            foreach (var area in open)
+            {
+                Assert.IsFalse(area.Overlaps(extension), "genişletmeyle arada duvar var");
+                Assert.IsFalse(area.Overlaps(back), "arka bölümle arada ara duvar var");
+            }
+
+            Assert.IsFalse(back.Overlaps(extension));
         }
 
         [Test]
