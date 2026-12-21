@@ -76,12 +76,14 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: EditMode sonuçları
 
+      # Artifact deposu dolarsa (kota) yükleme hata verir; bu, testlerin sonucunu kırmızı yapmamalı (#153).
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: test-sonuclari
           path: ${{ steps.tests.outputs.artifactsPath }}
-          retention-days: 7
+          retention-days: 3
 
   build:
     name: Windows build
@@ -127,8 +129,10 @@ jobs:
           test -n "$APP_ID"
           echo "$APP_ID" | sudo tee build/StandaloneWindows64/steam_appid.txt
 
+      # Her build ~40 MB; 7 gün saklamak ücretsiz plandaki artifact kotasını dolduruyordu (#153). Kota dolsa da iş kırmızı olmaz.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: build-windows
           path: build/StandaloneWindows64
-          retention-days: 7
+          retention-days: 3
