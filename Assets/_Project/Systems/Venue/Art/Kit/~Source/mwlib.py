@@ -60,7 +60,19 @@ def emit(name, color, strength):
     return m
 
 
-def _finish(o, m, bevel=0.0, segs=3):
+# Bevel verilmeyen parçalara da ince bir pah: keskin bilgisayar kenarı yerine ışığı yakalayan yumuşak kenar.
+AUTO_BEVEL = 0.006
+AUTO_BEVEL_RATIO = 0.2
+
+
+def _auto_bevel(dims):
+    smallest = min(dims)
+    if smallest < 0.01:
+        return 0.0
+    return min(AUTO_BEVEL, smallest * AUTO_BEVEL_RATIO)
+
+
+def _finish(o, m, bevel=0.0, segs=3, harden=True):
     if m is not None:
         o.data.materials.append(m)
     if bevel:
@@ -68,6 +80,12 @@ def _finish(o, m, bevel=0.0, segs=3):
         b.width = bevel
         b.segments = segs
         b.limit_method = "ANGLE"
+        if harden:
+            b.harden_normals = True
+            try:
+                bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
+            except Exception:
+                bpy.ops.object.shade_smooth()
     return o
 
 
@@ -79,6 +97,8 @@ def box(name, loc, size, m, bevel=0.0, rot=(0, 0, 0), segs=3):
     o.name = name
     o.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if not bevel:
+        bevel, segs = _auto_bevel(size), 2
     return _finish(o, m, bevel, segs)
 
 
@@ -94,7 +114,9 @@ def cyl(name, loc, r, depth, m, rot=(0, 0, 0), verts=24, bevel=0.0):
     o.name = name
     if verts >= 16:
         bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
-    return _finish(o, m, bevel, 2)
+    if not bevel:
+        bevel = _auto_bevel((r * 2, r * 2, depth)) * 0.6
+    return _finish(o, m, bevel, 2, harden=False)
 
 
 def torus(name, loc, R, r, m, rot=(0, 0, 0)):

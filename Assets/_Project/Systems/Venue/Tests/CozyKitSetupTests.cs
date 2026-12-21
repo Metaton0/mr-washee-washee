@@ -26,21 +26,56 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
-        public void RoomPrefabs_HaveEveryPlacement()
+        public void EveryPlacement_BelongsToAKnownRoom()
         {
-            var expected = new Dictionary<KitRoom, int>();
-            foreach (var p in Config().Placements)
+            var config = Config();
+            foreach (var p in config.Placements)
             {
-                expected.TryGetValue(p.Room, out var n);
-                expected[p.Room] = n + 1;
+                Assert.IsTrue(config.TryGetRoom(p.Room, out _), p.Model + " odası tanımsız: " + p.Room);
             }
+        }
 
-            foreach (var pair in expected)
+        [Test]
+        public void RoomAnchors_HoldEveryPlacement()
+        {
+            var config = Config();
+            foreach (var anchor in config.Rooms)
             {
-                var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(pair.Key));
-                var kit = root.transform.Find(CozyKitSetup.KitRootName);
-                Assert.IsNotNull(kit, pair.Key.ToString());
-                Assert.AreEqual(pair.Value, kit.childCount, pair.Key.ToString());
+                var expected = 0;
+                foreach (var p in config.Placements)
+                {
+                    if (p.Room == anchor.Id)
+                    {
+                        expected++;
+                    }
+                }
+
+                var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(anchor.Prefab));
+                var kit = root.transform.Find(CozyKitSetup.RoomKitPath(anchor));
+                Assert.IsNotNull(kit, anchor.Id);
+                Assert.AreEqual(expected, kit.childCount, anchor.Id);
+                Assert.AreEqual(anchor.Origin, kit.localPosition, anchor.Id);
+            }
+        }
+
+        [Test]
+        public void Decor_MovesWithItsRoom()
+        {
+            // Oda nesnesi taşınınca (mekan büyürken) eşyalar da aynı miktarda gider.
+            var config = Config();
+            Assert.IsTrue(config.TryGetRoom("depot", out var depot));
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(depot.Prefab)));
+            try
+            {
+                var room = root.transform.Find(depot.Parent);
+                var item = root.transform.Find(CozyKitSetup.RoomKitPath(depot)).GetChild(0);
+                var before = item.position;
+                room.position += new Vector3(3f, 0f, 2f);
+                Assert.That(Vector3.Distance(before + new Vector3(3f, 0f, 2f), item.position), Is.LessThan(1e-4f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
             }
         }
 
@@ -63,7 +98,8 @@ namespace MrWashee.Venue.Tests
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.RoomPrefabPath(KitRoom.Laundromat));
             var top = root.transform.Find("Shell/Counter_Top");
-            var counter = root.transform.Find(CozyKitSetup.KitRootName + "/Counter");
+            Assert.IsTrue(Config().TryGetRoom("laundromat", out var laundromat));
+            var counter = root.transform.Find(CozyKitSetup.RoomKitPath(laundromat) + "/Counter");
             Assert.IsNotNull(top);
             Assert.IsNotNull(counter);
             var topY = CozyKitSetup.BoxBounds(top).max.y;
@@ -113,6 +149,10 @@ namespace MrWashee.Venue.Tests
                 var importer = AssetImporter.GetAtPath(CozyKitSetup.TexturePath(s.Material)) as TextureImporter;
                 Assert.IsNotNull(importer, s.Material);
                 Assert.AreEqual(TextureWrapMode.Repeat, importer.wrapMode, s.Material);
+                var normal = AssetImporter.GetAtPath(CozyKitSetup.NormalPath(s.Material)) as TextureImporter;
+                Assert.IsNotNull(normal, s.Material + " normal haritası yok");
+                Assert.AreEqual(TextureImporterType.NormalMap, normal.textureType, s.Material);
+                Assert.IsNotNull(AssetImporter.GetAtPath(CozyKitSetup.MaskPath(s.Material)), s.Material + " parlaklık haritası yok");
             }
         }
 
@@ -139,6 +179,18 @@ namespace MrWashee.Venue.Tests
             var a = CozyTextures.Generate(pattern, Color.white, Color.black, 4, 32);
             var b = CozyTextures.Generate(pattern, Color.white, Color.black, 4, 32);
             Assert.AreEqual(a, b);
+        }
+
+        [Test]
+        public void GroutIsMatteAndRecessed()
+        {
+            const int size = 256;
+            CozyTextures.GenerateMaps(KitPattern.Tiles, 4, size, 4f, 0.25f, out var normal, out var mask);
+            // (0,0) derz köşesi, (32,32) karonun ortası (256 px / 4 karo = 64 px).
+            var center = 32 * size + 32;
+            Assert.Less(mask[0].a, mask[center].a);
+            Assert.AreEqual(128, normal[center].r, 3);
+            Assert.AreEqual(128, normal[center].g, 3);
         }
 
         [Test]

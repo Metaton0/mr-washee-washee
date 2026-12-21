@@ -12,320 +12,333 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6f110d249ec0d34ba864522c73e9ad1, type: 3}
   m_Name: CozyKitConfig
   m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.CozyKitConfig
+  _rooms:
+  - _id: laundromat
+    _prefab: 0
+    _parent: Shell
+    _origin: {x: 0, y: 0, z: 0}
+  - _id: depot
+    _prefab: 0
+    _parent: Depot
+    _origin: {x: 0, y: 0, z: 10}
+  - _id: casino
+    _prefab: 1
+    _parent: Shell
+    _origin: {x: 0, y: 0, z: 14}
   _placements:
   - _model: Washer_Mint
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 1.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Butter
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 1.5}
     _yaw: -90
     _collider: 0
   - _model: Washer_Sky
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 2.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Pink
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 2.5}
     _yaw: -90
     _collider: 0
   - _model: Washer_Butter
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 3.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Mint
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 3.5}
     _yaw: -90
     _collider: 0
   - _model: Washer_Pink
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 4.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Sky
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 4.5}
     _yaw: -90
     _collider: 0
   - _model: Washer_Mint
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 5.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Butter
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 5.5}
     _yaw: -90
     _collider: 0
   - _model: Washer_Sky
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0, z: 6.5}
     _yaw: -90
     _collider: 0
   - _model: Dryer_Pink
-    _room: 0
+    _room: laundromat
     _position: {x: 5.6, y: 0.92, z: 6.5}
     _yaw: -90
     _collider: 0
   - _model: Counter
-    _room: 0
+    _room: laundromat
     _position: {x: -2.5, y: 0, z: 2.5}
     _yaw: 90
     _collider: 0
   - _model: WaitingChairs
-    _room: 0
+    _room: laundromat
     _position: {x: -5.6, y: 0, z: 6}
     _yaw: 90
     _collider: 0
   - _model: LaundrySacks
-    _room: 0
-    _position: {x: 5.4, y: 0, z: 10.8}
+    _room: depot
+    _position: {x: 5.4, y: 0, z: 0.8}
     _yaw: 0
     _collider: 0
   - _model: CurtainDoor
-    _room: 0
+    _room: laundromat
     _position: {x: 3, y: 0, z: 10}
     _yaw: 180
     _collider: 0
   - _model: ShelfBottles
-    _room: 0
+    _room: laundromat
     _position: {x: -6, y: 1.7, z: 6}
     _yaw: 90
     _collider: 0
   - _model: WallClock
-    _room: 0
+    _room: laundromat
     _position: {x: -6, y: 2.3, z: 4}
     _yaw: 90
     _collider: 0
   - _model: PosterSun
-    _room: 0
+    _room: laundromat
     _position: {x: -6, y: 1.7, z: 8.8}
     _yaw: 90
     _collider: 0
   - _model: HookRail
-    _room: 0
+    _room: laundromat
     _position: {x: -6, y: 1.75, z: 1}
     _yaw: 90
     _collider: 0
   - _model: Corkboard
-    _room: 0
+    _room: laundromat
     _position: {x: -1.5, y: 1.7, z: 10}
     _yaw: 180
     _collider: 0
   - _model: PriceBoard
-    _room: 0
+    _room: laundromat
     _position: {x: -3.5, y: 1.9, z: 10}
     _yaw: 180
     _collider: 0
   - _model: SoapDispenser
-    _room: 0
+    _room: laundromat
     _position: {x: 0.4, y: 1.45, z: 10}
     _yaw: 180
     _collider: 0
   - _model: Bunting
-    _room: 0
+    _room: laundromat
     _position: {x: -2, y: 2.85, z: 9.95}
     _yaw: 180
     _collider: 0
   - _model: RetroTV
-    _room: 0
+    _room: laundromat
     _position: {x: 5, y: 2.2, z: 10}
     _yaw: 180
     _collider: 0
   - _model: Clothesline
-    _room: 0
+    _room: laundromat
     _position: {x: 5, y: 2.6, z: 4}
     _yaw: 90
     _collider: 0
   - _model: OpenSign
-    _room: 0
+    _room: laundromat
     _position: {x: 3.35, y: 1.5, z: 0.15}
     _yaw: 0
     _collider: 0
   - _model: Doormat
-    _room: 0
+    _room: laundromat
     _position: {x: 0, y: 0, z: 0.6}
     _yaw: 0
     _collider: 0
   - _model: FoldingTable
-    _room: 0
+    _room: laundromat
     _position: {x: -1.5, y: 0, z: 8.3}
     _yaw: 0
     _collider: 1
   - _model: WireCart
-    _room: 0
+    _room: laundromat
     _position: {x: 4.6, y: 0, z: 8}
     _yaw: -30
     _collider: 1
   - _model: LaundryBasket_Butter
-    _room: 0
+    _room: laundromat
     _position: {x: 4.7, y: 0, z: 7.4}
     _yaw: 15
     _collider: 1
   - _model: LaundryBasket_Mint
-    _room: 0
+    _room: laundromat
     _position: {x: 4.75, y: 0, z: 0.7}
     _yaw: -10
     _collider: 1
   - _model: PottedPlant
-    _room: 0
+    _room: laundromat
     _position: {x: 5.5, y: 0, z: 0.5}
     _yaw: 0
     _collider: 1
   - _model: PottedPlant
-    _room: 0
+    _room: laundromat
     _position: {x: -5.5, y: 0, z: 9.5}
     _yaw: 40
     _collider: 1
   - _model: WaterCooler
-    _room: 0
+    _room: laundromat
     _position: {x: -5.65, y: 0, z: 8.4}
     _yaw: 90
     _collider: 1
   - _model: TrashBin
-    _room: 0
+    _room: laundromat
     _position: {x: -1.9, y: 0, z: 0.5}
     _yaw: 0
     _collider: 1
   - _model: LostBox
-    _room: 0
+    _room: laundromat
     _position: {x: -1.9, y: 0, z: 4.2}
     _yaw: 15
     _collider: 1
   - _model: ClothBundle
-    _room: 0
+    _room: laundromat
     _position: {x: 2, y: 0, z: 9.4}
     _yaw: 0
     _collider: 1
   - _model: WetFloorSign
-    _room: 0
+    _room: laundromat
     _position: {x: 1.2, y: 0, z: 1.6}
     _yaw: 30
     _collider: 1
   - _model: HangingPlant
-    _room: 0
+    _room: laundromat
     _position: {x: 4, y: 3.2, z: 0.6}
     _yaw: 0
     _collider: 0
   - _model: CeilingFan
-    _room: 0
+    _room: laundromat
     _position: {x: 0, y: 3.2, z: 4.5}
     _yaw: 0
     _collider: 0
   - _model: FluorescentLight
-    _room: 0
+    _room: laundromat
     _position: {x: 0, y: 3.2, z: 2.2}
     _yaw: 0
     _collider: 0
   - _model: FluorescentLight
-    _room: 0
+    _room: laundromat
     _position: {x: 0, y: 3.2, z: 6}
     _yaw: 0
     _collider: 0
   - _model: FluorescentLight
-    _room: 0
-    _position: {x: 0, y: 3.2, z: 12}
+    _room: depot
+    _position: {x: 0, y: 3.2, z: 2}
     _yaw: 0
     _collider: 0
   - _model: PendantLamp
-    _room: 0
+    _room: laundromat
     _position: {x: -2.5, y: 3.2, z: 2.5}
     _yaw: 0
     _collider: 0
   - _model: BoxStack
-    _room: 0
-    _position: {x: -4, y: 0, z: 13.4}
+    _room: depot
+    _position: {x: -4, y: 0, z: 3.4}
     _yaw: 10
     _collider: 1
   - _model: WireCart
-    _room: 0
-    _position: {x: 5.1, y: 0, z: 12.5}
+    _room: depot
+    _position: {x: 5.1, y: 0, z: 2.5}
     _yaw: 90
     _collider: 1
   - _model: LaundryBasket_Mint
-    _room: 0
-    _position: {x: 5.3, y: 0, z: 13.5}
+    _room: depot
+    _position: {x: 5.3, y: 0, z: 3.5}
     _yaw: 20
     _collider: 1
   - _model: ClothBundle
-    _room: 0
-    _position: {x: 4.6, y: 0, z: 13.6}
+    _room: depot
+    _position: {x: 4.6, y: 0, z: 3.6}
     _yaw: 0
     _collider: 1
   - _model: PosterSun
-    _room: 0
-    _position: {x: -1, y: 1.6, z: 14}
+    _room: depot
+    _position: {x: -1, y: 1.6, z: 4}
     _yaw: 180
     _collider: 0
   - _model: CasinoLamp
-    _room: 1
-    _position: {x: -1.8, y: 3.2, z: 17}
+    _room: casino
+    _position: {x: -1.8, y: 3.2, z: 3}
     _yaw: 0
     _collider: 0
   - _model: CasinoLamp
-    _room: 1
-    _position: {x: 2, y: 3.2, z: 17.5}
+    _room: casino
+    _position: {x: 2, y: 3.2, z: 3.5}
     _yaw: 0
     _collider: 0
   - _model: CasinoLamp
-    _room: 1
-    _position: {x: 0.6, y: 3.2, z: 20.3}
+    _room: casino
+    _position: {x: 0.6, y: 3.2, z: 6.3}
     _yaw: 0
     _collider: 0
   - _model: WallSconce
-    _room: 1
-    _position: {x: -6, y: 1.9, z: 16}
+    _room: casino
+    _position: {x: -6, y: 1.9, z: 2}
     _yaw: 90
     _collider: 0
   - _model: WallSconce
-    _room: 1
-    _position: {x: -6, y: 1.9, z: 19}
+    _room: casino
+    _position: {x: -6, y: 1.9, z: 5}
     _yaw: 90
     _collider: 0
   - _model: WallSconce
-    _room: 1
-    _position: {x: -6, y: 1.9, z: 22}
+    _room: casino
+    _position: {x: -6, y: 1.9, z: 8}
     _yaw: 90
     _collider: 0
   - _model: WallSconce
-    _room: 1
-    _position: {x: 6, y: 1.9, z: 15}
+    _room: casino
+    _position: {x: 6, y: 1.9, z: 1}
     _yaw: -90
     _collider: 0
   - _model: WallSconce
-    _room: 1
-    _position: {x: 6, y: 1.9, z: 23.5}
+    _room: casino
+    _position: {x: 6, y: 1.9, z: 9.5}
     _yaw: -90
     _collider: 0
   - _model: Painting
-    _room: 1
-    _position: {x: -6, y: 1.8, z: 17.5}
+    _room: casino
+    _position: {x: -6, y: 1.8, z: 3.5}
     _yaw: 90
     _collider: 0
   - _model: Painting
-    _room: 1
-    _position: {x: -6, y: 1.8, z: 20.5}
+    _room: casino
+    _position: {x: -6, y: 1.8, z: 6.5}
     _yaw: 90
     _collider: 0
   - _model: Painting
-    _room: 1
-    _position: {x: 2.5, y: 1.8, z: 25}
+    _room: casino
+    _position: {x: 2.5, y: 1.8, z: 11}
     _yaw: 180
     _collider: 0
   - _model: PalmPlant
-    _room: 1
-    _position: {x: -5.4, y: 0, z: 15}
+    _room: casino
+    _position: {x: -5.4, y: 0, z: 1}
     _yaw: 0
     _collider: 1
   - _model: PalmPlant
-    _room: 1
-    _position: {x: 5.4, y: 0, z: 24.4}
+    _room: casino
+    _position: {x: 5.4, y: 0, z: 10.4}
     _yaw: 30
     _collider: 1
   _hiddenParts:
@@ -440,3 +453,7 @@ MonoBehaviour:
   _railDepth: 0.03
   _textureSize: 512
   _modelUvMeters: 2
+  _normalStrength: 4
+  _groutSmoothness: 0.25
+  _lightmapMinSize: 0.6
+  _propLightmapScale: 0.5

@@ -164,6 +164,7 @@ namespace MrWashee.Venue.Editor
                 m.SetFloat("_Smoothness", spec.smoothness);
                 m.SetFloat("_Metallic", spec.metallic);
                 m.SetTexture("_BaseMap", null);
+                ClearDetailMaps(m);
                 SetTransparent(m, spec.kind == "glass");
                 SetEmission(m, spec.kind == "emit" ? spec.Color * spec.emission : Color.black);
 
@@ -176,6 +177,10 @@ namespace MrWashee.Venue.Editor
                     m.SetColor("_BaseColor", Color.white);
                     // FBX'te 1 UV birimi ModelUvMeters metre; doku 1 metreyi kaplar.
                     m.SetTextureScale("_BaseMap", Vector2.one * config.ModelUvMeters);
+                    if (pattern != KitPattern.Stripes)
+                    {
+                        ApplyDetailMaps(m, spec.name, pattern, count, config);
+                    }
                 }
 
                 EditorUtility.SetDirty(m);
@@ -258,6 +263,7 @@ namespace MrWashee.Venue.Editor
                 m.SetColor("_BaseColor", Color.white);
                 // Dünya-uzayı UV: 1 birim = 1 metre; doku s.Meters metreyi kaplar.
                 m.SetTextureScale("_BaseMap", Vector2.one / s.Meters);
+                ApplyDetailMaps(m, s.Material, s.Pattern, s.Count, config);
                 EditorUtility.SetDirty(m);
             }
 
@@ -266,11 +272,41 @@ namespace MrWashee.Venue.Editor
 
         public static string TexturePath(string name) => $"{TextureFolder}/{name}.png";
 
-        private static Texture2D EnsureTexture(string name, KitPattern pattern, Color a, Color b, int count, int size)
+        private static Texture2D EnsureTexture(string name, KitPattern pattern, Color a, Color b, int count, int size) =>
+            WriteTexture(TexturePath(name), CozyTextures.Generate(pattern, a, b, count, size), size, TextureImporterType.Default, true);
+
+        public static string NormalPath(string name) => $"{TextureFolder}/{name}_N.png";
+
+        public static string MaskPath(string name) => $"{TextureFolder}/{name}_M.png";
+
+        /// <summary>Desenden normal ve parlaklık haritası üretip malzemeye bağlar (kabartma, derzlerde mat).</summary>
+        private static void ApplyDetailMaps(Material m, string name, KitPattern pattern, int count, CozyKitConfig config)
         {
-            var path = TexturePath(name);
-            var tex = new Texture2D(size, size, TextureFormat.RGB24, false);
-            tex.SetPixels32(CozyTextures.Generate(pattern, a, b, count, size));
+            var size = config.TextureSize;
+            CozyTextures.GenerateMaps(pattern, count, size, config.NormalStrength, config.GroutSmoothness, out var normal, out var mask);
+            var n = WriteTexture(NormalPath(name), normal, size, TextureImporterType.NormalMap, false);
+            var g = WriteTexture(MaskPath(name), mask, size, TextureImporterType.Default, false);
+            m.SetTexture("_BumpMap", n);
+            m.SetFloat("_BumpScale", 1f);
+            m.EnableKeyword("_NORMALMAP");
+            m.SetTexture("_MetallicGlossMap", g);
+            m.SetFloat("_SmoothnessTextureChannel", 0f);
+            m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            m.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+        }
+
+        private static void ClearDetailMaps(Material m)
+        {
+            m.SetTexture("_BumpMap", null);
+            m.DisableKeyword("_NORMALMAP");
+            m.SetTexture("_MetallicGlossMap", null);
+            m.DisableKeyword("_METALLICSPECGLOSSMAP");
+        }
+
+        private static Texture2D WriteTexture(string path, Color32[] pixels, int size, TextureImporterType type, bool srgb)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.SetPixels32(pixels);
             tex.Apply();
             var bytes = tex.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(tex);
@@ -281,11 +317,14 @@ namespace MrWashee.Venue.Editor
             }
 
             if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
-                (importer.wrapMode != TextureWrapMode.Repeat || importer.maxTextureSize != size || importer.anisoLevel != 4))
+                (importer.wrapMode != TextureWrapMode.Repeat || importer.maxTextureSize != size || importer.anisoLevel != 4 ||
+                 importer.textureType != type || importer.sRGBTexture != srgb))
             {
+                importer.textureType = type;
                 importer.wrapMode = TextureWrapMode.Repeat;
                 importer.mipmapEnabled = true;
-                importer.sRGBTexture = true;
+                importer.sRGBTexture = srgb;
+                importer.alphaSource = TextureImporterAlphaSource.FromInput;
                 importer.anisoLevel = 4;
                 importer.filterMode = FilterMode.Trilinear;
                 importer.maxTextureSize = size;
@@ -325,12 +364,12 @@ namespace MrWashee.Venue.Editor
                 }
 
                 var changed = importer.animationType != ModelImporterAnimationType.None || importer.importAnimation ||
-                              importer.importCameras || importer.importLights || importer.generateSecondaryUV;
+                              importer.importCameras || importer.importLights || !importer.generateSecondaryUV;
                 importer.animationType = ModelImporterAnimationType.None;
                 importer.importAnimation = false;
                 importer.importCameras = false;
                 importer.importLights = false;
-                importer.generateSecondaryUV = false;
+                importer.generateSecondaryUV = true;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 var map = importer.GetExternalObjectMap();
                 foreach (var pair in kit)
@@ -363,7 +402,8 @@ namespace MrWashee.Venue.Editor
 
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (t != null && t != root.transform && (t.name == WainscotName || t.name == RailName))
+                if (t != null && t != root.transform && (t.name == WainscotName || t.name == RailName ||
+                                                         t.name.StartsWith(KitRootName + "_", StringComparison.Ordinal)))
                 {
                     UnityEngine.Object.DestroyImmediate(t.gameObject);
                 }
@@ -424,18 +464,41 @@ namespace MrWashee.Venue.Editor
                 }
             }
 
-            var kitRoot = new GameObject(KitRootName).transform;
-            kitRoot.SetParent(root.transform, false);
-            foreach (var p in config.Placements)
+            foreach (var anchor in config.Rooms)
             {
-                if (p.Room == room)
+                if (anchor.Prefab != room)
                 {
-                    Place(kitRoot, p);
+                    continue;
+                }
+
+                var parent = string.IsNullOrEmpty(anchor.Parent) ? root.transform : root.transform.Find(anchor.Parent);
+                if (parent == null)
+                {
+                    Debug.LogError($"[CozyKitSetup] Oda nesnesi yok: {room}/{anchor.Parent} ({anchor.Id})");
+                    continue;
+                }
+
+                var kitRoot = new GameObject(RoomKitName(anchor.Id)).transform;
+                kitRoot.SetParent(parent, false);
+                kitRoot.localPosition = anchor.Origin;
+                foreach (var p in config.Placements)
+                {
+                    if (p.Room == anchor.Id)
+                    {
+                        Place(kitRoot, p, config);
+                    }
                 }
             }
         }
 
-        private static void Place(Transform parent, CozyKitConfig.KitPlacement p)
+        /// <summary>Odanın dekor kökünün adı (<c>CozyKit_&lt;id&gt;</c>).</summary>
+        public static string RoomKitName(string roomId) => KitRootName + "_" + roomId;
+
+        /// <summary>Oda çapasının dekor kökünün prefab içindeki yolu.</summary>
+        public static string RoomKitPath(CozyKitConfig.RoomAnchor anchor) =>
+            string.IsNullOrEmpty(anchor.Parent) ? RoomKitName(anchor.Id) : anchor.Parent + "/" + RoomKitName(anchor.Id);
+
+        private static void Place(Transform parent, CozyKitConfig.KitPlacement p, CozyKitConfig config)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath(p.Model));
             if (model == null)
@@ -451,7 +514,12 @@ namespace MrWashee.Venue.Editor
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
             {
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
-                r.receiveGI = ReceiveGI.LightProbes;
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                var big = mesh != null && mesh.uv2 != null && mesh.uv2.Length > 0 &&
+                          Mathf.Max(mesh.bounds.size.x, Mathf.Max(mesh.bounds.size.y, mesh.bounds.size.z)) >= config.LightmapMinSize;
+                // Büyük eşyalar lightmap'e pişer (zemine temas gölgesi), küçükler ışık probundan aydınlanır.
+                r.receiveGI = big ? ReceiveGI.Lightmaps : ReceiveGI.LightProbes;
+                r.scaleInLightmap = config.PropLightmapScale;
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
 

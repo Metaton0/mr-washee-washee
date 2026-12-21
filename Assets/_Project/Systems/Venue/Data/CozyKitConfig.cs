@@ -30,89 +30,101 @@ namespace MrWashee.Venue
     /// <summary>
     /// Cozy dekor (#145, öneri): onaylanan stil denemesindeki eşyaların gerçek mekandaki yerleri, gizlenen greybox parçalar,
     /// yüzey dokuları ve lambri. Modeller Blender'da üretilir (<c>Art/Kit/~Source/kit_build.py</c>), kurulum
-    /// <c>Editor/CozyKitSetup</c>. Konumlar dünya koordinatıdır (oda prefab'ları sahnede orijinde durur).
+    /// <c>Editor/CozyKitSetup</c>. Eşya konumları odasının başlangıcına göredir (<see cref="RoomAnchor"/>): oda taşınır ya da
+    /// mekan büyürken yeni oda eklenirse (docs/26) dekor odayla gider; yeni oda için yalnızca çapa satırı eklenir.
     /// </summary>
     [CreateAssetMenu(menuName = "MrWashee/Venue/Cozy Kit Config", fileName = "CozyKitConfig")]
     public sealed class CozyKitConfig : ScriptableObject
     {
+        [Header("Odalar")]
+        [Tooltip("Dekorun bağlandığı odalar: eşyalar <Parent>/CozyKit_<Id> altına, Origin'e göre konur.")]
+        [SerializeField]
+        private RoomAnchor[] _rooms =
+        {
+            new("laundromat", KitRoom.Laundromat, "Shell", Vector3.zero),
+            new("depot", KitRoom.Laundromat, "Depot", new Vector3(0f, 0f, 10f)),
+            new("casino", KitRoom.BackRoom, "Shell", new Vector3(0f, 0f, 14f))
+        };
+
         [Header("Eşyalar")]
+        [Tooltip("Konum odanın başlangıcına göre (x sağ-sol, z ön kapıdan içeri, y zemin).")]
         [SerializeField]
         private KitPlacement[] _placements =
         {
             // Makineler: alt çamaşır, üst kurutma; greybox makine küpünün yerinde (ön yüz odaya, -X).
-            new("Washer_Mint", KitRoom.Laundromat, new Vector3(5.6f, 0f, 1.5f), -90f, false),
-            new("Dryer_Butter", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 1.5f), -90f, false),
-            new("Washer_Sky", KitRoom.Laundromat, new Vector3(5.6f, 0f, 2.5f), -90f, false),
-            new("Dryer_Pink", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 2.5f), -90f, false),
-            new("Washer_Butter", KitRoom.Laundromat, new Vector3(5.6f, 0f, 3.5f), -90f, false),
-            new("Dryer_Mint", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 3.5f), -90f, false),
-            new("Washer_Pink", KitRoom.Laundromat, new Vector3(5.6f, 0f, 4.5f), -90f, false),
-            new("Dryer_Sky", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 4.5f), -90f, false),
-            new("Washer_Mint", KitRoom.Laundromat, new Vector3(5.6f, 0f, 5.5f), -90f, false),
-            new("Dryer_Butter", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 5.5f), -90f, false),
-            new("Washer_Sky", KitRoom.Laundromat, new Vector3(5.6f, 0f, 6.5f), -90f, false),
-            new("Dryer_Pink", KitRoom.Laundromat, new Vector3(5.6f, 0.92f, 6.5f), -90f, false),
-            new("Counter", KitRoom.Laundromat, new Vector3(-2.5f, 0f, 2.5f), 90f, false),
-            new("WaitingChairs", KitRoom.Laundromat, new Vector3(-5.6f, 0f, 6f), 90f, false),
-            new("LaundrySacks", KitRoom.Laundromat, new Vector3(5.4f, 0f, 10.8f), 0f, false),
+            new("Washer_Mint", "laundromat", new Vector3(5.6f, 0f, 1.5f), -90f, false),
+            new("Dryer_Butter", "laundromat", new Vector3(5.6f, 0.92f, 1.5f), -90f, false),
+            new("Washer_Sky", "laundromat", new Vector3(5.6f, 0f, 2.5f), -90f, false),
+            new("Dryer_Pink", "laundromat", new Vector3(5.6f, 0.92f, 2.5f), -90f, false),
+            new("Washer_Butter", "laundromat", new Vector3(5.6f, 0f, 3.5f), -90f, false),
+            new("Dryer_Mint", "laundromat", new Vector3(5.6f, 0.92f, 3.5f), -90f, false),
+            new("Washer_Pink", "laundromat", new Vector3(5.6f, 0f, 4.5f), -90f, false),
+            new("Dryer_Sky", "laundromat", new Vector3(5.6f, 0.92f, 4.5f), -90f, false),
+            new("Washer_Mint", "laundromat", new Vector3(5.6f, 0f, 5.5f), -90f, false),
+            new("Dryer_Butter", "laundromat", new Vector3(5.6f, 0.92f, 5.5f), -90f, false),
+            new("Washer_Sky", "laundromat", new Vector3(5.6f, 0f, 6.5f), -90f, false),
+            new("Dryer_Pink", "laundromat", new Vector3(5.6f, 0.92f, 6.5f), -90f, false),
+            new("Counter", "laundromat", new Vector3(-2.5f, 0f, 2.5f), 90f, false),
+            new("WaitingChairs", "laundromat", new Vector3(-5.6f, 0f, 6f), 90f, false),
+            new("LaundrySacks", "depot", new Vector3(5.4f, 0f, 0.8f), 0f, false),
 
             // Çamaşırhane duvarları
-            new("CurtainDoor", KitRoom.Laundromat, new Vector3(3f, 0f, 10f), 180f, false),
-            new("ShelfBottles", KitRoom.Laundromat, new Vector3(-6f, 1.7f, 6f), 90f, false),
-            new("WallClock", KitRoom.Laundromat, new Vector3(-6f, 2.3f, 4f), 90f, false),
-            new("PosterSun", KitRoom.Laundromat, new Vector3(-6f, 1.7f, 8.8f), 90f, false),
-            new("HookRail", KitRoom.Laundromat, new Vector3(-6f, 1.75f, 1f), 90f, false),
-            new("Corkboard", KitRoom.Laundromat, new Vector3(-1.5f, 1.7f, 10f), 180f, false),
-            new("PriceBoard", KitRoom.Laundromat, new Vector3(-3.5f, 1.9f, 10f), 180f, false),
-            new("SoapDispenser", KitRoom.Laundromat, new Vector3(0.4f, 1.45f, 10f), 180f, false),
-            new("Bunting", KitRoom.Laundromat, new Vector3(-2f, 2.85f, 9.95f), 180f, false),
-            new("RetroTV", KitRoom.Laundromat, new Vector3(5f, 2.2f, 10f), 180f, false),
-            new("Clothesline", KitRoom.Laundromat, new Vector3(5f, 2.6f, 4f), 90f, false),
-            new("OpenSign", KitRoom.Laundromat, new Vector3(3.35f, 1.5f, 0.15f), 0f, false),
+            new("CurtainDoor", "laundromat", new Vector3(3f, 0f, 10f), 180f, false),
+            new("ShelfBottles", "laundromat", new Vector3(-6f, 1.7f, 6f), 90f, false),
+            new("WallClock", "laundromat", new Vector3(-6f, 2.3f, 4f), 90f, false),
+            new("PosterSun", "laundromat", new Vector3(-6f, 1.7f, 8.8f), 90f, false),
+            new("HookRail", "laundromat", new Vector3(-6f, 1.75f, 1f), 90f, false),
+            new("Corkboard", "laundromat", new Vector3(-1.5f, 1.7f, 10f), 180f, false),
+            new("PriceBoard", "laundromat", new Vector3(-3.5f, 1.9f, 10f), 180f, false),
+            new("SoapDispenser", "laundromat", new Vector3(0.4f, 1.45f, 10f), 180f, false),
+            new("Bunting", "laundromat", new Vector3(-2f, 2.85f, 9.95f), 180f, false),
+            new("RetroTV", "laundromat", new Vector3(5f, 2.2f, 10f), 180f, false),
+            new("Clothesline", "laundromat", new Vector3(5f, 2.6f, 4f), 90f, false),
+            new("OpenSign", "laundromat", new Vector3(3.35f, 1.5f, 0.15f), 0f, false),
 
             // Çamaşırhane zemini (müşteri yolu kapıdan depo kapısına ve makinelere açık kalır)
-            new("Doormat", KitRoom.Laundromat, new Vector3(0f, 0f, 0.6f), 0f, false),
-            new("FoldingTable", KitRoom.Laundromat, new Vector3(-1.5f, 0f, 8.3f), 0f, true),
-            new("WireCart", KitRoom.Laundromat, new Vector3(4.6f, 0f, 8f), -30f, true),
-            new("LaundryBasket_Butter", KitRoom.Laundromat, new Vector3(4.7f, 0f, 7.4f), 15f, true),
-            new("LaundryBasket_Mint", KitRoom.Laundromat, new Vector3(4.75f, 0f, 0.7f), -10f, true),
-            new("PottedPlant", KitRoom.Laundromat, new Vector3(5.5f, 0f, 0.5f), 0f, true),
-            new("PottedPlant", KitRoom.Laundromat, new Vector3(-5.5f, 0f, 9.5f), 40f, true),
-            new("WaterCooler", KitRoom.Laundromat, new Vector3(-5.65f, 0f, 8.4f), 90f, true),
-            new("TrashBin", KitRoom.Laundromat, new Vector3(-1.9f, 0f, 0.5f), 0f, true),
-            new("LostBox", KitRoom.Laundromat, new Vector3(-1.9f, 0f, 4.2f), 15f, true),
-            new("ClothBundle", KitRoom.Laundromat, new Vector3(2f, 0f, 9.4f), 0f, true),
-            new("WetFloorSign", KitRoom.Laundromat, new Vector3(1.2f, 0f, 1.6f), 30f, true),
+            new("Doormat", "laundromat", new Vector3(0f, 0f, 0.6f), 0f, false),
+            new("FoldingTable", "laundromat", new Vector3(-1.5f, 0f, 8.3f), 0f, true),
+            new("WireCart", "laundromat", new Vector3(4.6f, 0f, 8f), -30f, true),
+            new("LaundryBasket_Butter", "laundromat", new Vector3(4.7f, 0f, 7.4f), 15f, true),
+            new("LaundryBasket_Mint", "laundromat", new Vector3(4.75f, 0f, 0.7f), -10f, true),
+            new("PottedPlant", "laundromat", new Vector3(5.5f, 0f, 0.5f), 0f, true),
+            new("PottedPlant", "laundromat", new Vector3(-5.5f, 0f, 9.5f), 40f, true),
+            new("WaterCooler", "laundromat", new Vector3(-5.65f, 0f, 8.4f), 90f, true),
+            new("TrashBin", "laundromat", new Vector3(-1.9f, 0f, 0.5f), 0f, true),
+            new("LostBox", "laundromat", new Vector3(-1.9f, 0f, 4.2f), 15f, true),
+            new("ClothBundle", "laundromat", new Vector3(2f, 0f, 9.4f), 0f, true),
+            new("WetFloorSign", "laundromat", new Vector3(1.2f, 0f, 1.6f), 30f, true),
 
             // Tavan
-            new("HangingPlant", KitRoom.Laundromat, new Vector3(4f, 3.2f, 0.6f), 0f, false),
-            new("CeilingFan", KitRoom.Laundromat, new Vector3(0f, 3.2f, 4.5f), 0f, false),
-            new("FluorescentLight", KitRoom.Laundromat, new Vector3(0f, 3.2f, 2.2f), 0f, false),
-            new("FluorescentLight", KitRoom.Laundromat, new Vector3(0f, 3.2f, 6f), 0f, false),
-            new("FluorescentLight", KitRoom.Laundromat, new Vector3(0f, 3.2f, 12f), 0f, false),
-            new("PendantLamp", KitRoom.Laundromat, new Vector3(-2.5f, 3.2f, 2.5f), 0f, false),
+            new("HangingPlant", "laundromat", new Vector3(4f, 3.2f, 0.6f), 0f, false),
+            new("CeilingFan", "laundromat", new Vector3(0f, 3.2f, 4.5f), 0f, false),
+            new("FluorescentLight", "laundromat", new Vector3(0f, 3.2f, 2.2f), 0f, false),
+            new("FluorescentLight", "laundromat", new Vector3(0f, 3.2f, 6f), 0f, false),
+            new("FluorescentLight", "depot", new Vector3(0f, 3.2f, 2f), 0f, false),
+            new("PendantLamp", "laundromat", new Vector3(-2.5f, 3.2f, 2.5f), 0f, false),
 
             // Depo
-            new("BoxStack", KitRoom.Laundromat, new Vector3(-4f, 0f, 13.4f), 10f, true),
-            new("WireCart", KitRoom.Laundromat, new Vector3(5.1f, 0f, 12.5f), 90f, true),
-            new("LaundryBasket_Mint", KitRoom.Laundromat, new Vector3(5.3f, 0f, 13.5f), 20f, true),
-            new("ClothBundle", KitRoom.Laundromat, new Vector3(4.6f, 0f, 13.6f), 0f, true),
-            new("PosterSun", KitRoom.Laundromat, new Vector3(-1f, 1.6f, 14f), 180f, false),
+            new("BoxStack", "depot", new Vector3(-4f, 0f, 3.4f), 10f, true),
+            new("WireCart", "depot", new Vector3(5.1f, 0f, 2.5f), 90f, true),
+            new("LaundryBasket_Mint", "depot", new Vector3(5.3f, 0f, 3.5f), 20f, true),
+            new("ClothBundle", "depot", new Vector3(4.6f, 0f, 3.6f), 0f, true),
+            new("PosterSun", "depot", new Vector3(-1f, 1.6f, 4f), 180f, false),
 
             // Gazino
-            new("CasinoLamp", KitRoom.BackRoom, new Vector3(-1.8f, 3.2f, 17f), 0f, false),
-            new("CasinoLamp", KitRoom.BackRoom, new Vector3(2f, 3.2f, 17.5f), 0f, false),
-            new("CasinoLamp", KitRoom.BackRoom, new Vector3(0.6f, 3.2f, 20.3f), 0f, false),
-            new("WallSconce", KitRoom.BackRoom, new Vector3(-6f, 1.9f, 16f), 90f, false),
-            new("WallSconce", KitRoom.BackRoom, new Vector3(-6f, 1.9f, 19f), 90f, false),
-            new("WallSconce", KitRoom.BackRoom, new Vector3(-6f, 1.9f, 22f), 90f, false),
-            new("WallSconce", KitRoom.BackRoom, new Vector3(6f, 1.9f, 15f), -90f, false),
-            new("WallSconce", KitRoom.BackRoom, new Vector3(6f, 1.9f, 23.5f), -90f, false),
-            new("Painting", KitRoom.BackRoom, new Vector3(-6f, 1.8f, 17.5f), 90f, false),
-            new("Painting", KitRoom.BackRoom, new Vector3(-6f, 1.8f, 20.5f), 90f, false),
-            new("Painting", KitRoom.BackRoom, new Vector3(2.5f, 1.8f, 25f), 180f, false),
-            new("PalmPlant", KitRoom.BackRoom, new Vector3(-5.4f, 0f, 15f), 0f, true),
-            new("PalmPlant", KitRoom.BackRoom, new Vector3(5.4f, 0f, 24.4f), 30f, true)
+            new("CasinoLamp", "casino", new Vector3(-1.8f, 3.2f, 3f), 0f, false),
+            new("CasinoLamp", "casino", new Vector3(2f, 3.2f, 3.5f), 0f, false),
+            new("CasinoLamp", "casino", new Vector3(0.6f, 3.2f, 6.3f), 0f, false),
+            new("WallSconce", "casino", new Vector3(-6f, 1.9f, 2f), 90f, false),
+            new("WallSconce", "casino", new Vector3(-6f, 1.9f, 5f), 90f, false),
+            new("WallSconce", "casino", new Vector3(-6f, 1.9f, 8f), 90f, false),
+            new("WallSconce", "casino", new Vector3(6f, 1.9f, 1f), -90f, false),
+            new("WallSconce", "casino", new Vector3(6f, 1.9f, 9.5f), -90f, false),
+            new("Painting", "casino", new Vector3(-6f, 1.8f, 3.5f), 90f, false),
+            new("Painting", "casino", new Vector3(-6f, 1.8f, 6.5f), 90f, false),
+            new("Painting", "casino", new Vector3(2.5f, 1.8f, 11f), 180f, false),
+            new("PalmPlant", "casino", new Vector3(-5.4f, 0f, 1f), 0f, true),
+            new("PalmPlant", "casino", new Vector3(5.4f, 0f, 10.4f), 30f, true)
         };
 
         [Tooltip("Eşyayla değiştirilen greybox parçalar: renderer kapanır, collider kalır (oyun mantığı değişmez).")]
@@ -166,7 +178,17 @@ namespace MrWashee.Venue
         [Range(64, 1024)][SerializeField] private int _textureSize = 512;
         [Tooltip("Blender'daki küp izdüşümünde bir UV birimi kaç metre (kit_build.py cube_size).")]
         [Min(0.1f)][SerializeField] private float _modelUvMeters = 2f;
+        [Tooltip("Normal haritasında yükseklik farkının eğime çevrilme katsayısı.")]
+        [Min(0f)][SerializeField] private float _normalStrength = 4f;
+        [Tooltip("Derz/ek yerlerinin parlaklık çarpanı (pürüzlülük haritası).")]
+        [Range(0f, 1f)][SerializeField] private float _groutSmoothness = 0.25f;
 
+        [Header("Eşya ışığı")]
+        [Tooltip("En büyük ölçüsü bundan büyük eşyalar lightmap'e pişer (temas gölgesi), küçükler ışık probundan aydınlanır.")]
+        [Min(0f)][SerializeField] private float _lightmapMinSize = 0.6f;
+        [Range(0.05f, 2f)][SerializeField] private float _propLightmapScale = 0.5f;
+
+        public IReadOnlyList<RoomAnchor> Rooms => _rooms;
         public IReadOnlyList<KitPlacement> Placements => _placements;
         public IReadOnlyList<HiddenPart> HiddenParts => _hiddenParts;
         public IReadOnlyList<SurfaceTexture> Surfaces => _surfaces;
@@ -176,18 +198,62 @@ namespace MrWashee.Venue
         public float RailDepth => _railDepth;
         public int TextureSize => _textureSize;
         public float ModelUvMeters => _modelUvMeters;
+        public float NormalStrength => _normalStrength;
+        public float GroutSmoothness => _groutSmoothness;
+        public float LightmapMinSize => _lightmapMinSize;
+        public float PropLightmapScale => _propLightmapScale;
+
+        /// <summary>Id'si verilen oda çapası; yoksa false.</summary>
+        public bool TryGetRoom(string id, out RoomAnchor room)
+        {
+            foreach (var r in _rooms)
+            {
+                if (r.Id == id)
+                {
+                    room = r;
+                    return true;
+                }
+            }
+
+            room = default;
+            return false;
+        }
+
+        [Serializable]
+        public struct RoomAnchor
+        {
+            [SerializeField] private string _id;
+            [SerializeField] private KitRoom _prefab;
+            [Tooltip("Oda prefab'ında dekorun bağlanacağı nesne (oda nesnesi kapalıysa dekoru da görünmez).")]
+            [SerializeField] private string _parent;
+            [Tooltip("Odanın başlangıcı, üst nesnenin yerel uzayında (ön duvar ortası, zemin).")]
+            [SerializeField] private Vector3 _origin;
+
+            public RoomAnchor(string id, KitRoom prefab, string parent, Vector3 origin)
+            {
+                _id = id;
+                _prefab = prefab;
+                _parent = parent;
+                _origin = origin;
+            }
+
+            public string Id => _id;
+            public KitRoom Prefab => _prefab;
+            public string Parent => _parent;
+            public Vector3 Origin => _origin;
+        }
 
         [Serializable]
         public struct KitPlacement
         {
             [SerializeField] private string _model;
-            [SerializeField] private KitRoom _room;
+            [SerializeField] private string _room;
             [SerializeField] private Vector3 _position;
             [SerializeField] private float _yaw;
             [Tooltip("Zemindeki eşyalar için kutu collider (oyuncu içinden geçmesin).")]
             [SerializeField] private bool _collider;
 
-            public KitPlacement(string model, KitRoom room, Vector3 position, float yaw, bool collider)
+            public KitPlacement(string model, string room, Vector3 position, float yaw, bool collider)
             {
                 _model = model;
                 _room = room;
@@ -197,7 +263,9 @@ namespace MrWashee.Venue
             }
 
             public string Model => _model;
-            public KitRoom Room => _room;
+
+            /// <summary>Oda çapası id'si (<see cref="RoomAnchor.Id"/>).</summary>
+            public string Room => _room;
             public Vector3 Position => _position;
             public float Yaw => _yaw;
             public bool Collider => _collider;
