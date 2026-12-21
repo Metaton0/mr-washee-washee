@@ -33,6 +33,13 @@
 - Perdenin kırılabilir eşya satırı ([13](13-kavga-fizik.md#kırılabilir-eşyalar)) dolap kapısına geçer: kırılınca açık kalır, tamir 60 ₺.
 - Depo ayrıca **teslim noktası**dır (bkz. 4. bölüm).
 
+> **Öneri (uygulanan hali, #141 / PR #148):**
+> - Ölçüler: genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Depo kapısı ve dolap x = 3'te.
+> - Depo ayrı alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
+> - Müşteriler dolaba yaklaşınca dolap kendiliğinden açılır, yakında kimse kalmayınca kapanır (oyuncunun açtığı açık kalır). Yoksa müşteri gazinoya ulaşamaz.
+> - Ses: dolap açıkken çamaşırhaneden müzik en az %60 açıklıkla duyulur (`AudioConfig.OpenPassageAudibility`); kapalıyken eski derinlik kuralı.
+> - Yapılmadı: polisin açık dolaptan gazinoyu görmesi ve kırılabilir dolap (60 ₺). İkisi Police/Props görevlerine kaldı.
+
 ## 3. Build modu ve duvar yıkma
 
 ### Build modu
