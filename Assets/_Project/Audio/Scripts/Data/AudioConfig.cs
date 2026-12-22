@@ -24,10 +24,14 @@ namespace MrWashee.Audio
         [Tooltip("Kesim frekansının hedefe yaklaşma hızı (1/sn). 0: anında.")]
         [Min(0f)] [SerializeField] private float _curtainSmoothing = 8f;
 
+        [Tooltip("Gizli geçit (depodaki dolap, docs/26) açıkken çamaşırhaneden duyulan en az açıklık (0-1). Kapalıyken yalnızca derinlik.")]
+        [Range(0f, 1f)] [SerializeField] private float _openPassageAudibility = 0.6f;
+
         public float SilenceDb => _silenceDb;
         public float CurtainClosedCutoffHz => _curtainClosedCutoffHz;
         public float CurtainOpenCutoffHz => _curtainOpenCutoffHz;
         public float CurtainBlendWidth => _curtainBlendWidth;
         public float CurtainSmoothing => _curtainSmoothing;
+        public float OpenPassageAudibility => _openPassageAudibility;
     }
 }

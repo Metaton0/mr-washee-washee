@@ -32,6 +32,7 @@ namespace MrWashee.OldMan
         }
 
         /// <summary>Host: yaşlı adamı kurar.</summary>
-        public OldManDirector CreateDirector(EventBus bus) => new OldManDirector(CreateSpecs(), bus, _minLineSeconds);
+        public OldManDirector CreateDirector(EventBus bus, System.Func<string, bool> isFact = null) =>
+            new OldManDirector(CreateSpecs(), bus, _minLineSeconds, isFact);
     }
 }

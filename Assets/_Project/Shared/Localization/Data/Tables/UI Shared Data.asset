@@ -361,12 +361,16 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 871843964670001
     m_Key: cctv.status.nothing
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669961
     m_Key: bar.prompt.take_drink
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669962
     m_Key: bar.prompt.serve_drink
+    m_Metadata:
+      m_Items: []
   - m_Id: 871843964669953
     m_Key: machines.prompt.launder
     m_Metadata:
@@ -417,6 +421,450 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 912000000001008
     m_Key: upgrades.decor.placing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2552367701532672
+    m_Key: venue.cabinet.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2552367852527616
+    m_Key: venue.cabinet.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309380173824
+    m_Key: orders.terminal.prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974464
+    m_Key: orders.terminal.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974465
+    m_Key: orders.terminal.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974466
+    m_Key: orders.terminal.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974467
+    m_Key: orders.terminal.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974468
+    m_Key: orders.terminal.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974469
+    m_Key: orders.terminal.insurance_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974470
+    m_Key: orders.terminal.insurance_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974471
+    m_Key: orders.terminal.insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974472
+    m_Key: orders.terminal.orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974473
+    m_Key: orders.terminal.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974474
+    m_Key: orders.terminal.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974475
+    m_Key: orders.terminal.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974476
+    m_Key: orders.state.in_transit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974477
+    m_Key: orders.state.courier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974478
+    m_Key: orders.state.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974479
+    m_Key: orders.state.secured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974480
+    m_Key: orders.state.stolen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974481
+    m_Key: orders.state.opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974482
+    m_Key: orders.state.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974483
+    m_Key: orders.result.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974484
+    m_Key: orders.result.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974485
+    m_Key: orders.result.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974486
+    m_Key: orders.result.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974487
+    m_Key: orders.package.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974488
+    m_Key: orders.item.drinks_crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974489
+    m_Key: orders.item.detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974490
+    m_Key: orders.item.chip_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557309526974491
+    m_Key: orders.item.stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087793102848
+    m_Key: build.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263616
+    m_Key: build.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263617
+    m_Key: build.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263618
+    m_Key: build.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263619
+    m_Key: build.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263620
+    m_Key: build.ghost.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263621
+    m_Key: build.section.rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263622
+    m_Key: build.section.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263623
+    m_Key: build.section.placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263624
+    m_Key: build.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263625
+    m_Key: build.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263626
+    m_Key: build.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263627
+    m_Key: build.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263628
+    m_Key: build.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263629
+    m_Key: build.item.stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263630
+    m_Key: build.room.casino_ext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263631
+    m_Key: build.room.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263632
+    m_Key: build.room.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263633
+    m_Key: build.room.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263634
+    m_Key: build.room.warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263635
+    m_Key: build.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263636
+    m_Key: build.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263637
+    m_Key: build.status.unknownitem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263638
+    m_Key: build.status.notininventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263639
+    m_Key: build.status.unknownplacement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263640
+    m_Key: build.status.outofarea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263641
+    m_Key: build.status.keepclear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263642
+    m_Key: build.status.occupied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263643
+    m_Key: build.status.obstructed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263644
+    m_Key: build.room.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263645
+    m_Key: build.room.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263646
+    m_Key: build.room.status.unknownroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263647
+    m_Key: build.room.status.alreadyopen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263648
+    m_Key: build.room.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263649
+    m_Key: build.room.status.previousroomfirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563087969263650
+    m_Key: build.room.status.notenoughmoney
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567680971218944
+    m_Key: report.debt.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379712
+    m_Key: mafia.notice.title.announced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379713
+    m_Key: mafia.notice.announced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379714
+    m_Key: mafia.notice.title.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379715
+    m_Key: mafia.notice.paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379716
+    m_Key: mafia.notice.title.partial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379717
+    m_Key: mafia.notice.partial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379718
+    m_Key: mafia.notice.title.penalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379719
+    m_Key: mafia.notice.room_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379720
+    m_Key: mafia.notice.machine_seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379721
+    m_Key: mafia.notice.title.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379722
+    m_Key: mafia.notice.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379723
+    m_Key: mafia.notice.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567681147379724
+    m_Key: mafia.notice.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2574335389704192
+    m_Key: venue.cat.pet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2653565137952768
+    m_Key: build.room.casino_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2653565406388224
+    m_Key: upgrades.status.room_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387737874432
+    m_Key: build.section.tiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229504
+    m_Key: tier.level.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229505
+    m_Key: tier.level.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229506
+    m_Key: tier.level.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229507
+    m_Key: tier.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229508
+    m_Key: tier.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229509
+    m_Key: tier.status.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229510
+    m_Key: tier.status.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229511
+    m_Key: tier.status.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229512
+    m_Key: tier.status.maxtier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229513
+    m_Key: tier.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229514
+    m_Key: tier.status.notenoughmoney
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229515
+    m_Key: tier.item.machine_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229516
+    m_Key: tier.item.machine_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229517
+    m_Key: tier.item.machine_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229518
+    m_Key: tier.item.machine_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229519
+    m_Key: tier.item.machine_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229520
+    m_Key: tier.item.machine_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229521
+    m_Key: tier.item.table_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229522
+    m_Key: tier.item.table_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229523
+    m_Key: tier.item.table_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229524
+    m_Key: tier.item.counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229525
+    m_Key: tier.room.laundromat.surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229526
+    m_Key: tier.room.casino.surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229527
+    m_Key: tier.room.laundromat.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2659387918229528
+    m_Key: tier.room.casino.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2713579919745024
+    m_Key: tier.status.notowned
     m_Metadata:
       m_Items: []
   m_Metadata:

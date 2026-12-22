@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68fcf6a019b546e4eb77e3e8b99cff27, type: 3}
+  m_Name: CozyStyleConfig
+  m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.CozyStyleConfig
+  _palette:
+  - _name: Wall
+    _color: {r: 0.97, g: 0.92, b: 0.84, a: 1}
+    _smoothness: 0.1
+  - _name: Floor
+    _color: {r: 0.74, g: 0.88, b: 0.82, a: 1}
+    _smoothness: 0.2
+  - _name: Ceiling
+    _color: {r: 1, g: 0.97, b: 0.92, a: 1}
+    _smoothness: 0.05
+  - _name: Machine
+    _color: {r: 0.67, g: 0.86, b: 0.84, a: 1}
+    _smoothness: 0.55
+  - _name: Counter
+    _color: {r: 0.98, g: 0.85, b: 0.55, a: 1}
+    _smoothness: 0.3
+  - _name: Wood
+    _color: {r: 0.76, g: 0.54, b: 0.36, a: 1}
+    _smoothness: 0.3
+  - _name: LaundryBag
+    _color: {r: 0.93, g: 0.7, b: 0.72, a: 1}
+    _smoothness: 0.1
+  - _name: Street
+    _color: {r: 0.62, g: 0.74, b: 0.82, a: 1}
+    _smoothness: 0.1
+  - _name: Basket
+    _color: {r: 0.88, g: 0.74, b: 0.5, a: 1}
+    _smoothness: 0.15
+  - _name: CasinoWall
+    _color: {r: 0.42, g: 0.1, b: 0.12, a: 1}
+    _smoothness: 0.2
+  - _name: CasinoCeiling
+    _color: {r: 0.22, g: 0.08, b: 0.08, a: 1}
+    _smoothness: 0.05
+  - _name: CasinoFloor
+    _color: {r: 0.36, g: 0.19, b: 0.13, a: 1}
+    _smoothness: 0.25
+  - _name: DarkWood
+    _color: {r: 0.4, g: 0.22, b: 0.15, a: 1}
+    _smoothness: 0.35
+  - _name: Felt
+    _color: {r: 0.16, g: 0.42, b: 0.31, a: 1}
+    _smoothness: 0.1
+  - _name: Velvet
+    _color: {r: 0.62, g: 0.14, b: 0.18, a: 1}
+    _smoothness: 0.25
+  _swaps:
+  - _from: Greybox_Wall
+    _to: Wall
+  - _from: Greybox_Floor
+    _to: Floor
+  - _from: Greybox_Ceiling
+    _to: Ceiling
+  - _from: Greybox_Machine
+    _to: Machine
+  - _from: Greybox_Counter
+    _to: Counter
+  - _from: Greybox_Wood
+    _to: Wood
+  - _from: Greybox_Curtain
+    _to: LaundryBag
+  - _from: Greybox_Street
+    _to: Street
+  - _from: Greybox_FloorWood
+    _to: CasinoFloor
+  _prefabRules:
+  - _prefabPath: Assets/_Project/Systems/Venue/Prefabs/BackRoom.prefab
+    _fromMaterial: Greybox_Wall
+    _partPrefix: 
+    _to: CasinoWall
+  - _prefabPath: Assets/_Project/Systems/Venue/Prefabs/BackRoom.prefab
+    _fromMaterial: Greybox_Ceiling
+    _partPrefix: 
+    _to: CasinoCeiling
+  - _prefabPath: Assets/_Project/Systems/Venue/Prefabs/BackRoom.prefab
+    _fromMaterial: Greybox_Counter
+    _partPrefix: Wall_Breakable
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Venue/Prefabs/Bar.prefab
+    _fromMaterial: 
+    _partPrefix: 
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/CasinoTable.prefab
+    _fromMaterial: 
+    _partPrefix: Top
+    _to: Felt
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/CasinoTable.prefab
+    _fromMaterial: 
+    _partPrefix: Leg
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Fractured/CasinoTable_Fractured.prefab
+    _fromMaterial: 
+    _partPrefix: Top
+    _to: Felt
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Fractured/CasinoTable_Fractured.prefab
+    _fromMaterial: 
+    _partPrefix: Leg
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Chair.prefab
+    _fromMaterial: 
+    _partPrefix: Seat
+    _to: Velvet
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Chair.prefab
+    _fromMaterial: 
+    _partPrefix: Back
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Chair.prefab
+    _fromMaterial: 
+    _partPrefix: Leg
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Fractured/Chair_Fractured.prefab
+    _fromMaterial: 
+    _partPrefix: Seat
+    _to: Velvet
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Fractured/Chair_Fractured.prefab
+    _fromMaterial: 
+    _partPrefix: Back
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Props/Prefabs/Fractured/Chair_Fractured.prefab
+    _fromMaterial: 
+    _partPrefix: Leg
+    _to: DarkWood
+  - _prefabPath: Assets/_Project/Systems/Baskets/Prefabs/Basket.prefab
+    _fromMaterial: 
+    _partPrefix: Body
+    _to: Basket
+  _lights:
+  - _name: Light_Laundromat_Front
+    _color: {r: 1, g: 0.95, b: 0.88, a: 1}
+    _intensity: 2.6
+    _softShadows: 1
+  - _name: Light_Laundromat_Back
+    _color: {r: 1, g: 0.95, b: 0.88, a: 1}
+    _intensity: 2.6
+    _softShadows: 1
+  - _name: Light_Depot
+    _color: {r: 1, g: 0.84, b: 0.66, a: 1}
+    _intensity: 1.2
+    _softShadows: 0
+  - _name: Light_BackRoom_Front
+    _color: {r: 1, g: 0.66, b: 0.46, a: 1}
+    _intensity: 2.6
+    _softShadows: 1
+  - _name: Light_BackRoom_Back
+    _color: {r: 1, g: 0.66, b: 0.46, a: 1}
+    _intensity: 2.6
+    _softShadows: 1
+  - _name: Light_Bar
+    _color: {r: 1, g: 0.62, b: 0.38, a: 1}
+    _intensity: 1.3
+    _softShadows: 0
+  - _name: Light_Extension
+    _color: {r: 1, g: 0.5, b: 0.34, a: 1}
+    _intensity: 1.5
+    _softShadows: 0
+  - _name: Sun
+    _color: {r: 1, g: 0.93, b: 0.8, a: 1}
+    _intensity: 1.4
+    _softShadows: 1
+  _ambientSky: {r: 0.85, g: 0.8, b: 0.74, a: 1}
+  _ambientEquator: {r: 0.7, g: 0.63, b: 0.56, a: 1}
+  _ambientGround: {r: 0.4, g: 0.33, b: 0.28, a: 1}
+  _reflectionIntensity: 0.5
+  _reflectionProbeResolution: 128
+  _shadowBias: 0.05
+  _shadowNormalBias: 0.15
+  _postExposure: 0.5
+  _contrast: 14
+  _saturation: 10
+  _temperature: 5
+  _bloomThreshold: 1
+  _bloomIntensity: 0.5
+  _vignette: 0.22
+  _tierLooks:
+  - _room: laundromat
+    _tier: 1
+    _exposure: 0.3
+    _contrast: 18
+    _saturation: -14
+    _filter: {r: 0.95, g: 1, b: 0.92, a: 1}
+  - _room: laundromat
+    _tier: 2
+    _exposure: 0.45
+    _contrast: 16
+    _saturation: -4
+    _filter: {r: 1, g: 0.98, b: 0.95, a: 1}
+  - _room: casino
+    _tier: 1
+    _exposure: 0.85
+    _contrast: 18
+    _saturation: -14
+    _filter: {r: 1, g: 0.95, b: 0.86, a: 1}
+  - _room: casino
+    _tier: 2
+    _exposure: 0.7
+    _contrast: 16
+    _saturation: -4
+    _filter: {r: 1, g: 0.98, b: 0.95, a: 1}
+  _staticPrefixes:
+  - Wall
+  - Floor
+  - Ceiling
+  - Pier
+  - Header
+  - Sill
+  _staticExcludePrefixes:
+  - Wall_Breakable
+  - Room_
+  _lightmapResolution: 12
+  _lightmapMaxSize: 1024
+  _indirectSamples: 128
+  _directSamples: 16
+  _environmentSamples: 64
+  _bounces: 2
+  _aoDistance: 0.7
+  _aoIndirect: 1.2
+  _aoDirect: 0.3
+  _probeSpacing: 2
+  _probeHeights:
+  - 0.3
+  - 1.3
+  - 2.6

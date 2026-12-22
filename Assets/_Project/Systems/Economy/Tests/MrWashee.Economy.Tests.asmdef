@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MrWashee.Shared",
-        "MrWashee.Economy"
+        "MrWashee.Economy",
+        "FishNet.Runtime"
     ],
     "includePlatforms": [
         "Editor"

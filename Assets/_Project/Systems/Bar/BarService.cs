@@ -23,6 +23,7 @@ namespace MrWashee.Bar
         private readonly IRoleService _roles;
         private readonly Random _random;
         private readonly Dictionary<int, int> _seatOf = new Dictionary<int, int>();
+        private readonly Dictionary<int, string> _types = new Dictionary<int, string>();
         private readonly Dictionary<int, int> _drinks = new Dictionary<int, int>();
         private readonly HashSet<PlayerId> _carrying = new HashSet<PlayerId>();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
@@ -93,7 +94,7 @@ namespace MrWashee.Bar
             }
 
             var target = 0;
-            var bestDrinks = int.MaxValue;
+            var bestFullness = float.MaxValue;
             var bestSeat = int.MaxValue;
             foreach (var pair in _seatOf)
             {
@@ -102,11 +103,11 @@ namespace MrWashee.Bar
                     continue;
                 }
 
-                var drinks = DrinksOf(pair.Key);
-                if (drinks < bestDrinks || (drinks == bestDrinks && pair.Value < bestSeat))
+                var fullness = AppetiteOf(pair.Key).Fullness(DrinksOf(pair.Key));
+                if (fullness < bestFullness || (fullness == bestFullness && pair.Value < bestSeat))
                 {
                     target = pair.Key;
-                    bestDrinks = drinks;
+                    bestFullness = fullness;
                     bestSeat = pair.Value;
                 }
             }
@@ -119,17 +120,21 @@ namespace MrWashee.Bar
             _carrying.Remove(actor);
             var number = DrinksOf(target) + 1;
             _drinks[target] = number;
-            if (_rules.DrinkPrice > 0)
+            var appetite = AppetiteOf(target);
+            if (appetite.Price > 0)
             {
-                _treasury.Earn(MoneyKind.Dirty, _rules.DrinkPrice, MoneyCategories.Drink);
+                _treasury.Earn(MoneyKind.Dirty, appetite.Price, MoneyCategories.Drink);
             }
 
-            var effective = number <= _rules.MaxEffectiveDrinks;
-            _bus.Publish(new DrinkServed(target, number, effective ? _rules.DrinkMoodGain : 0f,
-                effective ? _rules.DrinkPlayTimeBonus : 0f));
+            var effective = number <= appetite.MaxEffective;
+            _bus.Publish(new DrinkServed(target, number, effective ? appetite.MoodGain : 0f,
+                effective ? appetite.PlayTimeBonus : 0f));
             CarryingChanged?.Invoke();
             return target;
         }
+
+        private BarAppetite AppetiteOf(int customerId) =>
+            _rules.AppetiteOf(_types.TryGetValue(customerId, out var type) ? type : null);
 
         public int DrinksOf(int customerId) => _drinks.TryGetValue(customerId, out var drinks) ? drinks : 0;
 
@@ -152,6 +157,7 @@ namespace MrWashee.Bar
             if (e.Destination == CustomerDestination.Casino && e.SlotIndex >= 0)
             {
                 _seatOf[e.CustomerId] = e.SlotIndex;
+                _types[e.CustomerId] = e.TypeId;
             }
         }
 
@@ -159,6 +165,7 @@ namespace MrWashee.Bar
         {
             var wasSeated = _seatOf.Remove(e.CustomerId);
             _drinks.Remove(e.CustomerId);
+            _types.Remove(e.CustomerId);
             if (!wasSeated || e.Reason != CustomerLeaveReason.Served || e.Mood < _rules.TipMoodThreshold || !HasBartender())
             {
                 return;
@@ -178,6 +185,7 @@ namespace MrWashee.Bar
         {
             _seatOf.Clear();
             _drinks.Clear();
+            _types.Clear();
             if (_carrying.Count > 0)
             {
                 _carrying.Clear();

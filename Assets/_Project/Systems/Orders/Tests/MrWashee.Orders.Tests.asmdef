@@ -1,0 +1,29 @@
+{
+    "name": "MrWashee.Orders.Tests",
+    "rootNamespace": "MrWashee.Orders.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "MrWashee.Orders",
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "FishNet.Runtime",
+        "MrWashee.Player",
+        "MrWashee.Combat"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

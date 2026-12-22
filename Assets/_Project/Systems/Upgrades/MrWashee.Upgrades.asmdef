@@ -4,6 +4,7 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.Economy",
+        "MrWashee.Venue",
         "FishNet.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

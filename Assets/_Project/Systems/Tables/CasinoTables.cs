@@ -139,10 +139,26 @@ namespace MrWashee.Tables
         /// <summary>Bir ödeme aralığında masanın üreteceği kirli para (şu anki duruma göre).</summary>
         public int GetIncomePerInterval(int tableIndex)
         {
-            var seated = GetSeatedCount(tableIndex);
-            var baseIncome = seated * _rules.IncomePerSeatPerInterval;
+            var baseIncome = PlayingSeats(tableIndex) * _rules.IncomePerSeatPerInterval;
             var multiplier = _attended[tableIndex] ? 1f + _rules.AttendedBonus : 1f;
             return (int)Math.Round(baseIncome * multiplier, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Masada oynayan koltuk sayısı: az oynayan misafir (obur) bir koltuğun yalnızca payı kadar sayılır.</summary>
+        private float PlayingSeats(int tableIndex)
+        {
+            RequireTable(tableIndex, TableCount);
+            var playing = 0f;
+            var start = tableIndex * _rules.SeatsPerTable;
+            for (var i = start; i < start + _rules.SeatsPerTable; i++)
+            {
+                if (_seats[i] >= 0)
+                {
+                    playing += _rules.PlayShareOf(_seatTypes[i]);
+                }
+            }
+
+            return playing;
         }
 
         /// <summary>Host: zamanı ilerletir; her aralık dolduğunda masaların gelirini kasaya yazar.</summary>

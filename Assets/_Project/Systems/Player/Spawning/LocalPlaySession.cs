@@ -1,6 +1,7 @@
 using System.Collections;
 using FishNet;
 using FishNet.Managing;
+using MrWashee.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
@@ -48,6 +49,8 @@ namespace MrWashee.Player
                 yield return null;
             }
 
+            // Metin sağlayıcısını ana menü kurar; sahne doğrudan açıldıysa ekranda anahtar adları görünmesin.
+            Loc.Provider ??= new UnityTextProvider();
             IsActive = true;
             _spawner.SpawnOnStartScenes = true;
             var root = Instantiate(_localNetworkRoot);

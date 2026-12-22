@@ -82,6 +82,7 @@ namespace MrWashee.Suspicion.Tests
         [TestCase(SuspicionIncidentKind.UnauthorizedCasinoEntry, 3f)]
         [TestCase(SuspicionIncidentKind.FalseCheatAccusation, 2f)]
         [TestCase(SuspicionIncidentKind.MarkedMoneyLaundered, 10f)]
+        [TestCase(SuspicionIncidentKind.Renovation, 10f)]
         public void RaisingIncident_AddsDocsAmount(SuspicionIncidentKind kind, float expected)
         {
             var meter = Host();

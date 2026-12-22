@@ -1,5 +1,6 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
@@ -23,6 +24,15 @@ namespace MrWashee.Customers
 
         [Tooltip("Konuşma balonunun yazı tipi (Türkçe harfler için Noto). Boşsa TMP varsayılanı.")]
         [SerializeField] private TMP_FontAsset _speechFont;
+        [Tooltip("Oturunca bu yarıçaptaki (m) en yakın boş sandalyeyi altına çeker.")]
+        [SerializeField, Min(0f)] private float _chairReach = 1.2f;
+        [Tooltip("Masanın yarı boyu (m) ve oturanın masa kenarına uzaklığı: koltuğa varınca masaya bu kadar yanaşır.")]
+        [SerializeField] private Vector2 _tableHalfSize = new Vector2(0.8f, 0.45f);
+        [SerializeField, Min(0f)] private float _sitGap = 0.28f;
+        [Tooltip("Masaya yanaşma / kalkıp geri çekilme süresi (sn).")]
+        [SerializeField, Min(0.05f)] private float _scootSeconds = 0.4f;
+        [Tooltip("Konuşma balonunun malzemesi (Characters > Karakterler kurulumu bağlar); boşsa yalnızca yazı.")]
+        [SerializeField] private Material _speechBubble;
 
         [Tooltip("Konuşma balonunun yerden yüksekliği (m) ve yazı boyu.")]
         [SerializeField] private float _speechHeight = 2.25f;
@@ -31,10 +41,12 @@ namespace MrWashee.Customers
 
         private readonly SyncVar<Color> _color = new SyncVar<Color>(Color.white);
         private readonly SyncVar<string> _lineKey = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<string> _look = new SyncVar<string>(string.Empty);
+        private CharacterView _view;
         private TextMeshPro _speech;
         private Camera _camera;
         private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
-        private readonly SyncVar<float> _tableDistance = new SyncVar<float>(1f);
+        private readonly SyncVar<Vector3> _table = new SyncVar<Vector3>(Vector3.zero);
         private CustomerSeatPose _seatPose;
         private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
         private readonly SyncVar<bool> _peeking = new SyncVar<bool>(false);
@@ -44,6 +56,8 @@ namespace MrWashee.Customers
         private Vector3 _destination;
         private float _speed = 1.4f;
         private bool _fallbackMove;
+        private Vector3 _scootOffset;
+        private float _scoot;
 
         /// <summary>Mantıktaki müşteri numarası (yalnızca host).</summary>
         public int CustomerId { get; private set; }
@@ -58,6 +72,8 @@ namespace MrWashee.Customers
         {
             _agent = GetComponent<NavMeshAgent>();
             _agent.enabled = false; // İstemcide hiç açılmaz; host'ta Place ile açılır.
+            _view = GetComponent<CharacterView>();
+            _look.OnChange += (_, next, __) => ApplyLook(next);
             _color.OnChange += (_, next, __) => ApplyColor(next);
             _lineKey.OnChange += (_, next, __) => ShowLine(next);
             _seatPose = GetComponent<CustomerSeatPose>();
@@ -66,7 +82,7 @@ namespace MrWashee.Customers
                 _seatPose = gameObject.AddComponent<CustomerSeatPose>();
             }
 
-            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value);
+            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _table.Value, Eats);
             _copSigns.OnChange += (_, next, __) => ApplySigns(next);
             _peeking.OnChange += (_, next, __) => ApplyPeek(next);
         }
@@ -124,6 +140,27 @@ namespace MrWashee.Customers
             }
         }
 
+        private bool Eats => _view != null && _view.Eats;
+
+        private ISeatFurniture _chair;
+
+        /// <summary>Yürürken itilen sandalye oturanın altına gelir; yakında boş sandalye yoksa olduğu gibi kalır.</summary>
+        private void PullChair()
+        {
+            var chairs = new System.Collections.Generic.HashSet<ISeatFurniture>();
+            foreach (var hit in Physics.OverlapSphere(transform.position, _chairReach, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var chair = hit.GetComponentInParent<ISeatFurniture>();
+                if (chair != null)
+                {
+                    chairs.Add(chair);
+                }
+            }
+
+            _chair = SeatFurniture.Nearest(chairs, transform.position, _chairReach);
+            _chair?.PullUnder(transform);
+        }
+
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
         public bool IsSeated => _seated.Value;
 
@@ -133,15 +170,19 @@ namespace MrWashee.Customers
         /// </summary>
         public void SetSeated(bool seated, Vector3 table)
         {
-            var distance = 1f;
             if (seated)
             {
                 var look = table - transform.position;
                 look.y = 0f;
-                distance = look.magnitude;
                 if (look.sqrMagnitude > 0.0001f)
                 {
                     transform.rotation = Quaternion.LookRotation(look);
+                }
+
+                if (_agent.enabled && !_fallbackMove && _scoot <= 0f)
+                {
+                    var sit = SitDistance(look, _tableHalfSize, _sitGap);
+                    _scootOffset = look.normalized * Mathf.Max(0f, look.magnitude - sit);
                 }
             }
 
@@ -157,18 +198,50 @@ namespace MrWashee.Customers
 
             if (IsServerInitialized)
             {
-                _tableDistance.Value = distance;
+                if (seated)
+                {
+                    PullChair();
+                }
+                else
+                {
+                    _chair?.StandUp();
+                    _chair = null;
+                }
+
+                _table.Value = table;
                 _seated.Value = seated;
             }
 
-            _seatPose.SetSeated(seated, distance);
+            _seatPose.SetSeated(seated, table, Eats);
+        }
+
+        /// <summary>Oturanın masa merkezine uzaklığı: masanın o yandaki kenarı + boşluk.</summary>
+        public static float SitDistance(Vector3 toTable, Vector2 halfSize, float gap) =>
+            (Mathf.Abs(toTable.x) > Mathf.Abs(toTable.z) ? halfSize.x : halfSize.y) + gap;
+
+        private void Update() => Scoot(Time.deltaTime);
+
+        /// <summary>
+        /// Host: oturan masaya yanaşır. Koltuk NavMesh'te masadan uzaktır (masa engeldir); ajan yerinde kalır, gövde kayar.
+        /// </summary>
+        private void Scoot(float deltaTime)
+        {
+            if (!_agent.enabled || !_agent.isOnNavMesh || (_scoot <= 0f && !_seated.Value))
+            {
+                return;
+            }
+
+            _scoot = Mathf.MoveTowards(_scoot, _seated.Value ? 1f : 0f, deltaTime / _scootSeconds);
+            _agent.updatePosition = _scoot <= 0f;
+            transform.position = _agent.nextPosition + _scootOffset * Mathf.SmoothStep(0f, 1f, _scoot);
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
+            ApplyLook(_look.Value);
             ApplyColor(_color.Value);
-            _seatPose.SetSeated(_seated.Value, _tableDistance.Value);
+            _seatPose.SetSeated(_seated.Value, _table.Value, Eats);
             ShowLine(_lineKey.Value);
             ApplySigns(_copSigns.Value);
             ApplyPeek(_peeking.Value);
@@ -210,7 +283,8 @@ namespace MrWashee.Customers
 
                 _speech.fontSize = _speechSize;
                 _speech.alignment = TextAlignmentOptions.Center;
-                _speech.rectTransform.sizeDelta = new Vector2(4f, 1f);
+                _speech.rectTransform.sizeDelta = new Vector2(2.4f, 1f);
+                SpeechBubble.Attach(_speech, _speechBubble);
             }
 
             _speech.text = Loc.Get(LocTables.Customers, lineKey);
@@ -228,6 +302,24 @@ namespace MrWashee.Customers
             if (_camera != null)
             {
                 _speech.transform.rotation = Quaternion.LookRotation(_speech.transform.position - _camera.transform.position);
+            }
+        }
+
+        /// <summary>Host, doğurmadan önce: karakter görünüşü (Characters id'si).</summary>
+        public void SetLook(string lookId)
+        {
+            _look.Value = lookId ?? string.Empty;
+            ApplyLook(_look.Value);
+        }
+
+        /// <summary>Karakter görünüşleri (yoksa <c>null</c>: greybox).</summary>
+        public CharacterSet Looks => _view != null ? _view.Set : null;
+
+        private void ApplyLook(string lookId)
+        {
+            if (_view != null && !string.IsNullOrEmpty(lookId))
+            {
+                _view.SetLook(lookId);
             }
         }
 
@@ -280,6 +372,8 @@ namespace MrWashee.Customers
             if (!keepAgent)
             {
                 _agent.enabled = false;
+                _agent.updatePosition = true;
+                _scoot = 0f;
             }
         }
 
@@ -372,6 +466,11 @@ namespace MrWashee.Customers
                 _block = new MaterialPropertyBlock();
             }
 
+            if (_view != null)
+            {
+                _view.SetTint(color);
+            }
+
             if (_body != null)
             {
                 Paint(_body, color);
@@ -380,7 +479,7 @@ namespace MrWashee.Customers
 
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
-                if (r.GetComponentInParent<CustomerPropTint>() == null)
+                if (r.GetComponentInParent<CustomerPropTint>() == null && r.GetComponentInParent<CharacterVisual>() == null)
                 {
                     Paint(r, color);
                 }

@@ -87,7 +87,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 397333882646544
-    m_Localized: "Kasa komisyonu"
+    m_Localized: Kasa komisyonu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557305194258432
+    m_Localized: "Sipari\u015Fler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557305252978688
+    m_Localized: "Sipari\u015F sigortas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557305252978689
+    m_Localized: "Sigorta \xF6demesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563083636547584
+    m_Localized: "E\u015Fya sat\u0131\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563083699462144
+    m_Localized: Tadilat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567676814663680
+    m_Localized: Mafya vadesi
     m_Metadata:
       m_Items: []
   references:

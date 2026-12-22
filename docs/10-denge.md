@@ -59,6 +59,8 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 > **Öneri:** Barmen içkiyi tek tek taşır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. 3. içki satılır ama etkisi yoktur. İçki sayıları `BarConfig`'te (Bar sistemi), etkiyi Customers uygular.
 
+> **Öneri (#159):** Obur misafir ([11-npc.md](11-npc.md#müşteri-tipleri)). İkram başına 12 ₺, keyif +15, süre +%5, ilk 10 ikram etkili (`BarConfig` > `_appetites`). Masa gelirindeki payı 0,1 (`TableConfig` > `_playShares`). Başlangıç keyfi 60, masada her 10 sn −4, kalış 150-200 sn, günde 1 kişi (`GluttonCustomer.asset`, `CustomerArrivalConfig`). Denge simülasyonuna henüz girmedi.
+
 Ortalama eski müşteri ≈ 45-60 ₺ kirli bırakır (içki, bahşiş ve bakılan masayla ≈ 100-130 ₺).
 
 ## Çamaşır makineleri ve aklama (`MachineConfig`, `LaunderingConfig`)

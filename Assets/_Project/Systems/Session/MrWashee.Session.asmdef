@@ -21,7 +21,9 @@
         "MrWashee.Props",
         "MrWashee.UI",
         "MrWashee.Upgrades",
+        "MrWashee.Orders",
         "MrWashee.Networking",
+        "MrWashee.Venue",
         "FishNet.Runtime"
     ],
     "includePlatforms": [],

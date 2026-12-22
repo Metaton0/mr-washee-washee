@@ -18,3 +18,6 @@ MonoBehaviour:
   _payoutIntervalSeconds: 10
   _attendanceHalfExtents: {x: 1.8, y: 1.2, z: 1.8}
   _attendanceCheckSeconds: 0.25
+  _playShares:
+  - TypeId: glutton
+    Share: 0.1

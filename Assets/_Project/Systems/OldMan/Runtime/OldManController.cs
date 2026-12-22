@@ -31,7 +31,8 @@ namespace MrWashee.OldMan
         public OldManSaveable Saveable { get; private set; }
 
         /// <summary>Gün döngüsünün olay yoluna bağlar. Yalnızca host'ta mantık kurulur.</summary>
-        public void Bind(EventBus bus, bool isHost)
+        /// <param name="isFact">Host: hikaye bilgisi doğru mu (<see cref="StoryFacts"/>).</param>
+        public void Bind(EventBus bus, bool isHost, Func<string, bool> isFact = null)
         {
             if (bus == null)
             {
@@ -44,7 +45,7 @@ namespace MrWashee.OldMan
                 return;
             }
 
-            Director = _config.CreateDirector(bus);
+            Director = _config.CreateDirector(bus, isFact);
             Saveable = new OldManSaveable(Director);
             _subscriptions.Add(bus.Subscribe<OldManArrived>(_ => Spawn()));
             _subscriptions.Add(bus.Subscribe<OldManSpoke>(e => _npc?.SetLine(e.LineKey)));

@@ -1,13 +1,16 @@
+using System.Collections.Generic;
+using MrWashee.Characters;
 using UnityEngine;
 
 namespace MrWashee.Customers
 {
     /// <summary>
-    /// Masada oturan müşterinin görünüşü (greybox): pelvis tabureye iner, bacaklar öne uzanır, kollar masaya gider;
-    /// önünde iki kart ve bir fiş yığını kendi kendine oynar (kart açılır/kapanır, fiş yığını büyür/küçülür).
-    /// Yalnızca görünüş: oyun durumu değişmez, her makine kendi başına oynatır. <see cref="CustomerAgent"/> ekler ve
-    /// oturma bilgisini (host'tan <c>SyncVar</c>) verir. Öneri: görsel stil seçilince animasyonla değişir.
+    /// Masada oturan müşterinin görünüşü: aynı masadakiler birlikte bir el oynar (<see cref="CardTable"/>). Kart dağıtılır,
+    /// elde tutulur, sırası gelen düşünüp çip sürer, kartlar açılır, biri sevinir (#159). Hareketleri <see cref="SeatMoves"/>
+    /// kurar, <see cref="CharacterView"/> oynatır; model yoksa greybox parçalar sabit oturur. Yalnızca görünüş: oyun durumu
+    /// değişmez, her makine kendi başına oynatır. <see cref="CustomerAgent"/> ekler ve oturma bilgisini (host'tan) verir.
     /// </summary>
+    [DefaultExecutionOrder(200)] // Eller CharacterView.LateUpdate'te yerleşir; kart ondan sonra ele konur.
     public sealed class CustomerSeatPose : MonoBehaviour
     {
         [Tooltip("Oturunca pelvisin inişi (m). Tabure üstü ~0,46 m.")]
@@ -22,14 +25,40 @@ namespace MrWashee.Customers
         [Tooltip("Kart ve fişlerin yüksekliği (masa üstü, m).")]
         [SerializeField, Min(0f)] private float _tableHeight = 0.79f;
 
-        [Tooltip("Kartlar müşteriden masa merkezine giden yolun bu oranında durur (masanın üstünde kalsın).")]
-        [SerializeField, Range(0f, 1f)] private float _propsAlong = 0.75f;
-
         [Tooltip("Müşterinin altına konan greybox taburenin boyu (m).")]
         [SerializeField] private Vector3 _stoolSize = new Vector3(0.4f, 0.46f, 0.4f);
 
-        [Tooltip("Kart hareketleri arası en az / en çok süre (sn).")]
-        [SerializeField] private Vector2 _playInterval = new Vector2(1.2f, 3f);
+        [Header("Oyun (el)")]
+        [Tooltip("Bir elin bölümlerinin süreleri (sn).")]
+        [SerializeField] private CardRoundTimes _round = new CardRoundTimes
+        {
+            Deal = 1.8f, Think = 2.4f, Bet = 1.3f, Reveal = 1.4f, Result = 3.2f, Rest = 1.6f
+        };
+
+        [SerializeField] private SeatMoves _moves = new SeatMoves();
+
+        [Tooltip("Açılan kartların ve çip yığınının yeri (x sağ, z öne; y masa üstünden, m).")]
+        [SerializeField] private Vector3 _cardSpot = new Vector3(-0.14f, 0.005f, 0.46f);
+        [SerializeField] private Vector3 _chipSpot = new Vector3(0.23f, 0f, 0.44f);
+
+        [Tooltip("Sürülen çipin masa merkezine uzaklığı (m).")]
+        [SerializeField, Min(0f)] private float _potRadius = 0.16f;
+
+        [Tooltip("Eldeki kartların bileğe göre yeri: yana, avuca, parmak yönüne (m).")]
+        [SerializeField] private Vector3 _cardInHand = new Vector3(0f, 0.035f, 0.14f);
+
+        [Tooltip("Sürülen çip yığınının boyu (kendi yığınına göre).")]
+        [SerializeField, Range(0.1f, 1f)] private float _betHeight = 0.4f;
+
+        [Header("Masadaki modeller (boşsa renkli kutu; Venue/Editor/DeviceSetup bağlar)")]
+        [SerializeField] private GameObject _cardModel;
+        [SerializeField] private GameObject _chipsModel;
+
+        [Tooltip("Yemeye gelen müşterinin önündeki tabak.")]
+        [SerializeField] private GameObject _plateModel;
+
+        [Tooltip("Tabağın yeri (x sağ, z öne; y masa üstünden, m).")]
+        [SerializeField] private Vector3 _plateSpot = new Vector3(-0.17f, 0f, 0.42f);
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -52,18 +81,35 @@ namespace MrWashee.Customers
         private Transform _cardB;
         private Transform _chips;
         private Transform _stool;
-        private float _nextMove;
-        private float _flipA;
-        private float _flipB;
-        private float _chipHeight = 1f;
-        private float _chipTarget = 1f;
+        private GameObject _plate;
+        private Transform _bet;
+        private CharacterView _view;
+        private CardTable _table;
+        private Vector3Int _tableKey;
+        private Vector3 _center;
+        private bool _eats;
+        private float _top;
+        private float _nextStoolCheck;
+
+        // Aynı masadakiler aynı eli paylaşır (bu makinede). Anahtar: masanın yuvarlanmış yeri.
+        private static readonly Dictionary<Vector3Int, CardTable> Tables = new Dictionary<Vector3Int, CardTable>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetTables() => Tables.Clear();
 
         public bool IsSeated => _seated;
 
-        private void Awake() => FindBones();
+        private void Awake()
+        {
+            _view = GetComponent<CharacterView>();
+            FindBones();
+        }
 
-        /// <param name="tableDistance">Müşteriden masa merkezine yatay uzaklık (kartlar masanın üstüne konsun).</param>
-        public void SetSeated(bool seated, float tableDistance)
+        private void OnDestroy() => LeaveTable();
+
+        /// <param name="table">Masanın merkezi (dünya).</param>
+        /// <param name="eats">Yemeye gelen müşteri: önüne tabak konur.</param>
+        public void SetSeated(bool seated, Vector3 table, bool eats = false)
         {
             if (_seated == seated)
             {
@@ -74,9 +120,28 @@ namespace MrWashee.Customers
             ApplyPose();
             if (seated)
             {
+                _eats = eats;
+                _center = table;
+                _top = MeasureTop(TableCenter);
                 EnsureProps();
-                _props.transform.localPosition = new Vector3(0f, _tableHeight, Mathf.Max(0.3f, tableDistance * _propsAlong));
-                _nextMove = Time.time + Random.Range(_playInterval.x, _playInterval.y);
+                _chips.localPosition = _chipSpot + Vector3.up * _top;
+                _nextStoolCheck = 0f;
+                JoinTable();
+                if (eats && _plate == null && _plateModel != null)
+                {
+                    _plate = Instantiate(_plateModel, _props.transform, false);
+                    _plate.name = "Plate";
+                    _plate.transform.localPosition = _plateSpot + Vector3.up * _top;
+                }
+
+                if (_plate != null)
+                {
+                    _plate.SetActive(eats);
+                }
+            }
+            else
+            {
+                LeaveTable();
             }
 
             if (_props != null)
@@ -147,36 +212,183 @@ namespace MrWashee.Customers
             }
         }
 
-        private void Update()
+        private Vector3 TableCenter => new Vector3(_center.x, transform.position.y, _center.z);
+
+        private void JoinTable()
         {
-            if (!_seated || _props == null)
+            LeaveTable();
+            var center = TableCenter;
+            _tableKey = Vector3Int.RoundToInt(center * 2f);
+            if (!Tables.TryGetValue(_tableKey, out _table))
+            {
+                _table = new CardTable(_round, new System.Random(_tableKey.GetHashCode() ^ System.Environment.TickCount));
+                Tables[_tableKey] = _table;
+            }
+
+            var side = transform.position - center;
+            _table.Join(this, Mathf.Atan2(side.x, side.z));
+        }
+
+        private void LeaveTable()
+        {
+            if (_table == null)
             {
                 return;
             }
 
-            if (Time.time >= _nextMove)
+            _table.Leave(this);
+            if (_table.MemberCount == 0)
             {
-                _nextMove = Time.time + Random.Range(_playInterval.x, _playInterval.y);
-                switch (Random.Range(0, 3))
+                Tables.Remove(_tableKey);
+            }
+
+            _table = null;
+            if (_view != null)
+            {
+                _view.SetActing(null);
+                _view.LookAt(null);
+            }
+        }
+
+        /// <summary>Masa üstünün yüksekliği; eşya seviyesine göre değişir (plastik, ahşap, cozy).</summary>
+        private float MeasureTop(Vector3 center)
+        {
+            var count = Physics.OverlapSphereNonAlloc(center + Vector3.up * (_tableHeight - 0.05f), 0.15f, Hits, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                var root = Hits[i].attachedRigidbody != null ? Hits[i].attachedRigidbody.transform : Hits[i].transform;
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
                 {
-                    case 0:
-                        _flipA = 180f - _flipA;
-                        break;
-                    case 1:
-                        _flipB = 180f - _flipB;
-                        break;
-                    default:
-                        _chipTarget = Random.Range(0.4f, 1.8f);
-                        break;
+                    var bounds = r.bounds;
+                    if (r.enabled && bounds.size.x > 1f && Mathf.Abs(bounds.max.y - _tableHeight) < 0.1f)
+                    {
+                        return bounds.max.y - transform.position.y;
+                    }
                 }
             }
 
-            var step = Time.deltaTime * 6f;
-            _cardA.localRotation = Quaternion.Slerp(_cardA.localRotation, Quaternion.Euler(0f, -12f, _flipA), step);
-            _cardB.localRotation = Quaternion.Slerp(_cardB.localRotation, Quaternion.Euler(0f, 10f, _flipB), step);
-            _chipHeight = Mathf.Lerp(_chipHeight, _chipTarget, step);
-            _chips.localScale = new Vector3(0.07f, 0.02f * _chipHeight, 0.07f);
-            _chips.localPosition = new Vector3(0.2f, 0.02f * _chipHeight, 0f);
+            return _tableHeight;
+        }
+
+        private void LateUpdate()
+        {
+            if (!_seated || _props == null || _table == null)
+            {
+                return;
+            }
+
+            if (Time.time >= _nextStoolCheck && _stool.gameObject.activeSelf)
+            {
+                _nextStoolCheck = Time.time + 1f;
+                _stool.gameObject.SetActive(!ChairUnder()); // Sandalye ağdan sonradan gelebilir.
+            }
+
+            var moment = _table.At(this, Time.timeAsDouble);
+            var holds = !_eats && moment.HasCards && moment.Act != SeatAct.Reveal && moment.Act != SeatAct.Win && moment.Act != SeatAct.Lose;
+            if (_view != null)
+            {
+                _view.SetActing(_moves.Pose(moment, _top, _view.HeadLocal, !_eats));
+                _view.LookAt(GazePoint(moment));
+            }
+
+            PlaceCards(moment, holds);
+            PlaceBet(moment);
+        }
+
+        private Vector3? GazePoint(SeatMoment moment)
+        {
+            if (moment.Act == SeatAct.Lose && moment.Focus is CustomerSeatPose winner && winner != null)
+            {
+                return winner.HeadPoint;
+            }
+
+            if (moment.Act == SeatAct.Watch && moment.Focus is CustomerSeatPose active && active != null)
+            {
+                return active.HeadPoint;
+            }
+
+            // Kartına, açılan kartlara ya da ortadaki çiplere.
+            return moment.Act == SeatAct.Win ? (Vector3?)null : TableCenter + Vector3.up * _top;
+        }
+
+        private Vector3 HeadPoint => _view != null ? transform.TransformPoint(_view.HeadLocal) : transform.position + Vector3.up * 1.2f;
+
+        private void PlaceCards(SeatMoment moment, bool holds)
+        {
+            var shown = moment.HasCards && !(moment.Act == SeatAct.Deal && moment.Progress < 0.1f);
+            _cardA.gameObject.SetActive(shown);
+            _cardB.gameObject.SetActive(shown);
+            if (!shown)
+            {
+                return;
+            }
+
+            var step = LimbMath.Ease(10f, Time.deltaTime);
+            var spot = _cardSpot + Vector3.up * _top;
+            var faceUp = moment.Act == SeatAct.Win || moment.Act == SeatAct.Lose || (moment.Act == SeatAct.Reveal && moment.Progress > 0.35f);
+            if (moment.Act == SeatAct.Deal && moment.Progress < 0.75f)
+            {
+                // Desteden önüne kayar.
+                var slide = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 0.5f, moment.Progress));
+                var from = new Vector3(0f, spot.y, Vector3.Distance(TableCenter, transform.position));
+                Lay(_cardA, Vector3.Lerp(from, spot + new Vector3(-0.05f, 0f, 0f), slide), slide * 360f - 8f, false, 1f);
+                Lay(_cardB, Vector3.Lerp(from, spot + new Vector3(0.05f, 0.003f, 0.01f), slide), slide * 360f + 8f, false, 1f);
+                return;
+            }
+
+            if (holds && _view != null && _view.TryGetHand(true, out var wrist, out var hand))
+            {
+                var point = wrist + hand * _cardInHand;
+                var head = HeadPoint;
+                Hold(_cardA, point, head, 9f, 0f, step);
+                Hold(_cardB, point, head, -11f, 0.004f, step);
+                return;
+            }
+
+            Lay(_cardA, spot + new Vector3(-0.055f, 0f, 0f), -8f, faceUp, step);
+            Lay(_cardB, spot + new Vector3(0.055f, 0.003f, 0.01f), 8f, faceUp, step);
+        }
+
+        /// <summary>Elde: yüzü oyuncuya, sırtı masaya bakar.</summary>
+        private static void Hold(Transform card, Vector3 point, Vector3 head, float fan, float behind, float step)
+        {
+            var toHead = (head - point).normalized;
+            var up = Vector3.ProjectOnPlane(Vector3.up, toHead).normalized;
+            // Kartın +y'si sırtı: başa ters bakar.
+            var rotation = Quaternion.AngleAxis(fan, toHead) * Quaternion.LookRotation(up, -toHead);
+            card.SetPositionAndRotation(Vector3.Lerp(card.position, point + rotation * new Vector3(0f, behind, 0.03f), step * 2f),
+                Quaternion.Slerp(card.rotation, rotation, step * 2f));
+        }
+
+        private static void Lay(Transform card, Vector3 local, float yaw, bool faceUp, float step)
+        {
+            card.localPosition = Vector3.Lerp(card.localPosition, local, step);
+            card.localRotation = Quaternion.Slerp(card.localRotation, Quaternion.Euler(0f, yaw, faceUp ? 180f : 0f), step);
+        }
+
+        private void PlaceBet(SeatMoment moment)
+        {
+            _bet.gameObject.SetActive(moment.HasBet);
+            if (!moment.HasBet)
+            {
+                _chips.localScale = Vector3.one;
+                return;
+            }
+
+            _chips.localScale = new Vector3(1f, 1f - _betHeight * 0.6f, 1f);
+            var from = _chips.position;
+            var pot = TableCenter - transform.forward * _potRadius + Vector3.up * _top;
+            var progress = moment.Act == SeatAct.Bet ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.7f, moment.Progress)) : 1f;
+            var point = Vector3.Lerp(from, pot, progress);
+            var toWinner = moment.Act == SeatAct.Win || moment.Act == SeatAct.Lose ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 0.95f, moment.Progress)) : 0f;
+            if (toWinner > 0f)
+            {
+                // Kazanan toplar; kasa kazandıysa ortada kaybolur.
+                var winner = moment.Act == SeatAct.Win ? this : moment.Focus as CustomerSeatPose;
+                point = Vector3.Lerp(point, winner != null ? winner._chips.position : TableCenter + Vector3.up * _top, toWinner);
+            }
+
+            _bet.SetPositionAndRotation(point, transform.rotation);
         }
 
         private void EnsureProps()
@@ -187,12 +399,43 @@ namespace MrWashee.Customers
             }
 
             _props = new GameObject("TablePlay");
+            _props.AddComponent<CustomerPropTint>(); // Kart, fiş ve tabak müşterinin rengine boyanmaz.
             _props.transform.SetParent(transform, false);
             _stool = Prop(PrimitiveType.Cube, "Stool", new Vector3(0f, _stoolSize.y * 0.5f, -0.05f), _stoolSize,
                 new Color(0.4f, 0.28f, 0.18f), transform);
-            _cardA = Prop(PrimitiveType.Cube, "CardA", new Vector3(-0.08f, 0.005f, 0f), new Vector3(0.09f, 0.004f, 0.13f), new Color(0.95f, 0.95f, 0.92f));
-            _cardB = Prop(PrimitiveType.Cube, "CardB", new Vector3(0.04f, 0.006f, 0.02f), new Vector3(0.09f, 0.004f, 0.13f), new Color(0.75f, 0.15f, 0.15f));
-            _chips = Prop(PrimitiveType.Cylinder, "Chips", new Vector3(0.2f, 0.02f, 0f), new Vector3(0.07f, 0.02f, 0.07f), new Color(0.15f, 0.45f, 0.25f));
+            if (_cardModel != null && _chipsModel != null)
+            {
+                _cardA = Model(_cardModel, "CardA");
+                _cardB = Model(_cardModel, "CardB");
+                _chips = Model(_chipsModel, "Chips");
+                _bet = Model(_chipsModel, "Bet");
+            }
+            else
+            {
+                _cardA = Box("CardA", new Vector3(0.09f, 0.004f, 0.13f), new Color(0.95f, 0.95f, 0.92f));
+                _cardB = Box("CardB", new Vector3(0.09f, 0.004f, 0.13f), new Color(0.75f, 0.15f, 0.15f));
+                _chips = Box("Chips", new Vector3(0.07f, 0.04f, 0.07f), new Color(0.15f, 0.45f, 0.25f));
+                _bet = Box("Bet", new Vector3(0.07f, 0.04f, 0.07f), new Color(0.15f, 0.45f, 0.25f));
+            }
+
+            _bet.localScale = new Vector3(1f, _betHeight, 1f);
+        }
+
+        private Transform Box(string partName, Vector3 size, Color color)
+        {
+            var pivot = new GameObject(partName).transform;
+            pivot.SetParent(_props.transform, false);
+            Prop(PrimitiveType.Cube, "Mesh", Vector3.up * (size.y * 0.5f), size, color, pivot);
+            return pivot;
+        }
+
+        private Transform Model(GameObject model, string partName)
+        {
+            // Dönüş ve ölçek üst nesnede: FBX kökünün kendi dönüşü bozulmaz.
+            var pivot = new GameObject(partName).transform;
+            pivot.SetParent(_props.transform, false);
+            Instantiate(model, pivot, false);
+            return pivot;
         }
 
         private Transform Prop(PrimitiveType type, string name, Vector3 position, Vector3 scale, Color color, Transform parent = null)
@@ -200,6 +443,7 @@ namespace MrWashee.Customers
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
             Destroy(go.GetComponent<Collider>());
+            go.AddComponent<CustomerPropTint>();
             go.transform.SetParent(parent != null ? parent : _props.transform, false);
             go.transform.localPosition = position;
             go.transform.localScale = scale;

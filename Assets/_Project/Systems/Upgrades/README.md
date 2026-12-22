@@ -61,6 +61,60 @@ Dene: Venue'de günü başlat, bitir, defterde "Devam" → ekran açılır, "3. 
 - Yayınlar: `UpgradeShopChanged`, `UpgradePurchased` (host).
 - Dinler: `DayReportConfirmed`, `DayStarted`, `MoneyChanged` (ekranı yeniler).
 
+## Build modu ve duvar yıkma (#143)
+
+Tasarım: [docs/26 §3](../../../../docs/26-mekan-ve-siparis.md), sayılar [docs/10](../../../../docs/10-denge.md#faz-2-öneri-sayıları).
+
+- **Ne zaman:** geliştirme ekranıyla aynı anda açılır (hesap defteri onayı, `DayReportConfirmed`), yeni gün başlarken (`DayStarted`) kapanır. Gün içinde kapalı.
+- **Kim:** yalnızca host kalıcı değişiklik yapar. Host'ta ekranın altında "B · Build modu" yazar, B paneli açar. İstemcide "Host yerleştiriyor…" yazar ve host'un hayaletini görür.
+- **Panel:** Tadilat (duvar yık), Yerleşmemiş eşyalar (Yerleştir), Yerleşenler (Taşı / Sat).
+- **Hayalet:** Yerleştir/Taşı'ya basınca panel kapanır, hayalet bakılan zemine 0,5 m gridle oturur. R döndürür (90°), E koyar, Esc vazgeçer. Konamayacak yerde kırmızıdır, altta nedeni yazar.
+- **Kurallar** (`Build/VenueBuild.cs`, düz C#):
+  - Eşya tek bir alanın içinde kalır: gazino ya da açılmış oda.
+  - Boş kalacak yolları kesmez: dolabın önü, yıkılan duvarın iki yanı.
+  - Başka eşyanın hücresine girmez.
+  - Fiziksel engele çarpmaz: masa, makine, tezgah gibi şeylere `PhysicsBuildObstacles` bakar. Oyuncu, NPC ve hareketli cisim engel sayılmaz.
+  - Taşımak bedavadır. Satış alış fiyatının %50'sini temiz para olarak geri verir (`build_sell` kalemi).
+- **Eşyalar:** açılan sipariş paketindeki yerleşebilir eşya (`OrderOpened.Placeable`, #142) envantere girer. Bugün yalnızca bar taburesi var (80 ₺, 1 hücre).
+- **Duvar yıkma:** gazinonun sağ duvarının ortası (Venue'nun `Wall_Breakable_casino_ext`'i) yıkılınca arkadaki 6 × 11 m oda (`Room_casino_ext`) açılır.
+  - Bedeli 1.500 ₺ temiz para (`renovation` kalemi); 6. gün sonundan itibaren açılabilir, böylece demo 1-5. günler etkilenmez.
+  - +10 şüphe: `SuspicionIncident(Renovation)`.
+  - Kalıcıdır; kayıtta oda id'si (`room.casino_ext`) durur.
+  - Odalar sırayla açılır (`PreviousRoomFirst`): önce gazinonun arka bölümü (`room.casino_back`, 600 ₺, 2. gün sonu; küçük başlangıç #155), sonra gazino genişletme (`room.casino_ext`).
+  - Arka bölüm kapalıyken yerleşim alanı gazinonun yalnızca açık kısmıdır (ön bölüm + bar koridoru, `BuildConfig.CreateBaseAreas`).
+  - 3. masa ve CCTV geliştirmeleri arka bölümde durur: `UpgradeDefinition._requiresRoom = room.casino_back`; oda açılmadan `UpgradeBuyResult.RoomRequired` döner, para alınmaz. Kayıttan devamda oda sorulmaz.
+- **Yürüme yüzeyi:** oda açılınca ve yerleşim değişince host müşteri NavMesh'ini yeniden kurar (`Shared.INavigationRebuild`, Customers uygular). Yerleşen eşyanın kutusu engel olur.
+- **Kayıt** (`Build/VenueSaveable.cs`, saveVersion 2): `state.venue = { rooms: [id…], placements: [{item, x, z, rot}…], inventory: [id…] }`. Konum hücre olarak durur (0,5 m grid), sahne nesnesi durmaz. Eski kayda Save'in `SaveV1ToV2` migration'ı boş mekan yazar.
+
+| Dosya | Ne işe yarar |
+| ----- | ------------ |
+| `Build/CellRect.cs`, `Build/BuildSpecs.cs` | Grid dikdörtgeni, eşya/oda tanımı, yerleşim, kurallar, sonuç kodları (`BuildResult`, `RoomResult`). |
+| `Build/VenueBuild.cs` | Build mantığı (yalnızca host). |
+| `Build/VenueSaveable.cs` | `state.venue` kaydı. |
+| `Data/BuildConfig.cs` + `.asset` | Grid 0,5 m, satış %50, eşyalar (tabure 80 ₺), odalar (gazino genişletme 1.500 ₺ / 6. gün), boş kalacak yollar, hayalet renkleri. Alan ölçüsü Venue'nun `VenueLayoutConfig`'inden. |
+| `Data/BuildGhost.mat`, `Data/BuildStool.mat` | Saydam hayalet, tabure (greybox). |
+| `Runtime/BuildController.cs` | Oturum bağı (`Bind(bus, treasury, isHost, navigation)`). Durumu herkese tamponlu `ObserversRpc` ile yollar; yerleşimleri ve açılan odayı sahnede kurar; hayaleti yayar. |
+| `Runtime/BuildItemVisual.cs` | Yerleşmiş eşyanın kutusu. |
+| `Runtime/BuildModeView.cs`, `Runtime/BuildModeRow.cs` | Greybox panel, ipucu ve hayalet girdisi. |
+| `Editor/BuildSetup.cs` | Kurulum: `MrWashee/Kurulum/Build Modu` ya da `-executeMethod MrWashee.Upgrades.Editor.BuildSetup.Run`. Ayar, malzemeler, Venue'ye `Upgrades_Build` (NetworkObject + `BuildController` + `Build_Screen`), UI ve Ledger metinleri. Önce Venue'nun `Venue Genisletme Odasi` kurulumu çalışmış olmalı. |
+| `Tests/VenueBuildTests.cs`, `Tests/BuildSetupTests.cs` | Grid, yerleştir/taşı/sat, duvar yıkma, kayıt gidiş-dönüş; ayar sayıları, sipariş fiyatıyla eşitlik, sahne bağlantısı. |
+
+Metinler: `UI` tablosunda `build.*` anahtarları; `Ledger` tablosunda `category.build_sell` ve `category.renovation`.
+
+Olaylar (Shared `BuildEvents.cs`): `BuildModeChanged`, `RoomOpened`, `BuildItemChanged`. Dinlediği olaylar: `DayReportConfirmed`, `DayStarted`, `OrderOpened`, `MoneyChanged`.
+
+> **Öneri** (docs/26 §3 üstüne, tasarımda yok):
+> - Gazino genişletme sağ duvarın 5,2 m'lik orta parçasıdır; yazar kasa ve CCTV masası duvarın uçlarına yaslı kalır.
+> - Bugün yalnızca build moduyla gelen eşyalar (tabure) taşınır ve satılır. Masalar, makineler ve dekor kendi sistemlerine bağlı olduğu için henüz taşınmıyor.
+> - "Müşteri kapıdan masalara ulaşamıyorsa reddet" kuralı yerine sabit "boş kalacak yol" dikdörtgenleri ve fizik denetimi kullanıldı.
+> - B tuşu yalnızca build modu açıkken ve yalnızca host'ta çalışır. Panel hesap defteri ve geliştirme ekranıyla aynı anda açık olabilir.
+
+**Yapılmadı:**
+- VIP oda ve ikinci depo (yalnızca ayara satır eklemek yetmez; Venue'de duvar ve oda geometrisi gerekir).
+- Masa, makine ve dekoru taşımak.
+- NavMesh ile ulaşılabilirlik denetimi.
+- Ağ üzerinden iki oyuncuyla deneme.
+
 ## Dekor önerileri (tasarımda yok)
 
 > **Öneri:** Demoda 3 parça: lamba 50 ₺, halı 100 ₺, tablo 150 ₺; her biri bir kez alınır (docs/10 "50-150 ₺" aralığı). Yerleri gazinoda sabit: lamba sol arka köşe, halı sol arka, tablo arka duvar.
@@ -68,3 +122,9 @@ Dene: Venue'de günü başlat, bitir, defterde "Devam" → ekran açılır, "3. 
 > **Öneri:** Yerleştirme tek E ile başlar ve 5 sn sürer (`DecorConfig.placeSeconds`); tespitçi o sırada masalara bakmıyorsa hileci kaçabilir (docs/02 "dekor yaparken gözü kayar"). Barmen ancak tespitçi boşken yerleştirebildiği ve o durumda herkes yerleştirebildiği için vekil yavaşlığı yok.
 
 > **Öneri:** Kayıt yalnızca "alındı"yı tutar (`state.upgrades.owned`, şekil değişmedi); kayıttan devam edince alınmış dekor yerleşmiş sayılır.
+
+## Eşya seviyeleri (#156)
+
+- `Build/VenueTiers.cs`: gün sonu build modunda temiz parayla bir seviye yenileme (host). Kayıt: `state.venue.tiers` + `tierDefault`.
+- `Data/ItemTierConfig.asset`: fiyatlar ve açılış günü (docs/10). `requiresUpgrade`: eşya bir geliştirmeyle geliyorsa (3. masa → `table_3`) alınmadan yenilenemez (`TierResult.NotOwned`). Build ekranında "Yenileme" bölümü; istemcilere tamponlu `RpcTiers`.
+- Oynanış etkisi yok (docs/07 açık soru).

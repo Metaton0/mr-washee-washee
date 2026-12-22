@@ -1,0 +1,42 @@
+{
+  "saveVersion": 3,
+  "gameVersion": "0.2.0",
+  "build": "full",
+  "runId": "8f1c2d3e4a5b46c7980a1b2c3d4e5f60",
+  "seed": 123456,
+  "day": 11,
+  "createdAtUtc": "2026-12-21T12:00:00Z",
+  "state": {
+    "economy": {
+      "clean": 800,
+      "dirty": 2600
+    },
+    "flags": {
+      "demoCompleted": true
+    },
+    "venue": {
+      "rooms": [
+        "room.casino_ext"
+      ],
+      "placements": [
+        {
+          "item": "stool",
+          "x": 15,
+          "z": 40,
+          "rot": 0
+        }
+      ],
+      "inventory": []
+    },
+    "debt": {
+      "announced": true,
+      "index": 1,
+      "carry": 4000,
+      "strikes": 1,
+      "lost": false,
+      "penalty": "machine_seized",
+      "penaltyUntil": 15
+    }
+  },
+  "checksum": "e6e388765f8f243d18b4da1499d4b7d93f9df88639ef1af7d8e922582236b1cc"
+}

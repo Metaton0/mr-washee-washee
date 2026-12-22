@@ -10,7 +10,8 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | ----- | ------------ |
 | `Logic/CustomerFlow.cs` | Akışın kendisi (düz C#, yalnızca host): plana göre geliş, sıra, `ICustomerDesk` (yönlendirme), hedefte bekleme, çıkış, gün sonu. Olayları yayınlar. |
 | `Logic/ArrivalPlanner.cs` | Gün içi geliş planı: adet × oyuncu sayısı çarpanı, zamanlar pencereye tohumlu rastgele dağılır, zamana göre sıralı. |
-| `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü (greybox): tabureye oturur, masaya döner, önünde kartlar açılıp kapanır, fiş yığını değişir. `CustomerAgent` kendisi ekler; oturma bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
+| `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü: sandalyeye oturur, masaya sokulur, kart alır, düşünür, fiş sürer, kazanır/kaybeder. `CustomerAgent` kendisi ekler; oturma ve masa bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
+| `Logic/CardTable.cs`, `Logic/SeatMoves.cs` | Masadaki görsel el: dağıt → sırayla düşün ve bahis → aç → sevin/üzül → dinlen (`CardTable`); her anın el ve gövde pozu (`SeatMoves`). |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |
@@ -20,7 +21,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Data/CustomerFlowConfig.cs` + `.asset` | Sıra aralığı, self servis bekleme, makine/masa sayısı, koltuk yerleri, prefab, `PlayerScalingConfig` (Roles), `DayDefinition` (DayCycle, açık süre), deneme ayarları. |
 | `Runtime/CustomerDirector.cs` | `Venue` sahnesinde. Host'ta akışı kurar, gün başlayınca planı üretir, müşteriyi kapı dışında doğurur, yürütür, çıkışta kaldırır. `Desk` (kapı sistemi için), `Bus`, `Bind(bus, seed)`. |
 | `Runtime/CustomerAgent.cs` | Müşteri prefab'ının davranışı: `NavMeshAgent` yalnızca host'ta açık; istemci konumu `NetworkTransform`'dan, rengi `SyncVar`'dan alır. |
-| `Runtime/RuntimeNavMesh.cs` | NavMesh'i host'ta çalışma anında kurar (fizik çarpıştırıcılarından, ağ nesneleri hariç). |
+| `Runtime/RuntimeNavMesh.cs` | NavMesh'i host'ta çalışma anında kurar (fizik çarpıştırıcılarından, ağ nesneleri hariç). Mekan değişince (duvar yıkıldı, build modunda eşya yerleşti, #143) `CustomerDirector.RebuildNavigation()` (Shared `INavigationRebuild`) aynı sınırla yeniden kurar. |
 | `Prefabs/Customer.prefab` | Greybox kapsül (1,8 m) + `NetworkObject` + `NetworkTransform` + `NavMeshAgent` + `CustomerAgent`. `DefaultPrefabObjects`'e FishNet ekledi. |
 | `Tests/` | EditMode testleri: plan, durum makinesi, sıra, mutluluk, self servis, konumlar, asset'ler, `Venue`'de director. |
 
@@ -58,7 +59,7 @@ Baz mutluluk artışı (#134): `CustomerDirector.UseMoodBonus(IVenueMoodBonus)` 
 
 `CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
-Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri).
+Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri), `persistent` (ısrarcı), `glutton` (obur misafir, öneri #159).
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
@@ -100,9 +101,23 @@ Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (
 - Israrcı, hileci, sivil polis, sepetli, çete: ayrı tipler ve görevler (yeni `CustomerTypeDefinition` + kendi davranışları).
 - Makine ve masa doluluğunun gerçek sistemden gelmesi (Machines, Tables).
 
+## Obur misafir (öneri, #159)
+
+- Kurulum: `Editor/GluttonSetup.cs`, menü `MrWashee/Kurulum/Obur Misafir`. Tipi, geliş planını, cümleleri, masa payını ve bar iştahını kurar; var olan sayıların üstüne yazmaz.
+- `CustomerTypeDefinition` yeni alanları: `_lookId` (sabit görünüş), `_tableMoodLossPer10s` (masada aç kaldıkça düşen keyif; 0'da `Impatient` ile kalkar), `_tableLineKeys` ve süreleri (masada söylediği cümleler).
+- Kural: [docs/11](../../../../docs/11-npc.md#müşteri-tipleri), sayılar: [docs/10](../../../../docs/10-denge.md).
+
+## Görünüş (Characters)
+
+`CustomerAgent` görünüşü `SyncVar` ile herkese gönderir (`SetLook`). Tipin `_lookId`'si varsa o, sivil polis ise kılığının id'si, değilse müşteri numarasına göre sıradan bir görünüş. Kıyafet rengi de numaraya göredir (`CharacterSet` > `_everydayTints`): tipin rengi kimin şifreli olduğunu ele vermesin (öneri, #159). Polis kılığının rengi değişmedi. Eski greybox parçaları görünmez ama fizik ve poz için durur.
+
+Müşteri masaya oturunca host, yakındaki en yakın boş sandalyeyi (`ISeatFurniture`, Props > `Chair`) altına çeker; yürürken itilen sandalye yüzünden havada oturmaz (#159).
+
 ## Masada oyun (görünüş)
 
 Koltuğuna varan eski müşteri (`AtDestination`, hedef `Seat`) host'ta `CustomerAgent.SetSeated(true, masa)` alır: masaya döner, `SyncVar` ile herkeste oturur ve oynar (`CustomerSeatPose`). Kalkınca (çıkış, kavga) ayağa kalkar; vurulunca önce kalkar, sonra ragdoll olur.
 
-> **Öneri:** Oturma pozu, kart/fiş hareketi ve altına konan tabure greybox; görsel stil seçilince animasyon ve gerçek mobilyayla değişir. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
+Oturan müşteri koltuk noktasından masa kenarına sokulur (`CustomerAgent._sitGap`, host). Kart turu her makinede ayrı hesaplanır: **parayı, kazananı ya da şüpheyi etkilemez**, gerçek sonuç `Tables` sistemindedir.
+
+> **Öneri:** Kart, fiş ve oburun tabağı modeldir (`Venue/Editor/DeviceSetup` bağlar); altına konan tabure, sandalye yoksa çıkan greybox kutudur. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
 

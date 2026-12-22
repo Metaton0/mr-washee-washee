@@ -19,6 +19,7 @@ using MrWashee.Shared;
 using MrWashee.Suspicion;
 using MrWashee.Tables;
 using MrWashee.UI;
+using MrWashee.Orders;
 using MrWashee.Upgrades;
 using UnityEngine;
 
@@ -223,9 +224,11 @@ namespace MrWashee.Session
                 }
             }
 
+            GangController storyGang = null;
             foreach (var gang in FindObjectsByType<GangController>(FindObjectsSortMode.None))
             {
                 gang.Bind(bus, treasury, roles, isHost);
+                storyGang = gang;
                 Register(gang.Saveable);
             }
 
@@ -286,6 +289,34 @@ namespace MrWashee.Session
                 barService.Bind(bus, treasury, isHost, roles, seed);
             }
 
+            // Gün içi online sipariş (#142, docs/26 §4): tezgah bilgisayarı, kurye, paket, hırsız.
+            foreach (var orders in FindObjectsByType<OrdersController>(FindObjectsSortMode.None))
+            {
+                orders.Bind(bus, treasury, isHost, seed);
+            }
+
+            // Gün sonu build modu ve duvar yıkma (#143, docs/26 §3). Siparişten sonra: açılan paketteki eşya envantere girer.
+            var navigation = FindFirstObjectByType<CustomerDirector>();
+            foreach (var build in FindObjectsByType<BuildController>(FindObjectsSortMode.None))
+            {
+                build.Bind(bus, treasury, isHost, navigation);
+                Register(build.Saveable);
+            }
+
+            // Büyük mafyanın vadesi (#144, docs/28): 5. gün sonu haber, 10. günden itibaren her 5 günde temiz para.
+            // Tutar "Haraç, rüşvet tabanı" oyuncu çarpanıyla ölçeklenir (docs/10).
+            foreach (var debt in FindObjectsByType<DebtController>(FindObjectsSortMode.None))
+            {
+                debt.Bind(bus, treasury, isHost, seed.CreateRandom("Debt"), Scaling().ExtortionBase);
+                Register(debt.Saveable);
+            }
+
+            // Mekan kedisi (#145, docs/30): host'ta gezer, polis içerideyken dolabın önüne oturur, E ile sevilir.
+            foreach (var cat in FindObjectsByType<MrWashee.Venue.CatController>(FindObjectsSortMode.None))
+            {
+                cat.Bind(bus, isHost, seed.CreateRandom("Cat"));
+            }
+
             // Aklama makinelerin üstüne kurulur (#20): kasiyer boş makineye kirli para koyar, yazar kasa fişleri nakite çevirir.
             var venueMachines = FindFirstObjectByType<MachinesController>();
             foreach (var laundering in FindObjectsByType<LaunderingController>(FindObjectsSortMode.None))
@@ -303,7 +334,8 @@ namespace MrWashee.Session
 
             foreach (var oldMan in FindObjectsByType<OldManController>(FindObjectsSortMode.None))
             {
-                oldMan.Bind(bus, isHost);
+                // Sonuç ziyaret anında okunur: kayıt bu bağlamadan sonra yüklenir.
+                oldMan.Bind(bus, isHost, fact => StoryFactReader.IsTrue(fact, storyGang != null ? storyGang.Director?.Outcomes : null));
                 Register(oldMan.Saveable);
             }
 

@@ -6,7 +6,10 @@
         "MrWashee.Upgrades",
         "FishNet.Runtime",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "MrWashee.Venue",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
     ],
     "includePlatforms": [
         "Editor"

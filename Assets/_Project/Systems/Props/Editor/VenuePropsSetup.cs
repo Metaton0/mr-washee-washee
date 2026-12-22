@@ -50,9 +50,30 @@ namespace MrWashee.Props.Editor
         public const string ChipStackPath = PropsDir + "Decor/ChipStack.prefab";
         public const string CardDeckPath = PropsDir + "Decor/CardDeck.prefab";
 
+        /// <summary>Sandalye prefab'ına oturanın altına çekilme davranışını ekler (#159).</summary>
+        [MenuItem("MrWashee/Kurulum/Sandalye")]
+        public static void SetupChair()
+        {
+            const string path = PropsDir + "Chair.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                if (root.GetComponent<Chair>() == null)
+                {
+                    root.AddComponent<Chair>();
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
         [MenuItem("MrWashee/Kurulum/Props (mekan eşyaları)")]
         public static void Run()
         {
+            SetupChair();
             var chips = EnsureChipStack();
             var deck = EnsureCardDeck();
             var table = Load(PropsDir + "CasinoTable.prefab");

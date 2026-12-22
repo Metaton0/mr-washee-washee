@@ -30,6 +30,7 @@ Gazino masaları: eski müşteri oturur, masa kirli para üretir, başında oyun
 - Perdeye yönlendirilen müşteri (`CustomerRouted`, `Casino`) açık masalardaki ilk boş koltuğa oturur, `CustomerLeft` ile kalkar. Masalar doluysa oturmaz.
 - `TryAddTable()` geliştirmeyle (Upgrades) bir masa açar; sınır `TableConfig` en fazla masa.
 - Koltuk: `CustomerRouted.SlotIndex` (Customers'ın ayırdığı koltuk) açık ve boşsa o, değilse ilk boş koltuk. Oturunca/kalkınca `CustomerSeated`/`CustomerUnseated` (C# olayı, hile sistemi dinler).
+- > **Öneri (#159):** Az oynayan tip masaya payı kadar para bırakır (`TableConfig` > `_playShares`; obur misafir 0,1). Koltuğu yine kaplar.
 - > **Öneri:** Oyuncu algılama `CharacterController` ile; müşteriler `NavMeshAgent` kullandığı için sayılmaz.
 
 ## Hileciler (#15)

@@ -116,3 +116,7 @@ Doğrulama (host, Play Mode, 2026-12-16):
 - **Perde:** "Yırtılır" (40 ₺) durumu Venue'deki perdeye bağlı; bu görevde yok.
 - **Saçılan eşyalar:** Kağıt, kart, fiş, çamaşır (kırılmaz, saçılır) bu görevde yok.
 - **Fırlayan beden:** Ragdoll NPC'nin (Combat, #16) çarpması aynı yoldan sayılır. Ragdoll host'ta simüle edildiği için host doğrudan görür.
+
+## Sandalye (#159)
+
+`Runtime/Chair.cs` (`ISeatFurniture`, Shared): host, oturan müşterinin altına en yakın boş sandalyeyi çeker. Kurulum: `MrWashee/Kurulum/Sandalye`.

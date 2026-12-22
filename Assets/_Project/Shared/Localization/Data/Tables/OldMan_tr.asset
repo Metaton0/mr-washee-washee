@@ -35,6 +35,116 @@ MonoBehaviour:
     m_Localized: "Bozuk makinelere bak. Perdenin arkas\u0131ndaki masalar\u0131 haz\u0131rla."
     m_Metadata:
       m_Items: []
+  - m_Id: 2885161803816960
+    m_Localized: "\u0130lk g\xFCn\xFC atlatt\u0131n\u0131z. Kap\u0131dan bak\u0131p
+      g\xFCl\xFCmsedim, haberiniz olsun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228992
+    m_Localized: "Paran\u0131n kokusunu ilk hileciler al\u0131r. Eli kuca\u011F\u0131nda
+      gezen adama iki kere bak\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228993
+    m_Localized: "\u015Eifreyi bilmeyen de gelecek. Israr ederse kap\u0131y\u0131
+      ona siz g\xF6sterin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228994
+    m_Localized: "Masada hileci olabilir, elleri izle. \u015Eifreyi bilmeyen \u0131srarc\u0131y\u0131
+      d\u0131\u015Far\u0131 at."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228995
+    m_Localized: "Bug\xFCn pabucu parlak birka\xE7 abi u\u011Frar. Hara\xE7 isterler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228996
+    m_Localized: "\xD6dersen kasa a\u011Flar. \xD6demezsen sandalyeler. Karar sizin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228997
+    m_Localized: "Ben bir keresinde \xF6demedim. O perde o g\xFCn tak\u0131ld\u0131,
+      sebebini sormay\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228998
+    m_Localized: "\xC7ete hara\xE7 isteyecek. \xD6de ya da kavgac\u0131y\u0131 haz\u0131r
+      tut; kaybedersek daha \xE7ok al\u0131rlar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228999
+    m_Localized: "Harac\u0131 \xF6demi\u015Fsiniz. Sandalyeler sa\u011Flam, gururunuz
+      biraz \xE7izik."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229000
+    m_Localized: "K\u0131zm\u0131yorum. Ama mahalle kimin \xF6dedi\u011Fini unutmaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229001
+    m_Localized: "\xC7eteyi kap\u0131ya koymu\u015Fsunuz! Bakkal \xFC\xE7 kere anlatt\u0131,
+      her seferinde adam say\u0131s\u0131 artt\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229002
+    m_Localized: "Yumru\u011Funuza sa\u011Fl\u0131k. Ama b\xF6yle g\xFCr\xFClt\xFC
+      yaln\u0131zca bakkala gitmez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229003
+    m_Localized: "Y\xFCz\xFCn\xFCz\xFCn haline bak\u0131n. Aynay\u0131 bir s\xFCre
+      \xF6rt\xFCn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229004
+    m_Localized: "Para gider, gelir. D\xFCkkan h\xE2l\xE2 ayakta, ona bak\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229005
+    m_Localized: "\xC7ete daha hesab\u0131n\u0131 sormad\u0131. Bu mahallede sessizlik
+      iyi haber say\u0131lmaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229006
+    m_Localized: "Mahalle konu\u015Fuyor, polis de dinliyor. Bug\xFCn u\u011Frarlar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229007
+    m_Localized: "\xDCniforma beklemeyin, m\xFC\u015Fteri gibi gelirler. Ayakkab\u0131ya,
+      torbaya, bir de g\xF6z\xFCn nereye kayd\u0131\u011F\u0131na bak\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229008
+    m_Localized: "Polis m\xFC\u015Fteri k\u0131l\u0131\u011F\u0131nda u\u011Frayacak.
+      \xC7ama\u015F\u0131r\u0131n\u0131 y\u0131ka, gazinoya g\xF6nderme. O i\xE7erideyken
+      para y\u0131kama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229009
+    m_Localized: "Be\u015Finci g\xFCn. Ben size \xFC\xE7 g\xFCn vermi\u015Ftim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229010
+    m_Localized: "Bug\xFCn sepetli biri gelir. \u0130\xE7inden \xE7orap da \xE7\u0131kar,
+      servet de."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229011
+    m_Localized: "Masalara g\xF6z yetmiyorsa kamera tak\u0131n. Kamera uyumaz, r\xFC\u015Fvet
+      de istemez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229012
+    m_Localized: "Bu d\xFCkkan\u0131 neden size verdi\u011Fimi bir g\xFCn sorars\u0131n\u0131z.
+      O g\xFCne kadar anahtar\u0131 kaybetmeyin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229013
+    m_Localized: "Sepeti a\xE7madan para m\u0131 \xE7ama\u015F\u0131r m\u0131 bilinmez.
+      Kamera masalar\u0131 izlemeyi kolayla\u015Ft\u0131r\u0131r."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

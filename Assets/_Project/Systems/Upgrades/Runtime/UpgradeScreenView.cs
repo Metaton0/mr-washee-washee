@@ -232,6 +232,7 @@ namespace MrWashee.Upgrades
                 UpgradeBuyResult.Bought => "upgrades.status.bought",
                 UpgradeBuyResult.NotEnoughCleanMoney => "upgrades.status.no_clean_money",
                 UpgradeBuyResult.CannotApply => "upgrades.status.cannot_apply",
+                UpgradeBuyResult.RoomRequired => "upgrades.status.room_required",
                 _ => null,
             };
             Refresh();

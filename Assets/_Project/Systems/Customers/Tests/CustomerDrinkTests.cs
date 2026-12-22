@@ -36,6 +36,39 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void Glutton_LeavesHungry_ButStaysWhileFed()
+        {
+            var spec = new CustomerTypeSpec("glutton", CustomerDestination.Casino, 60f, 5f, 150f, 150f, tableMoodLossPer10s: 10f);
+
+            Customer Sit(out CustomerFlow flow)
+            {
+                flow = new CustomerFlow(_bus, new[] { spec }, new CustomerFlowSettings(3f, 3, 8), new Random(1));
+                flow.StartDay(1, new[] { new PlannedArrival(0f, "glutton") });
+                flow.Tick(0.1f, false);
+                var c = flow.Customers[0];
+                flow.ReportArrived(c.Id);
+                flow.Route(c.Id, CustomerDestination.Casino);
+                flow.ReportArrived(c.Id);
+                return c;
+            }
+
+            Sit(out var hungry);
+            hungry.Tick(70f, false);
+            Assert.AreEqual(1, _left.Count);
+            Assert.AreEqual(CustomerLeaveReason.Impatient, _left[0].Reason);
+
+            _left.Clear();
+            var fed = Sit(out var served);
+            for (var i = 0; i < 14; i++)
+            {
+                served.Tick(10f, false);
+                served.ApplyDrink(fed.Id, 15f, 0f);
+            }
+
+            Assert.IsEmpty(_left, "Yemek geldikçe kalkmaz.");
+        }
+
+        [Test]
         public void Drink_RaisesMood_AndPlayTime()
         {
             var customer = SeatedRegular(out var flow);

@@ -17,7 +17,8 @@ namespace MrWashee.OldMan
         /// <param name="lineKeys"><c>OldMan</c> tablosundaki cümle anahtarları, sırayla.</param>
         /// <param name="noteKey">Deftere yazılacak ipucu/görev anahtarı; boş olabilir.</param>
         /// <param name="givesKeys">Konuşma bitince anahtarları verir (1. gün).</param>
-        public OldManVisitSpec(string visitId, int triggerDay, string triggerEventId, IReadOnlyList<string> lineKeys, string noteKey, bool givesKeys)
+        /// <param name="requiredFact">Yalnızca bu hikaye bilgisi doğruysa gelir (<see cref="StoryFacts"/>), ör. <c>gang.paid</c>. Boş: her zaman.</param>
+        public OldManVisitSpec(string visitId, int triggerDay, string triggerEventId, IReadOnlyList<string> lineKeys, string noteKey, bool givesKeys, string requiredFact = null)
         {
             if (string.IsNullOrEmpty(visitId))
             {
@@ -58,6 +59,7 @@ namespace MrWashee.OldMan
             LineKeys = new List<string>(lineKeys).AsReadOnly();
             NoteKey = string.IsNullOrEmpty(noteKey) ? null : noteKey;
             GivesKeys = givesKeys;
+            RequiredFact = string.IsNullOrEmpty(requiredFact) ? null : requiredFact;
         }
 
         public string VisitId { get; }
@@ -71,6 +73,9 @@ namespace MrWashee.OldMan
         public string NoteKey { get; }
 
         public bool GivesKeys { get; }
+
+        /// <summary>Gelmesi için doğru olması gereken hikaye bilgisi; koşulsuzsa <c>null</c>.</summary>
+        public string RequiredFact { get; }
 
         /// <summary>Gün başında mı geliyor (olay beklemeden)?</summary>
         public bool ArrivesAtDayStart(int day) => TriggerEventId == null && TriggerDay == day;

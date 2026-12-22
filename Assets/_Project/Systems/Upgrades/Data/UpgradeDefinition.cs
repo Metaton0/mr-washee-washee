@@ -23,6 +23,9 @@ namespace MrWashee.Upgrades
 
         [SerializeField] private UpgradeEffect _effect;
 
+        [Tooltip("Bu oda (build modu, ör. room.casino_back) açılmadan satın alınamaz. Boş: oda şartı yok (#155).")]
+        [SerializeField] private string _requiresRoom = "";
+
         public string Id => _id;
 
         public string NameKey => _nameKey;
@@ -33,6 +36,8 @@ namespace MrWashee.Upgrades
 
         public UpgradeEffect Effect => _effect;
 
-        public UpgradeOffer CreateOffer() => new UpgradeOffer(_id, _nameKey, _price, _unlockAfterDay, _effect);
+        public string RequiresRoom => _requiresRoom;
+
+        public UpgradeOffer CreateOffer() => new UpgradeOffer(_id, _nameKey, _price, _unlockAfterDay, _effect, _requiresRoom);
     }
 }

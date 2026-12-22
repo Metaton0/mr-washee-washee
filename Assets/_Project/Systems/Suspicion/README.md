@@ -34,7 +34,7 @@ Dinlenen (yalnızca host'ta):
 | `DayStarted`                          | DayCycle                         | Gün ≥ 2 ise gece düşüşü (−5); müşteri düşüş sayacı sıfırlanır; görünürlük güncellenir. |
 | `BrawlHappened { Scale, LocationId }` | Fighting / Gang                  | `Major` → +25. `Small` şüphe değiştirmez (docs/10'da yok).                             |
 | `ThrownOut { NpcId }`                 | Fighting                         | +2 (sokakta olay).                                                                     |
-| `SuspicionIncident { Kind }`          | Police, Laundry, Cheating, Door… | Miktar `SuspicionConfig`'ten (docs/10 tablosu).                                        |
+| `SuspicionIncident { Kind }`          | Police, Laundry, Cheating, Door… | Miktar `SuspicionConfig`'ten (docs/10 tablosu). `Renovation` (Upgrades build modu, duvar yıkma, #143): +10 (docs/10 Faz 2 öneri). |
 
 Yayınlanan: `SuspicionChanged { Value, Excess, IsRevealed }`. Her değişimde ve her gün başında.
 

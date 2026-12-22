@@ -1,0 +1,21 @@
+{
+    "name": "MrWashee.Customers.Editor",
+    "rootNamespace": "MrWashee.Customers.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Customers",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

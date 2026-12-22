@@ -58,6 +58,31 @@ namespace MrWashee.OldMan.Tests
         }
 
         [Test]
+        public void ConditionalVisits_OnlyTheTrueOneArrives()
+        {
+            OldManVisitSpec Visit(string id, string fact) =>
+                new OldManVisitSpec(id, 4, null, new[] { "oldman.hint.line1" }, null, false, fact);
+
+            var truth = StoryFacts.GangPaid;
+            _director = new OldManDirector(
+                new[] { Visit("won", StoryFacts.GangFightWon), Visit("paid", StoryFacts.GangPaid) }, _bus, 0f, f => f == truth);
+
+            _bus.Publish(new DayStarted(4));
+
+            CollectionAssert.AreEqual(new[] { "arrived:paid", "spoke:oldman.hint.line1" }, _log);
+        }
+
+        [Test]
+        public void ConditionalVisit_WithoutFactSource_DoesNotArrive()
+        {
+            var director = Director(new OldManVisitSpec("x", 4, null, new[] { "oldman.hint.line1" }, null, false, StoryFacts.GangNone));
+
+            _bus.Publish(new DayStarted(4));
+
+            Assert.IsFalse(director.IsVisiting);
+        }
+
+        [Test]
         public void OtherDay_DoesNotArrive()
         {
             var director = Director(Keys());

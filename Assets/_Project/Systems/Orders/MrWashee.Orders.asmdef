@@ -1,0 +1,23 @@
+{
+    "name": "MrWashee.Orders",
+    "rootNamespace": "MrWashee.Orders",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Economy",
+        "MrWashee.Player",
+        "MrWashee.Combat",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

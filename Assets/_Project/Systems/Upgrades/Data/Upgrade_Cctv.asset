@@ -17,3 +17,4 @@ MonoBehaviour:
   _price: 900
   _unlockAfterDay: 4
   _effect: 2
+  _requiresRoom: room.casino_back

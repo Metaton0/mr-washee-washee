@@ -20,7 +20,7 @@ Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, h
 `GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
 `LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
 `OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`, `RaidScreenView` (herkes),
-`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
+`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23), `OrdersController` (barın ardından; gün içi sipariş, kurye, hırsız, #142), `BuildController` (siparişin ardından; gün sonu build modu ve duvar yıkma, `state.venue` kaydı, müşteri NavMesh'ini yeniden kurmak için `CustomerDirector`'ı alır, #143), `DebtController` (büyük mafyanın vadesi, `state.debt` kaydı; seed'den `"Debt"` rastgelesi ve oyuncu sayısının "Haraç, rüşvet tabanı" çarpanı, #144), `CatController` (mekan kedisi; seed'den `"Cat"` rastgelesi, akıl yalnızca host'ta, #145). CCTV monitörü
 bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.
 
 Polis (#19): host'ta günün `CopVisitsPlanned` planı `CustomerDirector.PlanCops`'a verilir (polisler müşteri olarak doğar).

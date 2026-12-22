@@ -130,9 +130,11 @@ namespace MrWashee.Venue.Tests
             CollectionAssert.Contains(inBuild, config.ExitScene);
         }
 
-        // Birinci şahıs ölçek: oyuncu kapsülü (yarıçap 0,3 m, boy 1,8 m) sokaktan kapıdan girip perdeden arka odaya geçebilmeli.
+        // Birinci şahıs ölçek: oyuncu kapsülü (yarıçap 0,3 m, boy 1,8 m) sokaktan kapıdan girip depo kapısından depoya,
+        // dolabın boşluğundan gazinoya geçebilmeli (docs/26, #141). Dolabın kapağı Venue sahnesinde (ağ nesnesi), burada açık sayılır.
         [TestCase(0f, -2.5f, 0f, 4f, TestName = "Walkable_StreetThroughDoor")]
-        [TestCase(3f, 6f, 3f, 10f, TestName = "Walkable_ThroughCurtain")]
+        [TestCase(3f, 8f, 3f, 12f, TestName = "Walkable_LaundromatThroughDepotDoor")]
+        [TestCase(3f, 12f, 3f, 16f, TestName = "Walkable_DepotThroughCabinet")]
         public void Walkable(float fromX, float fromZ, float toX, float toZ)
         {
             // Gerçek alt sahneleri aç: kapsül prefab'ların sahnedeki hâlinde yürür.

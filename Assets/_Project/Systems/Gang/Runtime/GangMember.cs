@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Object;
+using MrWashee.Characters;
 using MrWashee.Combat;
 using MrWashee.Player;
 using MrWashee.Shared;
@@ -35,6 +36,8 @@ namespace MrWashee.Gang
         private float _retarget;
         private PlayerId _target;
         private bool _hasTarget;
+        private bool _punchLeft;
+        private CharacterView _view;
 
         public int NpcId => ObjectId;
 
@@ -144,7 +147,19 @@ namespace MrWashee.Gang
             {
                 _cooldown = _config.AttackCooldownSeconds;
                 _director.HitPlayer(_target);
+                RpcSwing(_punchLeft = !_punchLeft);
                 movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
+            }
+        }
+
+        /// <summary>Herkeste: yumruk animasyonu (yalnızca görünüş; vuruşu host zaten uyguladı).</summary>
+        [ObserversRpc(RunLocally = true)]
+        private void RpcSwing(bool left)
+        {
+            _view = _view != null ? _view : GetComponent<CharacterView>();
+            if (_view != null)
+            {
+                _view.Play(left ? CharacterView.Actions.PunchL : CharacterView.Actions.PunchR);
             }
         }
 
@@ -179,6 +194,7 @@ namespace MrWashee.Gang
             }
 
             _wrecking.Knock(WreckKey);
+            RpcSwing(false);
             return true;
         }
 

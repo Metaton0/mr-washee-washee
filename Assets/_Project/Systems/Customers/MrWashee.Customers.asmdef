@@ -3,6 +3,7 @@
     "rootNamespace": "MrWashee.Customers",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Characters",
         "MrWashee.Venue",
         "MrWashee.Roles",
         "MrWashee.DayCycle",

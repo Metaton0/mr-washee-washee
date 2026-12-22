@@ -51,6 +51,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Ekonomi (kasa, kirli/temiz para) | `Economy` | [03](03-gun-dongusu.md) |
 | Roller | `Roles` | [02](02-roller.md) |
 | Müşteri NPC'leri (tipler, yürüme, masaya oturma) | `Customers` | [04](04-sistemler.md) |
+| Karakter modelleri + animasyon (yalnızca görünüş; öneri, #159) | `Characters` | [12](12-gorsel-ve-assetler.md) |
 | Kapı + şifre | `Entry` | [04](04-sistemler.md#şifre-ve-kapı) |
 | Masalar + hile | `Tables` | [04](04-sistemler.md#hileciler-ve-cctv) |
 | CCTV | `Cctv` | [04](04-sistemler.md#hileciler-ve-cctv) |

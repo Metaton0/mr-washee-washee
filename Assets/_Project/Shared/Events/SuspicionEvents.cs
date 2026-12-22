@@ -76,6 +76,9 @@ namespace MrWashee.Shared
 
         /// <summary>Normal çamaşır müşterisi hizmet aldı (azaltır, günlük sınırlı).</summary>
         LaundryCustomerServed = 8,
+
+        /// <summary>Tadilat: duvar yıkılıp oda açıldı (inşaat gürültüsü, docs/26 §3, Faz 2 öneri).</summary>
+        Renovation = 9,
     }
 
     /// <summary>

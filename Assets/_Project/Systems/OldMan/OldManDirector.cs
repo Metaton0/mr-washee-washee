@@ -25,6 +25,7 @@ namespace MrWashee.OldMan
         private readonly Queue<OldManVisitSpec> _pending = new Queue<OldManVisitSpec>();
 
         private readonly float _minLineSeconds;
+        private readonly Func<string, bool> _isFact;
 
         private OldManVisitSpec _active;
         private int _day;
@@ -32,8 +33,10 @@ namespace MrWashee.OldMan
 
         /// <param name="minLineSeconds">Bir cümle en az bu kadar ekranda kalmadan sonraki söylenmez (iki oyuncu aynı anda
         /// E'ye basınca cümle atlanmasın).</param>
-        public OldManDirector(IEnumerable<OldManVisitSpec> visits, EventBus bus, float minLineSeconds = 0f)
+        /// <param name="isFact">Hikaye bilgisi doğru mu (<see cref="StoryFacts"/>)? Verilmezse koşullu ziyaretler gelmez.</param>
+        public OldManDirector(IEnumerable<OldManVisitSpec> visits, EventBus bus, float minLineSeconds = 0f, Func<string, bool> isFact = null)
         {
+            _isFact = isFact;
             _minLineSeconds = Math.Max(0f, minLineSeconds);
             if (visits == null)
             {
@@ -185,6 +188,11 @@ namespace MrWashee.OldMan
 
         private void Enqueue(OldManVisitSpec visit)
         {
+            if (visit.RequiredFact != null && (_isFact == null || !_isFact(visit.RequiredFact)))
+            {
+                return;
+            }
+
             if (_completed.Contains(visit.VisitId) || ReferenceEquals(_active, visit) || _pending.Contains(visit))
             {
                 return;

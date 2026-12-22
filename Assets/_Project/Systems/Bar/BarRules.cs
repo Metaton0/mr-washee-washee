@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MrWashee.Bar
 {
@@ -9,7 +10,7 @@ namespace MrWashee.Bar
     public sealed class BarRules
     {
         public BarRules(int drinkPrice, float drinkMoodGain, float drinkPlayTimeBonus, int maxEffectiveDrinks,
-            int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable)
+            int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable, IEnumerable<BarAppetite> appetites = null)
         {
             if (drinkPrice < 0)
             {
@@ -49,7 +50,22 @@ namespace MrWashee.Bar
             TipMax = tipMax;
             TipMoodThreshold = tipMoodThreshold;
             SeatsPerTable = seatsPerTable;
+            if (appetites != null)
+            {
+                foreach (var appetite in appetites)
+                {
+                    _appetites[appetite.TypeId] = appetite;
+                }
+            }
         }
+
+        private readonly Dictionary<string, BarAppetite> _appetites = new Dictionary<string, BarAppetite>(StringComparer.Ordinal);
+
+        /// <summary>Bu müşteri tipinin ikram değerleri; özel satırı yoksa genel içki değerleri.</summary>
+        public BarAppetite AppetiteOf(string typeId) =>
+            typeId != null && _appetites.TryGetValue(typeId, out var appetite)
+                ? appetite
+                : new BarAppetite(typeId ?? string.Empty, DrinkPrice, DrinkMoodGain, DrinkPlayTimeBonus, MaxEffectiveDrinks);
 
         /// <summary>İçki başına kirli gelir (₺). docs/10: 15.</summary>
         public int DrinkPrice { get; }
