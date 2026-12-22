@@ -1654,6 +1654,63 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_SlotCream",
+      "color": [
+        0.96,
+        0.88,
+        0.7
+      ],
+      "color2": [
+        0.96,
+        0.88,
+        0.7
+      ],
+      "smoothness": 0.6,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_SlotFelt",
+      "color": [
+        0.1,
+        0.36,
+        0.26
+      ],
+      "color2": [
+        0.1,
+        0.36,
+        0.26
+      ],
+      "smoothness": 0.1,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_SlotRed",
+      "color": [
+        0.78,
+        0.16,
+        0.18
+      ],
+      "color2": [
+        0.78,
+        0.16,
+        0.18
+      ],
+      "smoothness": 0.65,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Steel",
       "color": [
         0.62,

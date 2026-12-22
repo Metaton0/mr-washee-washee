@@ -646,6 +646,34 @@
       "durum": "hazir"
     },
     {
+      "id": "gazino_tek_kollu",
+      "ad": "Tek kollu makine (çamaşır makinesinden bozma, 2 adet)",
+      "oda": "gazino",
+      "olcu": "0,87 × 0,74 × 1,79 m",
+      "etkilesim": "Yok; dekor",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/BackRoom.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "gazino_ordek_yarisi",
+      "ad": "Ördek yarışı panosu",
+      "oda": "gazino",
+      "olcu": "1,87 × 1,42 m",
+      "etkilesim": "Yok; dekor",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/BackRoom.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "bar_dolap",
       "ad": "Bar arkası (makine kapaklı içki dolabı)",
       "oda": "bar",
