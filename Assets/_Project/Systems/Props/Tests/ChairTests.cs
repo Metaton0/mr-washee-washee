@@ -45,7 +45,7 @@ namespace MrWashee.Props.Tests
 
             chair.StandUp();
             Assert.IsTrue(chair.IsFree, "Kalkınca boşalır.");
-            Assert.AreEqual(RigidbodyConstraints.None, _near.GetComponent<Rigidbody>().constraints);
+            Assert.AreEqual(RigidbodyConstraints.FreezeAll, _near.GetComponent<Rigidbody>().constraints, "Kalkan uzaklaşmadan fizik açılmaz, yoksa sandalye fırlar.");
         }
 
         [Test]

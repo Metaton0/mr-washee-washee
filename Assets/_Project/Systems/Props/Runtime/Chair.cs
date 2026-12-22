@@ -9,12 +9,16 @@ namespace MrWashee.Props
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Chair : MonoBehaviour, ISeatFurniture
     {
+        [Tooltip("Kalkan kişi bu kadar (m) uzaklaşana kadar sandalye yerinde sabit kalır; yoksa gövdesi onu fırlatır.")]
+        [SerializeField, Min(0.1f)] private float _leaveDistance = 0.9f;
+
         [Tooltip("Ayakların bastığı zemin (m).")]
         [SerializeField] private float _floorHeight;
 
         private Rigidbody _body;
         private BreakableProp _prop;
         private Transform _occupant;
+        private Transform _leaving;
 
         public Vector3 Position => transform.position;
 
@@ -31,21 +35,32 @@ namespace MrWashee.Props
                 return;
             }
 
-            // Oturan yok olduysa ya da biri sandalyeyi eline aldıysa serbest; değilse oturanın son adımını izler.
-            if (_occupant == null || Body.isKinematic)
+            if (Body.isKinematic)
             {
-                StandUp();
+                Release();
             }
-            else
+            else if (_occupant != null)
             {
                 Follow();
             }
+            else if (_leaving == null || Vector3.Distance(_leaving.position, transform.position) > _leaveDistance)
+            {
+                Release();
+            }
+        }
+
+        private void Release()
+        {
+            Body.constraints = RigidbodyConstraints.None;
+            _occupant = null;
+            _leaving = null;
         }
 
         /// <inheritdoc />
         public void PullUnder(Transform occupant)
         {
             _occupant = occupant;
+            _leaving = null;
             Body.linearVelocity = Vector3.zero;
             Body.angularVelocity = Vector3.zero;
             // Oturanın gövde parçaları içinde durduğu sandalyeyi itmesin.
@@ -56,7 +71,7 @@ namespace MrWashee.Props
         /// <inheritdoc />
         public void StandUp()
         {
-            Body.constraints = RigidbodyConstraints.None;
+            _leaving = _occupant;
             _occupant = null;
         }
 
