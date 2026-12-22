@@ -31,6 +31,16 @@ namespace MrWashee.Customers
         [Tooltip("Kart hareketleri arası en az / en çok süre (sn).")]
         [SerializeField] private Vector2 _playInterval = new Vector2(1.2f, 3f);
 
+        [Header("Masadaki modeller (boşsa renkli kutu; Venue/Editor/DeviceSetup bağlar)")]
+        [SerializeField] private GameObject _cardModel;
+        [SerializeField] private GameObject _chipsModel;
+
+        [Tooltip("Yemeye gelen müşterinin önündeki tabak.")]
+        [SerializeField] private GameObject _plateModel;
+
+        [Tooltip("Tabağın kartların önündeki yeri (m).")]
+        [SerializeField] private Vector3 _platePosition = new Vector3(-0.02f, 0f, -0.16f);
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -52,6 +62,8 @@ namespace MrWashee.Customers
         private Transform _cardB;
         private Transform _chips;
         private Transform _stool;
+        private GameObject _plate;
+        private bool _chipsAreModel;
         private float _nextMove;
         private float _flipA;
         private float _flipB;
@@ -63,7 +75,8 @@ namespace MrWashee.Customers
         private void Awake() => FindBones();
 
         /// <param name="tableDistance">Müşteriden masa merkezine yatay uzaklık (kartlar masanın üstüne konsun).</param>
-        public void SetSeated(bool seated, float tableDistance)
+        /// <param name="eats">Yemeye gelen müşteri: önüne tabak konur.</param>
+        public void SetSeated(bool seated, float tableDistance, bool eats = false)
         {
             if (_seated == seated)
             {
@@ -77,6 +90,17 @@ namespace MrWashee.Customers
                 EnsureProps();
                 _props.transform.localPosition = new Vector3(0f, _tableHeight, Mathf.Max(0.3f, tableDistance * _propsAlong));
                 _nextMove = Time.time + Random.Range(_playInterval.x, _playInterval.y);
+                if (eats && _plate == null && _plateModel != null)
+                {
+                    _plate = Instantiate(_plateModel, _props.transform, false);
+                    _plate.name = "Plate";
+                    _plate.transform.localPosition = _platePosition;
+                }
+
+                if (_plate != null)
+                {
+                    _plate.SetActive(eats);
+                }
             }
 
             if (_props != null)
@@ -175,6 +199,12 @@ namespace MrWashee.Customers
             _cardA.localRotation = Quaternion.Slerp(_cardA.localRotation, Quaternion.Euler(0f, -12f, _flipA), step);
             _cardB.localRotation = Quaternion.Slerp(_cardB.localRotation, Quaternion.Euler(0f, 10f, _flipB), step);
             _chipHeight = Mathf.Lerp(_chipHeight, _chipTarget, step);
+            if (_chipsAreModel)
+            {
+                _chips.localScale = new Vector3(1f, _chipHeight, 1f);
+                return;
+            }
+
             _chips.localScale = new Vector3(0.07f, 0.02f * _chipHeight, 0.07f);
             _chips.localPosition = new Vector3(0.2f, 0.02f * _chipHeight, 0f);
         }
@@ -187,12 +217,33 @@ namespace MrWashee.Customers
             }
 
             _props = new GameObject("TablePlay");
+            _props.AddComponent<CustomerPropTint>(); // Kart, fiş ve tabak müşterinin rengine boyanmaz.
             _props.transform.SetParent(transform, false);
             _stool = Prop(PrimitiveType.Cube, "Stool", new Vector3(0f, _stoolSize.y * 0.5f, -0.05f), _stoolSize,
                 new Color(0.4f, 0.28f, 0.18f), transform);
+            _chipsAreModel = _chipsModel != null;
+            if (_cardModel != null && _chipsAreModel)
+            {
+                _cardA = Model(_cardModel, "CardA", new Vector3(-0.08f, 0.005f, 0f));
+                _cardB = Model(_cardModel, "CardB", new Vector3(0.04f, 0.008f, 0.02f));
+                _chips = Model(_chipsModel, "Chips", new Vector3(0.2f, 0f, 0f));
+                return;
+            }
+
+            _chipsAreModel = false;
             _cardA = Prop(PrimitiveType.Cube, "CardA", new Vector3(-0.08f, 0.005f, 0f), new Vector3(0.09f, 0.004f, 0.13f), new Color(0.95f, 0.95f, 0.92f));
             _cardB = Prop(PrimitiveType.Cube, "CardB", new Vector3(0.04f, 0.006f, 0.02f), new Vector3(0.09f, 0.004f, 0.13f), new Color(0.75f, 0.15f, 0.15f));
             _chips = Prop(PrimitiveType.Cylinder, "Chips", new Vector3(0.2f, 0.02f, 0f), new Vector3(0.07f, 0.02f, 0.07f), new Color(0.15f, 0.45f, 0.25f));
+        }
+
+        private Transform Model(GameObject model, string partName, Vector3 position)
+        {
+            // Dönüş ve ölçek üst nesnede: FBX kökünün kendi dönüşü bozulmaz.
+            var pivot = new GameObject(partName).transform;
+            pivot.SetParent(_props.transform, false);
+            pivot.localPosition = position;
+            Instantiate(model, pivot, false);
+            return pivot;
         }
 
         private Transform Prop(PrimitiveType type, string name, Vector3 position, Vector3 scale, Color color, Transform parent = null)
@@ -200,6 +251,7 @@ namespace MrWashee.Customers
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
             Destroy(go.GetComponent<Collider>());
+            go.AddComponent<CustomerPropTint>();
             go.transform.SetParent(parent != null ? parent : _props.transform, false);
             go.transform.localPosition = position;
             go.transform.localScale = scale;

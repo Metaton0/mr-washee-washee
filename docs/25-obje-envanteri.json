@@ -243,7 +243,7 @@
       "id": "venue_cat",
       "ad": "Mekan kedisi (maskot)",
       "oda": "camasirhane",
-      "olcu": "0,25 × 0,45 × 0,45 m",
+      "olcu": "0,4 × 0,58 × 0,64 m",
       "etkilesim": "E: sev (mırlar). Gezer, makine üstünde uyur, raftan eşya iter; polis içerideyken gazino dolabının önünde oturur. Dövülemez",
       "gun": 1,
       "prefab": "",
@@ -283,7 +283,7 @@
     },
     {
       "id": "customer",
-      "ad": "Müşteri (çamaşırcı, eski müşteri, ısrarcı, hileci, sepetli, sivil polis)",
+      "ad": "Müşteri (çamaşırcı, eski müşteri, ısrarcı, hileci, sepetli, sivil polis, obur misafir)",
       "oda": "hepsi",
       "olcu": "1,8 m",
       "etkilesim": "yönlendirilir, dövülür, suçlanır",
@@ -534,6 +534,19 @@
     "Systems/Venue/Prefabs/VenueLights.prefab",
     "Systems/Venue/Prefabs/VenueRoot.prefab",
     "Systems/Player/Testing/GrabbableCube.prefab",
-    "Systems/Player/Testing/TestInteractableCube.prefab"
+    "Systems/Player/Testing/TestInteractableCube.prefab",
+    "Systems/Characters/Prefabs/CH_courier.prefab",
+    "Systems/Characters/Prefabs/CH_employee.prefab",
+    "Systems/Characters/Prefabs/CH_gang_leader.prefab",
+    "Systems/Characters/Prefabs/CH_gang_member.prefab",
+    "Systems/Characters/Prefabs/CH_glutton.prefab",
+    "Systems/Characters/Prefabs/CH_housewife.prefab",
+    "Systems/Characters/Prefabs/CH_neighbour.prefab",
+    "Systems/Characters/Prefabs/CH_old_man.prefab",
+    "Systems/Characters/Prefabs/CH_retired_uncle.prefab",
+    "Systems/Characters/Prefabs/CH_student.prefab",
+    "Systems/Characters/Prefabs/CH_suit_clerk.prefab",
+    "Systems/Characters/Prefabs/CH_thief.prefab",
+    "Systems/Characters/Prefabs/CH_tracksuit_youth.prefab"
   ]
 }

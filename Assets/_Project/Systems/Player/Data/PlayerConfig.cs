@@ -46,6 +46,13 @@ namespace MrWashee.Player
         [SerializeField, Min(0f)] private float _fistChargeDuration = 0.8f;
         [SerializeField, Min(0f)] private float _fistChargePullback = 0.15f;
         [SerializeField, Min(1f)] private float _fistChargedLungeMultiplier = 1.8f;
+        [Tooltip("Yürürken ellerin sallanması (m) ve adım hızı (1/m).")]
+        [SerializeField, Min(0f)] private float _handSway = 0.018f;
+        [SerializeField, Min(0f)] private float _handSwayPerMeter = 3.2f;
+        [Tooltip("Dururken nefesle kıpırdanma (m).")]
+        [SerializeField, Min(0f)] private float _handBreath = 0.004f;
+        [Tooltip("Vururken yumruğun içe dönmesi (derece).")]
+        [SerializeField] private float _punchRoll = 35f;
 
         [Header("Tut / fırlat (öneri, oyun testinde ayarlanır)")]
         [Tooltip("Eşyayı tutmak için gözden en fazla uzaklık (m).")]
@@ -88,6 +95,14 @@ namespace MrWashee.Player
         public float HolderCollisionRestoreTime => _holderCollisionRestoreTime;
 
         public MotorSettings Motor => new MotorSettings(_walkSpeed, _runSpeed, _crouchSpeed, _jumpSpeed, _gravity, _maxFallSpeed);
+
+        public float HandSway => _handSway;
+
+        public float HandSwayPerMeter => _handSwayPerMeter;
+
+        public float HandBreath => _handBreath;
+
+        public float PunchRoll => _punchRoll;
 
         public FistSettings Fists => new FistSettings(
             _fistLungeDistance, _fistLungeDuration, _fistChargeDuration, _fistChargePullback, _fistChargedLungeMultiplier);

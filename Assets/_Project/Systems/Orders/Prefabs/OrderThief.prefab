@@ -699,6 +699,7 @@ GameObject:
   - component: {fileID: 3172070565219452809}
   - component: {fileID: 3281032909403970888}
   - component: {fileID: 2507373828233702505}
+  - component: {fileID: 7541925471027704684}
   m_Layer: 0
   m_Name: OrderThief
   m_TagString: Untagged
@@ -929,6 +930,29 @@ MonoBehaviour:
   _role: 1
   _agent: {fileID: 5705709006385351370}
   _typeId: thief
+--- !u!114 &7541925471027704684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3665512601682825006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: thief
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 5223600320207303557}
+  - {fileID: 161673294503638499}
+  - {fileID: 618619218493080092}
+  - {fileID: 5993780219109180124}
+  - {fileID: 671820198095748393}
+  - {fileID: 5001379925963906261}
+  - {fileID: 7110744985573703048}
 --- !u!1 &5262292677368706022
 GameObject:
   m_ObjectHideFlags: 0

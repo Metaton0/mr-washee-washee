@@ -810,6 +810,8 @@ GameObject:
   - component: {fileID: 6638522535142203746}
   - component: {fileID: 8072788684732218694}
   - component: {fileID: 3849852620151780067}
+  - component: {fileID: 5650915673244837624}
+  - component: {fileID: 6504645837675735275}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -999,6 +1001,7 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _body: {fileID: 0}
   _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
   _speechHeight: 2.25
   _speechSize: 2.2
 --- !u!114 &6638522535142203746
@@ -1058,6 +1061,54 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _promptKey: tables.prompt.accuse
   _signIndicator: {fileID: 7397161180631351174}
+  _markIndicator: {fileID: 0}
+  _markHeight: 2.3
+--- !u!114 &5650915673244837624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: 
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 4062267743566963216}
+  - {fileID: 6988907621322303290}
+  - {fileID: 1658626674461846139}
+  - {fileID: 6263096892281959387}
+  - {fileID: 6888179561396267020}
+  - {fileID: 1526567355525824786}
+  - {fileID: 1193500341820570363}
+--- !u!114 &6504645837675735275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ad4184c54944c1a6cd12122f689a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerSeatPose
+  _pelvisDrop: 0.42
+  _legPitch: -85
+  _armPitch: -55
+  _tableHeight: 0.79
+  _propsAlong: 0.75
+  _stoolSize: {x: 0.4, y: 0.46, z: 0.4}
+  _playInterval: {x: 1.2, y: 3}
+  _cardModel: {fileID: 919132149155446097, guid: 95c4c4ca5864dd143b80f91214f0caaf, type: 3}
+  _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
+  _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
+  _platePosition: {x: -0.02, y: 0, z: -0.16}
 --- !u!1 &4898775118989318402
 GameObject:
   m_ObjectHideFlags: 0

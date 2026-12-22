@@ -418,6 +418,16 @@ namespace MrWashee.Customers
                     break;
                 case CustomerState.AtDestination:
                     customer.Timer -= deltaTime;
+                    if (customer.Type.TableMoodLossPer10s > 0f)
+                    {
+                        customer.Mood = Math.Max(0f, customer.Mood - customer.Type.TableMoodLossPer10s * deltaTime / 10f);
+                        if (customer.Mood <= 0f)
+                        {
+                            Leave(customer, CustomerLeaveReason.Impatient);
+                            break;
+                        }
+                    }
+
                     if (customer.Timer <= 0f)
                     {
                         Leave(customer, CustomerLeaveReason.Served);

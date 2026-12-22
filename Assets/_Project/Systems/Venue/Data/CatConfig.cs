@@ -49,8 +49,8 @@ namespace MrWashee.Venue
         [Min(0f)][SerializeField] private float _knockImpulse = 0.6f;
 
         [Header("Görünüş (greybox, Cozy paleti)")]
-        [SerializeField] private Color _furColor = new Color(0.96f, 0.66f, 0.38f);
-        [SerializeField] private Color _accentColor = new Color(0.20f, 0.14f, 0.12f);
+        [Tooltip("Kedi modelinin ölçeği.")]
+        [SerializeField, Min(0.01f)] private float _modelScale = 1f;
         [Tooltip("Sevme/etkileşim alanı yarıçapı (m).")]
         [Min(0.1f)][SerializeField] private float _interactRadius = 0.35f;
 
@@ -65,8 +65,7 @@ namespace MrWashee.Venue
         public float SyncInterval => _syncInterval;
         public float WalkSpeed => _walkSpeed;
         public float HopDistance => _hopDistance;
-        public Color FurColor => _furColor;
-        public Color AccentColor => _accentColor;
+        public float ModelScale => _modelScale;
         public float InteractRadius => _interactRadius;
 
         public CatRules CreateRules() => new CatRules(_walkSpeed, _hopDistance, _idleMin, _idleMax, _sleepMin, _sleepMax,

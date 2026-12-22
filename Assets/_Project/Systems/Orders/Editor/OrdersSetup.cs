@@ -246,9 +246,9 @@ namespace MrWashee.Orders.Editor
 
             var dark = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Systems/Venue/Materials/Greybox_Machine.mat");
             var screenMat = EnsureMaterial("OrderScreen", new Color(0.35f, 0.75f, 0.45f));
-            Cube(root.transform, "Monitor", new Vector3(0f, 0.27f, 0.05f), new Vector3(0.5f, 0.38f, 0.32f), dark);
-            Cube(root.transform, "Screen", new Vector3(0f, 0.28f, -0.115f), new Vector3(0.42f, 0.3f, 0.01f), screenMat);
-            Cube(root.transform, "Keyboard", new Vector3(0f, 0.015f, -0.25f), new Vector3(0.44f, 0.03f, 0.15f), dark);
+            Cube(root.transform, "Monitor", new Vector3(0f, 0.27f, -0.05f), new Vector3(0.5f, 0.38f, 0.32f), dark);
+            Cube(root.transform, "Screen", new Vector3(0f, 0.28f, 0.115f), new Vector3(0.42f, 0.3f, 0.01f), screenMat);
+            Cube(root.transform, "Keyboard", new Vector3(0f, 0.015f, 0.25f), new Vector3(0.44f, 0.03f, 0.15f), dark);
 
             var venue = layout != null ? layout.CreateLayout() : null;
             var w = venue != null ? venue.HalfWidth : 6f;

@@ -1,5 +1,6 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using UnityEngine;
 
@@ -18,6 +19,9 @@ namespace MrWashee.Player
         [SerializeField] private GameObject[] _ownerOnlyObjects = new GameObject[0];
         [Tooltip("Yerel oyuncunun kendi gözünden görmemesi gerekenler (gövde, kafa).")]
         [SerializeField] private Renderer[] _hiddenForOwner = new Renderer[0];
+
+        [Tooltip("Karakter modeli (Characters). Sahibinde yalnızca gölgesi görünür.")]
+        [SerializeField] private CharacterView _character;
 
         private readonly SyncVar<int> _playerId = new SyncVar<int>(-1);
 
@@ -39,6 +43,15 @@ namespace MrWashee.Player
         private void Awake()
         {
             SetOwnerOnly(false);
+            _playerId.OnChange += (_, __, ___) => ApplyTint();
+        }
+
+        private void ApplyTint()
+        {
+            if (_character != null && _character.Set != null)
+            {
+                _character.SetTint(_character.Set.PlayerTint(Mathf.Max(0, Id.Value)));
+            }
         }
 
         public override void OnStartClient()
@@ -65,6 +78,11 @@ namespace MrWashee.Player
         private void ApplyOwnership(bool isLocal)
         {
             SetOwnerOnly(isLocal);
+            ApplyTint();
+            if (_character != null)
+            {
+                _character.SetShadowsOnly(isLocal);
+            }
 
             foreach (var r in _hiddenForOwner)
             {

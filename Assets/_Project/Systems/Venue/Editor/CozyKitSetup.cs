@@ -230,7 +230,18 @@ namespace MrWashee.Venue.Editor
 
         public static string KitMaterialPath(string name) => $"{MaterialFolder}/{name}.mat";
 
-        private static Dictionary<string, Material> EnsureKitMaterials(CozyKitConfig config)
+        /// <summary>
+        /// Yeni eklenen modellerin malzemesini üretir ve modellere bağlar. Var olan malzemelere (dokuları <see cref="Apply"/>
+        /// verir) dokunmaz; ışık pişirmeden tek eşya eklemek için.
+        /// </summary>
+        public static Dictionary<string, Material> PrepareModels()
+        {
+            var kit = EnsureKitMaterials(LoadOrCreateConfig(), true);
+            ConfigureModels(kit);
+            return kit;
+        }
+
+        private static Dictionary<string, Material> EnsureKitMaterials(CozyKitConfig config, bool onlyMissing = false)
         {
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             var result = new Dictionary<string, Material>();
@@ -244,6 +255,12 @@ namespace MrWashee.Venue.Editor
             {
                 var path = KitMaterialPath(spec.name);
                 var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m != null && onlyMissing)
+                {
+                    result[spec.name] = m;
+                    continue;
+                }
+
                 if (m == null)
                 {
                     m = new Material(shader);

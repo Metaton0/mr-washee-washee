@@ -1,5 +1,6 @@
 using FishNet.Object;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -9,14 +10,16 @@ namespace MrWashee.Venue.Editor
 {
     /// <summary>
     /// Mekan kedisi kurulumu (#145, docs/30). Tekrar çalıştırmak güvenli. Menü <c>MrWashee/Kurulum/Mekan Kedisi</c>;
-    /// kapalıyken <c>-batchmode -executeMethod MrWashee.Venue.Editor.CatSetup.Run -quit</c>. Görünüş greybox (ilkel şekiller).
+    /// kapalıyken <c>-batchmode -executeMethod MrWashee.Venue.Editor.CatSetup.Run -quit</c>. Görünüş: CC0 kedi modeli (<c>Venue/Art/Cat</c>).
     /// </summary>
     public static class CatSetup
     {
         public const string ScenePath = "Assets/_Project/Scenes/Venue.unity";
         public const string ConfigPath = "Assets/_Project/Systems/Venue/Data/CatConfig.asset";
         public const string FurPath = CozyStyleSetup.MaterialFolder + "/Cozy_CatFur.mat";
-        public const string AccentPath = CozyStyleSetup.MaterialFolder + "/Cozy_CatAccent.mat";
+        public const string ArtFolder = "Assets/_Project/Systems/Venue/Art/Cat";
+        public const string ModelPath = ArtFolder + "/animal_cat.fbx";
+        public const string ControllerPath = ArtFolder + "/Cat.controller";
         public const string RootName = "Venue_Cat";
 
         private static readonly string[][] UiTexts =
@@ -36,8 +39,6 @@ namespace MrWashee.Venue.Editor
             }
 
             var config = AssetDatabase.LoadAssetAtPath<CatConfig>(ConfigPath);
-            var fur = EnsureMaterial(FurPath, config.FurColor, 0.15f);
-            var accent = EnsureMaterial(AccentPath, config.AccentColor, 0.3f);
 
             var root = FindOrCreate(scene, RootName);
             GetOrAdd<NetworkObject>(root);
@@ -55,10 +56,11 @@ namespace MrWashee.Venue.Editor
                 Object.DestroyImmediate(old.gameObject);
             }
 
-            var visual = BuildVisual(root.transform, fur, accent);
+            var animator = BuildVisual(root.transform, config);
             var so = new SerializedObject(controller);
             so.FindProperty("_config").objectReferenceValue = config;
-            so.FindProperty("_visual").objectReferenceValue = visual;
+            so.FindProperty("_visual").objectReferenceValue = animator.transform.parent;
+            so.FindProperty("_animator").objectReferenceValue = animator;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EnsureTexts();
@@ -68,43 +70,90 @@ namespace MrWashee.Venue.Editor
             Debug.Log("[CatSetup] Tamam");
         }
 
-        /// <summary>Oturan bir kedi: gövde, baş, kulaklar, kuyruk, gözler, bacaklar (yaklaşık 0,45 m boy).</summary>
-        private static Transform BuildVisual(Transform parent, Material fur, Material accent)
+        /// <summary>Kedi modeli (CC0, bkz. ASSETS.md): malzeme, animasyon ve ölçek.</summary>
+        private static Animator BuildVisual(Transform parent, CatConfig config)
         {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            var clips = importer.defaultClipAnimations;
+            foreach (var clip in clips)
+            {
+                clip.name = clip.name.Substring(clip.name.LastIndexOf('|') + 1);
+                clip.loopTime = true;
+            }
+
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+
             var visual = new GameObject("Visual").transform;
             visual.SetParent(parent, false);
-            Part(visual, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.17f, 0f), new Vector3(0.24f, 0.2f, 0.42f), Vector3.zero, fur);
-            Part(visual, "Head", PrimitiveType.Sphere, new Vector3(0f, 0.3f, 0.22f), new Vector3(0.18f, 0.17f, 0.17f), Vector3.zero, fur);
-            Part(visual, "Ear_L", PrimitiveType.Cube, new Vector3(-0.05f, 0.39f, 0.22f), new Vector3(0.05f, 0.06f, 0.03f), new Vector3(0f, 0f, 45f), fur);
-            Part(visual, "Ear_R", PrimitiveType.Cube, new Vector3(0.05f, 0.39f, 0.22f), new Vector3(0.05f, 0.06f, 0.03f), new Vector3(0f, 0f, 45f), fur);
-            Part(visual, "Tail", PrimitiveType.Capsule, new Vector3(0f, 0.27f, -0.27f), new Vector3(0.04f, 0.14f, 0.04f), new Vector3(-35f, 0f, 0f), fur);
-            Part(visual, "Eye_L", PrimitiveType.Sphere, new Vector3(-0.04f, 0.32f, 0.3f), Vector3.one * 0.025f, Vector3.zero, accent);
-            Part(visual, "Eye_R", PrimitiveType.Sphere, new Vector3(0.04f, 0.32f, 0.3f), Vector3.one * 0.025f, Vector3.zero, accent);
-            Part(visual, "Nose", PrimitiveType.Sphere, new Vector3(0f, 0.29f, 0.31f), Vector3.one * 0.018f, Vector3.zero, accent);
-            foreach (var x in new[] { -0.07f, 0.07f })
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+            go.name = "Cat";
+            go.transform.SetParent(visual, false);
+            go.transform.localScale = Vector3.one * config.ModelScale;
+            var material = EnsureMaterial(FurPath, Color.white, 0.2f);
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "/animal_cat_albedo.png"));
+            foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
             {
-                foreach (var z in new[] { -0.12f, 0.12f })
+                var shared = renderer.sharedMaterials;
+                for (var i = 0; i < shared.Length; i++)
                 {
-                    Part(visual, $"Leg_{(x < 0 ? "L" : "R")}{(z < 0 ? "B" : "F")}", PrimitiveType.Cube, new Vector3(x, 0.05f, z),
-                        new Vector3(0.05f, 0.1f, 0.05f), Vector3.zero, fur);
+                    shared[i] = material;
+                }
+
+                renderer.sharedMaterials = shared;
+            }
+
+            var animator = go.GetComponent<Animator>();
+            animator = animator != null ? animator : go.AddComponent<Animator>();
+            animator.runtimeAnimatorController = BuildController();
+            animator.applyRootMotion = false;
+            return animator;
+        }
+
+        // CatState adı → modeldeki klip.
+        private static readonly string[][] StateClips =
+        {
+            new[] { "Idle", "idle" }, new[] { "Walking", "walk" }, new[] { "Sleeping", "sleep" },
+            new[] { "Knocking", "attack" }, new[] { "Guarding", "sit" }, new[] { "Purring", "idle_alt" }
+        };
+
+        private static AnimatorController BuildController()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null)
+            {
+                controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            }
+
+            var machine = controller.layers[0].stateMachine;
+            foreach (var row in StateClips)
+            {
+                AnimatorState state = null;
+                foreach (var child in machine.states)
+                {
+                    state = child.state.name == row[0] ? child.state : state;
+                }
+
+                state = state != null ? state : machine.AddState(row[0]);
+                foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(ModelPath))
+                {
+                    if (asset is AnimationClip clip && clip.name == row[1])
+                    {
+                        state.motion = clip;
+                    }
+                }
+
+                if (state.motion == null)
+                {
+                    Debug.LogError("[CatSetup] Klip yok: " + row[1]);
                 }
             }
 
-            return visual;
-        }
-
-        private static void Part(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Vector3 euler, Material material)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            go.transform.localRotation = Quaternion.Euler(euler);
-            var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.receiveGI = ReceiveGI.LightProbes;
+            EditorUtility.SetDirty(controller);
+            return controller;
         }
 
         private static Material EnsureMaterial(string path, Color color, float smoothness)

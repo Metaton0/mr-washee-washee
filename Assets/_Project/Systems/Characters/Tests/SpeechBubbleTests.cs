@@ -1,0 +1,32 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace MrWashee.Characters.Tests
+{
+    public sealed class SpeechBubbleTests
+    {
+        [Test]
+        public void Outline_CoversTheText_AndTailPointsDown()
+        {
+            var half = new Vector2(1f, 0.3f);
+            var points = SpeechBubble.Outline(half, 0.1f, 0.2f);
+            Assert.AreEqual(1f, points.Max(p => p.x), 1e-4f);
+            Assert.AreEqual(-1f, points.Min(p => p.x), 1e-4f);
+            Assert.AreEqual(0.3f, points.Max(p => p.y), 1e-4f);
+            Assert.AreEqual(-0.5f, points.Min(p => p.y), 1e-4f, "kuyruk");
+        }
+
+        [Test]
+        public void Outline_TurnsOneWay_EvenWhenTheTextIsTiny()
+        {
+            var points = SpeechBubble.Outline(new Vector2(0.05f, 0.05f), 0.2f, 0f);
+            for (var i = 0; i < points.Count; i++)
+            {
+                var a = points[i];
+                var b = points[(i + 1) % points.Count];
+                Assert.GreaterOrEqual(a.x * b.y - a.y * b.x, -1e-5f);
+            }
+        }
+    }
+}

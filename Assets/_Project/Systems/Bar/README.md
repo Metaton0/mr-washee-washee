@@ -26,6 +26,8 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 > **Öneri:** İçki tek tek taşınır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. Bahşiş tutarı `RunSeed` "Bar" ile aralıktan seçilir.
 > **Öneri:** docs/10 içki etkilerini `TableConfig`/`CustomerTypeDefinition`'a yazıyor; içki Bar'ın işi olduğu için sayılar `BarConfig`'te, etkiyi Customers uygular.
 
+> **Öneri (#159):** Müşteri tipine göre iştah: `BarConfig` > `_appetites` (`BarAppetite.cs`). Obur misafir ikram başına kendi fiyatını öder ve çok daha fazla ikramdan etkilenir. Masada sıra, doyma oranı en düşük olanındır; listede olmayan tip eski kurala uyar.
+
 ## Olaylar
 
 Dinlenen (host): `CustomerRouted` (gazino koltuğu), `CustomerLeft` (bahşiş), `DayStarted`, `DayEnded`.

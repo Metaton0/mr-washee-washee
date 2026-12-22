@@ -123,6 +123,38 @@ MonoBehaviour:
     m_Key: cop.sign.price
     m_Metadata:
       m_Items: []
+  - m_Id: 2854759441604608
+    m_Key: entry.glutton.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817280
+    m_Key: entry.glutton.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817281
+    m_Key: entry.glutton.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817282
+    m_Key: glutton.table.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817283
+    m_Key: glutton.table.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817284
+    m_Key: glutton.table.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817285
+    m_Key: glutton.table.line4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817286
+    m_Key: glutton.table.line5
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

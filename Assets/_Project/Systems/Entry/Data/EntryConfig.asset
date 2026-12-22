@@ -54,3 +54,9 @@ MonoBehaviour:
     - entry.insistent.line1
     - entry.insistent.line2
     - entry.insistent.line3
+  - _typeId: glutton
+    _words: 1
+    _lineKeys:
+    - entry.glutton.line1
+    - entry.glutton.line2
+    - entry.glutton.line3

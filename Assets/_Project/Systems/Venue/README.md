@@ -71,7 +71,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Deneme küpleri (GEÇİCİ)
 
-`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 1 `TestInteractableCube` (E ile renk değişir, herkes görür) ve 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
+`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
 
 > **Öneri:** Geçicidir; gerçek etkileşimli eşyalar ve kırılabilen mobilyalar (#16/#35) gelince `TestProps` kaldırılır.
 
@@ -122,14 +122,27 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 - **Depo-gazino duvarı** `Laundromat` prefab'ında; gazinoya bakan yüzü `Cozy_Facing` + lambri ile kaplanır, çamaşırhane fayansı depoya taşmaz (`_oneSidedPath`). `Cozy_SunCap`: tavan kenarından güneş sızmasın diye yalnızca gölge veren kutu.
 - **Sıra:** `kit_build.py` → `Cozy Stil` (dekor + pişirme).
 
+## Cihaz modelleri (#159)
+
+- Oyuncunun kullandığı şeyler artık kutu değil: sipariş bilgisayarı, yazar kasa, dönen dolap, kamera masası, kapı düğmeleri, gün düğmesi, sepet (para çıkınca desteler), koli, zarf, şişe, kart, fiş, sopa.
+- Modeller `kit_build.py` "Cihazlar" bölümünde (`Dev_*`), bağlama `Editor/DeviceSetup.cs`, menü `MrWashee/Kurulum/Cihaz Modelleri`. Işık pişirmez.
+- Yalnızca görünüş değişir: kutunun çizicisi kapanır, `Model` çocuğu eklenir; collider ve ağ bileşenleri aynı kalır.
+- Siparis, Laundering ya da Cctv kurulumu yeniden çalıştırılırsa bu menü de bir kez daha çalıştırılır.
+
+## Sokak ve ön cephe (#159)
+
+- Kapıdan ve vitrinden artık sokak görünür: yol, kaldırım, karşı binalar, komşular, arabalar, ağaç, lamba; dükkanın kapısı, vitrin çerçevesi, tabelası, üst katları. `Editor/StreetSetup.cs`, menü `MrWashee/Kurulum/Sokak ve Cephe`.
+- `Laundromat.prefab` altında `Street_Scenery` (yalnızca görünüş) ve `Street_Limits` (sokağın uçlarında görünmez duvar; oyuncu boşluğa düşmez). `VenueLayoutSetup` yeniden çalışırsa bu menü de çalıştırılır.
+- `ShopWindow` camlarını duvardaki boşluğa oturtur (yerleşim #141'de değişmiş, camlar 0,5 m kayık kalmıştı).
+
 ## Mekan kedisi (#145)
 
 > **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino dolabının önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
 
 - **Mantık:** `Cat/CatBrain.cs` (düz C#, durum makinesi: Idle, Walking, Sleeping, Knocking, Guarding, Purring), `Cat/CatSpot.cs`, `Cat/CatRules.cs`.
-- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet), hız, süreler, ağırlıklar, itme yarıçapı/kuvveti, renkler, ağ senkron aralığı.
+- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet), hız, süreler, ağırlıklar, itme yarıçapı/kuvveti, model ölçeği, ağ senkron aralığı.
 - **Bağlantı:** `Runtime/CatController.cs` (NetworkBehaviour, `IInteractable`). Akıl yalnızca host'ta çalışır; durum ve konum `ObserversRpc(BufferLast)` ile gider. `VenueSession` bağlar.
-- **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, ilkel şekillerle görünüş), `Cozy_CatFur/CatAccent` malzemeleri, UI metni `venue.cat.pet`.
+- **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, `Art/Cat` modeli ve `Cat.controller`: her `CatState` bir animasyon, #159), `Cozy_CatFur` malzemesi, UI metni `venue.cat.pet`.
 
 ## Yayınladığı / dinlediği olaylar
 

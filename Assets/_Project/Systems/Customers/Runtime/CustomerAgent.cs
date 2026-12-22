@@ -1,5 +1,6 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
@@ -23,6 +24,8 @@ namespace MrWashee.Customers
 
         [Tooltip("Konuşma balonunun yazı tipi (Türkçe harfler için Noto). Boşsa TMP varsayılanı.")]
         [SerializeField] private TMP_FontAsset _speechFont;
+        [Tooltip("Konuşma balonunun malzemesi (Characters > Karakterler kurulumu bağlar); boşsa yalnızca yazı.")]
+        [SerializeField] private Material _speechBubble;
 
         [Tooltip("Konuşma balonunun yerden yüksekliği (m) ve yazı boyu.")]
         [SerializeField] private float _speechHeight = 2.25f;
@@ -31,6 +34,8 @@ namespace MrWashee.Customers
 
         private readonly SyncVar<Color> _color = new SyncVar<Color>(Color.white);
         private readonly SyncVar<string> _lineKey = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<string> _look = new SyncVar<string>(string.Empty);
+        private CharacterView _view;
         private TextMeshPro _speech;
         private Camera _camera;
         private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
@@ -58,6 +63,8 @@ namespace MrWashee.Customers
         {
             _agent = GetComponent<NavMeshAgent>();
             _agent.enabled = false; // İstemcide hiç açılmaz; host'ta Place ile açılır.
+            _view = GetComponent<CharacterView>();
+            _look.OnChange += (_, next, __) => ApplyLook(next);
             _color.OnChange += (_, next, __) => ApplyColor(next);
             _lineKey.OnChange += (_, next, __) => ShowLine(next);
             _seatPose = GetComponent<CustomerSeatPose>();
@@ -66,7 +73,7 @@ namespace MrWashee.Customers
                 _seatPose = gameObject.AddComponent<CustomerSeatPose>();
             }
 
-            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value);
+            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _tableDistance.Value, Eats);
             _copSigns.OnChange += (_, next, __) => ApplySigns(next);
             _peeking.OnChange += (_, next, __) => ApplyPeek(next);
         }
@@ -124,6 +131,8 @@ namespace MrWashee.Customers
             }
         }
 
+        private bool Eats => _view != null && _view.Eats;
+
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
         public bool IsSeated => _seated.Value;
 
@@ -161,14 +170,15 @@ namespace MrWashee.Customers
                 _seated.Value = seated;
             }
 
-            _seatPose.SetSeated(seated, distance);
+            _seatPose.SetSeated(seated, distance, Eats);
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
+            ApplyLook(_look.Value);
             ApplyColor(_color.Value);
-            _seatPose.SetSeated(_seated.Value, _tableDistance.Value);
+            _seatPose.SetSeated(_seated.Value, _tableDistance.Value, Eats);
             ShowLine(_lineKey.Value);
             ApplySigns(_copSigns.Value);
             ApplyPeek(_peeking.Value);
@@ -210,7 +220,8 @@ namespace MrWashee.Customers
 
                 _speech.fontSize = _speechSize;
                 _speech.alignment = TextAlignmentOptions.Center;
-                _speech.rectTransform.sizeDelta = new Vector2(4f, 1f);
+                _speech.rectTransform.sizeDelta = new Vector2(2.4f, 1f);
+                SpeechBubble.Attach(_speech, _speechBubble);
             }
 
             _speech.text = Loc.Get(LocTables.Customers, lineKey);
@@ -228,6 +239,24 @@ namespace MrWashee.Customers
             if (_camera != null)
             {
                 _speech.transform.rotation = Quaternion.LookRotation(_speech.transform.position - _camera.transform.position);
+            }
+        }
+
+        /// <summary>Host, doğurmadan önce: karakter görünüşü (Characters id'si).</summary>
+        public void SetLook(string lookId)
+        {
+            _look.Value = lookId ?? string.Empty;
+            ApplyLook(_look.Value);
+        }
+
+        /// <summary>Karakter görünüşleri (yoksa <c>null</c>: greybox).</summary>
+        public CharacterSet Looks => _view != null ? _view.Set : null;
+
+        private void ApplyLook(string lookId)
+        {
+            if (_view != null && !string.IsNullOrEmpty(lookId))
+            {
+                _view.SetLook(lookId);
             }
         }
 
@@ -372,6 +401,11 @@ namespace MrWashee.Customers
                 _block = new MaterialPropertyBlock();
             }
 
+            if (_view != null)
+            {
+                _view.SetTint(color);
+            }
+
             if (_body != null)
             {
                 Paint(_body, color);
@@ -380,7 +414,7 @@ namespace MrWashee.Customers
 
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
-                if (r.GetComponentInParent<CustomerPropTint>() == null)
+                if (r.GetComponentInParent<CustomerPropTint>() == null && r.GetComponentInParent<CharacterVisual>() == null)
                 {
                     Paint(r, color);
                 }

@@ -1,5 +1,6 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Customers;
 using MrWashee.Player;
 using MrWashee.Shared;
@@ -22,6 +23,7 @@ namespace MrWashee.Combat
         [SerializeField] private GrabbableBody _grab;
         [SerializeField] private CustomerAgent _agent;
 
+        private CharacterView _view;
         private readonly SyncVar<CombatState> _state = new SyncVar<CombatState>(CombatState.Standing);
 
         private readonly Combatant _logic = new Combatant();
@@ -41,6 +43,7 @@ namespace MrWashee.Combat
         private void Awake()
         {
             _state.OnChange += OnStateChanged;
+            _view = GetComponent<CharacterView>();
             _identity = GetComponent<INpcIdentity>();
             _navAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
             if (_grab != null)
@@ -74,6 +77,11 @@ namespace MrWashee.Combat
 
         private void Apply(CombatState state, CombatState previous)
         {
+            if (state == CombatState.Staggered && previous != CombatState.Staggered && _view != null)
+            {
+                _view.Play(CharacterView.Actions.Hit);
+            }
+
             var down = state == CombatState.Down;
             if (_ragdoll != null && _ragdoll.Active != down)
             {

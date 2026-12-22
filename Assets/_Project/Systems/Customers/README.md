@@ -58,7 +58,7 @@ Baz mutluluk artışı (#134): `CustomerDirector.UseMoodBonus(IVenueMoodBonus)` 
 
 `CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
-Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri).
+Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri), `persistent` (ısrarcı), `glutton` (obur misafir, öneri #159).
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
@@ -100,9 +100,19 @@ Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (
 - Israrcı, hileci, sivil polis, sepetli, çete: ayrı tipler ve görevler (yeni `CustomerTypeDefinition` + kendi davranışları).
 - Makine ve masa doluluğunun gerçek sistemden gelmesi (Machines, Tables).
 
+## Obur misafir (öneri, #159)
+
+- Kurulum: `Editor/GluttonSetup.cs`, menü `MrWashee/Kurulum/Obur Misafir`. Tipi, geliş planını, cümleleri, masa payını ve bar iştahını kurar; var olan sayıların üstüne yazmaz.
+- `CustomerTypeDefinition` yeni alanları: `_lookId` (sabit görünüş), `_tableMoodLossPer10s` (masada aç kaldıkça düşen keyif; 0'da `Impatient` ile kalkar), `_tableLineKeys` ve süreleri (masada söylediği cümleler).
+- Kural: [docs/11](../../../../docs/11-npc.md#müşteri-tipleri), sayılar: [docs/10](../../../../docs/10-denge.md).
+
+## Görünüş (Characters)
+
+`CustomerAgent` görünüşü `SyncVar` ile herkese gönderir (`SetLook`). Tipin `_lookId`'si varsa o, sivil polis ise kılığının id'si, değilse müşteri numarasına göre sıradan bir görünüş. Eski greybox parçaları görünmez ama fizik ve poz için durur.
+
 ## Masada oyun (görünüş)
 
 Koltuğuna varan eski müşteri (`AtDestination`, hedef `Seat`) host'ta `CustomerAgent.SetSeated(true, masa)` alır: masaya döner, `SyncVar` ile herkeste oturur ve oynar (`CustomerSeatPose`). Kalkınca (çıkış, kavga) ayağa kalkar; vurulunca önce kalkar, sonra ragdoll olur.
 
-> **Öneri:** Oturma pozu, kart/fiş hareketi ve altına konan tabure greybox; görsel stil seçilince animasyon ve gerçek mobilyayla değişir. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
+> **Öneri:** Kart, fiş ve oburun tabağı modeldir (`Venue/Editor/DeviceSetup` bağlar); altına konan tabure, sandalye yoksa çıkan greybox kutudur. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
 

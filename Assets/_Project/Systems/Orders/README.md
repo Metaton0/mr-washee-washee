@@ -52,6 +52,8 @@ Unity açıkken `MrWashee/Kurulum/Siparis`, kapalıyken `-batchmode -executeMeth
   - `DropPoint`: depo, kapının yanı
   - `EscapeLeft` / `EscapeRight`: sokağın uçları
 
+  Bilgisayarın modeli `Venue/Editor/DeviceSetup`'tan gelir: bu kurulumdan sonra `MrWashee/Kurulum/Cihaz Modelleri` çalıştırılır.
+
   Ölçüler Venue'nun `VenueLayoutConfig`'inden okunur.
 
 Doğan üç prefab `Assets/DefaultPrefabObjects.asset`'e (FishNet ağ prefab listesi) eklidir.

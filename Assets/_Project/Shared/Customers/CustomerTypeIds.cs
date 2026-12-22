@@ -15,6 +15,9 @@ namespace MrWashee.Shared
         /// <summary>Şifresiz ısrarcı.</summary>
         public const string Persistent = "persistent";
 
+        /// <summary>Obur misafir (şifreyi bilir; az oynar, sürekli yer içer). Öneri, #159.</summary>
+        public const string Glutton = "glutton";
+
         /// <summary>Sivil polis.</summary>
         public const string Cop = "cop";
     }

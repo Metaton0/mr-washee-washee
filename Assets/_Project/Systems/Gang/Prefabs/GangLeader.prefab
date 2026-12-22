@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7918646585380565823}
   - component: {fileID: 9055923022939013497}
   - component: {fileID: 566067972706002461}
+  - component: {fileID: 1307684606535379009}
   m_Layer: 0
   m_Name: GangLeader
   m_TagString: Untagged
@@ -134,6 +135,23 @@ MonoBehaviour:
   _choice: 1
   _promptKey: gang.prompt.refuse
   _bubble: {fileID: 7747608626310988494}
+--- !u!114 &1307684606535379009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404308155788089590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: gang_leader
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 5411410803263812742}
 --- !u!1 &4327564101772206183
 GameObject:
   m_ObjectHideFlags: 0
@@ -145,6 +163,7 @@ GameObject:
   - component: {fileID: 5065822911547212626}
   - component: {fileID: 7623518384096654994}
   - component: {fileID: 7747608626310988494}
+  - component: {fileID: 8949663153200059930}
   m_Layer: 0
   m_Name: Bubble
   m_TagString: Untagged
@@ -315,6 +334,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 7623518384096654994}
   m_maskType: 0
+--- !u!114 &8949663153200059930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4327564101772206183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc148e03dc6e6894189abdda78b603bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.SpeechBubble
+  _material: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
+  _textColor: {r: 0.16, g: 0.12, b: 0.1, a: 1}
+  _padding: {x: 0.12, y: 0.08}
+  _corner: 0.09
+  _tail: 0.11
+  _depth: 0.012
 --- !u!1 &8806117195823189720
 GameObject:
   m_ObjectHideFlags: 0

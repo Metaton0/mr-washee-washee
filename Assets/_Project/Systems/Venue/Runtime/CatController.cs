@@ -20,6 +20,12 @@ namespace MrWashee.Venue
         [Tooltip("Görünüş (poz için ölçeklenir/eğilir).")]
         [SerializeField] private Transform _visual;
 
+        [Tooltip("Model animasyonu (durum adları CatState ile aynı). Boşsa greybox poz.")]
+        [SerializeField] private Animator _animator;
+
+        [Tooltip("Durumlar arası geçiş (sn).")]
+        [SerializeField, Min(0f)] private float _poseBlend = 0.25f;
+
         [SerializeField] private string _promptKey = "venue.cat.pet";
 
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
@@ -28,6 +34,7 @@ namespace MrWashee.Venue
         private float _syncTimer;
         private Vector3 _target;
         private float _poseTime;
+        private CatState _shownState = (CatState)byte.MaxValue;
 
         /// <summary>Host: kedinin aklı; istemcide null.</summary>
         public CatBrain Brain { get; private set; }
@@ -176,6 +183,17 @@ namespace MrWashee.Venue
         /// <summary>Greybox poz: uyurken kıvrılır, nöbette dik oturur, rafta öne eğilir, sevilince hafif sallanır.</summary>
         private void Pose(float dt)
         {
+            if (_animator != null)
+            {
+                if (_shownState != State)
+                {
+                    _shownState = State;
+                    _animator.CrossFadeInFixedTime(State.ToString(), _poseBlend);
+                }
+
+                return;
+            }
+
             if (_visual == null)
             {
                 return;

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1839434065640589196}
   - component: {fileID: 6906470341768678580}
   - component: {fileID: 2454571828611180859}
+  - component: {fileID: 8089129634348542265}
   m_Layer: 0
   m_Name: Bubble
   m_TagString: Untagged
@@ -181,6 +182,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 6906470341768678580}
   m_maskType: 0
+--- !u!114 &8089129634348542265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2922893775252143790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc148e03dc6e6894189abdda78b603bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.SpeechBubble
+  _material: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
+  _textColor: {r: 0.16, g: 0.12, b: 0.1, a: 1}
+  _padding: {x: 0.12, y: 0.08}
+  _corner: 0.09
+  _tail: 0.11
+  _depth: 0.012
 --- !u!1 &4250546305464957357
 GameObject:
   m_ObjectHideFlags: 0
@@ -283,6 +302,7 @@ GameObject:
   - component: {fileID: 4200321931220660833}
   - component: {fileID: 7515463315442659779}
   - component: {fileID: 8719170626900337030}
+  - component: {fileID: 9141579723047797820}
   m_Layer: 0
   m_Name: OldMan
   m_TagString: Untagged
@@ -404,3 +424,20 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _bubble: {fileID: 2454571828611180859}
   _promptKey: oldman.prompt.talk
+--- !u!114 &9141579723047797820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7335817775737256849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: old_man
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 3293915434092907633}

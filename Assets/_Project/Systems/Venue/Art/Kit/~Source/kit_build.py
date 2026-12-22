@@ -1552,6 +1552,638 @@ def drink_cart():
     return "DrinkCart", p
 
 
+# ---------------- Cihazlar (#159): oyuncunun kullandığı şeyler ----------------
+# Köken ve ölçüler greybox parçalarla aynı; Unity tarafı Editor/DeviceSetup.cs. Ön yüz -Y.
+cream = M("Kit_DeviceCream", (0.90, 0.84, 0.70), rough=0.5)
+cream_d = M("Kit_DeviceCreamDark", (0.74, 0.66, 0.52), rough=0.55)
+dark = M("Kit_DeviceDark", (0.13, 0.13, 0.15), rough=0.45)
+red_b = M("Kit_DeviceRed", (0.86, 0.16, 0.13), rough=0.25)
+glow_g = mw.emit("Kit_EmitGreen", (0.35, 1.0, 0.45), 2.0)
+money = M("Kit_Money", (0.55, 0.72, 0.50), rough=0.8)
+chip_r = M("Kit_ChipRed", (0.78, 0.13, 0.13), rough=0.4)
+chip_b = M("Kit_ChipBlue", (0.15, 0.30, 0.62), rough=0.4)
+chip_g = M("Kit_ChipGreen", (0.12, 0.45, 0.25), rough=0.4)
+wine = M("Kit_BottleGreen", (0.10, 0.24, 0.12), rough=0.08)
+pastry = M("Kit_Pastry", (0.88, 0.60, 0.24), rough=0.55)
+
+
+@asset
+def dev_terminal():
+    p = [B("foot", (0, 0.05, 0.03), (0.34, 0.28, 0.06), cream_d, bevel=0.02)]
+    p.append(B("tilt", (0, 0.05, 0.07), (0.22, 0.2, 0.05), dark, bevel=0.015))
+    p.append(B("tube", (0, 0.17, 0.28), (0.38, 0.22, 0.3), cream, bevel=0.06, segs=4))
+    p.append(B("case", (0, 0.02, 0.285), (0.54, 0.2, 0.42), cream, bevel=0.035, segs=4))
+    # Ekran çukuru: dört kenar ekranın önüne taşar
+    for n, loc, size in (("bt", (0, -0.092, 0.452), (0.5, 0.05, 0.05)), ("bb", (0, -0.092, 0.108), (0.5, 0.05, 0.05)),
+                         ("bl", (-0.228, -0.092, 0.28), (0.045, 0.05, 0.34)), ("br", (0.228, -0.092, 0.28), (0.045, 0.05, 0.34))):
+        p.append(B(n, loc, size, cream_d, bevel=0.014))
+    p.append(mw.cyl("knob", (0.19, -0.122, 0.106), 0.012, 0.016, dark, rot=(90, 0, 0), verts=16))
+    p.append(mw.cyl("led", (0.155, -0.119, 0.106), 0.005, 0.008, glow_g, rot=(90, 0, 0), verts=10))
+    for k in range(5):
+        p.append(B("vent", (0, 0.07 + k * 0.022, 0.497), (0.3, 0.008, 0.006), cream_d, bevel=0.002))
+    p.append(B("kb", (-0.03, -0.26, 0.018), (0.42, 0.15, 0.028), cream, bevel=0.01, rot=(4, 0, 0)))
+    for r in range(4):
+        for c in range(12):
+            if r == 0 and 3 <= c <= 8:
+                continue
+            m = coral if (r, c) == (3, 11) else cream_d if c in (0, 11) else white
+            p.append(B("key", (-0.216 + c * 0.0338, -0.306 + r * 0.031, 0.035 + r * 0.002), (0.027, 0.025, 0.014), m, bevel=0.004, segs=2))
+    p.append(B("space", (-0.03, -0.306, 0.035), (0.19, 0.025, 0.014), white, bevel=0.004, segs=2))
+    p.append(B("pad", (0.27, -0.25, 0.003), (0.17, 0.17, 0.005), sky, bevel=0.002))
+    p.append(mw.sphere("mouse", (0.27, -0.25, 0.016), (0.052, 0.084, 0.036), cream))
+    for k, (x, m) in enumerate(((-0.2, butter), (0.17, pink))):
+        p.append(B("note", (x, -0.119, 0.475 - k * 0.02), (0.06, 0.003, 0.06), m, bevel=0.001, rot=(0, 5 - 12 * k, 0)))
+    return "Dev_Terminal", p
+
+
+@asset
+def dev_register():
+    p = [B("cab", (0, 0.01, 0.38), (0.76, 0.54, 0.68), wood_panel, bevel=0.015)]
+    p.append(B("plinth", (0, 0.02, 0.03), (0.7, 0.5, 0.06), wood_dark, bevel=0.01))
+    p.append(B("top", (0, 0, 0.735), (0.84, 0.62, 0.045), wood_dark, bevel=0.015))
+    for x in (-0.185, 0.185):
+        p.append(B("door", (x, -0.265, 0.39), (0.34, 0.02, 0.58), woodl, bevel=0.01))
+        p.append(mw.sphere("pull", (x * 0.25, -0.285, 0.45), (0.028, 0.028, 0.028), brass))
+    p.append(B("drawer", (0, -0.02, 0.81), (0.56, 0.46, 0.1), wood_dark, bevel=0.015))
+    p.append(B("dface", (0, -0.255, 0.81), (0.5, 0.012, 0.07), brass, bevel=0.006))
+    p.append(mw.sphere("dkey", (0, -0.268, 0.81), (0.032, 0.024, 0.032), dark))
+    p.append(B("body", (0, 0.06, 0.94), (0.5, 0.3, 0.19), coral, bevel=0.05, segs=4))
+    p.append(B("slope", (0, -0.1, 0.885), (0.48, 0.22, 0.05), coral, bevel=0.02, rot=(26, 0, 0)))
+    for r in range(4):
+        for c in range(6):
+            y = -0.185 + r * 0.047
+            m = chip_b if c == 5 else butter if c == 0 else white
+            z = 0.878 + r * 0.023
+            p.append(mw.cyl("stem", (-0.17 + c * 0.068, y, z + 0.006), 0.005, 0.03, chrome, verts=8))
+            p.append(mw.cyl("key", (-0.17 + c * 0.068, y, z + 0.024), 0.019, 0.011, m, verts=18, bevel=0.003))
+    p.append(B("neck", (0, 0.06, 1.07), (0.3, 0.12, 0.1), coral, bevel=0.03))
+    p.append(B("hood", (0, 0.045, 1.2), (0.5, 0.12, 0.29), coral, bevel=0.05, segs=4))
+    p.append(B("rim", (0, -0.013, 1.2), (0.45, 0.02, 0.24), brass, bevel=0.012))
+    p.append(mw.cyl("arm", (0.29, 0.03, 0.99), 0.011, 0.2, chrome, rot=(-15, 0, 0), verts=12))
+    p.append(mw.sphere("grip", (0.29, 0.004, 1.095), (0.048, 0.048, 0.048), dark))
+    p.append(mw.cyl("axle", (0.265, 0.055, 0.9), 0.016, 0.06, chrome, rot=(0, 90, 0), verts=14))
+    p.append(B("slip", (-0.31, -0.08, 0.763), (0.1, 0.16, 0.004), paper, bevel=0.001, rot=(0, 0, 14)))
+    for k in range(3):
+        p.append(B("cash", (0.33, -0.05 + k * 0.004, 0.765 + k * 0.012), (0.08, 0.16, 0.011), money, bevel=0.002, rot=(0, 0, -8 + 7 * k)))
+    return "Dev_CashRegister", p
+
+
+def push_button(name, cap, base, r, high):
+    p = [B("base", (0, 0, 0.022), (r * 2.9, r * 2.9, 0.044), base, bevel=0.012)]
+    p.append(mw.cyl("ring", (0, 0, 0.05), r * 1.18, 0.018, chrome, verts=36, bevel=0.005))
+    p.append(mw.cyl("stem", (0, 0, 0.05 + high * 0.4), r * 0.92, high * 0.8, cap, verts=36, bevel=0.004))
+    p.append(mw.sphere("cap", (0, 0, 0.05 + high * 0.8), (r * 1.84, r * 1.84, high * 0.7), cap, segs=32))
+    for x in (-1, 1):
+        for y in (-1, 1):
+            p.append(mw.cyl("screw", (x * r * 1.2, y * r * 1.2, 0.045), r * 0.09, 0.006, chrome, verts=10))
+    return name, p
+
+
+@asset
+def dev_route_button():
+    # Kapağın rengi Unity'de düğmeye göre (makine / gazino / dışarı) değişir.
+    return push_button("Dev_RouteButton", red_b, wood_dark, 0.055, 0.05)
+
+
+@asset
+def dev_day_button():
+    n, p = push_button("Dev_DayButton", red_b, butter, 0.075, 0.07)
+    for k in range(4):
+        p.append(B("hz", (-0.075 + k * 0.05, -0.1095, 0.022), (0.02, 0.003, 0.034), dark, bevel=0.001, rot=(0, 28, 0)))
+    return n, p
+
+
+@asset
+def dev_cabinet():
+    # Gizli dolap: menteşe x=0, 1,58 m geniş, raflar önde (-Y) dolu
+    w, h, x0 = 1.58, 2.3, 0.01
+    cx = x0 + w / 2
+    p = [B("back", (cx, 0.12, h / 2), (w, 0.05, h), wood_dark, bevel=0.005)]
+    for x in (x0 + 0.03, x0 + w - 0.03):
+        p.append(B("side", (x, -0.1, h / 2), (0.06, 0.44, h), wood_panel, bevel=0.012))
+    p.append(B("top", (cx, -0.1, h - 0.03), (w, 0.46, 0.06), wood_panel, bevel=0.012))
+    p.append(B("crown", (cx, -0.12, h + 0.02), (w + 0.06, 0.5, 0.05), wood_dark, bevel=0.015))
+    p.append(B("plinth", (cx, -0.09, 0.06), (w - 0.1, 0.4, 0.12), wood_dark, bevel=0.01))
+    levels = (0.13, 0.62, 1.1, 1.56, 1.98)
+    for z in levels:
+        p.append(B("shelf", (cx, -0.1, z), (w - 0.1, 0.42, 0.035), woodl, bevel=0.008))
+    random.seed(5)
+    colors = [coral, sky, butter, mint, pink, wood_dark, velvet, shade_green]
+    # Klasörler / kitaplar
+    for z, a, b in ((0.62, 0.12, 0.85), (1.56, 0.75, 1.42), (1.1, 0.1, 0.5)):
+        x = a
+        while x < b:
+            t = random.uniform(0.03, 0.06)
+            hh = random.uniform(0.24, 0.33)
+            p.append(B("book", (x + t / 2, -0.16, z + 0.018 + hh / 2), (t * 0.94, 0.2, hh), random.choice(colors), bevel=0.005, rot=(0, random.uniform(-2, 2), 0)))
+            x += t
+    for x, z, sx, sz in ((0.36, 0.15, 0.42, 0.3), (1.05, 0.15, 0.5, 0.36), (1.18, 0.64, 0.42, 0.28), (0.4, 1.58, 0.44, 0.26)):
+        p.append(B("box", (x, -0.13, z + sz / 2), (sx, 0.28, sz), card, bevel=0.008, rot=(0, 0, random.uniform(-4, 4))))
+        p.append(B("tape", (x, -0.13, z + sz), (sx * 0.98, 0.05, 0.004), butter, bevel=0.001))
+        p.append(B("lbl", (x, -0.277, z + sz * 0.55), (0.12, 0.004, 0.08), paper, bevel=0.001))
+    for k in range(5):
+        m = (mint, sky, white, coral, butter)[k]
+        x = 0.68 + k * 0.155
+        p.append(mw.cyl("det", (x, -0.15, 1.12 + 0.1), 0.045, 0.2, m, verts=20, bevel=0.012))
+        p.append(mw.cyl("cap", (x, -0.15, 1.12 + 0.225), 0.022, 0.045, white, verts=14, bevel=0.005))
+        p.append(B("tag", (x, -0.196, 1.12 + 0.09), (0.05, 0.004, 0.07), paper, bevel=0.001))
+    for k in range(3):
+        p.append(B("towel", (0.4, -0.13, 2.03 + k * 0.05), (0.42, 0.26, 0.048), (cloth_w, cloth_s, cloth_p)[k], bevel=0.02))
+    p.append(mw.cyl("pot", (1.2, -0.14, 2.07), 0.075, 0.13, terracotta, verts=24, bevel=0.01))
+    for k in range(9):
+        a = k * 0.7
+        p.append(mw.sphere("lf", (1.2 + 0.07 * math.cos(a), -0.14 + 0.05 * math.sin(a), 2.17 + 0.012 * (k % 3)), (0.1, 0.06, 0.07), leaf, segs=12))
+    return "Dev_Cabinet", p
+
+
+@asset
+def dev_cctv():
+    p = [B("top", (0, 0, 0.73), (1.24, 0.64, 0.04), wood_dark, bevel=0.012)]
+    for x in (-0.42, 0.42):
+        p.append(B("ped", (x, 0.02, 0.355), (0.34, 0.54, 0.71), wood_panel, bevel=0.01))
+        for k in range(3):
+            p.append(B("dr", (x, 0.02 - 0.28, 0.14 + k * 0.215), (0.3, 0.02, 0.19), woodl, bevel=0.01))
+            p.append(B("hn", (x, 0.02 - 0.298, 0.14 + k * 0.215), (0.1, 0.014, 0.014), brass, bevel=0.005))
+    p.append(B("mod", (0, 0.22, 0.45), (0.54, 0.02, 0.5), wood_panel, bevel=0.005))
+    p.append(B("stand", (0, 0.05, 0.77), (0.34, 0.24, 0.05), dark, bevel=0.015))
+    p.append(B("tube", (0, 0.13, 1.05), (0.5, 0.26, 0.36), dark, bevel=0.06, segs=4))
+    p.append(B("case", (0, 0.03, 1.05), (0.76, 0.12, 0.51), dark, bevel=0.03, segs=4))
+    for n, loc, size in (("t", (0, -0.045, 1.262), (0.72, 0.04, 0.05)), ("b", (0, -0.045, 0.838), (0.72, 0.04, 0.05)),
+                         ("l", (-0.337, -0.045, 1.05), (0.05, 0.04, 0.44)), ("r", (0.337, -0.045, 1.05), (0.05, 0.04, 0.44))):
+        p.append(B(n, loc, size, rubber, bevel=0.012))
+    p.append(mw.cyl("led", (0.3, -0.068, 0.836), 0.006, 0.008, glow_g, rot=(90, 0, 0), verts=10))
+    p.append(B("vcr", (-0.43, 0.08, 0.79), (0.3, 0.26, 0.08), dark, bevel=0.01))
+    p.append(B("slot", (-0.46, -0.052, 0.8), (0.18, 0.006, 0.022), rubber, bevel=0.003))
+    p.append(mw.cyl("led2", (-0.32, -0.053, 0.8), 0.005, 0.006, red_b, rot=(90, 0, 0), verts=10))
+    p.append(B("panel", (0.06, -0.2, 0.765), (0.36, 0.16, 0.03), cream_d, bevel=0.01, rot=(5, 0, 0)))
+    for k in range(4):
+        p.append(mw.cyl("b", (-0.06 + k * 0.06, -0.2, 0.787), 0.016, 0.016, (coral, butter, mint, sky)[k], verts=16, bevel=0.003))
+    p.append(mw.cyl("joy", (0.2, -0.2, 0.81), 0.007, 0.07, chrome, verts=10))
+    p.append(mw.sphere("joyb", (0.2, -0.2, 0.85), (0.036, 0.036, 0.036), dark))
+    p.append(mw.cyl("mug", (0.46, -0.14, 0.8), 0.04, 0.09, coral, verts=24, bevel=0.006))
+    p.append(mw.torus("mugh", (0.505, -0.14, 0.8), 0.026, 0.007, coral, rot=(90, 0, 0)))
+    p.append(mw.cyl("tea", (0.46, -0.14, 0.838), 0.034, 0.012, wood_dark, verts=24))
+    return "Dev_CctvDesk", p
+
+
+@asset
+def dev_package():
+    p = [B("box", (0, 0, 0), (0.6, 0.45, 0.4), card, bevel=0.008)]
+    p.append(B("tape", (0, 0, 0.0015), (0.608, 0.06, 0.404), butter, bevel=0.002))
+    p.append(B("seam", (0, 0, 0.2025), (0.6, 0.004, 0.002), wood_dark, bevel=0.0005))
+    p.append(B("label", (0.15, -0.228, 0.03), (0.18, 0.004, 0.13), paper, bevel=0.001))
+    for k in range(5):
+        p.append(B("bar", (0.09 + k * 0.022, -0.231, 0.0), (0.004 + 0.004 * (k % 3), 0.002, 0.04), dark, bevel=0.0005))
+    p.append(B("stamp", (-0.18, -0.228, 0.08), (0.09, 0.004, 0.09), coral, bevel=0.001, rot=(0, 8, 0)))
+    return "Dev_Package", p
+
+
+@asset
+def dev_envelope():
+    p = [B("env", (0, 0, 0), (0.3, 0.2, 0.022), card, bevel=0.006)]
+    for k in range(4):
+        p.append(B("bill", (0.012 * k - 0.02, 0.052 + 0.012 * k, 0.006 - 0.004 * k), (0.22, 0.16, 0.003), money, bevel=0.001, rot=(0, 0, -5 + 4 * k)))
+    p.append(B("flap", (0, 0.03, 0.013), (0.28, 0.12, 0.003), card, bevel=0.001, rot=(3, 0, 0)))
+    p.append(B("band", (0.03, 0, 0), (0.012, 0.206, 0.028), chip_r, bevel=0.004))
+    return "Dev_Envelope", p
+
+
+@asset
+def dev_bottle():
+    prof = [(0.0, 0.0), (0.034, 0.0), (0.038, 0.006), (0.038, 0.135), (0.034, 0.155), (0.018, 0.178), (0.0145, 0.19), (0.0145, 0.225), (0.0175, 0.227), (0.0175, 0.238), (0.0, 0.239)]
+    import bmesh
+    bm = bmesh.new()
+    n = 28
+    rings = []
+    for r, z in prof:
+        rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z)) for k in range(n)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("bottle")
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("bottle", me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(wine)
+    for f in me.polygons:
+        f.use_smooth = True
+    p = [o, mw.cyl("label", (0, 0, 0.078), 0.0388, 0.07, paper, verts=28, bevel=0.001), mw.cyl("band", (0, 0, 0.104), 0.0391, 0.006, coral, verts=28, bevel=0.001),
+         mw.cyl("foil", (0, 0, 0.215), 0.0162, 0.05, coral, verts=20, bevel=0.003)]
+    return "Dev_Bottle", p
+
+
+def chip(p, x, y, z, m, seed):
+    p.append(mw.cyl("chip", (x, y, z), 0.02, 0.0085, m, verts=28, bevel=0.0015))
+    for k in range(6):
+        a = k * math.pi / 3 + seed
+        p.append(B("edge", (x + 0.0185 * math.cos(a), y + 0.0185 * math.sin(a), z), (0.0042, 0.007, 0.0089), white, bevel=0.0006, rot=(0, 0, math.degrees(a)), segs=1))
+
+
+@asset
+def dev_chips():
+    p = []
+    random.seed(2)
+    for i, (x, y, n, m) in enumerate(((0, 0, 6, chip_r), (0.045, 0.012, 4, chip_b), (0.018, -0.042, 3, chip_g))):
+        for k in range(n):
+            chip(p, x + random.uniform(-0.0015, 0.0015), y + random.uniform(-0.0015, 0.0015), 0.0045 + k * 0.0088, m, random.uniform(0, 1))
+    return "Dev_Chips", p
+
+
+@asset
+def dev_deck():
+    p = [B("deck", (0, 0, 0.009), (0.062, 0.088, 0.018), paper, bevel=0.002)]
+    p.append(B("back", (0, 0, 0.0186), (0.056, 0.082, 0.0012), chip_r, bevel=0.0005))
+    p.append(B("dia", (0, 0, 0.0195), (0.022, 0.022, 0.0008), white, bevel=0.0003, rot=(0, 0, 45)))
+    p.append(B("loose", (0.03, -0.045, 0.001), (0.062, 0.088, 0.0012), paper, bevel=0.0004, rot=(0, 0, 24)))
+    p.append(B("pip", (0.03, -0.045, 0.002), (0.018, 0.018, 0.0008), chip_r, bevel=0.0003, rot=(0, 0, 69)))
+    return "Dev_CardDeck", p
+
+
+@asset
+def dev_plate():
+    # Obur misafirin tabağı: börekler, peçete, çay
+    p = [mw.cyl("plate", (0, 0, 0.007), 0.115, 0.014, white, verts=40, bevel=0.005), mw.torus("rim", (0, 0, 0.014), 0.106, 0.007, sky)]
+    random.seed(8)
+    for k in range(7):
+        a = k * 0.95
+        r = 0.055 if k < 6 else 0
+        p.append(B("borek", (r * math.cos(a), r * math.sin(a), 0.032 + (0.03 if k == 6 else 0)), (0.075, 0.042, 0.03), pastry, bevel=0.012, rot=(0, 0, math.degrees(a) + 90), segs=4))
+    p.append(B("nap", (-0.17, -0.02, 0.004), (0.09, 0.12, 0.006), cloth_w, bevel=0.002, rot=(0, 0, 8)))
+    p.append(mw.cyl("saucer", (0.17, 0.03, 0.005), 0.045, 0.008, white, verts=28, bevel=0.003))
+    p.append(mw.cyl("tea", (0.17, 0.03, 0.045), 0.023, 0.072, coral, verts=24, bevel=0.006))
+    p.append(mw.cyl("teatop", (0.17, 0.03, 0.082), 0.02, 0.004, wood_dark, verts=24))
+    return "Dev_Plate", p
+
+
+@asset
+def dev_card():
+    # Tek kart: üst yüz desenli arka, alt yüz sayı tarafı (kart açılınca 180 döner)
+    p = [B("card", (0, 0, 0), (0.09, 0.128, 0.0024), paper, bevel=0.0008)]
+    p.append(B("back", (0, 0, 0.0014), (0.08, 0.118, 0.0008), chip_b, bevel=0.0003))
+    p.append(B("dia", (0, 0, 0.0019), (0.034, 0.034, 0.0006), white, bevel=0.0002, rot=(0, 0, 45)))
+    for x, y, s in ((0, 0, 0.028), (-0.03, 0.045, 0.011), (0.03, -0.045, 0.011)):
+        p.append(B("pip", (x, y, -0.0014), (s, s, 0.0008), chip_r, bevel=0.0002, rot=(0, 0, 45)))
+    return "Dev_Card", p
+
+
+@asset
+def dev_money():
+    # Sepetteki para: bantlı desteler
+    p = []
+    random.seed(11)
+    for x, y, z, a in ((-0.12, -0.06, 0.02, 8), (0.05, -0.07, 0.02, -12), (0.13, 0.06, 0.02, 80), (-0.06, 0.07, 0.02, -4), (0.0, 0.0, 0.06, 25), (-0.11, 0.03, 0.06, 95), (0.1, -0.01, 0.06, -20)):
+        p.append(B("wad", (x, y, z), (0.16, 0.075, 0.036), money, bevel=0.004, rot=(0, 0, a)))
+        p.append(B("band", (x, y, z), (0.022, 0.078, 0.039), paper, bevel=0.002, rot=(0, 0, a)))
+    return "Dev_Money", p
+
+
+@asset
+def dev_basket():
+    # İçinden para çıkan sepetin boş hali (LaundryBasket_Butter ile aynı gövde)
+    return "Dev_Basket", [R.basket("b", (0, 0, 0), (0.52, 0.38, 0.30), butter)]
+
+
+@asset
+def dev_bat():
+    # Beyzbol sopası, boyu Y ekseninde 0,8 m, köken ortada
+    import bmesh
+    prof = [(0.0, -0.4), (0.024, -0.398), (0.026, -0.385), (0.016, -0.37), (0.0145, -0.2), (0.02, -0.02), (0.031, 0.18), (0.034, 0.33), (0.03, 0.385), (0.018, 0.399), (0.0, 0.4)]
+    bm = bmesh.new()
+    n = 24
+    rings = [[bm.verts.new((r * math.cos(2 * math.pi * k / n), y, r * math.sin(2 * math.pi * k / n))) for k in range(n)] for r, y in prof]
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("bat")
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("bat", me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(woodl)
+    for f in me.polygons:
+        f.use_smooth = True
+    p = [o]
+    for k in range(9):
+        p.append(mw.torus("grip", (0, -0.35 + k * 0.018, 0), 0.0155, 0.004, dark if k % 2 else coral, rot=(90, 0, 0)))
+    p.append(mw.cyl("stripe", (0, 0.2, 0), 0.0325, 0.02, coral, rot=(90, 0, 0), verts=24, bevel=0.002))
+    return "Dev_Bat", p
+
+
+@asset
+def dev_crate():
+    # 1 m tahta kasa, köken ortada
+    p = [B("in", (0, 0, 0), (0.93, 0.93, 0.93), wood_dark, bevel=0.005)]
+    for k in range(5):
+        z = -0.37 + k * 0.185
+        for y in (-0.475, 0.475):
+            p.append(B("sl", (0, y, z), (0.94, 0.03, 0.165), woodl, bevel=0.008))
+        for x in (-0.475, 0.475):
+            p.append(B("sl", (x, 0, z), (0.03, 0.94, 0.165), woodl, bevel=0.008))
+        p.append(B("tp", (0, z, 0.475), (0.94, 0.165, 0.03), woodl, bevel=0.008))
+    for x in (-0.45, 0.45):
+        for y in (-0.45, 0.45):
+            p.append(B("post", (x, y, 0), (0.1, 0.1, 1.0), wood_panel, bevel=0.01))
+    return "Dev_Crate", p
+
+
+@asset
+def dev_carton():
+    # 0,5 m karton koli, köken ortada
+    p = [B("box", (0, 0, 0), (0.5, 0.5, 0.5), card, bevel=0.008), B("tape", (0, 0, 0.001), (0.506, 0.06, 0.503), butter, bevel=0.002)]
+    p.append(B("label", (0.1, -0.253, 0.08), (0.17, 0.004, 0.12), paper, bevel=0.001))
+    p.append(B("arrow", (-0.14, -0.253, -0.1), (0.02, 0.004, 0.12), coral, bevel=0.001))
+    p.append(B("arrowh", (-0.14, -0.253, -0.04), (0.05, 0.004, 0.05), coral, bevel=0.001, rot=(0, 45, 0)))
+    return "Dev_Carton", p
+
+
+# ---------------- Sokak ve ön cephe (#159) ----------------
+# Unity tarafı Editor/StreetSetup.cs. Bina: köken cephenin yerdeki ortası, cephe y=0 ve -Y'ye bakar, gövde +Y'ye uzanır.
+ext_conc = M("Kit_ExtConcrete", (0.62, 0.60, 0.57), rough=0.9)
+ext_curb = M("Kit_ExtCurb", (0.78, 0.76, 0.72), rough=0.85)
+ext_asph = M("Kit_ExtAsphalt", (0.21, 0.21, 0.23), rough=0.95)
+ext_line = M("Kit_ExtLine", (0.90, 0.88, 0.80), rough=0.8)
+ext_win = M("Kit_ExtWindow", (0.16, 0.24, 0.32), rough=0.08)
+ext_lit = mw.emit("Kit_EmitWindow", (1.0, 0.78, 0.45), 1.1)
+ext_tile = M("Kit_ExtRoof", (0.68, 0.32, 0.22), rough=0.8)
+ext_green = M("Kit_ExtMetalGreen", (0.13, 0.30, 0.24), rough=0.45)
+ext_walls = {
+    "Peach": M("Kit_ExtPeach", (0.93, 0.70, 0.52), rough=0.9),
+    "Mint": M("Kit_ExtMint", (0.62, 0.78, 0.68), rough=0.9),
+    "Cream": M("Kit_ExtCream", (0.93, 0.86, 0.70), rough=0.9),
+    "Rose": M("Kit_ExtRose", (0.82, 0.55, 0.52), rough=0.9),
+    "Blue": M("Kit_ExtBlue", (0.58, 0.70, 0.82), rough=0.9),
+}
+sign_neon = mw.emit("Kit_EmitSign", (0.35, 0.95, 1.0), 3.0)
+
+
+def awning(p, x, z, w, a, b, d=1.0):
+    n = max(4, int(w / 0.3))
+    for k in range(n):
+        p.append(B("aw", (x - w / 2 + (k + 0.5) * w / n, -d / 2, z), (w / n, d * 1.08, 0.03), a if k % 2 else b, bevel=0.004, rot=(24, 0, 0), segs=1))
+        p.append(B("awf", (x - w / 2 + (k + 0.5) * w / n, -d, z - 0.3), (w / n * 0.96, 0.02, 0.18), a if k % 2 else b, bevel=0.006, segs=1))
+
+
+def building(name, w, floors, wall, trim, seed, roof, shop):
+    rnd = random.Random(seed)
+    d, g, f = 6.0, 3.3, 2.9
+    h = g + floors * f
+    p = [B("body", (0, d / 2, h / 2), (w, d, h), wall, bevel=0.03, segs=1)]
+    p.append(B("base", (0, -0.03, 0.2), (w + 0.04, 0.1, 0.4), ext_conc, bevel=0.01, segs=1))
+    p.append(B("cord", (0, -0.07, g), (w + 0.12, 0.22, 0.16), trim, bevel=0.02, segs=1))
+    # Dükkan: vitrin, kapı, tabela, tente
+    dx = w * 0.32
+    sw = w - 2.6
+    sx = -w / 2 + 0.45 + sw / 2
+    p.append(B("sf", (sx, -0.02, 1.45), (sw + 0.16, 0.12, 2.06), trim, bevel=0.015, segs=1))
+    p.append(B("sg", (sx, -0.07, 1.45), (sw, 0.06, 1.9), ext_lit if shop[2] else ext_win, bevel=0.004, segs=1))
+    for k in range(1, 3):
+        p.append(B("sm", (sx - sw / 2 + k * sw / 3, -0.1, 1.45), (0.06, 0.05, 1.9), trim, bevel=0.006, segs=1))
+    ddx = w / 2 - 1.05
+    p.append(B("df", (ddx, -0.03, 1.15), (1.16, 0.14, 2.3), trim, bevel=0.015, segs=1))
+    p.append(B("dd", (ddx, -0.08, 1.12), (0.96, 0.08, 2.18), wood_dark, bevel=0.01, segs=1))
+    p.append(B("dw", (ddx, -0.13, 1.5), (0.6, 0.02, 1.0), ext_win, bevel=0.004, segs=1))
+    p.append(mw.sphere("dk", (ddx - 0.36, -0.16, 1.05), (0.06, 0.06, 0.06), brass, segs=10))
+    p.append(B("sign", (sx, -0.12, 2.86), (sw + 0.1, 0.14, 0.5), shop[0], bevel=0.03, segs=2))
+    n = 5
+    for k in range(n):
+        p.append(mw.cyl("dot", (sx - sw * 0.36 + k * sw * 0.18, -0.2, 2.86), 0.12, 0.05, shop[1], rot=(90, 0, 0), verts=16, bevel=0.01))
+    awning(p, sx, 2.42, sw + 0.3, shop[1], cloth_w)
+    # Katlar
+    cols = max(2, int(w / 2.1))
+    for fl in range(floors):
+        z = g + fl * f + 1.45
+        for c in range(cols):
+            x = -w / 2 + (c + 0.5) * w / cols
+            balcony = (c + fl + seed) % 3 == 0
+            wh = 1.9 if balcony else 1.35
+            zz = z - 0.27 if balcony else z
+            p.append(B("wf", (x, -0.02, zz), (1.16, 0.1, wh + 0.16), white, bevel=0.012, segs=1))
+            p.append(B("wg", (x, -0.05, zz), (1.0, 0.08, wh), ext_lit if rnd.random() < 0.3 else ext_win, bevel=0.004, segs=1))
+            p.append(B("wm", (x, -0.1, zz), (0.05, 0.03, wh), white, bevel=0.004, segs=1))
+            if balcony:
+                p.append(B("bs", (x, -0.45, z - 1.27), (1.6, 0.9, 0.12), ext_conc, bevel=0.015, segs=1))
+                for k in range(9):
+                    p.append(B("br", (x - 0.74 + k * 0.185, -0.86, z - 0.78), (0.025, 0.025, 0.88), ext_green, bevel=0.004, segs=1))
+                p.append(B("bt", (x, -0.86, z - 0.33), (1.58, 0.05, 0.05), ext_green, bevel=0.008, segs=1))
+                for sd in (-0.77, 0.77):
+                    p.append(B("bt2", (x + sd, -0.45, z - 0.33), (0.04, 0.84, 0.04), ext_green, bevel=0.006, segs=1))
+                for k in range(3):
+                    m = rnd.choice([cloth_w, coral, sky, butter, pink, mint])
+                    p.append(B("wash", (x - 0.45 + k * 0.45, -0.92, z - 0.62), (0.34, 0.02, 0.5), m, bevel=0.006, segs=1))
+            else:
+                p.append(B("ws", (x, -0.12, z - 0.78), (1.3, 0.24, 0.07), trim, bevel=0.012, segs=1))
+                if rnd.random() < 0.45:
+                    p.append(B("ac", (x + 0.1, -0.24, z - 1.12), (0.72, 0.32, 0.5), white, bevel=0.03, segs=2))
+                    p.append(mw.cyl("acf", (x - 0.02, -0.41, z - 1.12), 0.19, 0.02, ext_conc, rot=(90, 0, 0), verts=18, bevel=0.004))
+                elif rnd.random() < 0.6:
+                    p.append(B("pot", (x, -0.16, z - 0.65), (0.8, 0.18, 0.16), terracotta, bevel=0.02, segs=1))
+                    for k in range(6):
+                        p.append(mw.sphere("fl", (x - 0.33 + k * 0.13, -0.17, z - 0.53), (0.17, 0.17, 0.17), leaf if k % 2 else pink, segs=8))
+    # Çatı
+    if roof == "tile":
+        for sd, ry in ((-1, 0), (1, 0)):
+            p.append(B("rt", (0, d / 2 + sd * d * 0.27, h + 0.75), (w + 0.6, d * 0.66, 0.12), ext_tile, bevel=0.02, rot=(-22 * sd, 0, 0), segs=1))
+        p.append(B("gb", (0, d / 2, h + 0.3), (w - 0.1, d * 0.8, 0.7), wall, bevel=0.01, segs=1))
+        p.append(B("ch", (w * 0.3, d * 0.4, h + 1.5), (0.5, 0.5, 1.2), ext_tile, bevel=0.02, segs=1))
+    else:
+        p.append(B("pr", (0, 0.06, h + 0.3), (w + 0.1, 0.2, 0.7), trim, bevel=0.02, segs=1))
+        p.append(mw.cyl("tank", (-w * 0.25, 1.6, h + 0.95), 0.5, 1.2, sky, verts=24, bevel=0.05))
+        p.append(B("tk", (-w * 0.25, 1.6, h + 0.2), (0.9, 0.9, 0.4), ext_conc, bevel=0.01, segs=1))
+        p.append(mw.sphere("dish", (w * 0.22, 0.9, h + 0.95), (0.9, 0.25, 0.9), white, segs=20))
+        p.append(mw.cyl("dp", (w * 0.22, 1.0, h + 0.4), 0.03, 1.0, chrome, verts=10))
+    return name, p
+
+
+@asset
+def ext_building_a():
+    return building("Ext_BuildingA", 7.0, 3, ext_walls["Peach"], ext_curb, 1, "flat", (ext_green, butter, True))
+
+
+@asset
+def ext_building_b():
+    return building("Ext_BuildingB", 6.0, 2, ext_walls["Mint"], white, 2, "tile", (velvet, coral, True))
+
+
+@asset
+def ext_building_c():
+    return building("Ext_BuildingC", 8.0, 4, ext_walls["Cream"], ext_curb, 3, "flat", (sky, white, False))
+
+
+@asset
+def ext_building_d():
+    return building("Ext_BuildingD", 6.5, 3, ext_walls["Rose"], white, 4, "tile", (wood_dark, mint, True))
+
+
+@asset
+def ext_building_e():
+    return building("Ext_BuildingE", 7.5, 2, ext_walls["Blue"], ext_curb, 5, "flat", (coral, butter, False))
+
+
+@asset
+def ext_ground():
+    # Dükkanın kapısı y=0'da; -Y sokağa. İç kaldırım zemini oyunun Street kutusunun 1 cm üstünde.
+    p = [B("road", (0, -6.2, 0.004), (60, 7.6, 0.008), ext_asph, bevel=0.0005, segs=1)]
+    p.append(B("walk2", (0, -11.6, 0.06), (60, 3.2, 0.14), ext_conc, bevel=0.01, segs=1))
+    p.append(B("curb2", (0, -9.95, 0.07), (60, 0.2, 0.18), ext_curb, bevel=0.02, segs=1))
+    p.append(B("walk1", (0, -1.1, 0.006), (60, 2.2, 0.012), ext_conc, bevel=0.0005, segs=1))
+    p.append(B("curb1", (0, -2.3, 0.01), (60, 0.2, 0.03), ext_curb, bevel=0.008, segs=1))
+    for k in range(50):
+        p.append(B("jt", (-29.4 + k * 1.2, -1.1, 0.0125), (0.02, 2.2, 0.002), ext_asph, bevel=0.0003, segs=1))
+        p.append(B("jt2", (-29.4 + k * 1.2, -11.6, 0.1305), (0.02, 3.2, 0.003), ext_asph, bevel=0.0003, segs=1))
+    for k in range(20):
+        p.append(B("ln", (-28.5 + k * 3, -6.2, 0.009), (1.5, 0.14, 0.004), ext_line, bevel=0.0005, segs=1))
+    for k in range(7):
+        p.append(B("zb", (0, -3.0 - k * 1.05, 0.0105), (2.6, 0.55, 0.004), ext_line, bevel=0.0005, segs=1))
+    p.append(mw.cyl("mh", (3.4, -5.0, 0.01), 0.36, 0.008, ext_conc, verts=28, bevel=0.002))
+    return "Ext_Ground", p
+
+
+def car(name, body, taxi):
+    p = [B("low", (0, 0, 0.5), (3.9, 1.66, 0.5), body, bevel=0.14, segs=4)]
+    p.append(B("cab", (-0.12, 0, 0.98), (2.15, 1.46, 0.6), body, bevel=0.2, segs=4))
+    for y in (-0.725, 0.725):
+        for x, w in ((-0.62, 0.86), (0.36, 0.86)):
+            p.append(B("gl", (x, y, 1.0), (w, 0.03, 0.36), ext_win, bevel=0.012, segs=2))
+        for x in (-0.12, 0.8):
+            p.append(B("hd", (x - 0.35, y * 1.155, 0.66), (0.16, 0.03, 0.03), chrome, bevel=0.008, segs=1))
+    for x, ry in ((0.93, 14), (-1.17, -14)):
+        p.append(B("ws", (x, 0, 1.0), (0.05, 1.22, 0.4), ext_win, bevel=0.01, rot=(0, -ry, 0), segs=2))
+    for x in (-1.2, 1.22):
+        for y in (-0.76, 0.76):
+            p.append(mw.cyl("wh", (x, y, 0.33), 0.33, 0.2, rubber, rot=(90, 0, 0), verts=28, bevel=0.03))
+            p.append(mw.cyl("hub", (x, y * 1.12, 0.33), 0.17, 0.06, chrome, rot=(90, 0, 0), verts=20, bevel=0.012))
+    for y in (-0.56, 0.56):
+        p.append(mw.cyl("hl", (1.94, y, 0.56), 0.12, 0.05, ext_line, rot=(0, 90, 0), verts=18, bevel=0.01))
+        p.append(B("tl", (-1.95, y, 0.58), (0.04, 0.26, 0.12), red_b, bevel=0.01, segs=1))
+    for x in (-1.96, 1.96):
+        p.append(B("bp", (x, 0, 0.36), (0.12, 1.6, 0.14), chrome, bevel=0.04, segs=2))
+    if taxi:
+        p.append(B("tx", (-0.1, 0, 1.36), (0.22, 0.5, 0.15), ext_lit, bevel=0.03, segs=2))
+        for y in (-0.835, 0.835):
+            for k in range(12):
+                p.append(B("ck", (-1.0 + k * 0.17, y, 0.62 + 0.04 * (k % 2)), (0.085, 0.012, 0.04), dark, bevel=0.002, segs=1))
+    return name, p
+
+
+@asset
+def ext_car_taxi():
+    return car("Ext_CarTaxi", butter, True)
+
+
+@asset
+def ext_car_blue():
+    return car("Ext_CarBlue", ext_walls["Blue"], False)
+
+
+@asset
+def ext_lamp():
+    p = [mw.cyl("b", (0, 0, 0.15), 0.13, 0.3, ext_green, verts=16, bevel=0.03), mw.cyl("p", (0, 0, 2.0), 0.05, 3.9, ext_green, verts=14, bevel=0.005)]
+    p.append(B("arm", (0, -0.35, 3.85), (0.06, 0.8, 0.06), ext_green, bevel=0.015, segs=2))
+    p.append(mw.cone("sh", (0, -0.7, 3.74), 0.27, 0.26, ext_green, verts=24))
+    p.append(mw.sphere("bulb", (0, -0.7, 3.62), (0.22, 0.22, 0.22), ext_lit, segs=16))
+    return "Ext_StreetLamp", p
+
+
+@asset
+def ext_tree():
+    rnd = random.Random(4)
+    p = [mw.cyl("tr", (0, 0, 1.0), 0.1, 2.0, wood_dark, verts=12, bevel=0.02)]
+    p.append(B("gr", (0, 0, 0.02), (1.0, 1.0, 0.04), ext_green, bevel=0.01, segs=1))
+    for k in range(15):
+        a, r = k * 2.4, 0.18 + 0.16 * (k % 4)
+        s = rnd.uniform(0.75, 1.15)
+        p.append(mw.sphere("lf", (r * math.cos(a), r * math.sin(a), 2.2 + 0.11 * k * 0.9), (s, s, s * 0.85), leaf, segs=14))
+    return "Ext_Tree", p
+
+
+@asset
+def ext_door():
+    # Köken: kapı boşluğunun yerdeki ortası, duvarın dış yüzü y=0 (duvar +Y'ye 0,2). Boşluk 1,4 x 2,3; kanat dışa açık durur.
+    p = []
+    for x in (-0.67, 0.67):
+        p.append(B("jb", (x, 0.1, 1.15), (0.09, 0.28, 2.3), ext_green, bevel=0.012, segs=2))
+    p.append(B("hd", (0, 0.1, 2.27), (1.43, 0.28, 0.09), ext_green, bevel=0.012, segs=2))
+    p.append(B("th", (0, 0.1, 0.008), (1.3, 0.28, 0.016), chrome, bevel=0.004, segs=1))
+    # Kanat: menteşe solda, 100 derece dışa açık
+    hx, hy, w = -0.64, -0.05, 1.2
+    a = math.radians(-100)
+    def leaf_part(n, u, z, su, sz, t, m, bev=0.01):
+        x, y = hx + u * math.cos(a), hy + u * math.sin(a)
+        p.append(B(n, (x, y, z), (su, t, sz), m, bevel=bev, rot=(0, 0, -100), segs=2))
+    leaf_part("st", 0.05, 1.13, 0.1, 2.18, 0.045, ext_green)
+    leaf_part("st", w - 0.05, 1.13, 0.1, 2.18, 0.045, ext_green)
+    leaf_part("rl", w / 2, 2.17, w, 0.1, 0.045, ext_green)
+    leaf_part("rl", w / 2, 0.17, w, 0.26, 0.045, ext_green)
+    leaf_part("rl", w / 2, 1.0, w, 0.07, 0.045, ext_green)
+    leaf_part("gl", w / 2, 1.6, w - 0.2, 1.1, 0.012, glass, 0.002)
+    leaf_part("gl", w / 2, 0.63, w - 0.2, 0.7, 0.012, glass, 0.002)
+    leaf_part("bar", w * 0.72, 1.12, 0.5, 0.035, 0.12, brass, 0.012)
+    return "Ext_Door", p
+
+
+@asset
+def ext_window():
+    # Vitrin çerçevesi: köken boşluğun yerdeki ortası, dış yüz y=0; boşluk 2 x 1,5, alt kenar 0,5
+    p = []
+    for x in (-0.97, 0.97):
+        p.append(B("fv", (x, 0.1, 1.25), (0.08, 0.26, 1.5), ext_green, bevel=0.012, segs=2))
+    for z in (0.53, 1.97):
+        p.append(B("fh", (0, 0.1, z), (2.0, 0.26, 0.08), ext_green, bevel=0.012, segs=2))
+    p.append(B("sill", (0, -0.04, 0.47), (2.16, 0.2, 0.05), ext_curb, bevel=0.012, segs=1))
+    p.append(B("tr", (0, 0.03, 1.66), (1.9, 0.045, 0.045), ext_green, bevel=0.008, segs=1))
+    return "Ext_WindowFrame", p
+
+
+@asset
+def ext_sign():
+    # Dükkan tabelası (marka adı, çevrilmez): köken tabelanın arkasının ortası, duvara yaslı
+    p = [B("bd", (0, -0.07, 0), (5.2, 0.14, 0.92), ext_green, bevel=0.05, segs=3), B("in", (0, -0.145, 0), (5.02, 0.02, 0.76), velvet, bevel=0.03, segs=2)]
+    bpy.ops.object.text_add(location=(0.42, -0.165, -0.19), rotation=(math.radians(90), 0, 0))
+    t = bpy.context.active_object
+    t.data.body = "MR WASHEE WASHEE"
+    t.data.size = 0.5
+    t.data.align_x = "CENTER"
+    t.data.extrude = 0.02
+    t.data.bevel_depth = 0.006
+    bpy.ops.object.convert(target="MESH")
+    t = bpy.context.active_object
+    t.scale.x = min(1.0, 3.95 / t.dimensions.x)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    t.data.materials.clear()
+    t.data.materials.append(ext_lit)
+    p.append(t)
+    p.append(mw.torus("dr", (-2.08, -0.17, 0), 0.27, 0.035, sign_neon, rot=(90, 0, 0)))
+    p.append(mw.cyl("gl", (-2.08, -0.16, 0), 0.24, 0.02, ext_win, rot=(90, 0, 0), verts=32, bevel=0.004))
+    for x, z, r in ((-2.16, -0.06, 0.07), (-2.02, -0.09, 0.05), (-2.06, 0.05, 0.045)):
+        p.append(mw.torus("bb", (x, -0.18, z), r, 0.012, sign_neon, rot=(90, 0, 0)))
+    for k in range(27):
+        for z in (-0.41, 0.41):
+            p.append(mw.sphere("lb", (-2.47 + k * 0.19, -0.165, z), (0.05, 0.05, 0.05), ext_lit, segs=8))
+    return "Ext_ShopSign", p
+
+
+@asset
+def ext_facade():
+    # Dükkanın üst katları (oyuncu dışarı çıkınca görür): genişlik 12,4, köken zeminde cephe y=0, 3,2 m'den başlar
+    p = [B("up", (0, 2.0, 5.6), (12.4, 4.0, 4.6), ext_walls["Cream"], bevel=0.03, segs=1)]
+    p.append(B("cd", (0, -0.02, 3.3), (12.6, 0.3, 0.36), ext_curb, bevel=0.02, segs=1))
+    p.append(B("pr", (0, 0.0, 8.0), (12.7, 0.3, 0.36), ext_curb, bevel=0.03, segs=1))
+    for k in range(5):
+        x = -4.8 + k * 2.4
+        p.append(B("wf", (x, -0.02, 6.0), (1.26, 0.12, 1.66), white, bevel=0.012, segs=1))
+        p.append(B("wg", (x, -0.05, 6.0), (1.1, 0.1, 1.5), ext_lit if k in (1, 3) else ext_win, bevel=0.004, segs=1))
+        p.append(B("wm", (x, -0.11, 6.0), (0.05, 0.03, 1.5), white, bevel=0.004, segs=1))
+        p.append(B("ws", (x, -0.12, 5.12), (1.4, 0.26, 0.08), ext_curb, bevel=0.012, segs=1))
+        for sd in (-0.86, 0.86):
+            p.append(B("shut", (x + sd, -0.05, 6.0), (0.42, 0.06, 1.6), ext_green, bevel=0.012, segs=1))
+    return "Ext_ShopFacade", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

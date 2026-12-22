@@ -809,6 +809,7 @@ GameObject:
   - component: {fileID: 6638522535142203746}
   - component: {fileID: 8072788684732218694}
   - component: {fileID: 4967959435179707876}
+  - component: {fileID: 1271356690012845104}
   m_Layer: 0
   m_Name: GangMember
   m_TagString: Untagged
@@ -1037,6 +1038,29 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 1748005782278901400}
   _networkObjectCache: {fileID: 0}
   _agent: {fileID: 346433149442487683}
+--- !u!114 &1271356690012845104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: gang_member
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 4062267743566963216}
+  - {fileID: 6988907621322303290}
+  - {fileID: 1658626674461846139}
+  - {fileID: 6263096892281959387}
+  - {fileID: 6888179561396267020}
+  - {fileID: 1526567355525824786}
+  - {fileID: 1193500341820570363}
 --- !u!1 &4898775118989318402
 GameObject:
   m_ObjectHideFlags: 0
