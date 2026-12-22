@@ -32,6 +32,13 @@ namespace MrWashee.Characters
         [Tooltip("Oyuncuların tişört renkleri (kimlik sırasıyla döner).")]
         [SerializeField] private Color[] _playerTints = { Color.white };
 
+        [Tooltip("Sıradan müşterilerin kıyafet renkleri (müşteri numarasıyla döner). Tip rengi değil: kim olduğu renkten anlaşılmasın.")]
+        [SerializeField] private Color[] _everydayTints =
+        {
+            new Color(0.36f, 0.55f, 0.74f), new Color(0.78f, 0.36f, 0.30f), new Color(0.45f, 0.62f, 0.42f), new Color(0.90f, 0.74f, 0.38f),
+            new Color(0.58f, 0.44f, 0.64f), new Color(0.88f, 0.86f, 0.80f), new Color(0.30f, 0.52f, 0.54f), new Color(0.86f, 0.56f, 0.36f)
+        };
+
         [Header("Hareket")]
         [Tooltip("Yürüme klibinin gerçek hızı (m/sn). Ayak kaymasın diye klip hızı buna göre ayarlanır.")]
         [SerializeField, Min(0.1f)] private float _walkClipSpeed = 1.35f;
@@ -140,7 +147,12 @@ namespace MrWashee.Characters
             return string.Empty;
         }
 
-        public Color PlayerTint(int playerId) =>
-            _playerTints == null || _playerTints.Length == 0 ? Color.white : _playerTints[(int)((uint)playerId % (uint)_playerTints.Length)];
+        public Color PlayerTint(int playerId) => Pick(_playerTints, playerId);
+
+        /// <summary>Sıradan müşterinin kıyafet rengi (müşteri numarasına göre sabit).</summary>
+        public Color EverydayTint(int number) => Pick(_everydayTints, number);
+
+        private static Color Pick(Color[] tints, int number) =>
+            tints == null || tints.Length == 0 ? Color.white : tints[(int)((uint)number % (uint)tints.Length)];
     }
 }

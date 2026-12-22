@@ -60,6 +60,13 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void PlayerCamera_IsTheMainCamera_SoTextsFaceThePlayer()
+        {
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>(Systems + "Player/Prefabs/Player.prefab");
+            Assert.AreEqual("MainCamera", player.GetComponentInChildren<Camera>(true).tag);
+        }
+
+        [Test]
         public void EverydayLook_IsStable_AndNeighboursDiffer()
         {
             var set = Set();
@@ -70,6 +77,7 @@ namespace MrWashee.Characters.Tests
                 Assert.AreEqual(look, set.EverydayLook(i));
                 Assert.AreNotEqual(look, set.EverydayLook(i + 1));
                 Assert.AreNotEqual("glutton", look, "Obur yalnızca kendi tipinde.");
+                Assert.AreNotEqual(set.EverydayTint(i), set.EverydayTint(i + 1), "Yan yana gelenler aynı renk giymesin.");
             }
 
             Assert.DoesNotThrow(() => set.EverydayLook(-3));

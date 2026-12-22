@@ -24,6 +24,8 @@ namespace MrWashee.Customers
 
         [Tooltip("Konuşma balonunun yazı tipi (Türkçe harfler için Noto). Boşsa TMP varsayılanı.")]
         [SerializeField] private TMP_FontAsset _speechFont;
+        [Tooltip("Oturunca bu yarıçaptaki (m) en yakın boş sandalyeyi altına çeker.")]
+        [SerializeField, Min(0f)] private float _chairReach = 1.2f;
         [Tooltip("Konuşma balonunun malzemesi (Characters > Karakterler kurulumu bağlar); boşsa yalnızca yazı.")]
         [SerializeField] private Material _speechBubble;
 
@@ -133,6 +135,25 @@ namespace MrWashee.Customers
 
         private bool Eats => _view != null && _view.Eats;
 
+        private ISeatFurniture _chair;
+
+        /// <summary>Yürürken itilen sandalye oturanın altına gelir; yakında boş sandalye yoksa olduğu gibi kalır.</summary>
+        private void PullChair()
+        {
+            var chairs = new System.Collections.Generic.HashSet<ISeatFurniture>();
+            foreach (var hit in Physics.OverlapSphere(transform.position, _chairReach, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var chair = hit.GetComponentInParent<ISeatFurniture>();
+                if (chair != null)
+                {
+                    chairs.Add(chair);
+                }
+            }
+
+            _chair = SeatFurniture.Nearest(chairs, transform.position, _chairReach);
+            _chair?.PullUnder(transform);
+        }
+
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
         public bool IsSeated => _seated.Value;
 
@@ -166,6 +187,16 @@ namespace MrWashee.Customers
 
             if (IsServerInitialized)
             {
+                if (seated)
+                {
+                    PullChair();
+                }
+                else
+                {
+                    _chair?.StandUp();
+                    _chair = null;
+                }
+
                 _tableDistance.Value = distance;
                 _seated.Value = seated;
             }

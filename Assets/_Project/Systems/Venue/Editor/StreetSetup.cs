@@ -26,7 +26,7 @@ namespace MrWashee.Venue.Editor
         {
             ("Ext_Ground", new Vector3(0f, 0f, FrontZ), 180f, false),
             ("Ext_ShopFacade", new Vector3(0f, 0f, FrontZ), 180f, true),
-            ("Ext_ShopSign", new Vector3(0f, 2.78f, FrontZ), 180f, false),
+            ("Ext_ShopSign", new Vector3(0f, 2.78f, FrontZ - 0.15f), 180f, false),
             ("Ext_Door", new Vector3(0f, 0f, FrontZ), 180f, true),
             // Karşı sıra
             ("Ext_BuildingC", new Vector3(1.2f, 0f, -13.4f), 0f, false),

@@ -21,6 +21,12 @@ namespace MrWashee.Characters
         [SerializeField, Min(0f)] private float _tail = 0.11f;
         [SerializeField, Min(0f)] private float _depth = 0.012f;
 
+        [Tooltip("Bu uzaklıktan (m) yakında balon küçülür ki ekranı kapatmasın.")]
+        [SerializeField, Min(0.1f)] private float _fullSizeDistance = 3.2f;
+        [SerializeField, Range(0.05f, 1f)] private float _minScale = 0.22f;
+
+        private Vector3 _baseScale;
+        private Camera _camera;
         private TMP_Text _text;
         private MeshRenderer _renderer;
         private Mesh _mesh;
@@ -42,6 +48,10 @@ namespace MrWashee.Characters
             bubble._material = material;
             return bubble;
         }
+
+        /// <summary>Yakından bakınca balonun ekrandaki boyu sabit kalsın diye ölçek.</summary>
+        public static float ScaleAt(float distance, float fullSizeDistance, float minScale) =>
+            Mathf.Clamp(distance / Mathf.Max(0.1f, fullSizeDistance), minScale, 1f);
 
         /// <summary>Balonun köşe noktaları (saat yönünün tersine), altta ortada kuyruk.</summary>
         public static List<Vector2> Outline(Vector2 half, float corner, float tail)
@@ -69,8 +79,16 @@ namespace MrWashee.Characters
             return points;
         }
 
+        private void Awake() => _baseScale = transform.localScale;
+
         private void LateUpdate()
         {
+            _camera = _camera != null ? _camera : Camera.main;
+            if (_camera != null)
+            {
+                transform.localScale = _baseScale * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
+            }
+
             _text = _text != null ? _text : GetComponent<TMP_Text>();
             if (_shown == _text.text)
             {

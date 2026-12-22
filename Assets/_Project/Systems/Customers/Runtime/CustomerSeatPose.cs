@@ -180,6 +180,11 @@ namespace MrWashee.Customers
 
             if (Time.time >= _nextMove)
             {
+                if (_stool.gameObject.activeSelf && ChairUnder())
+                {
+                    _stool.gameObject.SetActive(false); // Sandalye ağdan sonradan geldi.
+                }
+
                 _nextMove = Time.time + Random.Range(_playInterval.x, _playInterval.y);
                 switch (Random.Range(0, 3))
                 {

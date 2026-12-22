@@ -108,7 +108,9 @@ Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (
 
 ## Görünüş (Characters)
 
-`CustomerAgent` görünüşü `SyncVar` ile herkese gönderir (`SetLook`). Tipin `_lookId`'si varsa o, sivil polis ise kılığının id'si, değilse müşteri numarasına göre sıradan bir görünüş. Eski greybox parçaları görünmez ama fizik ve poz için durur.
+`CustomerAgent` görünüşü `SyncVar` ile herkese gönderir (`SetLook`). Tipin `_lookId`'si varsa o, sivil polis ise kılığının id'si, değilse müşteri numarasına göre sıradan bir görünüş. Kıyafet rengi de numaraya göredir (`CharacterSet` > `_everydayTints`): tipin rengi kimin şifreli olduğunu ele vermesin (öneri, #159). Polis kılığının rengi değişmedi. Eski greybox parçaları görünmez ama fizik ve poz için durur.
+
+Müşteri masaya oturunca host, yakındaki en yakın boş sandalyeyi (`ISeatFurniture`, Props > `Chair`) altına çeker; yürürken itilen sandalye yüzünden havada oturmaz (#159).
 
 ## Masada oyun (görünüş)
 

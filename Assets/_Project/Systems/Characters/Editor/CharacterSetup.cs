@@ -430,6 +430,8 @@ namespace MrWashee.Characters.Editor
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
+                // Konuşma yazıları ve inşa modu Camera.main arar; öteki oyuncuların kamerası kapalıdır.
+                root.GetComponentInChildren<Camera>(true).tag = "MainCamera";
                 var graphics = root.transform.Find("Graphics");
                 var body = graphics.Find("Body");
                 var view = root.GetComponent<CharacterView>();

@@ -18,6 +18,14 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void Scale_ShrinksUpClose_AndIsFullFarAway()
+        {
+            Assert.AreEqual(1f, SpeechBubble.ScaleAt(8f, 3.2f, 0.2f), 1e-5f);
+            Assert.AreEqual(0.5f, SpeechBubble.ScaleAt(1.6f, 3.2f, 0.2f), 1e-5f);
+            Assert.AreEqual(0.2f, SpeechBubble.ScaleAt(0f, 3.2f, 0.2f), 1e-5f);
+        }
+
+        [Test]
         public void Outline_TurnsOneWay_EvenWhenTheTextIsTiny()
         {
             var points = SpeechBubble.Outline(new Vector2(0.05f, 0.05f), 0.2f, 0f);

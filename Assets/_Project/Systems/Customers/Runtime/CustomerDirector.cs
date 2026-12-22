@@ -419,6 +419,12 @@ namespace MrWashee.Customers
             var color = type != null ? type.GreyboxColor : Color.white;
             var look = type != null && !string.IsNullOrEmpty(type.LookId) ? type.LookId
                 : agent.Looks != null ? agent.Looks.EverydayLook(customer.Id) : string.Empty;
+            if (agent.Looks != null && (type == null || string.IsNullOrEmpty(type.LookId)))
+            {
+                // Tipin rengi kimin şifreli olduğunu ele verirdi; sıradan müşteri karışık renk giyer.
+                color = agent.Looks.EverydayTint(customer.Id);
+            }
+
             if (_cops != null && _cops.TryGetVisit(customer.Id, out var visit))
             {
                 // Kılık yalnızca görünüş: rengi kılıktan, işaretler ayrıca çizilir.

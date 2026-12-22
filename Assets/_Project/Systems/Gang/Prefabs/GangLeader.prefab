@@ -352,6 +352,8 @@ MonoBehaviour:
   _corner: 0.09
   _tail: 0.11
   _depth: 0.012
+  _fullSizeDistance: 3.2
+  _minScale: 0.22
 --- !u!1 &8806117195823189720
 GameObject:
   m_ObjectHideFlags: 0
