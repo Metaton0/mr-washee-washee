@@ -588,6 +588,34 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "hazir"
+    },
+    {
+      "id": "audio_turntable",
+      "ad": "Pikap (borulu)",
+      "oda": "bar",
+      "olcu": "0,46 × 0,40 × 0,70 m",
+      "etkilesim": "Yok; ses kaynağı (docs/22)",
+      "gun": 1,
+      "prefab": "Systems/Alarm/Prefabs/Alarm.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "audio_counter_radio",
+      "ad": "Tezgah radyosu",
+      "oda": "camasirhane",
+      "olcu": "0,32 × 0,15 × 0,44 m",
+      "etkilesim": "Yok; ses kaynağı (docs/22)",
+      "gun": 1,
+      "prefab": "Systems/Feedback/Prefabs/Feedback.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
     }
   ],
   "haric": [

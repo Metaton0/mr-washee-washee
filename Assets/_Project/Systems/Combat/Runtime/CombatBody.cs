@@ -36,6 +36,9 @@ namespace MrWashee.Combat
         private bool _thrownOut;
         private bool _reportedAssault;
 
+        /// <summary>Her makinede: bu gövde bir vuruş yedi (ses, parçacık).</summary>
+        public event System.Action<CombatBody, HitEffect> HitShown;
+
         public CombatState State => _state.Value;
 
         public bool IsDown => _state.Value == CombatState.Down;
@@ -143,6 +146,11 @@ namespace MrWashee.Combat
                     break;
             }
 
+            if (result.Effect != HitEffect.None)
+            {
+                RpcHit(result.Effect);
+            }
+
             if (result.Damaging)
             {
                 Publish(new BrawlHappened(BrawlScale.Small, BrawlAreas.ToLocationId(AreaOf(transform.position))));
@@ -155,6 +163,9 @@ namespace MrWashee.Combat
 
             return result;
         }
+
+        [ObserversRpc]
+        private void RpcHit(HitEffect effect) => HitShown?.Invoke(this, effect);
 
         private void Update()
         {

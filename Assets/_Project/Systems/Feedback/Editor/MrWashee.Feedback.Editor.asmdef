@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Feedback.Editor",
+    "rootNamespace": "MrWashee.Feedback.Editor",
+    "references": [
+        "MrWashee.Feedback",
+        "MrWashee.Audio",
+        "MrWashee.Venue.Editor",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
