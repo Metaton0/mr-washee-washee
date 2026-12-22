@@ -26,6 +26,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Network/GrabbableBody.cs` | Tutulabilir fizik eşyası (ya da ragdoll pelvisi; `GrabEnabled` / `PhysicsEnabled` kapıları, `IsMeleeWeapon`) (`NetworkObject` + `Rigidbody` + istemci yetkili `NetworkTransform`). Kim tutuyor (host yazar), fiziği kim simüle eder, sahipliğin dönüşü. |
 | `Network/PlayerRaycast.cs` | Bakış ışını; oyuncunun kendi kapsülünü atlar (göz kapsülün içinde). |
 | `View/FistsView.cs` | Ekrandaki iki el (model: yumruk, eşya tutarken kavrama; yürürken sallanır). `Characters` kurulumu bağlar. Yalnızca görsel; `PunchReleased(charge)` olayını `Combat` (#16) dinler. |
+| `View/HandItemView.cs` | Elde görünen küçük eşya (barmenin bardağı, #168): kendi ekranında sağ elde, başkalarında karakterin elinde. `HandItems`'ı okur; modelleri `Kurulum/Bar görünüşü` bağlar. |
 | `Testing/TestInteractableCube.cs` | Deneme küpü: E → host rengini değiştirir, herkes aynı rengi görür. Oyunun parçası değil. |
 | `Testing/GrabbableCube.prefab` | Tutulup fırlatılabilen greybox deneme küpü (5 kg). |
 | `Spawning/PlayerSpawner.cs` | `Venue` sahnesinde. Yalnızca host'ta: bir bağlantı mekanı yükleyince (FishNet `OnClientPresenceChangeEnd`) `Player` prefab'ını o bağlantıya doğurur, `PlayerAvatar.AssignPlayerId` ile oturum kimliğini verir, çamaşırhanedeki `PlayerSpawn_1..5` noktasına koyar. Ayrılan oyuncunun karakterini FishNet kaldırır; dönen yeniden doğar. |

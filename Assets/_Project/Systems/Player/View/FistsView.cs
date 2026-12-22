@@ -38,6 +38,10 @@ namespace MrWashee.Player
 
         public FistMotion Motion => _motion;
 
+        /// <summary>Sağ elde küçük bir eşya (içki) var: el açık ve önde durur.</summary>
+        public bool CarriesItem { get; set; }
+
+        private bool _itemShown;
         private float _frozenFor;
 
         /// <summary>Vuruş anı donması (hit-stop, docs/13: 50-70 ms): yumruklar kısa süre olduğu yerde kalır.</summary>
@@ -103,7 +107,7 @@ namespace MrWashee.Player
             }
 
             _guard.Tick(Time.deltaTime, _config.GuardRaiseSeconds, _config.GuardLowerSeconds, _config.ReachSeconds);
-            if (holding != _holdingShown || _guard.IsReaching != _reachShown)
+            if (holding != _holdingShown || _guard.IsReaching != _reachShown || CarriesItem != _itemShown)
             {
                 ShowHolding(holding);
             }
@@ -118,10 +122,11 @@ namespace MrWashee.Player
         {
             _holdingShown = holding;
             _reachShown = _guard.IsReaching;
+            _itemShown = CarriesItem;
             for (var i = 0; i < _fistModels.Length; i++)
             {
                 // Sıra: sağ, sol. E'ye basınca yalnızca sağ el açılır.
-                var open = holding || (_reachShown && i == 0);
+                var open = holding || ((_reachShown || _itemShown) && i == 0);
                 Show(_fistModels, i, !open);
                 Show(_gripModels, i, open);
             }
@@ -166,7 +171,7 @@ namespace MrWashee.Player
             var lunge = settings.LungeDistance > 0f ? Mathf.Clamp01(forward / settings.LungeDistance) : 0f;
             var guard = Mathf.SmoothStep(0f, 1f, _guard.Weight);
             var reach = right ? _guard.Reach : 0f;
-            var low = (1f - guard) * (1f - reach);
+            var low = right && CarriesItem ? 0f : (1f - guard) * (1f - reach);
             var position = rest + Sway(right) + Mirror(_config.HandLowOffset, side) * low + Mirror(_config.ReachOffset, side) * reach;
             // Yumruk düz değil, ekranın ortasına doğru kıvrılarak gider.
             position += new Vector3(-rest.x * _config.PunchInward * lunge, _config.PunchRise * lunge, forward);

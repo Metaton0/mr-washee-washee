@@ -1,6 +1,101 @@
 {
   "materials": [
     {
+      "name": "Kit_BarAmber",
+      "color": [
+        0.72,
+        0.34,
+        0.08
+      ],
+      "color2": [
+        0.72,
+        0.34,
+        0.08
+      ],
+      "smoothness": 0.88,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BarGreen",
+      "color": [
+        0.16,
+        0.42,
+        0.24
+      ],
+      "color2": [
+        0.16,
+        0.42,
+        0.24
+      ],
+      "smoothness": 0.88,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BarRed",
+      "color": [
+        0.7,
+        0.1,
+        0.14
+      ],
+      "color2": [
+        0.7,
+        0.1,
+        0.14
+      ],
+      "smoothness": 0.88,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BarVelvet",
+      "color": [
+        0.74,
+        0.09,
+        0.13
+      ],
+      "color2": [
+        0.74,
+        0.09,
+        0.13
+      ],
+      "smoothness": 0.3,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Beer",
+      "color": [
+        0.98,
+        0.66,
+        0.14
+      ],
+      "color2": [
+        0.98,
+        0.66,
+        0.14
+      ],
+      "smoothness": 0.85,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Bohca",
       "color": [
         0.95,
@@ -571,6 +666,25 @@
       "emission": 1.5
     },
     {
+      "name": "Kit_EmitBarGlow",
+      "color": [
+        1.0,
+        0.5,
+        0.14
+      ],
+      "color2": [
+        1.0,
+        0.5,
+        0.14
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.75
+    },
+    {
       "name": "Kit_EmitBulb",
       "color": [
         1.0,
@@ -626,6 +740,63 @@
       "scale": 1.0,
       "noise": 0.0,
       "emission": 4.0
+    },
+    {
+      "name": "Kit_EmitNeonBlue",
+      "color": [
+        0.08,
+        0.6,
+        1.0
+      ],
+      "color2": [
+        0.08,
+        0.6,
+        1.0
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.5
+    },
+    {
+      "name": "Kit_EmitNeonPink",
+      "color": [
+        1.0,
+        0.16,
+        0.3
+      ],
+      "color2": [
+        1.0,
+        0.16,
+        0.3
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.6
+    },
+    {
+      "name": "Kit_EmitNeonYellow",
+      "color": [
+        1.0,
+        0.66,
+        0.05
+      ],
+      "color2": [
+        1.0,
+        0.66,
+        0.05
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.5
     },
     {
       "name": "Kit_EmitRose",
@@ -1005,6 +1176,25 @@
       "kind": "fabric",
       "scale": 1.0,
       "noise": 0.15,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Foam",
+      "color": [
+        1.0,
+        0.97,
+        0.88
+      ],
+      "color2": [
+        1.0,
+        0.97,
+        0.88
+      ],
+      "smoothness": 0.1,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
       "emission": 0.0
     },
     {

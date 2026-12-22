@@ -2463,6 +2463,323 @@ def audio_radio():
 
 
 
+# ---------------- Bar: eski çamaşır makinelerinden yapılmış içki duvarı ----------------
+bar_green = M("Kit_BarGreen", (0.16, 0.42, 0.24), rough=0.12)
+bar_amber = M("Kit_BarAmber", (0.72, 0.34, 0.08), rough=0.12)
+bar_red = M("Kit_BarRed", (0.70, 0.10, 0.14), rough=0.12)
+bar_glow = mw.emit("Kit_EmitBarGlow", (1.0, 0.50, 0.14), 0.75)
+neon_y = mw.emit("Kit_EmitNeonYellow", (1.0, 0.66, 0.05), 1.5)
+neon_p = mw.emit("Kit_EmitNeonPink", (1.0, 0.16, 0.30), 1.6)
+bar_velvet = M("Kit_BarVelvet", (0.74, 0.09, 0.13), rough=0.7)
+neon_b = mw.emit("Kit_EmitNeonBlue", (0.08, 0.60, 1.0), 1.5)
+
+
+def pipe(name, pts, r, m, closed=False, res=2):
+    """Noktalardan geçen yuvarlak boru (neon, ray)."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = r
+    cu.bevel_resolution = res
+    cu.resolution_u = 4
+    sp = cu.splines.new("NURBS" if len(pts) > 3 else "POLY")
+    sp.points.add(len(pts) - 1)
+    for q, c in zip(sp.points, pts):
+        q.co = (c[0], c[1], c[2], 1)
+    sp.use_cyclic_u = closed
+    sp.use_endpoint_u = True
+    if len(pts) > 3:
+        sp.order_u = 3
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    out = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(out)
+    bpy.data.objects.remove(o)
+    me.materials.clear()
+    me.materials.append(m)
+    for f in me.polygons:
+        f.use_smooth = True
+        f.material_index = 0
+    return out
+
+
+def lathe(name, x, y, z, prof, m, n=16):
+    """(yarıçap, yükseklik) kesitinden döner gövde."""
+    vs, fs = [], []
+    for r, h in prof:
+        for j in range(n):
+            t = 2 * math.pi * j / n
+            vs.append((x + r * math.cos(t), y + r * math.sin(t), z + h))
+    for k in range(len(prof) - 1):
+        for j in range(n):
+            fs.append((k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j))
+    fs.append(tuple(range(n - 1, -1, -1)))
+    fs.append(tuple(range((len(prof) - 1) * n, len(prof) * n)))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], fs)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o = mw._finish(o, m, 0.0)
+    for f in o.data.polygons:
+        f.use_smooth = len(f.vertices) == 4
+    return o
+
+
+BOTTLES = (
+    lambda h: [(0.036, 0), (0.038, 0.01), (0.038, h * 0.58), (0.030, h * 0.68), (0.013, h * 0.76), (0.013, h * 0.93)],
+    lambda h: [(0.046, 0), (0.050, 0.012), (0.050, h * 0.42), (0.046, h * 0.50), (0.016, h * 0.62), (0.015, h * 0.90)],
+    lambda h: [(0.030, 0), (0.044, h * 0.10), (0.050, h * 0.28), (0.036, h * 0.50), (0.014, h * 0.62), (0.014, h * 0.92)],
+)
+
+
+def bar_bottle(x, y, z, h, kind, m, cap):
+    r = BOTTLES[kind](h)
+    neck = r[-1]
+    p = [lathe("b", x, y, z, r, m, 14), mw.cyl("cap", (x, y, z + neck[1] + 0.012), neck[0] + 0.003, 0.026, cap, verts=10, bevel=0.003)]
+    p.append(mw.cyl("lab", (x, y, z + h * 0.27), max(a for a, _ in r) + 0.0015, h * 0.2, paper, verts=14))
+    return p
+
+
+def plate_hole(x, z, w, h, r, y, depth, m, n=40):
+    """Ortası yuvarlak delikli kare pano; deliğin et kalınlığı var."""
+    vs, fs = [], []
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        c, s = math.cos(t), math.sin(t)
+        f = min(w / 2 / abs(c) if abs(c) > 1e-6 else 9, h / 2 / abs(s) if abs(s) > 1e-6 else 9)
+        vs += [(x + r * c, y, z + r * s), (x + f * c, y, z + f * s), (x + r * c, y + depth, z + r * s)]
+    for k in range(n):
+        a, b = 3 * k, 3 * ((k + 1) % n)
+        fs += [(a, b, b + 1, a + 1), (a + 2, b + 2, b, a)]
+    corners = []
+    for cx, cz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        corners.append(len(vs))
+        vs.append((x + cx * w / 2, y, z + cz * h / 2))
+        ang = math.atan2(cz * h, cx * w) % (2 * math.pi)
+        k = int(ang / (2 * math.pi) * n)
+        fs.append((3 * k + 1, 3 * ((k + 1) % n) + 1, corners[-1]))
+    me = bpy.data.meshes.new("plate")
+    me.from_pydata(vs, [], fs)
+    me.validate()
+    o = bpy.data.objects.new("plate", me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(m)
+    me.update()
+    if me.polygons[0].normal.y > 0:
+        me.flip_normals()
+    return o
+
+
+def quilt(x, z, w, h, y, m, nx=3, nz=3):
+    """Kapitone minder: baklava dikiş, düğmeler çukurda."""
+    n = 24
+    vs, fs = [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            u, v = i / n, j / n
+            a, b = u * nx + v * nz, u * nx - v * nz
+            puff = (abs(math.sin(math.pi * a / 2)) * abs(math.sin(math.pi * b / 2))) ** 0.45
+            edge = min(1, min(u, 1 - u) * 9) ** 0.5 * min(1, min(v, 1 - v) * 9) ** 0.5
+            vs.append((x + (u - 0.5) * w, y - edge * (0.022 + 0.034 * puff), z + (v - 0.5) * h))
+    for j in range(n):
+        for i in range(n):
+            a = j * (n + 1) + i
+            fs.append((a, a + 1, a + n + 2, a + n + 1))
+    me = bpy.data.meshes.new("quilt")
+    me.from_pydata(vs, [], fs)
+    o = bpy.data.objects.new("quilt", me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(m)
+    for f in me.polygons:
+        f.use_smooth = True
+    p = [o]
+    for i in range(1, 2 * nx):
+        for j in range(1, 2 * nz):
+            u, v = i / (2 * nx), j / (2 * nz)
+            a, b = u * nx + v * nz, u * nx - v * nz
+            if abs(a / 2 - round(a / 2)) < 1e-3 and abs(b / 2 - round(b / 2)) < 1e-3:
+                p.append(mw.sphere("btn", (x + (u - 0.5) * w, y - 0.024, z + (v - 0.5) * h), (0.026, 0.014, 0.026), brass, segs=8))
+    return p
+
+
+@asset
+def bar_back():
+    # 2,8 x 2,42 m; köken tabanın ortası, ön yüz y=-0.175. Dört makine kapağı ışıklı şişe dolabı olmuş, biri açık kalmış.
+    f = -0.175
+    p = [B("base", (0, 0.0, 0.04), (2.72, 0.30, 0.08), rubber, bevel=0.005), B("low", (0, 0.0, 0.70), (2.8, 0.33, 1.24), wood_dark, bevel=0.01)]
+    p.append(B("back", (0, 0.155, 1.86), (2.8, 0.03, 1.10), wood_dark, bevel=0))
+    p.append(B("strip", (0, 0.0, 1.43), (2.8, 0.35, 0.23), wood_panel, bevel=0.008))
+    for z in (1.325, 1.545):
+        p.append(B("trim", (0, f - 0.004, z), (2.8, 0.02, 0.018), brass, bevel=0.004))
+    p.append(B("crown", (0, -0.02, 2.385), (2.9, 0.42, 0.07), wood_dark, bevel=0.02))
+    p.append(B("crown2", (0, -0.01, 2.335), (2.84, 0.38, 0.05), brass, bevel=0.012))
+    for x in (-1.385, 1.385):
+        p.append(B("side", (x, 0, 1.93), (0.03, 0.35, 0.80), wood_dark, bevel=0.004))
+    bodies = (white, mint, cream, coral)
+    caps = (brass, red_b, chrome, rubber)
+    glasses = (bar_green, bar_amber, bar_red, bottle_m)
+    random.seed(11)
+    for k in range(4):
+        x = -1.035 + 0.69 * k
+        # Alt dolap kapağı
+        p.append(B("door", (x, f - 0.003, 0.70), (0.63, 0.03, 1.08), wood_panel, bevel=0.012))
+        p.append(B("inset", (x, f - 0.017, 0.72), (0.45, 0.014, 0.86), wood_dark, bevel=0.006))
+        p.append(mw.sphere("knob", (x + (0.27 if k % 2 == 0 else -0.27), f - 0.035, 0.78), (0.04, 0.04, 0.04), brass, segs=12))
+        # Makine yüzü
+        m, zc, r = bodies[k], 1.86, 0.235
+        p.append(plate_hole(x, zc, 0.68, 0.61, r, f, 0.30, m))
+        p.append(B("panel", (x, f + 0.01, 2.24), (0.68, 0.05, 0.13), m, bevel=0.012))
+        p.append(B("coin", (x - 0.2, f - 0.02, 2.24), (0.12, 0.018, 0.075), chrome, bevel=0.006))
+        for q in range(2):
+            p.append(mw.cyl("kn", (x + 0.11 + 0.11 * q, f - 0.028, 2.24), 0.030, 0.03, white if m is not white else sky, rot=(90, 0, 0), verts=18, bevel=0.007))
+        p.append(mw.torus("ring", (x, f - 0.012, zc), r + 0.012, 0.024, chrome, rot=(90, 0, 0)))
+        p.append(mw.cyl("glow", (x, 0.128, zc), r, 0.01, bar_glow, rot=(90, 0, 0), verts=32))
+        p.append(B("shelf", (x, 0.0, zc - 0.135), (0.385, 0.26, 0.014), chrome, bevel=0.003))
+        for q in range(3):
+            h = (0.23, 0.27, 0.21)[(q + k) % 3]
+            p += bar_bottle(x - 0.115 + 0.115 * q, -0.02 + random.uniform(-0.03, 0.05), zc - 0.128, h, (q + k) % 3, glasses[(q * 2 + k) % 4], caps[(q + k) % 4])
+    # İkinci makinenin kapağı açık kalmış: menteşesi solda, öne savrulmuş
+    hx, a = -0.345 - 0.25, math.radians(26)  # çarşaf önüne inince kapağa değmesin
+    c = (hx + 0.25 * math.cos(a), f - 0.04 - 0.25 * math.sin(a), 1.86)
+    p.append(mw.torus("dring", c, 0.225, 0.026, chrome, rot=(90, 0, -26)))
+    p.append(mw.cyl("dglass", c, 0.205, 0.014, glass, rot=(90, 0, -26), verts=32))
+    p.append(B("hinge", (hx, f - 0.03, 1.86), (0.03, 0.05, 0.12), chrome, bevel=0.006))
+    return "Bar_Back", p
+
+
+@asset
+def bar_front():
+    # 2,9 x 0,75 x 1,12 m; köken tabanın ortası, müşteri tarafı -Y.
+    p = [B("base", (0, 0.02, 0.05), (2.70, 0.48, 0.10), rubber, bevel=0.006), B("body", (0, 0.02, 0.57), (2.8, 0.50, 0.98), wood_dark, bevel=0.012)]
+    f = -0.23
+    for k in range(4):
+        x = -1.035 + 0.69 * k
+        p += quilt(x, 0.60, 0.61, 0.70, f, bar_velvet)
+    for k in range(5):
+        x = -1.38 + 0.69 * k
+        p.append(B("stile", (x, f - 0.022, 0.58), (0.07, 0.055, 0.90), wood_panel, bevel=0.012))
+        p.append(mw.sphere("cap", (x, f - 0.05, 0.97), (0.045, 0.03, 0.045), brass, segs=12))
+    for z in (0.205, 0.99):
+        p.append(B("rail", (0, f - 0.018, z), (2.8, 0.05, 0.07), wood_panel, bevel=0.012))
+    p.append(B("top", (0, 0, 1.085), (2.9, 0.75, 0.055), wood_dark, bevel=0.018, segs=4))
+    p.append(B("inlay", (0, 0.02, 1.1135), (2.62, 0.50, 0.004), wood_panel, bevel=0))
+    p.append(mw.cyl("bolster", (0, -0.375, 1.08), 0.042, 2.9, brass, rot=(0, 90, 0), verts=18, bevel=0.008))
+    # Pirinç ayak rayı
+    p.append(mw.cyl("foot", (0, -0.40, 0.19), 0.022, 2.76, brass, rot=(0, 90, 0), verts=16, bevel=0.004))
+    for x in (-1.25, -0.42, 0.42, 1.25):
+        p.append(mw.cyl("arm", (x, -0.33, 0.19), 0.013, 0.16, brass, rot=(90, 0, 0), verts=10))
+        p.append(mw.sphere("joint", (x, -0.40, 0.19), (0.062, 0.062, 0.062), brass, segs=12))
+    # Musluk kulesi: kolları deterjan şişesi
+    tx, tz = -0.25, 1.115
+    p.append(B("tray", (tx, -0.04, tz + 0.012), (0.56, 0.24, 0.024), chrome, bevel=0.006))
+    for q in range(9):
+        p.append(B("slit", (tx - 0.22 + 0.055 * q, -0.04, tz + 0.0245), (0.018, 0.17, 0.003), rubber, bevel=0))
+    for x in (tx - 0.17, tx + 0.17):
+        p.append(mw.cyl("post", (x, 0.09, tz + 0.15), 0.030, 0.28, chrome, verts=20, bevel=0.006))
+    p.append(mw.cyl("bar", (tx, 0.09, tz + 0.30), 0.048, 0.54, chrome, rot=(0, 90, 0), verts=24, bevel=0.014))
+    for q, m in enumerate((sky, butter, coral)):
+        x = tx - 0.17 + 0.17 * q
+        p.append(mw.cyl("spout", (x, 0.01, tz + 0.285), 0.014, 0.12, brass, rot=(78, 0, 0), verts=12))
+        p.append(mw.cyl("spoutd", (x, -0.045, tz + 0.245), 0.012, 0.07, brass, verts=12))
+        lean = (-8, 5, -14)[q]
+        p.append(mw.cyl("stem", (x, 0.05, tz + 0.355), 0.010, 0.06, chrome, verts=10))
+        p.append(B("det", (x, 0.045, tz + 0.445), (0.085, 0.055, 0.14), m, bevel=0.022, rot=(lean, 0, 0), segs=4))
+        p.append(B("detl", (x, 0.016, tz + 0.44), (0.056, 0.006, 0.06), paper, bevel=0.002, rot=(lean, 0, 0)))
+        p.append(mw.cyl("detc", (x, 0.045 - math.radians(lean) * 0.085, tz + 0.53), 0.021, 0.034, white, rot=(lean, 0, 0), verts=14, bevel=0.005))
+    # Ters bardaklar, tepsi ve asılı havlu
+    p.append(B("mat", (-0.98, 0.03, tz + 0.006), (0.46, 0.30, 0.012), rubber, bevel=0.004))
+    for i in range(4):
+        for j in range(2):
+            if (i, j) == (2, 0):
+                continue
+            p.append(lathe("gl", -1.14 + 0.108 * i, -0.04 + 0.14 * j, tz + 0.012, [(0.042, 0), (0.042, 0.004), (0.034, 0.11), (0.030, 0.115)], glass, 14))
+    p.append(B("towel", (0.38, -0.418, 1.0), (0.24, 0.012, 0.26), cloth_s, bevel=0.005, rot=(2, 0, 1.5)))
+    p.append(B("towel2", (0.38, -0.36, 1.124), (0.24, 0.13, 0.014), cloth_s, bevel=0.006, rot=(-4, 0, 1.5)))
+    # Bahşiş kabı: ölçü kabı, içinde bozukluk
+    p.append(lathe("jar", 0.36, 0.13, tz, [(0.050, 0), (0.052, 0.005), (0.062, 0.12), (0.066, 0.122)], glass, 18))
+    for q in range(6):
+        p.append(mw.cyl("coin", (0.36 + 0.022 * math.cos(q * 2.4), 0.13 + 0.022 * math.sin(q * 2.4), tz + 0.012 + 0.009 * q), 0.021, 0.006, frame_gold, rot=(12 * math.sin(q), 9 * math.cos(q * 2), 0), verts=14))
+    return "Bar_Front", p
+
+
+@asset
+def bar_stool():
+    # Bar taburesi, oturak 0,76 m; oturak hafif yamuk.
+    p = [mw.cyl("base", (0, 0, 0.018), 0.20, 0.036, chrome, verts=32, bevel=0.012), mw.sphere("hub", (0, 0, 0.04), (0.16, 0.16, 0.07), chrome, segs=20)]
+    p.append(mw.cyl("post", (0, 0, 0.36), 0.026, 0.66, chrome, verts=18))
+    p.append(mw.cyl("collar", (0, 0, 0.52), 0.036, 0.10, brass, verts=18, bevel=0.006))
+    p.append(mw.torus("ring", (0, 0, 0.27), 0.155, 0.012, brass, rot=(0, 0, 0)))
+    for t in (0, 120, 240):
+        a = math.radians(t)
+        p.append(mw.cyl("spoke", (0.077 * math.cos(a), 0.077 * math.sin(a), 0.27), 0.008, 0.155, brass, rot=(0, 90, t), verts=8))
+    tilt = (2.5, -3, 0)
+    p.append(mw.cyl("pan", (0, 0, 0.69), 0.165, 0.03, chrome, rot=tilt, verts=32, bevel=0.006))
+    p.append(mw.cyl("seat", (0, 0, 0.735), 0.19, 0.085, bar_velvet, rot=tilt, verts=36, bevel=0.034))
+    p.append(mw.torus("pipe", (0, 0, 0.703), 0.186, 0.009, brass, rot=tilt))
+    p.append(mw.sphere("btn", (0, 0, 0.777), (0.034, 0.034, 0.012), brass, segs=12))
+    p.append(B("patch", (0.09, -0.07, 0.779), (0.07, 0.05, 0.003), tape, bevel=0.001, rot=(2.5, -3, 28)))
+    return "Bar_Stool", p
+
+
+@asset
+def bar_neon_duck():
+    # Kokteyl bardağında yıkanan ördek: arka planı deterjan firması tabelası sanılsın. Köken alt ortası, 0,62 m.
+    y = 0.0
+    duck = [(-0.20, 0.30), (-0.235, 0.40), (-0.15, 0.37), (-0.06, 0.36), (0.0, 0.40), (-0.02, 0.48), (0.03, 0.555), (0.11, 0.55), (0.145, 0.49), (0.21, 0.475), (0.145, 0.44), (0.13, 0.40), (0.17, 0.34), (0.15, 0.29)]
+    p = [pipe("duck", [(x, y, z) for x, z in duck], 0.011, neon_y)]
+    p.append(pipe("wing", [(-0.12, y, 0.32), (-0.06, y, 0.285), (0.02, y, 0.29), (0.045, y, 0.335)], 0.008, neon_y))
+    p.append(mw.sphere("eye", (0.075, y, 0.50), (0.022, 0.022, 0.022), neon_b, segs=10))
+    p.append(pipe("rim", [(-0.30, y, 0.275), (0.30, y, 0.275)], 0.011, neon_p))
+    p.append(pipe("gl", [(-0.30, y, 0.275), (0.0, y, 0.10)], 0.011, neon_p))
+    p.append(pipe("gr", [(0.30, y, 0.275), (0.0, y, 0.10)], 0.011, neon_p))
+    p.append(pipe("st", [(0, y, 0.10), (0, y, 0.0)], 0.011, neon_p))
+    p.append(pipe("ft", [(-0.11, y, 0.0), (0.11, y, 0.0)], 0.011, neon_p))
+    for bx, bz, r in ((-0.27, 0.38, 0.030), (-0.31, 0.47, 0.020), (0.26, 0.36, 0.024), (0.29, 0.45, 0.034), (0.24, 0.54, 0.016)):
+        p.append(mw.torus("bub", (bx, y, bz), r, 0.006, neon_b, rot=(90, 0, 0)))
+    p.append(B("board", (0, 0.045, 0.28), (0.52, 0.012, 0.05), rubber, bevel=0.004))
+    p.append(B("board2", (0, 0.045, 0.27), (0.03, 0.012, 0.56), rubber, bevel=0.004))
+    for x, z in ((-0.22, 0.28), (0.22, 0.28), (0, 0.05), (0.0, 0.52)):
+        p.append(mw.cyl("clip", (x, 0.022, z), 0.008, 0.045, chrome, rot=(90, 0, 0), verts=8))
+    return "Bar_NeonDuck", p
+
+
+@asset
+def bar_pendant():
+    # Tavandan sarkan lamba: abajuru makine tamburu. Köken tavan bağlantısı, 0,85 m aşağı.
+    p = [mw.cyl("rose", (0, 0, -0.012), 0.05, 0.024, brass, verts=20, bevel=0.006), mw.cyl("cord", (0, 0, -0.31), 0.006, 0.60, rubber, verts=8)]
+    p.append(mw.cyl("neck", (0, 0, -0.61), 0.03, 0.06, brass, verts=18, bevel=0.006))
+    p.append(lathe("shade", 0, 0, -0.84, [(0.150, 0), (0.158, 0.006), (0.150, 0.12), (0.110, 0.18), (0.035, 0.20)], brass, 28))
+    p.append(mw.torus("lip", (0, 0, -0.84), 0.152, 0.008, chrome, rot=(0, 0, 0)))
+    p.append(mw.sphere("bulb", (0, 0, -0.845), (0.13, 0.13, 0.10), warm, segs=14))
+    return "Bar_Pendant", p
+
+
+@asset
+def bar_glass():
+    # Kulplu bardak, 0,145 m; köken taban ortası. İçkisi ayrı model (Bar_Drink): boşaldıkça kısalır.
+    p = [lathe("wall", 0, 0, 0, [(0.040, 0), (0.044, 0.006), (0.042, 0.016), (0.044, 0.135), (0.046, 0.145)], glass, 20)]
+    p.append(mw.torus("rim", (0, 0, 0.143), 0.045, 0.0028, white, rot=(0, 0, 0)))
+    p.append(mw.cyl("base", (0, 0, 0.006), 0.044, 0.012, white, verts=20, bevel=0.003))
+    p.append(pipe("handle", [(-0.042, 0, 0.118), (-0.085, 0, 0.120), (-0.092, 0, 0.075), (-0.080, 0, 0.035), (-0.042, 0, 0.032)], 0.0075, white))
+    return "Bar_Glass", p
+
+
+@asset
+def bar_drink():
+    # Bardağın içi: köpüklü. Köken bardağın tabanı; y ölçeğiyle azalır.
+    beer = M("Kit_Beer", (0.98, 0.66, 0.14), rough=0.15)
+    foam = M("Kit_Foam", (1.0, 0.97, 0.88), rough=0.9)
+    p = [mw.cyl("beer", (0, 0, 0.062), 0.0462, 0.10, beer, verts=24  # camdan biraz geniş: buğulu cam rengini örtmesin
+             )]
+    p.append(mw.cyl("foam", (0, 0, 0.124), 0.0470, 0.026, foam, verts=24, bevel=0.006))
+    random.seed(4)
+    for k in range(7):
+        a = k * 0.9
+        r = 0.026 if k < 6 else 0
+        p.append(mw.sphere("bub", (r * math.cos(a), r * math.sin(a), 0.138), (0.030, 0.030, 0.022 + 0.008 * random.random()), foam, segs=8))
+    return "Bar_Drink", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

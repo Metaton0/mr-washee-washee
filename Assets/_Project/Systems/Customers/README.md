@@ -12,6 +12,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Logic/ArrivalPlanner.cs` | Gün içi geliş planı: adet × oyuncu sayısı çarpanı, zamanlar pencereye tohumlu rastgele dağılır, zamana göre sıralı. |
 | `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü: sandalyeye oturur, masaya sokulur, kart alır, düşünür, fiş sürer, kazanır/kaybeder. `CustomerAgent` kendisi ekler; oturma ve masa bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
 | `Logic/CardTable.cs`, `Logic/SeatMoves.cs` | Masadaki görsel el: dağıt → sırayla düşün ve bahis → aç → sevin/üzül → dinlen (`CardTable`); her anın el ve gövde pozu (`SeatMoves`). |
+| `Logic/SeatSips.cs` | İçki alan müşterinin yudumları (#168): önündeki bardak yudum yudum azalır, yeni içki doldurur. İçki sayısı host'tan (`CustomerAgent.SetDrinks`), hareket `SeatMoves.Sip`. Yalnızca görünüş. |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |

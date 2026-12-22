@@ -190,7 +190,7 @@ namespace MrWashee.Customers
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
-            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
+            _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
             _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
             _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
             _testDayTimer = -1f;
@@ -301,6 +301,15 @@ namespace MrWashee.Customers
             }
         }
 
+        private void OnDrinkServed(DrinkServed e)
+        {
+            if (_flow != null && _flow.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus) &&
+                _agents.TryGetValue(e.CustomerId, out var agent) && agent != null)
+            {
+                agent.SetDrinks(e.DrinkNumber);
+            }
+        }
+
         private void Awake()
         {
             _seed = RunSeed.CreateNew();
@@ -308,7 +317,7 @@ namespace MrWashee.Customers
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
-            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
+            _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
         }
 
         /// <summary>
