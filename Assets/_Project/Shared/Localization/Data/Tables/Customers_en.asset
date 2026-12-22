@@ -158,6 +158,42 @@ MonoBehaviour:
     m_Localized: Sorry if the cards got greasy.
     m_Metadata:
       m_Items: []
+  - m_Id: 3052747410698240
+    m_Localized: What's in the back? I'll take a look.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498880
+    m_Localized: Hold on, what's this?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498881
+    m_Localized: I'm writing this down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693184
+    m_Localized: What is this doing in a laundromat?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693185
+    m_Localized: Hm. Laundry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693186
+    m_Localized: More laundry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693187
+    m_Localized: Nicely folded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693188
+    m_Localized: "Er\u2026 Sorry to bother you. Carry on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693189
+    m_Localized: This isn't over.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -7,8 +7,9 @@ namespace MrWashee.Customers
     /// <summary>Bir sivil polisin görünüşü ve işaretleri (docs/11 "Sivil polis"). Kimlikler sabit metin id.</summary>
     public readonly struct CopVisitSpec
     {
-        public CopVisitSpec(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword)
+        public CopVisitSpec(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword, bool inspects = false)
         {
+            Inspects = inspects;
             DisguiseId = disguiseId ?? string.Empty;
             SignIds = signIds ?? Array.Empty<string>();
             KnowsPassword = knowsPassword;
@@ -19,6 +20,9 @@ namespace MrWashee.Customers
 
         /// <summary>Gösterdiği işaretler (ör. <c>police_boots</c>).</summary>
         public IReadOnlyList<string> SignIds { get; }
+
+        /// <summary>Arkaya bakmak ister mi (#164).</summary>
+        public bool Inspects { get; }
 
         /// <summary>Kapı şifresini biliyor mu.</summary>
         public bool KnowsPassword { get; }

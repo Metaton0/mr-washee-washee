@@ -72,3 +72,7 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - **Sahne:** her `TableSlot_N`'e `TableAttendanceZone` konması (krupiye/masa başı takibi).
 - **Ağ:** masa durumu istemciye gerekmiyor (gelir kasadan senkron gelir); oyuncu algılama yalnızca host'ta.
 - Bar/içki (#21), masa ekleme düğmesi (Upgrades, #23).
+
+## Alarm (#164)
+
+`AlarmStarted` ile `AlarmEnded` arasında masalar gelir yazmaz.

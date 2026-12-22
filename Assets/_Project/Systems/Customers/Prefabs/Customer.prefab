@@ -1163,6 +1163,13 @@ MonoBehaviour:
     _cardNod: 5
     _pumpHeight: 0.09
     _pumps: 4
+  _panicMoves:
+    _handsUp: {x: 0.27, y: 0.12, z: 0.14}
+    _tremble: {x: 0.006, y: 38}
+    _fold: {x: 0.21, y: 0.16, z: 0.3}
+    _foldSeconds: 1.5
+    _crawl: {x: 0.74, y: 0.3, z: 98, w: 0.7}
+  _shirtModel: {fileID: 919132149155446097, guid: 5a56c5e7dc1ac8c44961a4e89d6b26e8, type: 3}
   _cardSpot: {x: -0.14, y: 0.005, z: 0.46}
   _chipSpot: {x: 0.23, y: 0, z: 0.44}
   _potRadius: 0.16

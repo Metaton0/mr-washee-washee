@@ -20,6 +20,7 @@ Ses kanalları (mixer) ve mekanın ses atmosferi. Assembly: `MrWashee.Audio` (`S
 | `Prefabs/Audio_LaundromatHum`          | Makine uğultusu: 3D, döngü → `Ambience`. Klip: `Ambience/Amb_LaundromatDryers` (geçici CC0).                                                                                       |
 | `Prefabs/Audio_CounterRadio`           | Tezgah radyosu: 3D, kısa menzil → `Ambience`. Klip: `Music/Music_Temp_OldPiano` (geçici CC0).                                                                                  |
 | `Prefabs/Audio_CurtainMuffle`          | `CurtainMuffleDriver`, mixer ve ayar atanmış; sahnede perdenin `_curtain` alanı bağlanır.                                                |
+| `Sfx/`                                 | Kendi ürettiğimiz kısa efektler (alarm: ördek, zil, saniye, çarşaf). Kaynak: `Sfx/~Source/sfx_build.py`, dış ses yok (#164).              |
 | `Tests/AudioMixerTest.unity`           | Test sahnesi: 5 grup için ses sürgüsü (ayar ekranı yokken deneme).                                                                       |
 | `Scripts/Tests/`                       | EditMode testleri.                                                                                                                       |
 
@@ -33,5 +34,5 @@ Ses kanalları (mixer) ve mekanın ses atmosferi. Assembly: `MrWashee.Audio` (`S
 
 ## Henüz yapılmayanlar
 
-- **Sahneye yerleştirme:** `Audio_CurtainMuffle` #141'de `Venue` sahnesine kondu; diğer prefab'lar henüz konmadı.
+- **Sahneye yerleştirme:** `Audio_CurtainMuffle` #141'de `Venue` sahnesine kondu. `Audio_Turntable` gazino barında, `Alarm` prefab'ının içinde (#164). Uğultu ve radyo henüz konmadı.
 - Sesli sohbet ducking ve polis içerideyken müziğin kısılması: ilgili görevlerde.

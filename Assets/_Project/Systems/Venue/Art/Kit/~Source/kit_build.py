@@ -2184,6 +2184,211 @@ def ext_facade():
     return "Ext_ShopFacade", p
 
 
+# ---------------- Alarm (#164): gazinoyu çamaşır odası gibi gösteren örtüler ----------------
+alarm_red = mw.emit("Kit_EmitAlarm", (1.0, 0.05, 0.03), 3.0)
+duck_y = M("Kit_DuckYellow", (1.0, 0.80, 0.10), rough=0.28)
+duck_o = M("Kit_DuckOrange", (0.98, 0.46, 0.10), rough=0.35)
+
+
+def outline(name, pts, y, depth, m, bevel=0.006):
+    """Ön yüzü -Y'ye bakan, verilen (x, z) hattından kesilmiş kumaş/karton parça."""
+    n = len(pts)
+    vs = [(x, y - depth / 2, z) for x, z in pts] + [(x, y + depth / 2, z) for x, z in pts]
+    fs = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+    fs += [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], fs)
+    me.validate()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return mw._finish(o, m, bevel, 2)
+
+
+def heart(x, y, z, r, m):
+    pts = []
+    for k in range(18):
+        t = 2 * math.pi * k / 18
+        pts.append((x + r * math.sin(t) ** 3, z + r * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16))
+    return outline("heart", pts, y, 0.006, m, bevel=0.001)
+
+
+def folded(x, y, z, w, d, mats, seed):
+    """Katlanmış havlu yığını; her kat biraz kayık."""
+    random.seed(seed)
+    out = []
+    for k, m in enumerate(mats):
+        h = random.uniform(0.045, 0.06)
+        out.append(B("fold", (x + random.uniform(-0.015, 0.015), y + random.uniform(-0.012, 0.012), z + h / 2), (w, d, h), m, bevel=0.02, rot=(0, 0, random.uniform(-6, 6))))
+        z += h * 0.96
+    return out
+
+
+@asset
+def alarm_duck():
+    # Gizli zil: tezgahın altına vidalanmış plastik ördek. Basınca ezilir. Köken tabanı.
+    p = [mw.cyl("plate", (0, 0, 0.008), 0.085, 0.016, brass, verts=32, bevel=0.004)]
+    p.append(mw.sphere("body", (0, 0.01, 0.065), (0.135, 0.17, 0.105), duck_y, segs=28))
+    p.append(mw.sphere("head", (0, -0.045, 0.142), (0.088, 0.09, 0.086), duck_y, segs=24))
+    p.append(mw.cone("tail", (0, 0.1, 0.088), 0.034, 0.07, duck_y, rot=(-52, 0, 0), verts=14))
+    p.append(mw.sphere("beak", (0, -0.098, 0.134), (0.052, 0.05, 0.018), duck_o, segs=16))
+    p.append(mw.sphere("beak2", (0, -0.092, 0.124), (0.04, 0.036, 0.014), duck_o, segs=16))
+    for s_ in (-1, 1):
+        p.append(mw.sphere("wing", (s_ * 0.058, 0.03, 0.062), (0.034, 0.10, 0.056), duck_y, segs=16))
+        p.append(mw.sphere("eye", (s_ * 0.027, -0.078, 0.158), (0.02, 0.014, 0.024), white, segs=12))
+        p.append(mw.sphere("pupil", (s_ * 0.026, -0.085, 0.157 + 0.003 * s_), (0.011, 0.008, 0.013), rubber, segs=10))
+        p.append(mw.cyl("screw", (s_ * 0.07, 0, 0.018), 0.007, 0.005, chrome, verts=10))
+    p.append(mw.cyl("wire", (0, 0.13, 0.008), 0.004, 0.12, rubber, rot=(90, 0, 0), verts=8))
+    return "Alarm_Duck", p
+
+
+@asset
+def alarm_table_cover():
+    # Masanın üstüne düşen çizgili çarşaf; altındaki çip yığınları belli olur. Köken masanın zemin merkezi.
+    top = B("t", (0, 0, 0.785), (1.66, 1.01, 0.07), white, bevel=0.02)
+    lumps = [top]
+    for x, y, h in ((-0.42, 0.18, 0.09), (0.36, -0.16, 0.11), (0.05, 0.22, 0.06)):
+        lumps.append(mw.cyl("chips", (x, y, 0.82 + h / 2), 0.045, h, white, verts=16))
+    fl = floor_plane("bf", (4, 4))
+    c = R.cloth("cover", (0, 0, 0.96), (2.42, 1.76), cloth_s, lumps + [fl], frames=60, height=0.02, res=36, stiffness=5, bend=0.12, jitter=0.01, seed=164)
+    R.remove_colliders()
+    drop(lumps + [fl])
+    p = [c]
+    p += folded(-0.12, -0.12, 0.835, 0.34, 0.26, (cloth_p, cloth_w, cloth_y, cloth_p), 3)
+    p += folded(0.33, 0.13, 0.85, 0.28, 0.22, (cloth_w, cloth_y), 9)
+    # Tek kalmış çorap: her çamaşırhanenin sırrı
+    p.append(outline("sock", [(-0.05, 0.12), (0.03, 0.12), (0.03, 0.0), (0.12, -0.05), (0.12, -0.10), (0.0, -0.10), (-0.05, -0.04)], -0.545, 0.022, bohca, bevel=0.009))
+    p[-1].location.z += 0.74
+    return "Alarm_TableCover", p
+
+
+@asset
+def alarm_bar_sheet():
+    # Bar rafının önüne inen çamaşır ipi: iki çarşaf ve kalpli don. Köken ipin ortası; aşağı sarkar.
+    pin = M("Kit_PinWood", (0.90, 0.72, 0.48), rough=0.6)
+    p = [mw.cyl("line", (0, 0, 0), 0.006, 3.0, white, rot=(0, 90, 0), verts=8)]
+    for k, (x, w, h, m) in enumerate(((-0.74, 1.46, 1.42, cloth_s), (0.74, 1.46, 1.30, cloth_y))):
+        nx, nz = 40, 14
+        vs, fs = [], []
+        for j in range(nz + 1):
+            v = j / nz
+            for i in range(nx + 1):
+                u = i / nx
+                sag = 0.05 * math.sin(math.pi * u * 3) ** 2 * (1 - v)
+                fold = (0.018 + 0.05 * v) * math.sin(u * 23 + k * 2 + v * 1.3) + 0.02 * v * math.sin(u * 9 + k)
+                hem = 0.03 * math.sin(u * 7 + k * 3) * v
+                vs.append((x + (u - 0.5) * w * (1 + 0.03 * v), fold, -0.01 - sag - v * h - hem))
+        for j in range(nz):
+            for i in range(nx):
+                a = j * (nx + 1) + i
+                fs.append((a, a + nx + 1, a + nx + 2, a + 1))
+        me = bpy.data.meshes.new("sheet")
+        me.from_pydata(vs, [], fs)
+        o = bpy.data.objects.new("sheet%d" % k, me)
+        bpy.context.collection.objects.link(o)
+        for poly in me.polygons:
+            poly.use_smooth = True
+        me.materials.append(m)
+        solid = o.modifiers.new("s", "SOLIDIFY")
+        solid.thickness = 0.008
+        p.append(o)
+        for q in (-0.46, -0.16, 0.16, 0.46):
+            p.append(B("pin", (x + q * w, -0.012, -0.012), (0.014, 0.034, 0.085), pin, bevel=0.003))
+    # Kalpli don: öne asılı, iki çarşafın birleştiği yeri örter
+    y = -0.105
+    p.append(outline("boxer", [(-0.27, -0.03), (0.27, -0.03), (0.35, -0.52), (0.045, -0.55), (0.0, -0.30), (-0.045, -0.55), (-0.35, -0.50)], y, 0.05, cloth_w, bevel=0.02))
+    p.append(B("waist", (0, y, -0.05), (0.57, 0.065, 0.06), coral, bevel=0.014))
+    for hx, hz, r in ((-0.17, -0.19, 0.055), (0.12, -0.16, 0.048), (0.2, -0.37, 0.06), (-0.2, -0.39, 0.05), (-0.02, -0.25, 0.036)):
+        p.append(heart(hx, y - 0.027, hz, r, red_b))
+    for q in (-0.21, 0.21):
+        p.append(B("pin", (q, y * 0.6, -0.01), (0.016, 0.11, 0.09), pin, bevel=0.003))
+    return "Alarm_BarSheet", p
+
+
+@asset
+def alarm_money():
+    # Ortada kalmış kirli para: taburenin üstünde devrilmek üzere desteler. Köken zemin.
+    random.seed(7)
+    p = [mw.cyl("seat", (0, 0, 0.40), 0.24, 0.05, wood_dark, verts=28, bevel=0.012)]
+    for k in range(3):
+        a = math.radians(120 * k + 20)
+        p.append(mw.cyl("leg", (math.cos(a) * 0.17, math.sin(a) * 0.17, 0.19), 0.018, 0.40, wood_dark, rot=(9 * math.sin(a), -9 * math.cos(a), 0), verts=12))
+    z = 0.426
+    for row, n in enumerate((5, 5, 4, 3, 2, 1)):
+        for i in range(n):
+            a = 2 * math.pi * i / n + row * 0.7
+            r = 0.115 * (1 - row / 7.0) if n > 1 else 0
+            pos = (math.cos(a) * r + 0.012 * row, math.sin(a) * r, z + 0.02)
+            turn = math.degrees(a) + 90 + random.uniform(-16, 16)
+            p.append(B("wad", pos, (0.17, 0.08, 0.04), money, bevel=0.005, rot=(0, random.uniform(-3, 3), turn)))
+            p.append(B("band", pos, (0.024, 0.083, 0.043), paper, bevel=0.002, rot=(0, 0, turn)))
+        z += 0.041
+    for x, y, a in ((0.36, -0.12, 20), (-0.33, 0.10, -50), (0.12, -0.36, 75)):
+        p.append(B("bill", (x, y, 0.004), (0.16, 0.075, 0.003), money, bevel=0.001, rot=(0, 0, a)))
+    return "Alarm_Money", p
+
+
+@asset
+def alarm_laundry_heap():
+    # Paranın üstüne devrilen çamaşır yığını. Köken zemin; içi boş, taburenin tamamını örter.
+    core = mw.sphere("core", (0.03, 0, 0.36), (0.62, 0.60, 0.80), white, segs=24)
+    skirt = mw.sphere("skirt", (0, 0, 0.12), (0.92, 0.86, 0.62), white, segs=24)
+    fl = floor_plane("bf")
+    # Üst kat çamaşırlar biraz büyük bir çekirdeğe düşer ki alttaki çarşafın içine girmesin.
+    core2 = mw.sphere("core2", (0.03, 0, 0.36), (0.70, 0.68, 0.89), white, segs=24)
+    p = []
+    for k, (m, size, rot) in enumerate(((cloth_s, (1.95, 1.95), 0), (cloth_p, (0.72, 0.62), 35), (bohca, (0.62, 0.62), -25))):
+        c = R.cloth("heap%d" % k, (0.10 * k - 0.05, 0.12 * (1 - k), 0.80 + 0.10 * k), size, m, [core, skirt, fl] if k == 0 else [core2, fl], frames=60 if k == 0 else 34, height=0.04 + 0.05 * k, res=28 if k == 0 else 20, stiffness=3, bend=0.03, rot=(0, 0, rot), seed=70 + k)
+        if k == 1:
+            c.location.x -= 0.02
+        if k == 2:
+            c.location.z += 0.02
+        p.append(c)
+    R.remove_colliders()
+    drop([core, core2, skirt, fl])
+    p.append(outline("sock", [(-0.06, 0.15), (0.04, 0.15), (0.04, 0.0), (0.15, -0.06), (0.15, -0.12), (0.0, -0.12), (-0.06, -0.05)], -0.44, 0.03, cloth_y, bevel=0.012))
+    p[-1].location.z += 0.42
+    p[-1].rotation_euler.x = math.radians(-14)
+    return "Alarm_LaundryHeap", p
+
+
+@asset
+def alarm_beacon():
+    # Duvardaki gizli ikaz lambası ve geri sayım kutusu (sayı Unity'de yazılır). Arka yüz y=0.
+    p = [B("back", (0, -0.03, 0), (0.62, 0.06, 0.34), wood_dark, bevel=0.015)]
+    p.append(B("face", (0, -0.066, -0.02), (0.50, 0.02, 0.22), rubber, bevel=0.008))
+    for x in (-0.28, 0.28):
+        for z in (-0.14, 0.14):
+            p.append(mw.cyl("screw", (x, -0.062, z), 0.010, 0.008, brass, rot=(90, 0, 0), verts=12))
+    p.append(mw.cyl("base", (0, -0.10, 0.19), 0.105, 0.05, chrome, verts=32, bevel=0.008))
+    p.append(mw.cyl("lamp", (0, -0.10, 0.26), 0.078, 0.11, alarm_red, verts=28, bevel=0.01))
+    p.append(mw.sphere("dome", (0, -0.10, 0.315), (0.156, 0.156, 0.10), alarm_red, segs=28))
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        p.append(mw.cyl("bar", (math.cos(a) * 0.095, -0.10 + math.sin(a) * 0.095, 0.285), 0.006, 0.17, chrome, verts=8))
+    p.append(mw.torus("ring", (0, -0.10, 0.285), 0.095, 0.006, chrome))
+    p.append(mw.torus("ring2", (0, -0.10, 0.37), 0.095, 0.006, chrome))
+    return "Alarm_Beacon", p
+
+
+@asset
+def alarm_marker():
+    # Saklanmayı bekleyen şeyin üstünde zıplayan ok. Köken ucu.
+    return "Alarm_Marker", [outline("arrow", [(0, 0), (0.11, 0.13), (0.045, 0.13), (0.045, 0.26), (-0.045, 0.26), (-0.045, 0.13), (-0.11, 0.13)], 0, 0.05, alarm_red, bevel=0.012)]
+
+
+@asset
+def alarm_shirt():
+    # Çamaşır katlıyormuş gibi yapan müşterinin elindeki tişört. Köken ortası.
+    o = outline("shirt", [(-0.13, -0.17), (0.13, -0.17), (0.13, 0.08), (0.21, 0.03), (0.25, 0.11), (0.12, 0.19), (0.05, 0.19), (0, 0.165), (-0.05, 0.19), (-0.12, 0.19), (-0.25, 0.11), (-0.21, 0.03), (-0.13, 0.08)], 0, 0.02, coral, bevel=0.007)
+    return "Alarm_Shirt", [o, heart(0, -0.013, 0.03, 0.05, white)]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

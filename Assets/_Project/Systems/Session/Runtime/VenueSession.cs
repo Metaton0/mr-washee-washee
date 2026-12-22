@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FishNet.Object;
+using MrWashee.Alarm;
 using MrWashee.Bar;
 using MrWashee.Baskets;
 using MrWashee.Customers;
@@ -311,6 +312,19 @@ namespace MrWashee.Session
                 Register(debt.Saveable);
             }
 
+            // Alarm (#164, öneri): gizli zil, gazinoyu saklama, arkaya bakan polis. Müşterilerden ve masalardan sonra.
+            foreach (var alarm in FindObjectsByType<AlarmController>(FindObjectsSortMode.None))
+            {
+                alarm.Bind(bus, isHost, PlayerCount);
+                if (isHost)
+                {
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.UseInspection(alarm);
+                    }
+                }
+            }
+
             // Mekan kedisi (#145, docs/30): host'ta gezer, polis içerideyken dolabın önüne oturur, E ile sevilir.
             foreach (var cat in FindObjectsByType<MrWashee.Venue.CatController>(FindObjectsSortMode.None))
             {
@@ -508,7 +522,7 @@ namespace MrWashee.Session
             var specs = new List<CopVisitSpec>(plan.Visits.Count);
             foreach (var visit in plan.Visits)
             {
-                specs.Add(new CopVisitSpec(visit.DisguiseId, visit.SignIds, visit.KnowsPassword));
+                specs.Add(new CopVisitSpec(visit.DisguiseId, visit.SignIds, visit.KnowsPassword, visit.Inspects));
             }
 
             foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))

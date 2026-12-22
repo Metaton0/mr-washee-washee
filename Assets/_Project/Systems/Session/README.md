@@ -62,3 +62,7 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 ## Metinler
 
 `UI` tablosu: `session.prompt.start_day` ("E · Günü başlat" / "E · Start the day"), `session.prompt.end_day` ("E · Günü bitir" / "E · End the day").
+
+## Alarm (#164)
+
+`VenueSession` sahnedeki `AlarmController`'ı oyuncu sayısıyla bağlar ve `CustomerDirector`'a inceleme yeri olarak verir. Alarm sahnede yoksa polis eskisi gibi davranır.

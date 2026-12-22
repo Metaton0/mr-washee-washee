@@ -24,6 +24,8 @@ namespace MrWashee.Suspicion.Tests
             deltas[(int)SuspicionIncidentKind.CopServedAsCustomer] = -3f;
             deltas[(int)SuspicionIncidentKind.LaundryCustomerServed] = -0.5f;
             deltas[(int)SuspicionIncidentKind.Renovation] = 10f; // docs/10 Faz 2 öneri: yıkım günü +10
+            deltas[(int)SuspicionIncidentKind.InspectionExposed] = 4f; // docs/10, Alarm önerisi (#164)
+            deltas[(int)SuspicionIncidentKind.InspectionClean] = -8f;
 
             return new SuspicionRules(
                 RevealDay, MajorBrawl, ThrownOut, NightlyDecay, CustomerDailyCap, deltas,

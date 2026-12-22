@@ -234,10 +234,11 @@ namespace MrWashee.Venue.Editor
         /// Yeni eklenen modellerin malzemesini üretir ve modellere bağlar. Var olan malzemelere (dokuları <see cref="Apply"/>
         /// verir) dokunmaz; ışık pişirmeden tek eşya eklemek için.
         /// </summary>
-        public static Dictionary<string, Material> PrepareModels()
+        /// <param name="prefix">Doluysa yalnızca adı böyle başlayan modeller (yeni malzeme öbür modellerin .meta'sına yazılmasın).</param>
+        public static Dictionary<string, Material> PrepareModels(string prefix = null)
         {
             var kit = EnsureKitMaterials(LoadOrCreateConfig(), true);
-            ConfigureModels(kit);
+            ConfigureModels(kit, prefix);
             return kit;
         }
 
@@ -508,12 +509,13 @@ namespace MrWashee.Venue.Editor
             return true;
         }
 
-        private static void ConfigureModels(Dictionary<string, Material> kit)
+        private static void ConfigureModels(Dictionary<string, Material> kit, string prefix = null)
         {
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelFolder }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!(AssetImporter.GetAtPath(path) is ModelImporter importer))
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter importer) ||
+                    (prefix != null && !System.IO.Path.GetFileName(path).StartsWith(prefix, System.StringComparison.Ordinal)))
                 {
                     continue;
                 }

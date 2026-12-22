@@ -19,6 +19,25 @@ Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yönt
 - Şüphe yükselmeye devam ettikçe **rüşvet büyür**.
 - **Ödeyemezsen → baskın.** Mekan kapanır. Bu kaybetme durumudur.
 
+### Alarm
+
+> **Öneri (#164, Efe'nin isteği):** Tezgahın altında gizli bir zil var (vidalanmış plastik ördek). Basınca gazinoda kırmızı ışık yanar, müzik kesilir ve **15 saniyelik** geri sayım başlar. Ekip gazinoyu çamaşır katlama odası gibi gösterir:
+>
+> - **Masalar:** üstüne çarşaf örtülür.
+> - **Bar:** önüne çamaşır asılır.
+> - **Ortadaki kirli para:** üstüne çamaşır yığılır.
+> - **Dönen dolap:** açık bırakılmaz.
+>
+> Her iş tek tuş ve kısa bir animasyon. Süre dolduktan sonra da polis o köşeye bakana kadar örtülebilir. Eksik her oyuncu için süre 6 sn uzar (3 oyuncu 15 sn, 2 oyuncu 21 sn, tek oyuncu 27 sn), tek kişi de yetişir.
+>
+> - Polis bakarken **açıkta olan her şey +4 şüphe**. Hiçbir şey bulamazsa utanıp gider, **−8 şüphe**.
+> - Zil çalmazsa polis 9 sn bekleyip arkaya yürür.
+> - **Boşuna basılan zil:** polis yokken alarm biterse masadakilerin keyfi 12 düşer. Alarm sürerken oyun durur, masalar para kazandırmaz.
+> - Örtüler polis gazinodan çıkınca kendiliğinden açılır.
+> - 4. günün ilk polisi hep arkaya bakmak ister ve zili öğretir. Sonraki günlerde günün ilk polisi şüphe durumuna göre ister (Göz var %35, Takip %60, Sıcak %80, Dolu %100).
+>
+> Sayılar `AlarmConfig` ve `SuspicionConfig`'te.
+
 ## Para aklama (yıkama)
 
 - Gazinodan gelen **kirli para**, kasiyer tarafından çamaşırhane makinelerinde "yıkanıp" **temiz paraya** çevrilir. Oyunun adı buradan.

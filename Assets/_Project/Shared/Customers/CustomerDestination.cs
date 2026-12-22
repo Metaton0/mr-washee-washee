@@ -31,5 +31,7 @@ namespace MrWashee.Shared
         ThrownOut = 5,
         /// <summary>Dövüldü (sersemletildi ya da yere düştü), kalkınca küsüp çıktı (öneri, docs/13).</summary>
         Assaulted = 6,
+        /// <summary>Arkaya bakmak isteyen polis turunu bitirip çıktı (#164). Şüphesini denetim olayları yazar.</summary>
+        Inspected = 7,
     }
 }

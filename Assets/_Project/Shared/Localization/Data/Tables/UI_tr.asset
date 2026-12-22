@@ -885,6 +885,22 @@ MonoBehaviour:
     m_Localized: "\xD6nce geli\u015Ftirmelerden al\u0131nmal\u0131"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052749935669248
+    m_Localized: Gizli zile bas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493312
+    m_Localized: "Masay\u0131 \xF6rt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493313
+    m_Localized: "\xC7ama\u015F\u0131rlar\u0131 as"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493314
+    m_Localized: "Paray\u0131 \xE7ama\u015F\u0131rla \xF6rt"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

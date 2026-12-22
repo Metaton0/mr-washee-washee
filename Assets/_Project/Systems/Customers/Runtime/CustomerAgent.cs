@@ -49,6 +49,7 @@ namespace MrWashee.Customers
         private readonly SyncVar<Vector3> _table = new SyncVar<Vector3>(Vector3.zero);
         private CustomerSeatPose _seatPose;
         private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<byte> _panic = new SyncVar<byte>(0);
         private readonly SyncVar<bool> _peeking = new SyncVar<bool>(false);
         private CopSigns _signs;
         private NavMeshAgent _agent;
@@ -83,6 +84,7 @@ namespace MrWashee.Customers
             }
 
             _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _table.Value, Eats);
+            _panic.OnChange += (_, next, __) => _seatPose.SetPanic((PanicAct)next);
             _copSigns.OnChange += (_, next, __) => ApplySigns(next);
             _peeking.OnChange += (_, next, __) => ApplyPeek(next);
         }
@@ -161,6 +163,22 @@ namespace MrWashee.Customers
             _chair?.PullUnder(transform);
         }
 
+        /// <summary>Host: alarmda masadaki müşterinin tepkisi (#164). Görünüş herkeste <see cref="CustomerSeatPose"/>'tan.</summary>
+        public void SetPanic(PanicAct act)
+        {
+            if (_panic.Value == (byte)act)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _panic.Value = (byte)act;
+            }
+
+            _seatPose.SetPanic(act);
+        }
+
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
         public bool IsSeated => _seated.Value;
 
@@ -233,7 +251,8 @@ namespace MrWashee.Customers
 
             _scoot = Mathf.MoveTowards(_scoot, _seated.Value ? 1f : 0f, deltaTime / _scootSeconds);
             _agent.updatePosition = _scoot <= 0f;
-            transform.position = _agent.nextPosition + _scootOffset * Mathf.SmoothStep(0f, 1f, _scoot);
+            transform.position = _agent.nextPosition + _scootOffset * Mathf.SmoothStep(0f, 1f, _scoot)
+                + transform.forward * _seatPose.CrawlOffset;
         }
 
         public override void OnStartClient()
@@ -242,6 +261,7 @@ namespace MrWashee.Customers
             ApplyLook(_look.Value);
             ApplyColor(_color.Value);
             _seatPose.SetSeated(_seated.Value, _table.Value, Eats);
+            _seatPose.SetPanic((PanicAct)_panic.Value);
             ShowLine(_lineKey.Value);
             ApplySigns(_copSigns.Value);
             ApplyPeek(_peeking.Value);

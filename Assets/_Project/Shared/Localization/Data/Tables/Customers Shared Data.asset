@@ -155,6 +155,42 @@ MonoBehaviour:
     m_Key: glutton.table.line5
     m_Metadata:
       m_Items: []
+  - m_Id: 3052747410698240
+    m_Key: cop.inspect.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498880
+    m_Key: cop.inspect.exposed.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498881
+    m_Key: cop.inspect.exposed.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693184
+    m_Key: cop.inspect.exposed.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693185
+    m_Key: cop.inspect.hidden.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693186
+    m_Key: cop.inspect.hidden.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693187
+    m_Key: cop.inspect.hidden.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693188
+    m_Key: cop.inspect.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693189
+    m_Key: cop.inspect.caught
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

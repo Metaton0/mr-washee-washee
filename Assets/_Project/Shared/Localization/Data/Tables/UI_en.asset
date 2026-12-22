@@ -878,6 +878,22 @@ MonoBehaviour:
     m_Localized: Buy it from upgrades first
     m_Metadata:
       m_Items: []
+  - m_Id: 3052749935669248
+    m_Localized: Press the secret bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493312
+    m_Localized: Cover the table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493313
+    m_Localized: Hang the laundry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493314
+    m_Localized: Bury the cash in laundry
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
