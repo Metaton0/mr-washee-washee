@@ -618,6 +618,34 @@
       "durum": "hazir"
     },
     {
+      "id": "depo_kazan",
+      "ad": "Kazan (göstergeleri göz, ocağı ağız)",
+      "oda": "depo",
+      "olcu": "0,8 m çap × 2,1 m, borular tavana",
+      "etkilesim": "Yok; dekor",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "depo_corap_panosu",
+      "ad": "Kayıp çoraplar panosu",
+      "oda": "depo",
+      "olcu": "2,6 × 1,5 m",
+      "etkilesim": "Yok; dekor",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "bar_dolap",
       "ad": "Bar arkası (makine kapaklı içki dolabı)",
       "oda": "bar",

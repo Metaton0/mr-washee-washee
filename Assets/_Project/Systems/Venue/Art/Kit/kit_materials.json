@@ -115,6 +115,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_BoilerTeal",
+      "color": [
+        0.22,
+        0.52,
+        0.52
+      ],
+      "color2": [
+        0.22,
+        0.52,
+        0.52
+      ],
+      "smoothness": 0.6,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_BottleAmber",
       "color": [
         0.52,
@@ -415,6 +434,25 @@
       "metallic": 0.0,
       "kind": "fabric",
       "scale": 30,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Copper",
+      "color": [
+        0.85,
+        0.45,
+        0.28
+      ],
+      "color2": [
+        0.85,
+        0.45,
+        0.28
+      ],
+      "smoothness": 0.7,
+      "metallic": 1.0,
+      "kind": "flat",
+      "scale": 1.0,
       "noise": 0.0,
       "emission": 0.0
     },
@@ -1553,6 +1591,25 @@
       ],
       "smoothness": 0.6,
       "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_ShelfSteel",
+      "color": [
+        0.36,
+        0.44,
+        0.5
+      ],
+      "color2": [
+        0.36,
+        0.44,
+        0.5
+      ],
+      "smoothness": 0.55,
+      "metallic": 0.4,
       "kind": "flat",
       "scale": 1.0,
       "noise": 0.0,
