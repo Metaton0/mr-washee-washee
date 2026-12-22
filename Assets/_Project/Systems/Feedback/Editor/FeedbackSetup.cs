@@ -89,6 +89,8 @@ namespace MrWashee.Feedback.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
+            // Yeni ağ prefab'ının kimliği (AssetPathHash) ancak liste yenilenince yazılır.
+            EditorApplication.ExecuteMenuItem("Tools/Fish-Networking/Utility/Refresh Default Prefabs");
             Debug.Log("[FeedbackSetup] Tamam: " + bank.Entries.Count + " ses");
         }
 
