@@ -141,6 +141,32 @@ namespace MrWashee.Venue.Tests
             }
         }
 
+        [TestCase(VenueTierSetup.LaundromatPrefab, "laundromat")]
+        [TestCase(VenueTierSetup.BackRoomPrefab, "casino")]
+        public void RoomLook_ComesFromConfig(string prefab, string room)
+        {
+            var config = AssetDatabase.LoadAssetAtPath<CozyStyleConfig>(CozyStyleSetup.ConfigPath);
+            var volumes = new List<Volume>(AssetDatabase.LoadAssetAtPath<GameObject>(prefab).GetComponentsInChildren<Volume>(true));
+            var count = 0;
+            foreach (var look in config.TierLooks)
+            {
+                if (look.Room != room)
+                {
+                    continue;
+                }
+
+                count++;
+                var path = VenueTierSetup.ProfilePath(room, look.Tier);
+                var volume = volumes.Find(v => AssetDatabase.GetAssetPath(v.sharedProfile) == path);
+                Assert.IsNotNull(volume, path);
+                Assert.IsTrue(volume.sharedProfile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var color));
+                Assert.AreEqual(look.Exposure, color.postExposure.value, 1e-4f);
+                Assert.AreEqual(look.Contrast, color.contrast.value, 1e-4f);
+            }
+
+            Assert.AreEqual(2, count, "Köhne ve düzgün için ayrı görüntü.");
+        }
+
         [Test]
         public void TierOnly_Range()
         {

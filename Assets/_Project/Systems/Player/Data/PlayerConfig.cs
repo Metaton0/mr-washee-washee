@@ -54,6 +54,24 @@ namespace MrWashee.Player
         [Tooltip("Vururken yumruğun içe dönmesi (derece).")]
         [SerializeField] private float _punchRoll = 35f;
 
+        [Tooltip("Boşta ellerin garddan aşağı / geri kayması (m) ve öne düşmesi (derece).")]
+        [SerializeField] private Vector3 _handLowOffset = new Vector3(0.01f, -0.075f, -0.04f);
+        [SerializeField] private float _handLowTilt = 16f;
+        [Tooltip("Vurduktan sonra gardda kalma, garda çıkma ve inme süreleri (sn).")]
+        [SerializeField, Min(0f)] private float _guardSeconds = 2.5f;
+        [SerializeField, Min(0f)] private float _guardRaiseSeconds = 0.1f;
+        [SerializeField, Min(0f)] private float _guardLowerSeconds = 0.45f;
+        [Tooltip("Yumruğun ekranın ortasına kıvrılması (yana açıklığın oranı) ve yükselmesi (m).")]
+        [SerializeField, Range(0f, 1f)] private float _punchInward = 0.65f;
+        [SerializeField] private float _punchRise = 0.1f;
+        [Tooltip("Vururken kolun uzaması (oran): kolun arkası ekranda görünmesin, vuruş çizgi film gibi esnesin.")]
+        [SerializeField, Range(0f, 1.5f)] private float _punchStretch = 0.7f;
+        [Tooltip("Güçlü yumruk dolarken elin titremesi (m).")]
+        [SerializeField, Min(0f)] private float _chargeShake = 0.006f;
+        [Tooltip("E'ye basınca sağ elin uzanması (m) ve süresi (sn).")]
+        [SerializeField] private Vector3 _reachOffset = new Vector3(-0.12f, 0.1f, 0.24f);
+        [SerializeField, Min(0.05f)] private float _reachSeconds = 0.4f;
+
         [Header("Tut / fırlat (öneri, oyun testinde ayarlanır)")]
         [Tooltip("Eşyayı tutmak için gözden en fazla uzaklık (m).")]
         [SerializeField, Min(0.1f)] private float _grabRange = 2.2f;
@@ -103,6 +121,28 @@ namespace MrWashee.Player
         public float HandBreath => _handBreath;
 
         public float PunchRoll => _punchRoll;
+
+        public Vector3 HandLowOffset => _handLowOffset;
+
+        public float HandLowTilt => _handLowTilt;
+
+        public float GuardSeconds => _guardSeconds;
+
+        public float GuardRaiseSeconds => _guardRaiseSeconds;
+
+        public float GuardLowerSeconds => _guardLowerSeconds;
+
+        public float PunchInward => _punchInward;
+
+        public float PunchRise => _punchRise;
+
+        public float PunchStretch => _punchStretch;
+
+        public float ChargeShake => _chargeShake;
+
+        public Vector3 ReachOffset => _reachOffset;
+
+        public float ReachSeconds => _reachSeconds;
 
         public FistSettings Fists => new FistSettings(
             _fistLungeDistance, _fistLungeDuration, _fistChargeDuration, _fistChargePullback, _fistChargedLungeMultiplier);

@@ -10,6 +10,8 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 | --- | --- |
 | `Data/CharacterSet.cs` + `.asset` | Görünüş listesi (sabit id → prefab, sıradan mı, yer mi), oyuncu renkleri, hareket/oturma/yeme sayıları. |
 | `Runtime/CharacterView.cs` | NPC'ye ya da oyuncuya modeli giydirir. Eski greybox parçalarını izler: yürüyünce animasyon, oturunca/eğilince poz, yere serilince fizik parçaları. |
+| `Runtime/CharacterLife.cs` | Ayakta duran NPC: yakındaki oyuncuya bakar, yeni söz söyleyince ellerini kullanır (`Logic/TalkMoves.cs`). Oyuncuda yok. Kurulum ekler. |
+| `Logic/SeatActing.cs` | Bir anlık el/gövde pozu (bilek, parmak yönü, avuç, parmak bükümü, eğilme, baş). `CharacterView.SetActing` (masada) ve `SetGesture` (ayakta) bunu yumuşatarak uygular. |
 | `Runtime/CharacterVisual.cs` | Model prefab'ının üstünde: animator, renk (yalnızca kıyafet), yalnızca gölge modu, kemik bulma. |
 | `Runtime/SpeechBubble.cs` | Konuşma metninin arkasındaki balon; metnin boyuna göre kurulur. Kurulum: `MrWashee/Kurulum/Konuşma Balonları`. |
 | `Logic/LimbMath.cs` | Kol/bacak uzanma, lokma döngüsü (düz C#). |
@@ -20,6 +22,7 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 
 - `view.SetLook("glutton")` görünüşü değiştirir; bilinmeyen id'de greybox kalır.
 - `view.Play(CharacterView.Actions.Hit)` bir kerelik hareket: `Hit`, `PunchL`, `PunchR`, `Interact`, `Wave`.
+- `view.LookAt(nokta)` baş ve göğüs o noktaya döner (sınır `CharacterSet._gazeLimit`); `null` = önüne bakar.
 - `view.SetTint(renk)` yalnızca kıyafeti boyar.
 - Hız konum değişiminden bulunur, ağdan ek bilgi gitmez.
 

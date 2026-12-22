@@ -34,7 +34,9 @@ namespace MrWashee.Venue.Editor
         public const int MachineSlots = 6;
         public const int Tables = 3;
 
-        public static string ProfilePath(int tier) => $"{TierFolder}/Tier_Light{tier}.asset";
+        public static string ProfilePath(string room, int tier) => room == LaundromatRoom
+            ? $"{TierFolder}/Tier_Light{tier}.asset"
+            : $"{TierFolder}/Tier_Light{tier}_{room}.asset";
 
         /// <summary>Cozy eşya → hangi seviye grubunda, en az hangi seviyede görünür.</summary>
         private static readonly Dictionary<string, (bool light, int min)> Decor = new Dictionary<string, (bool, int)>
@@ -75,8 +77,6 @@ namespace MrWashee.Venue.Editor
             // Koyu halıda koyu leke görünmez: ağarmış, tüyü dökülmüş yerler.
             var worn = EnsureStainMaterial(WornMaterialPath, GrimeTexturePath, new Color(0.62f, 0.50f, 0.42f, 0.9f));
             var peel = EnsureStainMaterial(PeelMaterialPath, PeelTexturePath, Color.white);
-            var light1 = EnsureProfile(1, -0.2f, -35f, new Color(0.9f, 1f, 0.86f));
-            var light2 = EnsureProfile(2, -0.05f, -12f, new Color(1f, 0.98f, 0.95f));
 
             EditPrefab(LaundromatPrefab, root =>
             {
@@ -106,7 +106,7 @@ namespace MrWashee.Venue.Editor
                 Patch(grimeRoot, peel, new Vector3(-3.4f, 2.3f, 9.985f), Vector3.back, 1.2f, 90f);
                 // Yamalar sonradan eklendi: onlar da yalnızca köhnede görünsün.
                 Tag(grimeRoot.gameObject, VenueTierState.Surface(LaundromatRoom), 1, 1);
-                AddLightVolumes(root.transform, LaundromatRoom, new Bounds(new Vector3(0f, 1.6f, 5f), new Vector3(12f, 3.2f, 10f)), light1, light2);
+                AddLightVolumes(root.transform, LaundromatRoom, new Bounds(new Vector3(0f, 1.6f, 5f), new Vector3(12f, 3.2f, 10f)));
             });
 
             EditPrefab(BackRoomPrefab, root =>
@@ -123,7 +123,7 @@ namespace MrWashee.Venue.Editor
 
                 TagWainscots(root.transform, CasinoRoom);
                 AddCasinoWear(root.transform, grime, worn, peel);
-                AddLightVolumes(root.transform, CasinoRoom, new Bounds(new Vector3(0f, 1.6f, 19.5f), new Vector3(12f, 3.2f, 11f)), light1, light2);
+                AddLightVolumes(root.transform, CasinoRoom, new Bounds(new Vector3(0f, 1.6f, 19.5f), new Vector3(12f, 3.2f, 11f)));
             });
         }
 
@@ -400,10 +400,16 @@ namespace MrWashee.Venue.Editor
 
         // ---- Işık ----
 
-        private static void AddLightVolumes(Transform root, string room, Bounds bounds, VolumeProfile tier1, VolumeProfile tier2)
+        private static void AddLightVolumes(Transform root, string room, Bounds bounds)
         {
-            LightVolume(root, room, bounds, tier1, 1);
-            LightVolume(root, room, bounds, tier2, 2);
+            var config = AssetDatabase.LoadAssetAtPath<CozyStyleConfig>(CozyStyleSetup.ConfigPath);
+            foreach (var look in config.TierLooks)
+            {
+                if (look.Room == room)
+                {
+                    LightVolume(root, room, bounds, EnsureProfile(look), look.Tier);
+                }
+            }
         }
 
         private static void LightVolume(Transform root, string room, Bounds bounds, VolumeProfile profile, int tier)
@@ -422,9 +428,9 @@ namespace MrWashee.Venue.Editor
             Tag(go, VenueTierState.Light(room), tier, tier);
         }
 
-        private static VolumeProfile EnsureProfile(int tier, float exposure, float saturation, Color filter)
+        private static VolumeProfile EnsureProfile(CozyStyleConfig.TierLook look)
         {
-            var path = ProfilePath(tier);
+            var path = ProfilePath(look.Room, look.Tier);
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (profile == null)
             {
@@ -438,9 +444,10 @@ namespace MrWashee.Venue.Editor
                 AssetDatabase.AddObjectToAsset(color, profile);
             }
 
-            color.postExposure.Override(exposure);
-            color.saturation.Override(saturation);
-            color.colorFilter.Override(filter);
+            color.postExposure.Override(look.Exposure);
+            color.contrast.Override(look.Contrast);
+            color.saturation.Override(look.Saturation);
+            color.colorFilter.Override(look.Filter);
             EditorUtility.SetDirty(color);
             EditorUtility.SetDirty(profile);
             return profile;

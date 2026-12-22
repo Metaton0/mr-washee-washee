@@ -86,8 +86,27 @@ MonoBehaviour:
   _poseEase: 7
   _getUpSeconds: 0.45
   _seatLift: 0
-  _tableHand: {x: 0.17, y: 0.83, z: 0.56}
-  _tableHandDrift: 0.035
+  _restActing:
+    Left:
+      Wrist: {x: -0.15, y: 0.82, z: 0.33}
+      Fingers: {x: 0.4, y: -0.1, z: 0.9}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.2
+    Right:
+      Wrist: {x: 0.15, y: 0.82, z: 0.33}
+      Fingers: {x: -0.4, y: -0.1, z: 0.9}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.2
+    Lean: 9
+    Nod: 0
+    Turn: 0
+  _actingEase: 9
+  _gestureEase: 3.5
+  _breathDegrees: 1.2
+  _breathSpeed: 1.7
+  _gazeLimit: {x: 65, y: 20}
+  _gazeEase: 5
+  _tableHandDrift: 0.006
   _bitePeriod: 3.2
   _biteShare: 0.42
   _biteHand: {x: 0.1, y: -0.06, z: 0.24}

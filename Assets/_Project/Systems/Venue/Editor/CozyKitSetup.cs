@@ -134,7 +134,7 @@ namespace MrWashee.Venue.Editor
                 light.color = spec.Color;
                 light.intensity = spec.Intensity;
                 light.range = spec.Range;
-                light.shadows = LightShadows.None;
+                light.shadows = spec.Shadows ? LightShadows.Soft : LightShadows.None;
                 light.lightmapBakeType = bakeType;
             }
         }

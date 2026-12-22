@@ -25,7 +25,11 @@ namespace MrWashee.Characters
         [SerializeField, Min(0.1f)] private float _fullSizeDistance = 3.2f;
         [SerializeField, Range(0.05f, 1f)] private float _minScale = 0.22f;
 
+        [Tooltip("Yeni söz çıkınca balonun açılma süresi (sn).")]
+        [SerializeField, Min(0f)] private float _popSeconds = 0.22f;
+
         private Vector3 _baseScale;
+        private float _changedAt;
         private Camera _camera;
         private TMP_Text _text;
         private MeshRenderer _renderer;
@@ -47,6 +51,16 @@ namespace MrWashee.Characters
 
             bubble._material = material;
             return bubble;
+        }
+
+        /// <summary>Son sözün ne kadardır göründüğü (sn); balon kapalıysa sonsuz.</summary>
+        public float SecondsShown => isActiveAndEnabled && !string.IsNullOrEmpty(_shown) ? Time.time - _changedAt : float.PositiveInfinity;
+
+        /// <summary>Açılırken hafif taşıp yerine oturan ölçek (0 → 1).</summary>
+        public static float Pop(float t)
+        {
+            t = Mathf.Clamp01(t) - 1f;
+            return 1f + 2.4f * t * t * t + 1.4f * t * t;
         }
 
         /// <summary>Yakından bakınca balonun ekrandaki boyu sabit kalsın diye ölçek.</summary>
@@ -81,12 +95,15 @@ namespace MrWashee.Characters
 
         private void Awake() => _baseScale = transform.localScale;
 
+        private void OnEnable() => _changedAt = Time.time;
+
         private void LateUpdate()
         {
+            var pop = _popSeconds > 0f ? Mathf.Max(0.01f, Pop((Time.time - _changedAt) / _popSeconds)) : 1f;
             _camera = _camera != null ? _camera : Camera.main;
             if (_camera != null)
             {
-                transform.localScale = _baseScale * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
+                transform.localScale = _baseScale * pop * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
             }
 
             _text = _text != null ? _text : GetComponent<TMP_Text>();
@@ -96,6 +113,7 @@ namespace MrWashee.Characters
             }
 
             _shown = _text.text;
+            _changedAt = Time.time;
             Rebuild();
         }
 

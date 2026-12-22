@@ -100,12 +100,22 @@ namespace MrWashee.Venue
 
         [Header("Post-process (global Volume)")]
         [SerializeField] private float _postExposure = 0.5f;
-        [Range(-100f, 100f)][SerializeField] private float _contrast = 6f;
+        [Range(-100f, 100f)][SerializeField] private float _contrast = 14f;
         [Range(-100f, 100f)][SerializeField] private float _saturation = 10f;
         [Range(-100f, 100f)][SerializeField] private float _temperature = 5f;
-        [Min(0f)][SerializeField] private float _bloomThreshold = 1.1f;
-        [Min(0f)][SerializeField] private float _bloomIntensity = 0.35f;
+        [Min(0f)][SerializeField] private float _bloomThreshold = 1f;
+        [Min(0f)][SerializeField] private float _bloomIntensity = 0.5f;
         [Range(0f, 1f)][SerializeField] private float _vignette = 0.22f;
+
+        [Header("Eşya seviyesine göre oda görüntüsü (1 = köhne, 2 = düzgün; 3 genel ayarı kullanır)")]
+        [SerializeField]
+        private List<TierLook> _tierLooks = new List<TierLook>
+        {
+            new TierLook("laundromat", 1, 0.3f, 18f, -14f, new Color(0.95f, 1f, 0.92f)),
+            new TierLook("laundromat", 2, 0.45f, 16f, -4f, new Color(1f, 0.98f, 0.95f)),
+            new TierLook("casino", 1, 0.85f, 18f, -14f, new Color(1f, 0.95f, 0.86f)),
+            new TierLook("casino", 2, 0.7f, 16f, -4f, new Color(1f, 0.98f, 0.95f))
+        };
 
         [Header("Pişirme (yalnızca sabit mimari; etkileşimli eşyalar light probe'dan)")]
         [Tooltip("Adı bu önekle başlayan parçalar sabit (ContributeGI). Kırılabilir duvar ve kapalı odalar hariç.")]
@@ -140,6 +150,7 @@ namespace MrWashee.Venue
         public float Contrast => _contrast;
         public float Saturation => _saturation;
         public float Temperature => _temperature;
+        public IReadOnlyList<TierLook> TierLooks => _tierLooks;
         public float BloomThreshold => _bloomThreshold;
         public float BloomIntensity => _bloomIntensity;
         public float Vignette => _vignette;
@@ -288,6 +299,35 @@ namespace MrWashee.Venue
             public Color Color => _color;
             public float Intensity => _intensity;
             public bool SoftShadows => _softShadows;
+        }
+
+        /// <summary>Bir odanın bir eşya seviyesindeki renk ayarı.</summary>
+        [Serializable]
+        public struct TierLook
+        {
+            [SerializeField] private string _room;
+            [Range(1, 3)][SerializeField] private int _tier;
+            [SerializeField] private float _exposure;
+            [Range(-100f, 100f)][SerializeField] private float _contrast;
+            [Range(-100f, 100f)][SerializeField] private float _saturation;
+            [SerializeField] private Color _filter;
+
+            public TierLook(string room, int tier, float exposure, float contrast, float saturation, Color filter)
+            {
+                _room = room;
+                _tier = tier;
+                _exposure = exposure;
+                _contrast = contrast;
+                _saturation = saturation;
+                _filter = filter;
+            }
+
+            public string Room => _room;
+            public int Tier => _tier;
+            public float Exposure => _exposure;
+            public float Contrast => _contrast;
+            public float Saturation => _saturation;
+            public Color Filter => _filter;
         }
     }
 }

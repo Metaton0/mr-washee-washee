@@ -35,6 +35,20 @@ namespace MrWashee.Characters
         /// <summary>Kare hızından bağımsız yaklaşma oranı (0-1).</summary>
         public static float Ease(float speed, float deltaTime) => 1f - Mathf.Exp(-Mathf.Max(0f, speed) * Mathf.Max(0f, deltaTime));
 
+        /// <summary>Kişiye göre bir yöne bakış: yana (x) ve aşağı (y) derece, sınırlı. Arkada kalan hedefe bakılmaz.</summary>
+        public static Vector2 Gaze(Vector3 localDirection, Vector2 limit)
+        {
+            if (localDirection.z <= 0f || localDirection.sqrMagnitude < 0.0001f)
+            {
+                return Vector2.zero;
+            }
+
+            var yaw = Mathf.Atan2(localDirection.x, localDirection.z) * Mathf.Rad2Deg;
+            var flat = new Vector2(localDirection.x, localDirection.z).magnitude;
+            var pitch = -Mathf.Atan2(localDirection.y, flat) * Mathf.Rad2Deg;
+            return new Vector2(Mathf.Clamp(yaw, -limit.x, limit.x), Mathf.Clamp(pitch, -limit.y, limit.y));
+        }
+
         /// <summary>-180..180 aralığında açı.</summary>
         public static float Signed(float degrees) => Mathf.DeltaAngle(0f, degrees);
 

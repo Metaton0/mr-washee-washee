@@ -17,6 +17,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Logic/GrabRules.cs` | Tutma kuralları: tutulabilir mi (kütle, başkası tutuyor mu), el noktası, takılınca düşme, sahipliğin host'a dönüşü. |
 | `Logic/ThrowMath.cs` | Fırlatma hızı (ağır eşya yavaş) ve host'un hız doğrulaması. |
 | `Logic/FistMotion.cs` | Yumrukların görsel hareketi: bas = geri çekil (dolum), bırak = öne atıl; sırayla sağ/sol. |
+| `Logic/FistGuard.cs` | Eller boşta aşağıda; vurunca/itince gard alır, birkaç saniye sonra iner. E'ye basınca sağ el uzanır. Süreler `PlayerConfig`'te. |
 | `Data/PlayerConfig.cs` | Tüm ayarlanabilir sayılar (ScriptableObject). |
 | `Network/PlayerMovement.cs` | FishNet `[Replicate]`/`[Reconcile]` ile tahminli hareket (`TickNetworkBehaviour`). Girdi: hareket, koş, eğil, zıpla, yaw, pitch. Durum: konum, dikey hız, eğilme. |
 | `Network/PlayerInteractor.cs` | Bakılan `IInteractable`'ı bulur (`FocusChanged` olayı, UI ipucu için); E → `ServerRpc` → host mesafeyi ve `CanInteract`'ı doğrular → `Interact`. |

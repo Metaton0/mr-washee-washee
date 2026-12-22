@@ -148,12 +148,12 @@ namespace MrWashee.Venue
             new(KitRoom.Laundromat, "Depot/Props/LaundryBags")
         };
 
-        [Tooltip("Lamba modellerinin verdiği ışık (gölgesiz; konum modelin içinde, z ön taraf).")]
+        [Tooltip("Lamba modellerinin verdiği ışık (konum modelin içinde, z ön taraf).")]
         [SerializeField]
         private KitLight[] _modelLights =
         {
             new("CasinoLamp", new Vector3(0f, -1.12f, 0f), new Color(1f, 0.80f, 0.52f), 7f, 4.5f, 115f),
-            new("BareBulb", new Vector3(0f, -1.15f, 0f), new Color(1f, 0.78f, 0.45f), 0.9f, 4f, 0f),
+            new("BareBulb", new Vector3(0f, -1.15f, 0f), new Color(1f, 0.78f, 0.50f), 2.6f, 5.5f, 0f, true),
             new("WallSconce", new Vector3(0f, 0.15f, 0.25f), new Color(1f, 0.62f, 0.36f), 0.7f, 2.4f, 0f),
             new("Chandelier", new Vector3(0f, -0.75f, 0f), new Color(1f, 0.78f, 0.50f), 1.6f, 6f, 0f),
             new("NeonSuits", new Vector3(0f, 0f, 0.35f), new Color(1f, 0.42f, 0.30f), 0.8f, 2.6f, 0f)
@@ -401,8 +401,9 @@ namespace MrWashee.Venue
             [Min(0.1f)][SerializeField] private float _range;
             [Tooltip("Aşağı bakan koni açısı; 0 ise her yöne.")]
             [Range(0f, 170f)][SerializeField] private float _spotAngle;
+            [SerializeField] private bool _shadows;
 
-            public KitLight(string model, Vector3 offset, Color color, float intensity, float range, float spotAngle)
+            public KitLight(string model, Vector3 offset, Color color, float intensity, float range, float spotAngle, bool shadows = false)
             {
                 _model = model;
                 _offset = offset;
@@ -410,6 +411,7 @@ namespace MrWashee.Venue
                 _intensity = intensity;
                 _range = range;
                 _spotAngle = spotAngle;
+                _shadows = shadows;
             }
 
             public string Model => _model;
@@ -417,6 +419,7 @@ namespace MrWashee.Venue
             public Color Color => _color;
             public float Intensity => _intensity;
             public float Range => _range;
+            public bool Shadows => _shadows;
             public float SpotAngle => _spotAngle;
         }
 

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9055923022939013497}
   - component: {fileID: 566067972706002461}
   - component: {fileID: 1307684606535379009}
+  - component: {fileID: 4920554982808886821}
   m_Layer: 0
   m_Name: GangLeader
   m_TagString: Untagged
@@ -152,6 +153,36 @@ MonoBehaviour:
   _anchor: {fileID: 0}
   _greybox:
   - {fileID: 5411410803263812742}
+--- !u!114 &4920554982808886821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404308155788089590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110f79293bd28a141a1f0fc8c834ed31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterLife
+  _lookDistance: 4.5
+  _lookMaxSpeed: 1.8
+  _talkSeconds: 4.5
+  _talk:
+    _open:
+      Wrist: {x: 0.23, y: 1.06, z: 0.27}
+      Fingers: {x: 0.15, y: 0.35, z: 0.9}
+      Palm: {x: -0.45, y: 0.85, z: -0.1}
+      Curl: 0.25
+    _low:
+      Wrist: {x: 0.2, y: 0.93, z: 0.2}
+      Fingers: {x: -0.35, y: 0.05, z: 0.9}
+      Palm: {x: -0.85, y: -0.35, z: 0}
+      Curl: 0.4
+    _handSeconds: 1.5
+    _beatHeight: 0.05
+    _beatSpeed: 1.6
+    _nod: 4
 --- !u!1 &4327564101772206183
 GameObject:
   m_ObjectHideFlags: 0
@@ -354,6 +385,7 @@ MonoBehaviour:
   _depth: 0.012
   _fullSizeDistance: 3.2
   _minScale: 0.22
+  _popSeconds: 0.22
 --- !u!1 &8806117195823189720
 GameObject:
   m_ObjectHideFlags: 0

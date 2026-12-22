@@ -157,4 +157,5 @@ Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); di
 - `Layout/VenueTierState.cs`: seviye durumu (1 köhne, 2 düzgün, 3 Cozy) ve grup id'leri (`item.machine_N`, `item.table_N`, `item.counter`, `room.<oda>.surface`, `room.<oda>.light`). Oyun yokken her şey 3.
 - `Runtime/TierOnly.cs`: grubun belirli seviyelerinde çizici, ışık ve Volume açar. Makine gibi eşyalarda çarpışma kalır; süslerde (`_colliders`) o da kapanır.
 - `Editor/VenueTierSetup.cs` (menü `MrWashee/Kurulum/Venue Esya Seviyeleri`, Cozy Stil de çağırır): makine/tezgah/masa/sandalyeye köhne ve düzgün modeller, seviye 1'de kir lekeleri, dökülen duvar (`Tier_Peel`), ağarmış halı (`Tier_Worn`), gazinoda çıplak ampul ve kova, 1-2'de oda ışık hacmi. Köhne/düzgün parçalar pişirmeye girmez.
+- Oda görüntüsü seviyeye göre (`CozyStyleConfig._tierLooks`: pozlama, kontrast, doygunluk, renk) → `Art/Tiers/Tier_Light{1,2}[_casino].asset`. Çıplak ampul gölge verir (`CozyKitConfig._modelLights`).
 - Modeller: `Art/Kit/~Source/kit_build.py` (`Washer_Old`, `Washer_Plain`, `CasinoTable_Cozy`, `Chair_Cozy` …).

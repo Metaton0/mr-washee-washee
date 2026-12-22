@@ -179,12 +179,37 @@ MonoBehaviour:
   _shadowBias: 0.05
   _shadowNormalBias: 0.15
   _postExposure: 0.5
-  _contrast: 6
+  _contrast: 14
   _saturation: 10
   _temperature: 5
-  _bloomThreshold: 1.1
-  _bloomIntensity: 0.35
+  _bloomThreshold: 1
+  _bloomIntensity: 0.5
   _vignette: 0.22
+  _tierLooks:
+  - _room: laundromat
+    _tier: 1
+    _exposure: 0.3
+    _contrast: 18
+    _saturation: -14
+    _filter: {r: 0.95, g: 1, b: 0.92, a: 1}
+  - _room: laundromat
+    _tier: 2
+    _exposure: 0.45
+    _contrast: 16
+    _saturation: -4
+    _filter: {r: 1, g: 0.98, b: 0.95, a: 1}
+  - _room: casino
+    _tier: 1
+    _exposure: 0.85
+    _contrast: 18
+    _saturation: -14
+    _filter: {r: 1, g: 0.95, b: 0.86, a: 1}
+  - _room: casino
+    _tier: 2
+    _exposure: 0.7
+    _contrast: 16
+    _saturation: -4
+    _filter: {r: 1, g: 0.98, b: 0.95, a: 1}
   _staticPrefixes:
   - Wall
   - Floor

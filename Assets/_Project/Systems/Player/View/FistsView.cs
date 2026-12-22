@@ -22,6 +22,8 @@ namespace MrWashee.Player
         [SerializeField] private PlayerGrabber _grabber;
 
         private readonly FistMotion _motion = new FistMotion();
+        private readonly FistGuard _guard = new FistGuard();
+        private bool _reachShown;
         private Vector3 _rightRest;
         private Vector3 _leftRest;
         private Quaternion _rightRotation;
@@ -64,6 +66,17 @@ namespace MrWashee.Player
                 if (_input.PunchPressedThisFrame && !grabberUsesPunch)
                 {
                     _motion.BeginCharge();
+                    _guard.Raise(_config.GuardSeconds);
+                }
+
+                if (_input.PushPressedThisFrame)
+                {
+                    _guard.Raise(_config.GuardSeconds);
+                }
+
+                if (_input.InteractPressedThisFrame)
+                {
+                    _guard.BeginReach();
                 }
 
                 if (_input.PunchReleasedThisFrame)
@@ -84,13 +97,19 @@ namespace MrWashee.Player
 
             _motion.Tick(settings, Time.deltaTime);
             var holding = _grabber != null && _grabber.IsHolding;
-            if (holding != _holdingShown)
+            if (_motion.IsCharging || _motion.IsLunging || holding)
+            {
+                _guard.Raise(holding ? 0.1f : _config.GuardSeconds);
+            }
+
+            _guard.Tick(Time.deltaTime, _config.GuardRaiseSeconds, _config.GuardLowerSeconds, _config.ReachSeconds);
+            if (holding != _holdingShown || _guard.IsReaching != _reachShown)
             {
                 ShowHolding(holding);
             }
 
-            Place(_rightFist, _rightRest + Sway(true), _rightRotation, _motion.ForwardOffset(true, settings), _config.PunchRoll, settings);
-            Place(_leftFist, _leftRest + Sway(false), _leftRotation, _motion.ForwardOffset(false, settings), -_config.PunchRoll, settings);
+            Place(_rightFist, _rightRest, _rightRotation, true, settings);
+            Place(_leftFist, _leftRest, _leftRotation, false, settings);
             TrackWalk();
         }
 
@@ -98,20 +117,21 @@ namespace MrWashee.Player
         private void ShowHolding(bool holding)
         {
             _holdingShown = holding;
-            foreach (var model in _fistModels)
+            _reachShown = _guard.IsReaching;
+            for (var i = 0; i < _fistModels.Length; i++)
             {
-                if (model != null)
-                {
-                    model.SetActive(!holding);
-                }
+                // Sıra: sağ, sol. E'ye basınca yalnızca sağ el açılır.
+                var open = holding || (_reachShown && i == 0);
+                Show(_fistModels, i, !open);
+                Show(_gripModels, i, open);
             }
+        }
 
-            foreach (var model in _gripModels)
+        private static void Show(GameObject[] models, int index, bool shown)
+        {
+            if (index < models.Length && models[index] != null)
             {
-                if (model != null)
-                {
-                    model.SetActive(holding);
-                }
+                models[index].SetActive(shown);
             }
         }
 
@@ -134,14 +154,36 @@ namespace MrWashee.Player
             return new Vector3(Mathf.Cos(phase) * sway * 0.5f, -Mathf.Abs(Mathf.Sin(phase)) * sway + breath, Mathf.Sin(phase) * sway);
         }
 
-        private static void Place(Transform fist, Vector3 rest, Quaternion rotation, float forward, float roll, in FistSettings settings)
+        private void Place(Transform fist, Vector3 rest, Quaternion rotation, bool right, in FistSettings settings)
         {
-            if (fist != null)
+            if (fist == null)
             {
-                fist.localPosition = rest + Vector3.forward * forward;
-                var reach = settings.LungeDistance > 0f ? Mathf.Clamp01(forward / settings.LungeDistance) : 0f;
-                fist.localRotation = rotation * Quaternion.Euler(0f, 0f, roll * reach);
+                return;
             }
+
+            var side = right ? 1f : -1f;
+            var forward = _motion.ForwardOffset(right, settings);
+            var lunge = settings.LungeDistance > 0f ? Mathf.Clamp01(forward / settings.LungeDistance) : 0f;
+            var guard = Mathf.SmoothStep(0f, 1f, _guard.Weight);
+            var reach = right ? _guard.Reach : 0f;
+            var low = (1f - guard) * (1f - reach);
+            var position = rest + Sway(right) + Mirror(_config.HandLowOffset, side) * low + Mirror(_config.ReachOffset, side) * reach;
+            // Yumruk düz değil, ekranın ortasına doğru kıvrılarak gider.
+            position += new Vector3(-rest.x * _config.PunchInward * lunge, _config.PunchRise * lunge, forward);
+            if (_motion.IsCharging && right == _motion.RightActive)
+            {
+                var shake = _motion.Charge01 * _config.ChargeShake;
+                position += new Vector3(Mathf.Sin(Time.time * 71f), Mathf.Sin(Time.time * 59f), 0f) * shake;
+            }
+
+            fist.localPosition = position;
+            // Kol omuzdan (ekranın alt köşesinden) uzanır.
+            var shoulder = new Vector3(rest.x * 1.3f, rest.y - 0.15f, 0f);
+            var aim = Quaternion.FromToRotation(rest - shoulder, position - shoulder);
+            fist.localRotation = Quaternion.Slerp(Quaternion.identity, aim, lunge) * rotation * Quaternion.Euler(_config.HandLowTilt * low, 0f, _config.PunchRoll * side * lunge);
+            fist.localScale = new Vector3(1f, 1f, 1f + _config.PunchStretch * lunge);
         }
+
+        private static Vector3 Mirror(Vector3 offset, float side) => new Vector3(offset.x * side, offset.y, offset.z);
     }
 }

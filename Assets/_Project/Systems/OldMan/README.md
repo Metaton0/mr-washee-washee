@@ -84,7 +84,7 @@ Dinlediği olaylar: `DayStarted`, `DayEventTriggered`, `DayEnded`.
 
 ## Sahnede (#26)
 
-`Venue`'de `OldMan` nesnesi: `OldManController` + `StandSpot` (tezgâh önü). Oturum bağlayıcısı (`Session/VenueSession`) `Bind` eder, `OldManSaveable` kayda katılır. Etkileşim ipucu `oldman.prompt.talk` ("E · Konuş").
+`Venue`'de `OldMan` nesnesi: `OldManController` + `StandSpot` (tezgâhın önünde, oyuncuların doğduğu yerin karşısında). Oturum bağlayıcısı (`Session/VenueSession`) `Bind` eder, `OldManSaveable` kayda katılır. Etkileşim ipucu `oldman.prompt.talk` ("E · Konuş").
 
 ## Henüz yapılmayanlar (başka görevler)
 

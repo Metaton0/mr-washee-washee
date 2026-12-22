@@ -18,6 +18,15 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void Pop_StartsClosed_Overshoots_AndSettles()
+        {
+            Assert.AreEqual(0f, SpeechBubble.Pop(0f), 1e-4f);
+            Assert.Greater(SpeechBubble.Pop(0.65f), 1f);
+            Assert.AreEqual(1f, SpeechBubble.Pop(1f), 1e-4f);
+            Assert.AreEqual(1f, SpeechBubble.Pop(5f), 1e-4f);
+        }
+
+        [Test]
         public void Scale_ShrinksUpClose_AndIsFullFarAway()
         {
             Assert.AreEqual(1f, SpeechBubble.ScaleAt(8f, 3.2f, 0.2f), 1e-5f);

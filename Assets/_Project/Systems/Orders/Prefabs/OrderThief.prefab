@@ -700,6 +700,7 @@ GameObject:
   - component: {fileID: 3281032909403970888}
   - component: {fileID: 2507373828233702505}
   - component: {fileID: 7541925471027704684}
+  - component: {fileID: 4475356208341160669}
   m_Layer: 0
   m_Name: OrderThief
   m_TagString: Untagged
@@ -953,6 +954,36 @@ MonoBehaviour:
   - {fileID: 671820198095748393}
   - {fileID: 5001379925963906261}
   - {fileID: 7110744985573703048}
+--- !u!114 &4475356208341160669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3665512601682825006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110f79293bd28a141a1f0fc8c834ed31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterLife
+  _lookDistance: 4.5
+  _lookMaxSpeed: 1.8
+  _talkSeconds: 4.5
+  _talk:
+    _open:
+      Wrist: {x: 0.23, y: 1.06, z: 0.27}
+      Fingers: {x: 0.15, y: 0.35, z: 0.9}
+      Palm: {x: -0.45, y: 0.85, z: -0.1}
+      Curl: 0.25
+    _low:
+      Wrist: {x: 0.2, y: 0.93, z: 0.2}
+      Fingers: {x: -0.35, y: 0.05, z: 0.9}
+      Palm: {x: -0.85, y: -0.35, z: 0}
+      Curl: 0.4
+    _handSeconds: 1.5
+    _beatHeight: 0.05
+    _beatSpeed: 1.6
+    _nod: 4
 --- !u!1 &5262292677368706022
 GameObject:
   m_ObjectHideFlags: 0

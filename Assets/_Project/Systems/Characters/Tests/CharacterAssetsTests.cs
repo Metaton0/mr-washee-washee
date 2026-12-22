@@ -102,6 +102,7 @@ namespace MrWashee.Characters.Tests
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(Systems + path).GetComponent<CharacterView>();
             Assert.IsNotNull(view, path);
             Assert.AreSame(Set(), view.Set, path);
+            Assert.AreEqual(!path.StartsWith("Player/"), view.GetComponent<CharacterLife>() != null, "NPC canlı durur; oyuncuyu oyuncu yönetir.");
         }
 
         [Test]

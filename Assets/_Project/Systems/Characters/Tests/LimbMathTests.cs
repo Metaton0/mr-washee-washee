@@ -62,5 +62,15 @@ namespace MrWashee.Characters.Tests
             Assert.That(LimbMath.Ease(8f, 0.02f), Is.InRange(0.01f, 0.99f));
             Assert.AreEqual(1f, LimbMath.Ease(8f, 10f), Tolerance);
         }
+
+        [Test]
+        public void Gaze_TurnsTowardsTheTarget_WithinTheLimit_AndIgnoresWhatIsBehind()
+        {
+            var limit = new Vector2(60f, 25f);
+            Assert.AreEqual(45f, LimbMath.Gaze(new Vector3(1f, 0f, 1f), limit).x, 0.01f);
+            Assert.AreEqual(60f, LimbMath.Gaze(new Vector3(5f, 0f, 0.1f), limit).x, 0.01f);
+            Assert.AreEqual(-25f, LimbMath.Gaze(new Vector3(0f, 5f, 1f), limit).y, 0.01f);
+            Assert.AreEqual(Vector2.zero, LimbMath.Gaze(new Vector3(0.2f, 0f, -1f), limit));
+        }
     }
 }

@@ -365,6 +365,11 @@ namespace MrWashee.Characters.Editor
                 var greybox = root.GetComponentsInChildren<MeshRenderer>(true)
                     .Where(r => r.name == "Mesh" || r.name == "Body").Cast<Renderer>().ToArray();
                 view.Configure(set, lookId, null, greybox);
+                if (root.GetComponent<CharacterLife>() == null)
+                {
+                    root.AddComponent<CharacterLife>();
+                }
+
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally

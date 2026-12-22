@@ -10,7 +10,8 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | ----- | ------------ |
 | `Logic/CustomerFlow.cs` | Akışın kendisi (düz C#, yalnızca host): plana göre geliş, sıra, `ICustomerDesk` (yönlendirme), hedefte bekleme, çıkış, gün sonu. Olayları yayınlar. |
 | `Logic/ArrivalPlanner.cs` | Gün içi geliş planı: adet × oyuncu sayısı çarpanı, zamanlar pencereye tohumlu rastgele dağılır, zamana göre sıralı. |
-| `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü (greybox): tabureye oturur, masaya döner, önünde kartlar açılıp kapanır, fiş yığını değişir. `CustomerAgent` kendisi ekler; oturma bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
+| `Runtime/CustomerSeatPose.cs` | Masada oturan müşterinin görünüşü: sandalyeye oturur, masaya sokulur, kart alır, düşünür, fiş sürer, kazanır/kaybeder. `CustomerAgent` kendisi ekler; oturma ve masa bilgisi host'tan `SyncVar`. Yalnızca görünüş. |
+| `Logic/CardTable.cs`, `Logic/SeatMoves.cs` | Masadaki görsel el: dağıt → sırayla düşün ve bahis → aç → sevin/üzül → dinlen (`CardTable`); her anın el ve gövde pozu (`SeatMoves`). |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |
@@ -115,6 +116,8 @@ Müşteri masaya oturunca host, yakındaki en yakın boş sandalyeyi (`ISeatFurn
 ## Masada oyun (görünüş)
 
 Koltuğuna varan eski müşteri (`AtDestination`, hedef `Seat`) host'ta `CustomerAgent.SetSeated(true, masa)` alır: masaya döner, `SyncVar` ile herkeste oturur ve oynar (`CustomerSeatPose`). Kalkınca (çıkış, kavga) ayağa kalkar; vurulunca önce kalkar, sonra ragdoll olur.
+
+Oturan müşteri koltuk noktasından masa kenarına sokulur (`CustomerAgent._sitGap`, host). Kart turu her makinede ayrı hesaplanır: **parayı, kazananı ya da şüpheyi etkilemez**, gerçek sonuç `Tables` sistemindedir.
 
 > **Öneri:** Kart, fiş ve oburun tabağı modeldir (`Venue/Editor/DeviceSetup` bağlar); altına konan tabure, sandalye yoksa çıkan greybox kutudur. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
 

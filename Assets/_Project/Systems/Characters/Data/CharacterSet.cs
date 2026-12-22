@@ -59,11 +59,32 @@ namespace MrWashee.Characters
         [Tooltip("Otururken kalçanın greybox pozuna göre yükselmesi (m).")]
         [SerializeField] private float _seatLift = 0f;
 
-        [Tooltip("Otururken ellerin yeri: yana, yukarı, öne (m).")]
-        [SerializeField] private Vector3 _tableHand = new Vector3(0.17f, 0.83f, 0.56f);
+        [Tooltip("Otururken bir şey yapmıyorken duruş (masa yüksekliği 0,78 m).")]
+        [SerializeField] private SeatActing _restActing = new SeatActing
+        {
+            Left = new HandPose(new Vector3(-0.15f, 0.82f, 0.33f), new Vector3(0.4f, -0.1f, 0.9f), Vector3.down, 0.2f),
+            Right = new HandPose(new Vector3(0.15f, 0.82f, 0.33f), new Vector3(-0.4f, -0.1f, 0.9f), Vector3.down, 0.2f),
+            Lean = 9f
+        };
+
+        [Tooltip("Masadaki hareketlerin yumuşaması (1/sn).")]
+        [SerializeField, Min(1f)] private float _actingEase = 9f;
+
+        [Tooltip("Ayakta el hareketine giriş / çıkış hızı (1/sn).")]
+        [SerializeField, Min(0.5f)] private float _gestureEase = 3.5f;
+
+        [Tooltip("Nefes: gövdenin oynaması (derece) ve hızı.")]
+        [SerializeField, Min(0f)] private float _breathDegrees = 1.2f;
+
+        [SerializeField, Min(0f)] private float _breathSpeed = 1.7f;
+
+        [Tooltip("Başın en çok dönmesi: yana, yukarı/aşağı (derece).")]
+        [SerializeField] private Vector2 _gazeLimit = new Vector2(65f, 20f);
+
+        [SerializeField, Min(0.5f)] private float _gazeEase = 5f;
 
         [Tooltip("Ellerin masada gezinmesi (m).")]
-        [SerializeField, Min(0f)] private float _tableHandDrift = 0.035f;
+        [SerializeField, Min(0f)] private float _tableHandDrift = 0.006f;
 
         [Header("Yemek")]
         [Tooltip("İki lokma arası (sn) ve lokmanın bu sürenin ne kadarı olduğu (0-1).")]
@@ -93,7 +114,19 @@ namespace MrWashee.Characters
 
         public float SeatLift => _seatLift;
 
-        public Vector3 TableHand => _tableHand;
+        public SeatActing RestActing => _restActing;
+
+        public float ActingEase => _actingEase;
+
+        public float GestureEase => _gestureEase;
+
+        public float BreathDegrees => _breathDegrees;
+
+        public float BreathSpeed => _breathSpeed;
+
+        public Vector2 GazeLimit => _gazeLimit;
+
+        public float GazeEase => _gazeEase;
 
         public float TableHandDrift => _tableHandDrift;
 
