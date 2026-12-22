@@ -27,6 +27,21 @@ namespace MrWashee.OldMan.Tests
             Assert.IsTrue(keys.GivesKeys);
         }
 
+        [TestCase(1, null)]
+        [TestCase(2, null)]
+        [TestCase(3, null)]
+        [TestCase(4, StoryFacts.GangPaid)]
+        [TestCase(4, StoryFacts.GangFightWon)]
+        [TestCase(4, StoryFacts.GangFightLost)]
+        [TestCase(4, StoryFacts.GangNone)]
+        [TestCase(5, null)]
+        public void EveryDemoDay_HasExactlyOneMorningVisit(int day, string fact)
+        {
+            var visits = Config().CreateSpecs().Where(s => s.ArrivesAtDayStart(day) && (s.RequiredFact == null || s.RequiredFact == fact));
+
+            Assert.AreEqual(1, visits.Count());
+        }
+
         [Test]
         public void EveryVisitText_ExistsInBothLanguages()
         {

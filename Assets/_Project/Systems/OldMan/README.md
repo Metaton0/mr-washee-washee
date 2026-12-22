@@ -27,6 +27,8 @@ Görev: #24.
 
 **1. gün:** `Data/Visits/Day1Keys.asset` (`day1_keys`) gün başında gelir, 3 cümle söyler, anahtarları verir ve deftere `oldman.note.day1` notunu yazar.
 
+**2-5. gün (#161):** her sabah bir ziyaret ve deftere bir ipucu. 4. gün sözü çetenin kayıtlı sonucuna göre dallanır: `Day4Paid`, `Day4Won`, `Day4Lost`, `Day4Quiet`. Koşul, tanımdaki `_requiredFact`'tir (`StoryFacts`); cevabı `Session/StoryFactReader` verir. Kurulum: `MrWashee/Kurulum/Yasli Adam Ziyaretleri`.
+
 ## Yeni ipucu/görev eklemek (kod gerekmez)
 
 1. `OldMan` tablosuna (`Shared/Localization/Data/Tables`) cümleleri ve notu ekle. Türkçe ve İngilizce aynı PR'da olmalı. Anahtar biçimi `oldman.<ziyaret>.<cümle>`.
@@ -54,7 +56,7 @@ Testler (`OldManAssetsTests`) her ziyaretin metninin iki dilde de olduğunu dene
 
 > **Öneri:** 1. gün cümleleri ve notu, docs/05'teki 1. gün bilgilerinden yazıldı: bozuk makineler, perdenin arkasındaki masalar, tezgah altındaki şifre. Şifrenin kendisi deftere yazılmaz (docs/21).
 
-> **Öneri:** Demo boyunca "ara ara" gelişlerin (docs/05) içeriği ve günleri henüz tasarlanmadı. Yalnızca 1. gün ziyareti var; ötekiler yukarıdaki yolla veri olarak eklenir.
+> **Öneri:** 2-5. gün ziyaretlerinin günleri ve cümleleri (#161). İpuçları docs/05 ve docs/04'ten; "neden size verdim" gibi cümleler yalnızca merak uyandırır, gizli hikaye (docs/07) hâlâ açık.
 
 ## Dosyalar
 

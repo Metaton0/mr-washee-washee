@@ -18,6 +18,36 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void LongText_GrowsUpwards_BottomStays()
+        {
+            var go = new GameObject("t");
+            try
+            {
+                var text = go.AddComponent<TMPro.TextMeshPro>();
+                text.fontSize = 2f;
+                text.rectTransform.sizeDelta = new Vector2(4f, 1f);
+
+                Bounds With(string value)
+                {
+                    text.text = value;
+                    text.ForceMeshUpdate();
+                    SpeechBubble.GrowUpwards(text, 2f);
+                    return text.textBounds;
+                }
+
+                var two = With("aaaa\naaaa");
+                var five = With("aaaa\naaaa\naaaa\naaaa\naaaa");
+
+                Assert.AreEqual(two.min.y, five.min.y, 0.02f);
+                Assert.Greater(five.max.y, two.max.y + 0.2f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Pop_StartsClosed_Overshoots_AndSettles()
         {
             Assert.AreEqual(0f, SpeechBubble.Pop(0f), 1e-4f);

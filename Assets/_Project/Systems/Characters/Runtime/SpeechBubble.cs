@@ -28,6 +28,9 @@ namespace MrWashee.Characters
         [Tooltip("Yeni söz çıkınca balonun açılma süresi (sn).")]
         [SerializeField, Min(0f)] private float _popSeconds = 0.22f;
 
+        [Tooltip("Balonun altı, bu kadar satırlık ortalanmış metnin altında sabit durur; uzun söz yukarı uzar, yüzü kapatmaz.")]
+        [SerializeField, Min(1f)] private float _anchorLines = 2f;
+
         private Vector3 _baseScale;
         private float _changedAt;
         private Camera _camera;
@@ -125,6 +128,20 @@ namespace MrWashee.Characters
             }
         }
 
+        /// <summary>Metnin alt kenarını <paramref name="anchorLines"/> satırlık yükseklikte sabitler; fazla satır yukarı eklenir.</summary>
+        public static void GrowUpwards(TMP_Text text, float anchorLines)
+        {
+            if (text.textInfo.lineCount == 0)
+            {
+                return;
+            }
+
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.verticalAlignment = VerticalAlignmentOptions.Bottom;
+            text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, text.textInfo.lineInfo[0].lineHeight * anchorLines);
+            text.ForceMeshUpdate();
+        }
+
         private void Rebuild()
         {
             var visible = !string.IsNullOrEmpty(_shown) && _material != null;
@@ -153,6 +170,7 @@ namespace MrWashee.Characters
 
             _text.color = _textColor;
             _text.ForceMeshUpdate();
+            GrowUpwards(_text, _anchorLines);
             var bounds = _text.textBounds;
             var outline = Outline((Vector2)bounds.extents + _padding, _corner, _tail);
             var vertices = new Vector3[outline.Count + 1];

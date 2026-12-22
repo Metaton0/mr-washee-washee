@@ -224,9 +224,11 @@ namespace MrWashee.Session
                 }
             }
 
+            GangController storyGang = null;
             foreach (var gang in FindObjectsByType<GangController>(FindObjectsSortMode.None))
             {
                 gang.Bind(bus, treasury, roles, isHost);
+                storyGang = gang;
                 Register(gang.Saveable);
             }
 
@@ -332,7 +334,8 @@ namespace MrWashee.Session
 
             foreach (var oldMan in FindObjectsByType<OldManController>(FindObjectsSortMode.None))
             {
-                oldMan.Bind(bus, isHost);
+                // Sonuç ziyaret anında okunur: kayıt bu bağlamadan sonra yüklenir.
+                oldMan.Bind(bus, isHost, fact => StoryFactReader.IsTrue(fact, storyGang != null ? storyGang.Director?.Outcomes : null));
                 Register(oldMan.Saveable);
             }
 
