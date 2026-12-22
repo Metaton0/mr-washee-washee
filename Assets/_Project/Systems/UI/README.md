@@ -2,7 +2,7 @@
 
 Menüler, HUD, gün sonu hesap ekranı ve defter. Assembly: `MrWashee.UI`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md), metinler [docs/20](../../../../docs/20-dil.md).
 
-> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD sonra gelir.
+> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD: nişangâh ve etkileşim ipucu (#178).
 
 ## Açılış akışı
 
@@ -63,3 +63,11 @@ Geliştirme ekranına geçiş: "Devam"dan sonra yayınlanan `DayReportConfirmed`
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
 - Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged`, `DebtStatusChanged` (`DayReportFlow`).
+
+## HUD (#178)
+
+`Hud/HudView.cs` (`Prefabs/PlayerHud.prefab`, `Venue` sahnesinde) yerel oyuncuyu okur: `PlayerInteractor.Focused`, `PlayerGrabber.Target` / `Held`. Neyin yazılacağına `HudPrompt` (düz C#) karar verir; sıra oyunun tuş önceliğiyle aynı: eldeki eşya, tutma, etkileşim.
+
+- Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
+- Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
+- Sayılar ve renkler: `Data/HudConfig.asset`. Kurulum: `MrWashee/Kurulum/HUD`.

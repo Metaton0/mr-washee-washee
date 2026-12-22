@@ -891,6 +891,30 @@ MonoBehaviour:
     m_Key: session.prompt.end_day_waiting
     m_Metadata:
       m_Items: []
+  - m_Id: 3095816780705792
+    m_Key: player.prompt.grab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003904
+    m_Key: player.prompt.drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003905
+    m_Key: player.prompt.throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003906
+    m_Key: player.prompt.swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003907
+    m_Key: player.prompt.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003908
+    m_Key: player.key.mouse_left
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
