@@ -15,7 +15,7 @@ namespace MrWashee.Venue.Editor
 
         // Tablo (z 17,5) ile (z 20,5) arasındaki boş duvar.
         private static readonly Vector3[] SlotSpots = { new Vector3(-5.62f, 0f, 18.6f), new Vector3(-5.62f, 0f, 19.55f) };
-        private static readonly Vector3 DuckRaceSpot = new Vector3(0.15f, 1.52f, 14.21f); // Sağında alarm levhası, solunda neon var.
+        private static readonly Vector3 DuckRaceSpot = new Vector3(0.27f, 1.52f, 14.21f); // Sağında alarm levhası, solunda neon var.
 
         [MenuItem("MrWashee/Kurulum/Gazino görünüşü")]
         public static void Run()
