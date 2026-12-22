@@ -32,6 +32,7 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 ## Ağ (docs/13)
 
 - Vuruş: istemci hedefi kendi bulur, hissi hemen oynatır, `ServerRpc` ile ister. Host menzili (cömert tolerans), bekleme süresini ve rolü (`IRoleService`) doğrular.
+- Dünyadan düşme (#177): parçaların hızı ve ayrılma itmesi sınırlıdır; beden yine de `LostDrop` m aşağı düşerse host onu yere serildiği yere geri getirir, oradan kalkar.
 - Ragdoll'da yalnızca pelvis ağda gider (istemci yetkili `NetworkTransform`, sahipsizken host). Uzuvları her makine yerelde simüle eder.
 - NPC kökünün `NetworkTransform`'u sunucu yetkili: pelvis tutulurken sahiplik oyuncuya geçse de kökü host yürütür.
 - Tutma/fırlatma `Player`'ın `GrabbableBody`'si (pelvisteki), yani eşyalarla aynı kurallar.

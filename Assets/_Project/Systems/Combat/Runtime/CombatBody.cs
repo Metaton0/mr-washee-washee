@@ -49,6 +49,11 @@ namespace MrWashee.Combat
             _view = GetComponent<CharacterView>();
             _identity = GetComponent<INpcIdentity>();
             _navAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (_ragdoll != null && _config != null)
+            {
+                _ragdoll.Limit(_config.RagdollMaxSpeed, _config.RagdollMaxPushOut);
+            }
+
             if (_grab != null)
             {
                 _grab.PhysicsEnabled = false;
@@ -190,6 +195,12 @@ namespace MrWashee.Combat
                 }
             }
 
+            if (_logic.State == CombatState.Down && _ragdoll != null
+                && CombatRules.IsLost(_ragdoll.PelvisPosition, transform.position, _config.LostDrop))
+            {
+                BringBack();
+            }
+
             var held = _grab != null && _grab.HolderClientId >= 0;
             var resting = _ragdoll == null || _ragdoll.PelvisSpeed < _config.RestSpeed;
             var transition = _logic.Tick(dt, held, resting, _config.Settings);
@@ -214,6 +225,17 @@ namespace MrWashee.Combat
                     ResumeWalking();
                     break;
             }
+        }
+
+        /// <summary>Dünyadan düşen beden kökün (yere serildiği yerin) üstüne döner; oradan normal kalkar (#177).</summary>
+        private void BringBack()
+        {
+            if (_grab != null && _grab.Owner.IsValid)
+            {
+                _grab.ServerReclaim();
+            }
+
+            _ragdoll.RestorePose();
         }
 
         /// <summary>Kök, pelvisin düştüğü yere taşınır; ragdoll kapanınca beden orada ayağa kalkar.</summary>
