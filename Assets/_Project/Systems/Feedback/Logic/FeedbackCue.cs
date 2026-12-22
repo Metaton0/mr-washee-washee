@@ -20,7 +20,10 @@ namespace MrWashee.Feedback
         DayClosed = 14,
         CheaterCaught = 15,
         DrinkServed = 16,
-        CatPurred = 17
+        CatPurred = 17,
+
+        /// <summary>Bir oyuncu günü bitirmek istiyor, host'un onayı bekleniyor (#176).</summary>
+        DayEndAsked = 18
     }
 
     /// <summary>Sinyalin nerede gösterileceği: numara neyin numarası.</summary>

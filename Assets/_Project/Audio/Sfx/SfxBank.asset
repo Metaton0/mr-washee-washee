@@ -216,3 +216,9 @@ MonoBehaviour:
     Volume: 0.32
     PitchSpread: 0.06
     Range: 12
+  - Id: day_ask
+    Clips:
+    - {fileID: 8300000, guid: 4a51a9eafa5d4ce4688fe4e76233680e, type: 3}
+    Volume: 0.8
+    PitchSpread: 0
+    Range: 40

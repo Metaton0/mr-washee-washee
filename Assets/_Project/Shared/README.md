@@ -36,7 +36,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
 | `Events/OrderEvents.cs`              | Gün içi sipariş (#142, Orders): `OrderPlaced`, `OrderDelivered`, `OrderStolen`, `OrderRecovered`, `OrderLost`, `OrderOpened`. |
 | `Events/BuildEvents.cs`              | Gün sonu build modu (#143, Upgrades): `BuildModeChanged`, `RoomOpened` (oda id'si, ör. `room.casino_ext`), `BuildItemChanged` (yerleşti / taşındı / satıldı). `SuspicionIncidentKind.Renovation` duvar yıkmanın şüphesidir. |
-| `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları.   |
+| `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları. `DayEndAsked`: istemci günü bitirmek istiyor (#176).   |
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Roles/RoleId.cs`                    | `RoleId` (5 rol, sabit sayılar) ve `RoleIds` (sabit metin id'leri). Bkz. Roles README. |
 | `Roles/IRoleService.cs`              | Kim hangi rolde; barmenin boş role vekilliği (`CanActAs`).            |

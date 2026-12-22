@@ -883,6 +883,14 @@ MonoBehaviour:
     m_Key: alarm.prompt.money
     m_Metadata:
       m_Items: []
+  - m_Id: 3091414288232448
+    m_Key: session.prompt.end_day_approve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3091414510530560
+    m_Key: session.prompt.end_day_waiting
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -33,6 +33,20 @@ namespace MrWashee.Shared
     }
 
     /// <summary>
+    /// Host olmayan bir oyuncu "Günü bitir"e bastı, host'un onayı bekleniyor (#176). Her basışta yeniden yayınlanır.
+    /// Yayıncı: <c>Session</c> (yalnızca host).
+    /// </summary>
+    public readonly struct DayEndAsked : IGameEvent
+    {
+        public PlayerId Player { get; }
+
+        public DayEndAsked(PlayerId player)
+        {
+            Player = player;
+        }
+    }
+
+    /// <summary>
     /// Güne özel bir olay tetiklendi (ör. hileci gelsin). Dinleyen sistem (Customers, Cheating, Gang…)
     /// kendi olayını <see cref="EventId"/>'den tanır. Yayıncı: <c>DayCycle</c> (yalnızca host).
     /// </summary>
