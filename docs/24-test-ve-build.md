@@ -19,7 +19,9 @@ Ajanların yaptığı her PR, insan bakmadan önce otomatik kontrol edilir: proj
 | İleride | PlayMode testleri, 2 istemcili ağ testi | — |
 
 - PR'da build çalışmaz; PR birleştirmek için EditMode testlerinin yeşil olması yeter (karar, Ferhat 2026-12-17: build'ler işi yavaşlatıyordu). Bir PR'ın build'i lazımsa Actions'ta o branch için workflow elle çalıştırılır.
-- Build çıktısı (zip) çalıştığı işin "Artifacts" kısmından **7 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
+- Build çıktısı (zip) çalıştığı işin "Artifacts" kısmından **3 gün** indirilebilir: ekip ajanın yaptığı işi Unity açmadan deneyebilir.
+
+> **Öneri (#153):** Saklama süresi 7 günden 3 güne indi. Her build yaklaşık 40 MB; 7 günde biriken 109 build (yaklaşık 4,4 GB) ücretsiz plandaki artifact kotasını doldurdu ve bütün PR'lar "EditMode testleri" kırmızı göründü (testler geçiyordu, yükleme adımı düşüyordu). Artık yükleme adımları `continue-on-error`: kota dolarsa artifact yüklenmez ama iş yeşil kalır. Eski build'leri silmek kotayı hemen boşaltır (Actions > ilgili run > Artifacts).
 - CI, exe'nin yanına `steam_appid.txt` koyar (AppID `SteamConfig.asset`'ten). Böylece indirilen build Steam açıkken lobiyi kurabilir ([23-steam.md](23-steam.md)).
 - Test sonuçları PR'a "Checks" olarak düşer. Kırmızıysa PR birleştirilmez.
 
