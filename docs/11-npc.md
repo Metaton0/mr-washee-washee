@@ -139,6 +139,7 @@ Onaylı: 3. gün haraç ister, öde ya da kavga et; kaybedersen fazladan alıp g
 
 - **Gelir:** Lider + adamları (sayı oyuncu sayısına göre, [10-denge.md](10-denge.md#oyuncu-sayısına-göre-ölçek)). Çamaşırhaneye girer, lider tezgaha yaslanır, çamaşırhaneciyle konuşur.
 - **Seçim:** Tezgahta iki etkileşim: "Öde" / "Defol". Karar ekipçe verilsin diye lider 30 sn bekler ("Düşünün bakalım"); süre dolarsa ödemeyi reddetmiş sayılır.
+  > **Öneri (#187):** 30 sn, lider tezgaha varıp sözünü söyleyince başlar; zarf da o zaman tezgaha konur. Ödenince lider zarfı eliyle alıp çıkar.
 - **Kavga:** Adamlar önce kavgacıya, sonra en yakın oyuncuya gider. Makineleri devirebilirler (her devrilen makine bozuk olur → çamaşırhaneci işi).
 - **Ödediyse:** Lider parayı sayar, "Haftaya görüşürüz" der (demo sonrası dallanma için kayda yazılır).
 - Dövüş fiziği: [13-kavga-fizik.md](13-kavga-fizik.md).

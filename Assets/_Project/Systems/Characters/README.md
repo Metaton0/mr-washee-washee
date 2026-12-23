@@ -16,6 +16,7 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 | `Runtime/SpeechBubble.cs` | Konuşma metninin arkasındaki balon; metnin boyuna göre kurulur. Kurulum: `MrWashee/Kurulum/Konuşma Balonları`. |
 | `Logic/LimbMath.cs` | Kol/bacak uzanma, lokma döngüsü (düz C#). |
 | `Logic/CarryPoses.cs` | Eli bir nesnenin üstüne koyan pozlar: sap, kutu, itme, yumruk, dokunma (düz C#, #186). |
+| `Runtime/HandProp.cs` | NPC'nin elindeki eşya (yalnızca görünüş, #187): taşıyan yere serilirse düşer; kalkınca eli yetişirse alır, uzağa savrulduysa eşya yerde kalır. |
 | `Logic/ReachMotion.cs` | Kısa el hareketinin zamanı (çıkar, değer, döner) ve kol yetmeyince gövdenin atılması (düz C#, #186). |
 | `Editor/CharacterSetup.cs` | Kurulum: `MrWashee/Kurulum/Karakterler`. İçe aktarma, malzeme, animator, prefab'lar; Customer, GangMember, GangLeader, OldMan, OrderCourier, OrderThief ve Player prefab'larını giydirir. Tekrar çalıştırılabilir. |
 | `Art/Source~/character_build.py` | Blender üretimi (13 karakter + eller). Unity bu klasörü görmez. |
@@ -28,6 +29,9 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 - `view.SetTint(renk)` yalnızca kıyafeti boyar.
 - `view.SetHandling(poz, sol, sağ)` eller bir şeyde (taşıma, makinede çalışma); konuşma ve masa hareketinden önce gelir. `ClearHandling()` bırakır. Pozlar `CarryPoses`'tan: `Grip` (sap, kenar), `Box` (kutunun iki yanı), `Touch`, `Push`, `Punch`, `Point`.
 - `view.Strike(sol, sağ, hedef)` yumruk / itme, `view.Touch(nokta)` düğmeye basma: el hedefe değer. Kol yetmezse önce uzar (`_armStretch`), sonra gövde atılır (`_strikeLunge`, `_touchLunge`).
+- `view.WindUp(sol, sn)` yumruk kurma, `StrikeReachSeconds` / `TouchReachSeconds` elin hedefe varma süresi: sonucu elin değdiği ana denk getirmek için.
+- `view.SetSquat(m)` çömelme, `TryGetShoulder(sol, …)` ve `TryGetHand(sol, …)` elin bir eşyada duracağı pozu hesaplamak ve eşyayı ele koymak için.
+- `SetGroundOffset(m)`: NavMesh ile yürüyenin kökü zeminden 5 cm yukarıda durur, model o kadar aşağı çizilir. Kurulum: `MrWashee/Kurulum/NPC Ayakları Yere`.
 - `view.SetCrouching(açık)` eğilme, `view.SetLying(açık)` sırtüstü yere serilme (parçaları olmayan karakterde: oyuncu; NPC ragdoll olur).
 - `view.ShowPelvisAt(poz)` taşınan kişi, fizikteki yeri yerine taşıyanın elinde çizilir; `null` = fizikteki yerinde.
 - Çizim sınırı gövde kemiğini izler (`CharacterVisual.FollowWithBounds`): savrulan ya da taşınan kişi, kökü ekranda olmasa da görünür.
@@ -45,4 +49,4 @@ Gövde, saç, kıyafet parçaları ve hareketler Quaternius (CC0); liste [ASSETS
 
 ## Testler
 
-`Tests/`: uzanma ve lokma hesabı; ellerin nesneye değmesi (`CarryPosesTests`, `ReachMotionTests`); her görünüşün modeli, kemikleri, klipleri ve LOD'u; sıradan görünüş dağılımı; giydirilmiş prefab'lar.
+`Tests/`: uzanma ve lokma hesabı; ellerin nesneye değmesi (`CarryPosesTests`, `ReachMotionTests`); düşen eşya (`HandPropTests`); her görünüşün modeli, kemikleri, klipleri ve LOD'u; sıradan görünüş dağılımı; giydirilmiş prefab'lar.
