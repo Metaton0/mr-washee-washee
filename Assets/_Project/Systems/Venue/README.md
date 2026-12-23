@@ -20,6 +20,10 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dön
 
 Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, dolabın boşluğundan gazinoya geçebildiğini kontrol eder (sokak → depo → dolap → gazino).
 
+### Depo görünüşü (#170)
+
+`Editor/DepotLookSetup.cs`, menü `MrWashee/Kurulum/Depo görünüşü` (kapalıyken `-executeMethod MrWashee.Venue.Editor.DepotLookSetup.Run`). `Laundromat.prefab` içindeki düz raf ve koli kutularının yalnızca çizimini kapatır, çarpıştırıcıları kalır; `Depot/DepotLook` altına dolu rafları, kolileri, kazanı, kayıp çoraplar panosunu ve lambaları kurar. `Venue Buyut` yeniden çalıştırılırsa ardından bu da çalıştırılır. Modeller: `Art/Kit/~Source/kit_build.py` (`depot_*`).
+
 ### Depo ve dönen dolap (#141)
 
 - `Runtime/SecretCabinet.cs` (`NetworkBehaviour`, `IInteractable`, `IPassageState`): E ile döner (açılır/kapanır). Durum `SyncVar`, yalnızca host değiştirir; kapak (`Leaf`) her istemcide yerelde döner. Depo yüzü raf görünümünde.

@@ -2780,6 +2780,171 @@ def bar_drink():
     return "Bar_Drink", p
 
 
+# ---------------- Depo: raflar, kazan, kayıp çoraplar, koliler ----------------
+shelf_steel = M("Kit_ShelfSteel", (0.36, 0.44, 0.50), rough=0.45, metal=0.4)
+boiler_c = M("Kit_BoilerTeal", (0.22, 0.52, 0.52), rough=0.4)
+copper = M("Kit_Copper", (0.85, 0.45, 0.28), rough=0.3, metal=1.0)
+
+
+def shelf_frame(w, d, h, levels):
+    p = []
+    for x in (-w / 2 + 0.025, w / 2 - 0.025):
+        for y in (-d / 2 + 0.025, d / 2 - 0.025):
+            p.append(B("leg", (x, y, h / 2), (0.05, 0.05, h), shelf_steel, bevel=0.006))
+    for z in levels:
+        p.append(B("deck", (0, 0, z), (w - 0.02, d - 0.02, 0.03), woodl, bevel=0.006))
+        p.append(B("lip", (0, -d / 2 + 0.012, z - 0.005), (w, 0.022, 0.06), shelf_steel, bevel=0.005))
+    return p
+
+
+def carton(x, y, z, w, d, h, rot, seed):
+    random.seed(seed)
+    p = [B("box", (x, y, z + h / 2), (w, d, h), card, bevel=0.008, rot=(0, 0, rot))]
+    p.append(B("tape", (x, y, z + h + 0.0012), (w * 1.002, 0.05, 0.003), tape, bevel=0, rot=(0, 0, rot)))
+    a = math.radians(rot)
+    fx, fy = math.sin(a) * d / 2, -math.cos(a) * d / 2
+    p.append(B("label", (x + fx * 1.012 + 0.2 * w * math.cos(a), y + fy * 1.012 + 0.2 * w * math.sin(a), z + h * 0.55), (0.10, 0.003, 0.07), paper, bevel=0, rot=(0, 0, rot)))
+    return p
+
+
+def bidon(x, y, z, m, cap, r=0.13, h=0.34):
+    """Büyük deterjan bidonu, tutacaklı."""
+    p = [mw.cyl("drum", (x, y, z + h / 2), r, h, m, verts=24, bevel=0.03)]
+    p.append(mw.cyl("cap", (x + 0.05, y, z + h + 0.02), 0.034, 0.045, cap, verts=16, bevel=0.006))
+    p.append(pipe("grip", [(x - 0.09, y, z + h - 0.01), (x - 0.08, y, z + h + 0.055), (x - 0.01, y, z + h + 0.055), (x, y, z + h - 0.01)], 0.012, m))
+    p.append(mw.cyl("lab", (x, y, z + h * 0.48), r + 0.002, h * 0.4, paper, verts=24))
+    p.append(mw.sphere("dot", (x, y - r - 0.001, z + h * 0.48), (0.075, 0.01, 0.075), cap, segs=12))
+    return p
+
+
+@asset
+def depot_shelf_long():
+    # 2,4 x 0,5 x 2,0 m dolu depo rafı; köken tabanın ortası, ön -Y.
+    p = shelf_frame(2.4, 0.5, 2.0, (0.14, 0.76, 1.36, 1.93))
+    p += bidon(-0.98, 0, 0.155, sky, white) + bidon(-0.68, 0.02, 0.155, mint, red_b) + bidon(-0.38, -0.02, 0.155, butter, white)
+    p += carton(0.18, 0.02, 0.155, 0.52, 0.38, 0.40, 3, 1) + carton(0.82, 0.0, 0.155, 0.58, 0.40, 0.30, -4, 2) + carton(0.86, 0.02, 0.455, 0.36, 0.30, 0.20, 9, 3)
+    p += folded(-0.90, 0, 0.775, 0.42, 0.36, [cloth_w, cloth_s, cloth_w, cloth_p, cloth_w], 5)
+    p += folded(-0.42, 0, 0.775, 0.40, 0.36, [cloth_y, cloth_w, cloth_s], 6)
+    p += carton(0.10, 0, 0.775, 0.42, 0.36, 0.34, -3, 4)
+    for k, m in enumerate((coral, sky, butter, mint, coral, white)):
+        p.append(B("det", (0.46 + k * 0.125, -0.06 + 0.02 * (k % 2), 0.775 + 0.12), (0.095, 0.12, 0.24), m, bevel=0.03, rot=(0, 0, (4, -6, 2, 0, -3, 7)[k])))
+        p.append(mw.cyl("dc", (0.46 + k * 0.125, -0.06 + 0.02 * (k % 2), 1.035), 0.026, 0.05, white if m is not white else red_b, verts=14, bevel=0.005))
+    p += carton(-0.84, 0, 1.375, 0.56, 0.40, 0.36, 2, 7) + bidon(-0.36, 0, 1.375, coral, white, 0.12, 0.30)
+    # Sökülmüş makine tamburu
+    p.append(mw.cyl("tub", (0.18, 0.02, 1.375 + 0.19), 0.19, 0.36, chrome, rot=(90, 0, 0), verts=32, bevel=0.01))
+    p.append(mw.cyl("tubin", (0.18, -0.165, 1.375 + 0.19), 0.155, 0.01, rubber, rot=(90, 0, 0), verts=32))
+    p.append(mw.torus("tubr", (0.18, -0.17, 1.375 + 0.19), 0.165, 0.014, chrome, rot=(90, 0, 0)))
+    p += folded(0.78, 0, 1.375, 0.50, 0.38, [cloth_s, cloth_y, cloth_s, cloth_w, cloth_p, cloth_w], 9)
+    p += carton(-0.55, 0.02, 1.945, 0.60, 0.40, 0.28, -5, 11) + carton(0.62, 0, 1.945, 0.46, 0.36, 0.24, 7, 12)
+    return "Depot_ShelfLong", p
+
+
+@asset
+def depot_shelf_short():
+    # 1,8 x 0,5 x 2,0 m; kayıp eşya rafı: tek ayakkabılar, şemsiye, oyuncak ayı yerine sıkışmış ördek.
+    p = shelf_frame(1.8, 0.5, 2.0, (0.14, 0.76, 1.36, 1.93))
+    p += carton(-0.52, 0, 0.155, 0.60, 0.40, 0.44, 4, 21) + carton(0.20, 0.02, 0.155, 0.48, 0.38, 0.34, -6, 22) + bidon(0.66, 0, 0.155, coral, white)
+    p += folded(-0.60, 0, 0.775, 0.40, 0.36, [cloth_p, cloth_w, cloth_p, cloth_s], 23)
+    p += bidon(-0.18, 0, 0.775, mint, white, 0.12, 0.30) + bidon(0.12, 0.02, 0.775, sky, red_b, 0.12, 0.30)
+    p += carton(0.58, 0, 0.775, 0.44, 0.38, 0.36, 5, 24)
+    # Kayıp eşya kutusu: açık koli, içinden taşan giysi ve ördek
+    p.append(B("open", (-0.50, 0, 1.375 + 0.13), (0.60, 0.40, 0.26), card, bevel=0.008))
+    for k, (dx, r, m) in enumerate(((-0.20, 22, cloth_s), (0.0, -14, cloth_y), (0.18, 30, cloth_p))):
+        p.append(mw.sphere("spill", (-0.50 + dx, -0.03 + 0.05 * (k % 2), 1.375 + 0.27), (0.26, 0.30, 0.16), m, segs=14))
+    p.append(B("sleeve", (-0.60, -0.205, 1.50), (0.10, 0.03, 0.24), cloth_s, bevel=0.012, rot=(3, 0, 8)))
+    p.append(mw.sphere("dbody", (-0.38, -0.05, 1.375 + 0.37), (0.17, 0.14, 0.13), butter, segs=18))
+    p.append(mw.sphere("dhead", (-0.33, -0.06, 1.375 + 0.475), (0.105, 0.10, 0.105), butter, segs=18))
+    p.append(mw.sphere("dbeak", (-0.27, -0.07, 1.375 + 0.465), (0.06, 0.05, 0.022), coral, segs=10))
+    p.append(mw.sphere("deye", (-0.30, -0.105, 1.375 + 0.495), (0.018, 0.012, 0.018), rubber, segs=8))
+    p += folded(0.12, 0, 1.375, 0.38, 0.36, [cloth_w, cloth_w, cloth_y], 26)
+    for k, m in enumerate((sky, coral, butter, mint)):
+        p.append(B("det", (0.42 + k * 0.125, -0.04, 1.375 + 0.12), (0.095, 0.12, 0.24), m, bevel=0.03, rot=(0, 0, 5 - 4 * k)))
+        p.append(mw.cyl("dc", (0.42 + k * 0.125, -0.04, 1.635), 0.026, 0.05, white, verts=14, bevel=0.005))
+    p += carton(0.35, 0, 1.945, 0.62, 0.40, 0.30, 4, 27) + carton(-0.45, 0.02, 1.945, 0.40, 0.34, 0.22, -9, 28)
+    return "Depot_ShelfShort", p
+
+
+@asset
+def depot_boiler():
+    # Kazan: göbekli, iki göstergeli, yüzü varmış gibi. 0,8 x 0,8 x 2,1 m, borular tavana (3,2) çıkar.
+    p = [lathe("tank", 0, 0, 0.16, [(0.24, 0), (0.33, 0.06), (0.37, 0.22), (0.385, 0.75), (0.37, 1.28), (0.31, 1.46), (0.18, 1.56), (0.10, 1.58)], boiler_c, 36)]
+    for a in (45, 135, 225, 315):
+        p.append(mw.cyl("leg", (0.25 * math.cos(math.radians(a)), 0.25 * math.sin(math.radians(a)), 0.10), 0.03, 0.20, rubber, verts=12, bevel=0.004))
+    for z in (0.44, 1.38):
+        p.append(mw.torus("band", (0, 0, z), 0.379 if z < 1 else 0.377, 0.014, brass, rot=(0, 0, 0)))
+    # Göstergeler göz, ocak kapağı ağız
+    for x, tilt in ((-0.13, 50), (0.13, -20)):
+        y = -math.sqrt(0.385 ** 2 - x * x)
+        yaw = math.degrees(math.asin(x / 0.385))
+        p.append(mw.cyl("gauge", (x, y - 0.012, 1.18), 0.085, 0.045, brass, rot=(90, 0, yaw), verts=28, bevel=0.006))
+        p.append(mw.cyl("face", (x * 1.03, y - 0.036, 1.18), 0.070, 0.004, paper, rot=(90, 0, yaw), verts=28))
+        p.append(B("needle", (x * 1.04, y - 0.040, 1.19), (0.010, 0.004, 0.075), red_b, bevel=0, rot=(0, tilt, yaw)))
+    p.append(B("door", (0, -0.385, 0.76), (0.34, 0.05, 0.20), rubber, bevel=0.03))
+    for k in range(5):
+        p.append(B("grate", (-0.11 + 0.055 * k, -0.413, 0.76), (0.026, 0.006, 0.12), warm, bevel=0.002))
+    p.append(B("hdl", (0.20, -0.40, 0.76), (0.025, 0.05, 0.09), chrome, bevel=0.006))
+    # Borular
+    p.append(pipe("main", [(0, 0, 1.70), (0, 0, 2.3), (0, 0, 2.7), (0, 0, 3.2)], 0.055, copper))
+    p.append(pipe("side", [(0.36, 0.05, 0.55), (0.56, 0.05, 0.56), (0.58, 0.05, 0.75), (0.58, 0.05, 1.6), (0.58, 0.05, 2.4), (0.58, 0.05, 3.2)], 0.035, copper))
+    for x, y, z, r in ((0, 0, 2.05, 0.072), (0, 0, 2.85, 0.072), (0.58, 0.05, 1.05, 0.05), (0.58, 0.05, 2.5, 0.05)):
+        p.append(mw.cyl("joint", (x, y, z), r, 0.07, brass, verts=20, bevel=0.01))
+    p.append(mw.torus("wheel", (0.58, -0.05, 1.45), 0.07, 0.011, red_b, rot=(90, 0, 0)))
+    for a in (0, 60, 120):
+        p.append(mw.cyl("spoke", (0.58, -0.05, 1.45), 0.006, 0.14, red_b, rot=(0, a, 0), verts=8))
+    p.append(mw.cyl("valve", (0.58, 0.0, 1.45), 0.02, 0.10, brass, rot=(90, 0, 0), verts=12))
+    # Sızıntıya bağlanmış bez ve altında kova
+    p.append(mw.torus("rag", (0.58, 0.05, 0.80), 0.045, 0.026, cloth_s, rot=(0, 0, 0)))
+    p.append(B("ragt", (0.60, -0.02, 0.73), (0.05, 0.014, 0.12), cloth_s, bevel=0.005, rot=(6, 0, 14)))
+    p.append(lathe("pail", 0.60, 0.0, 0.0, [(0.085, 0), (0.115, 0.20), (0.120, 0.205)], sky, 20))
+    return "Depot_Boiler", p
+
+
+def sock(x, z, m, band, s, tilt, y=-0.03):
+    """Tek çorap; tabanı aşağıda, (x, z) mandal noktası."""
+    pts = [(-0.045, 0), (0.045, 0), (0.042, -0.15), (0.050, -0.19), (0.12, -0.215), (0.135, -0.25), (0.10, -0.28), (-0.01, -0.28), (-0.045, -0.24)]
+    c, q = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    p = [outline("sock", [(x + s * (a * c - b * q), z + abs(s) * (a * q + b * c)) for a, b in pts], y, 0.022, m, bevel=0.008)]
+    p.append(B("cuff", (x + s * 0.02 * q, y, z - 0.02 * abs(s)), (0.098 * abs(s), 0.030, 0.045 * abs(s)), band, bevel=0.006, rot=(0, -tilt * (1 if s > 0 else -1), 0)))
+    p.append(B("pin", (x, y - 0.012, z + 0.012), (0.014, 0.030, 0.06), M("Kit_PinWood", (0.90, 0.72, 0.48), rough=0.6), bevel=0.003))
+    return p
+
+
+@asset
+def depot_sock_wall():
+    # Kayıp çoraplar panosu: eşini bekleyen tek çoraplar. 2,6 x 1,5 m; köken ortası, arka yüz y=0.
+    p = [B("cork", (0, -0.012, 0), (2.5, 0.024, 1.4), cork, bevel=0.004)]
+    for z in (-0.71, 0.71):
+        p.append(B("fr", (0, -0.02, z), (2.6, 0.05, 0.07), woodl, bevel=0.01))
+    for x in (-1.265, 1.265):
+        p.append(B("fr", (x, -0.02, 0), (0.07, 0.05, 1.36), woodl, bevel=0.01))
+    cols = (cloth_s, coral, mint, cloth_y, sky, cloth_p, butter, bohca)
+    random.seed(17)
+    for row, z in enumerate((0.55, 0.12, -0.31)):
+        p.append(pipe("line", [(-1.22, -0.03, z + 0.03), (-0.4, -0.03, z), (0.4, -0.03, z), (1.22, -0.03, z + 0.03)], 0.004, white))
+        n = 9
+        for k in range(n):
+            if (row, k) in ((1, 4), (2, 7)):
+                continue
+            m = cols[(k * 3 + row * 5) % len(cols)]
+            p += sock(-1.08 + k * 0.27 + random.uniform(-0.02, 0.02), z + 0.01, m, white if m is not cloth_s else coral, random.choice((1, -1)) * random.uniform(0.95, 1.2), random.uniform(-5, 5))
+    # Boş kalan yerde soru işareti kağıdı
+    for x, z, r in ((0.0, 0.0, 5), (0.81, -0.44, -6)):
+        p.append(B("note", (x, -0.03, z), (0.17, 0.004, 0.21), paper, bevel=0, rot=(0, r, 0)))
+        p.append(mw.sphere("pinr", (x, -0.038, z + 0.085), (0.024, 0.020, 0.024), red_b, segs=10))
+        p.append(pipe("q", [(x - 0.035, -0.035, z + 0.03), (x - 0.01, -0.035, z + 0.065), (x + 0.04, -0.035, z + 0.045), (x + 0.02, -0.035, z + 0.0), (x, -0.035, z - 0.03)], 0.007, ink))
+        p.append(mw.sphere("qd", (x, -0.035, z - 0.06), (0.018, 0.010, 0.018), ink, segs=8))
+    return "Depot_SockWall", p
+
+
+@asset
+def depot_parcels():
+    # Teslimat yığını: iki koli, üstünde irsaliye; eski sarı küplerin yerine (0,7 x 0,6 x 0,95 m).
+    p = carton(0, 0, 0, 0.62, 0.50, 0.50, 4, 31) + carton(0.03, 0.02, 0.50, 0.46, 0.38, 0.32, -11, 32) + carton(-0.05, 0, 0.82, 0.26, 0.22, 0.12, 24, 33)
+    p.append(B("clip", (0.13, -0.05, 0.832), (0.16, 0.22, 0.010), wood_dark, bevel=0.003, rot=(0, 0, -20)))
+    p.append(B("clipp", (0.13, -0.05, 0.839), (0.14, 0.19, 0.004), paper, bevel=0, rot=(0, 0, -20)))
+    return "Depot_Parcels", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []
