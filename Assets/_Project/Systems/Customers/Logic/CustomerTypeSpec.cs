@@ -30,11 +30,14 @@ namespace MrWashee.Customers
         /// </summary>
         public float InsistChance { get; }
 
+        /// <summary>Hedefteyken (masada) her 10 sn'de mutluluk kaybı; 0 = yok (obur misafir: yiyecek gelmezse söylenir).</summary>
+        public float TableMoodLossPer10s { get; }
+
         /// <summary>Reddedilmesi gereken tip mi (ısrarcı / meraklı)?</summary>
         public bool IsTrespasser => Destination == CustomerDestination.Outside;
 
         public CustomerTypeSpec(string id, CustomerDestination destination, float baseMood, float waitMoodLossPer10s,
-            float serviceSecondsMin, float serviceSecondsMax, float insistChance = 0f)
+            float serviceSecondsMin, float serviceSecondsMax, float insistChance = 0f, float tableMoodLossPer10s = 0f)
         {
             if (string.IsNullOrEmpty(id))
             {
@@ -47,6 +50,7 @@ namespace MrWashee.Customers
             WaitMoodLossPer10s = Math.Max(0f, waitMoodLossPer10s);
             ServiceSecondsMin = Math.Max(0f, Math.Min(serviceSecondsMin, serviceSecondsMax));
             ServiceSecondsMax = Math.Max(ServiceSecondsMin, serviceSecondsMax);
+            TableMoodLossPer10s = Math.Max(0f, tableMoodLossPer10s);
             InsistChance = Math.Max(0f, Math.Min(1f, insistChance));
         }
     }

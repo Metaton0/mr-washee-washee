@@ -76,6 +76,15 @@ namespace MrWashee.Shared
 
         /// <summary>Normal çamaşır müşterisi hizmet aldı (azaltır, günlük sınırlı).</summary>
         LaundryCustomerServed = 8,
+
+        /// <summary>Tadilat: duvar yıkılıp oda açıldı (inşaat gürültüsü, docs/26 §3, Faz 2 öneri).</summary>
+        Renovation = 9,
+
+        /// <summary>Arkaya bakan polis açıkta bir şey gördü (örtülmemiş masa, bar, para, dolap; her biri ayrı; #164, öneri).</summary>
+        InspectionExposed = 10,
+
+        /// <summary>Arkaya bakan polis hiçbir şey bulamadı, utanıp gitti (azaltır; #164, öneri).</summary>
+        InspectionClean = 11,
     }
 
     /// <summary>

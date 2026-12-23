@@ -109,7 +109,23 @@ namespace MrWashee.Session
         }
 
         /// <summary>Host: "Günü bitir" isteği. Host isterse gün biter; istemci isterse host'un onayını bekler.</summary>
-        public bool RequestEndDay(PlayerId requester) => IsHost && DayRunning && !IsRaided && Days.RequestEndDay(requester);
+        public bool RequestEndDay(PlayerId requester)
+        {
+            if (!IsHost || !DayRunning || IsRaided || !Days.RequestEndDay(requester))
+            {
+                return false;
+            }
+
+            if (DayRunning)
+            {
+                Bus.Publish(new DayEndAsked(requester));
+            }
+
+            return true;
+        }
+
+        /// <summary>Host: bir oyuncunun "Günü bitir" isteği onay bekliyor.</summary>
+        public bool EndDayAsked => DayRunning && Days.PendingEndRequest.HasValue;
 
         public void Tick(float deltaSeconds)
         {

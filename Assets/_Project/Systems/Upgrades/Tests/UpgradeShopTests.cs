@@ -42,6 +42,36 @@ namespace MrWashee.Upgrades.Tests
         public void TearDown() => _shop.Dispose();
 
         [Test]
+        public void RoomBoundOffer_NeedsRoomOpen_NoMoneyTaken()
+        {
+            var table = new UpgradeOffer("table_3", "upgrades.item.table_3", 400, 1, UpgradeEffect.CasinoTable, "room.casino_back");
+            var open = false;
+            using (var shop = new UpgradeShop(new[] { table }, _bus, _treasury, true, _ => true, room => open && room == "room.casino_back"))
+            {
+                _bus.Publish(new DayReportConfirmed(1));
+
+                Assert.AreEqual(UpgradeBuyResult.RoomRequired, shop.TryBuy("table_3"));
+                Assert.AreEqual(1000, _treasury.CleanBalance);
+
+                open = true;
+                Assert.AreEqual(UpgradeBuyResult.Bought, shop.TryBuy("table_3"));
+                Assert.AreEqual(600, _treasury.CleanBalance);
+            }
+        }
+
+        [Test]
+        public void RoomBoundOffer_RestoresWithoutRoomCheck()
+        {
+            var table = new UpgradeOffer("table_3", "upgrades.item.table_3", 400, 1, UpgradeEffect.CasinoTable, "room.casino_back");
+            using (var shop = new UpgradeShop(new[] { table }, _bus, _treasury, true, _ => true, _ => false))
+            {
+                shop.Restore(new[] { "table_3" });
+
+                Assert.IsTrue(shop.Owns("table_3"), "kayıttan devam oda şartına takılmaz");
+            }
+        }
+
+        [Test]
         public void ClosedUntilReportConfirmed_ThenClosesOnNextDay()
         {
             Assert.IsFalse(_shop.IsOpen);

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81599e196e2902148b29bd21ae8dd8ec, type: 3}
+  m_Name: VenueLayoutConfig
+  m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.VenueLayoutConfig
+  _halfWidth: 6
+  _laundromatDepth: 10
+  _depotDepth: 4
+  _casinoDepth: 11
+  _ceilingHeight: 3.2
+  _wallThickness: 0.2
+  _passageX: 3
+  _depotDoorWidth: 1.4
+  _cabinetWidth: 1.6
+  _doorHeight: 2.3
+  _extensionWidth: 6
+  _breakableStart: 2
+  _breakableLength: 5.2
+  _cabinetOpenAngle: 90
+  _cabinetTurnSpeed: 240
+  _npcOpenRadius: 1.8
+  _npcCloseDelay: 2.5
+  _legacyHalfWidth: 5
+  _legacyLaundromatDepth: 8
+  _legacyBackRoomEndZ: 17.2
+  _legacySideBand: 1.5
+  _legacyBarMaxX: -1.9
+  _legacyBarMinZ: 14.4
+  _legacyMigrated: 1

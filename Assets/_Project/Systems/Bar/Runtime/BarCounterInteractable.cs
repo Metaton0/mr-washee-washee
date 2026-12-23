@@ -47,6 +47,24 @@ namespace MrWashee.Bar
             }
         }
 
+        private void Awake() => _carrier.OnChange += OnCarrierChanged;
+
+        private void OnDestroy() => OnCarrierChanged(_carrier.Value, NoCarrier, false);
+
+        /// <summary>Bardak barmenin elinde herkese görünür.</summary>
+        private static void OnCarrierChanged(int previous, int next, bool asServer)
+        {
+            if (previous != NoCarrier)
+            {
+                HandItems.Set(previous, null);
+            }
+
+            if (next != NoCarrier)
+            {
+                HandItems.Set(next, HandItems.Drink);
+            }
+        }
+
         private void Update()
         {
             if (IsServerInitialized)

@@ -1,0 +1,210 @@
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.Localization;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace MrWashee.UI.Editor
+{
+    /// <summary>HUD prefab'ı, ayarı, metinleri ve sahnedeki yeri (#178). Tekrar çalıştırılabilir.</summary>
+    public static class HudSetup
+    {
+        public const string PrefabPath = "Assets/_Project/Systems/UI/Prefabs/PlayerHud.prefab";
+        public const string ConfigPath = "Assets/_Project/Systems/UI/Data/HudConfig.asset";
+        private const string ScenePath = "Assets/_Project/Scenes/Venue.unity";
+        private const string FontPath = "Assets/_Project/Shared/Localization/Fonts/NotoSans-Regular SDF.asset";
+        private const string RootName = "PlayerHud";
+
+        // Çamaşır etiketi: krem kumaş, kahve yazı, kırmızı tuş kutucuğu.
+        private static readonly Color Tag = new Color(0.965f, 0.91f, 0.79f, 0.94f);
+        private static readonly Color Ink = new Color(0.13f, 0.08f, 0.05f);
+        private static readonly Color KeyCap = new Color(0.72f, 0.2f, 0.16f);
+
+        private static readonly string[][] Texts =
+        {
+            new[] { HudPrompt.GrabKey, "Tut", "Grab" }, new[] { HudPrompt.DropKey, "Bırak", "Drop" },
+            new[] { HudPrompt.ThrowKey, "Fırlat", "Throw" }, new[] { HudPrompt.SwingKey, "Vur", "Swing" },
+            new[] { "player.prompt.use", "Kullan", "Use" }, new[] { "player.key.mouse_left", "Sol tık", "Left click" }
+        };
+
+        [MenuItem("MrWashee/Kurulum/HUD")]
+        public static void Run()
+        {
+            AddTexts();
+            var config = AssetDatabase.LoadAssetAtPath<HudConfig>(ConfigPath);
+            if (config == null)
+            {
+                config = ScriptableObject.CreateInstance<HudConfig>();
+                AssetDatabase.CreateAsset(config, ConfigPath);
+            }
+
+            var prefab = BuildPrefab(config);
+            Place(prefab);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HudSetup] Tamam: " + PrefabPath);
+        }
+
+        private static GameObject BuildPrefab(HudConfig config)
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            var round = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+
+            var root = new GameObject(RootName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 4;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var reticle = MakeImage("Reticle", root.transform, knob, config.ReticleColor);
+            reticle.rectTransform.sizeDelta = Vector2.one * config.ReticleSize;
+            var ring = reticle.gameObject.AddComponent<Outline>();
+            ring.effectColor = new Color(0f, 0f, 0f, 0.45f);
+            ring.effectDistance = new Vector2(1.5f, -1.5f);
+
+            // Etiket: nişangâhın altında, içeriğine göre genişler.
+            var tag = MakeImage("Prompt", root.transform, round, Tag);
+            tag.type = Image.Type.Sliced;
+            tag.pixelsPerUnitMultiplier = 0.45f;
+            var body = tag.rectTransform;
+            body.pivot = new Vector2(0.5f, 1f);
+            body.anchoredPosition = new Vector2(0f, -54f);
+            var group = tag.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            var column = tag.gameObject.AddComponent<VerticalLayoutGroup>();
+            Layout(column, 6f, new RectOffset(16, 22, 10, 10));
+            Fit(tag.gameObject);
+
+            var note = MakeText("Note", tag.transform, font, 24f, Ink);
+            note.fontStyle = FontStyles.Italic;
+
+            var row = new GameObject("Hints", typeof(RectTransform), typeof(HorizontalLayoutGroup)).transform;
+            row.SetParent(tag.transform, false);
+            Layout(row.GetComponent<HorizontalLayoutGroup>(), 26f, new RectOffset());
+            var hints = Enumerable.Range(0, 2).Select(i => MakeHint("Hint" + (i + 1), row, font, round)).ToArray();
+
+            var view = root.AddComponent<HudView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_config").objectReferenceValue = config;
+            so.FindProperty("_reticle").objectReferenceValue = reticle;
+            so.FindProperty("_prompt").objectReferenceValue = group;
+            so.FindProperty("_promptBody").objectReferenceValue = body;
+            so.FindProperty("_note").objectReferenceValue = note;
+            var list = so.FindProperty("_hints");
+            list.arraySize = hints.Length;
+            for (var i = 0; i < hints.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = hints[i];
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static HudHintView MakeHint(string name, Transform parent, TMP_FontAsset font, Sprite round)
+        {
+            var hint = new GameObject(name, typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            hint.transform.SetParent(parent, false);
+            Layout(hint.GetComponent<HorizontalLayoutGroup>(), 12f, new RectOffset());
+
+            var cap = MakeImage("Key", hint.transform, round, KeyCap);
+            cap.type = Image.Type.Sliced;
+            cap.pixelsPerUnitMultiplier = 0.6f;
+            Layout(cap.gameObject.AddComponent<HorizontalLayoutGroup>(), 0f, new RectOffset(13, 13, 3, 4));
+            var key = MakeText("Text", cap.transform, font, 28f, Tag);
+            key.fontStyle = FontStyles.Bold;
+            var text = MakeText("Text", hint.transform, font, 30f, Ink);
+            text.fontStyle = FontStyles.Bold;
+
+            var view = hint.AddComponent<HudHintView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_key").objectReferenceValue = key;
+            so.FindProperty("_text").objectReferenceValue = text;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
+        }
+
+        private static void Place(GameObject prefab)
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (scene.GetRootGameObjects().Any(r => r.name == RootName))
+            {
+                return; // Prefab bağlantısı kendiliğinden güncellenir.
+            }
+
+            PrefabUtility.InstantiatePrefab(prefab, scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        private static void Layout(HorizontalOrVerticalLayoutGroup layout, float spacing, RectOffset padding)
+        {
+            layout.spacing = spacing;
+            layout.padding = padding;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        }
+
+        private static void Fit(GameObject target)
+        {
+            var fitter = target.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        private static TextMeshProUGUI MakeText(string name, Transform parent, TMP_FontAsset font, float size, Color color)
+        {
+            var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            text.transform.SetParent(parent, false);
+            text.font = font;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static Image MakeImage(string name, Transform parent, Sprite sprite, Color color)
+        {
+            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent, false);
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static void AddTexts()
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection("UI");
+            foreach (var row in Texts)
+            {
+                if (collection.SharedData.GetEntry(row[0]) == null)
+                {
+                    collection.SharedData.AddKey(row[0]);
+                }
+
+                foreach (var table in collection.StringTables)
+                {
+                    if (string.IsNullOrEmpty(table.GetEntry(row[0])?.Value))
+                    {
+                        table.AddEntry(row[0], table.LocaleIdentifier.Code == "tr" ? row[1] : row[2]);
+                        EditorUtility.SetDirty(table);
+                    }
+                }
+            }
+
+            EditorUtility.SetDirty(collection.SharedData);
+        }
+    }
+}

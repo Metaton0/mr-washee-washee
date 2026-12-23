@@ -1,0 +1,26 @@
+{
+    "name": "MrWashee.Orders.Editor",
+    "rootNamespace": "MrWashee.Orders.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Orders",
+        "MrWashee.Player",
+        "MrWashee.Venue",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

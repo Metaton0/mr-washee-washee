@@ -27,6 +27,9 @@ namespace MrWashee.Player
 
         public GrabbableBody Held => _held;
 
+        /// <summary>Yerel oyuncunun baktığı, tutabileceği eşya (HUD ipucu için); yoksa null.</summary>
+        public GrabbableBody Target { get; private set; }
+
         /// <summary>Bu karede E tuşunu tutma/bırakma için kullandı mı? (Etkileşim aynı basışı kullanmasın.)</summary>
         public bool HandledInteractThisFrame => _interactFrame == Time.frameCount;
 
@@ -49,6 +52,7 @@ namespace MrWashee.Player
         {
             if (!IsOwner || _input == null || !_input.IsReading)
             {
+                Target = null;
                 return;
             }
 
@@ -56,11 +60,13 @@ namespace MrWashee.Player
 
             if (_held != null)
             {
+                Target = null;
                 UpdateHolding(settings);
                 return;
             }
 
-            if (_input.InteractPressedThisFrame && TryFindGrabbable(settings, out var body))
+            Target = TryFindGrabbable(settings, out var body) ? body : null;
+            if (_input.InteractPressedThisFrame && Target != null)
             {
                 _interactFrame = Time.frameCount;
                 SetHeld(body);

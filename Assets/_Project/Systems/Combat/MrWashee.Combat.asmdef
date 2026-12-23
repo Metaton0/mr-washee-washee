@@ -3,6 +3,7 @@
     "rootNamespace": "MrWashee.Combat",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Characters",
         "MrWashee.Player",
         "MrWashee.Customers",
         "MrWashee.Venue",

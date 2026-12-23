@@ -3,6 +3,7 @@
     "rootNamespace": "MrWashee.Gang",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Characters",
         "MrWashee.Economy",
         "MrWashee.Roles",
         "MrWashee.Player",

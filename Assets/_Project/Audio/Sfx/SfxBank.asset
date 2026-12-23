@@ -1,0 +1,224 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ccdc526b206f3941a9dbb8025acbd27, type: 3}
+  m_Name: SfxBank
+  m_EditorClassIdentifier: MrWashee.Audio::MrWashee.Audio.SfxBank
+  _entries:
+  - Id: step_tile
+    Clips:
+    - {fileID: 8300000, guid: 83731d23fc6ac9c4e8d6355e8f912e2a, type: 3}
+    - {fileID: 8300000, guid: 00f32600eb0235d4f9d837cd8e243a6b, type: 3}
+    - {fileID: 8300000, guid: dd1dddfdf8739c743b6553bcde4d3cce, type: 3}
+    - {fileID: 8300000, guid: c910d6dd3ead9a34eb1fd36aa469405c, type: 3}
+    Volume: 0.32
+    PitchSpread: 0.08
+    Range: 11
+  - Id: step_carpet
+    Clips:
+    - {fileID: 8300000, guid: fb8b9e3e9ec1bd9429bf201d75db65a5, type: 3}
+    - {fileID: 8300000, guid: ef733f27917367b43b0750c31f720f49, type: 3}
+    - {fileID: 8300000, guid: 06366d6222c7bc34b8d3ad9ef5ac59df, type: 3}
+    - {fileID: 8300000, guid: 0223b10d62bc3db4ba1c44377bc11bc8, type: 3}
+    Volume: 0.34
+    PitchSpread: 0.08
+    Range: 8
+  - Id: door_bell
+    Clips:
+    - {fileID: 8300000, guid: 4a51a9eafa5d4ce4688fe4e76233680e, type: 3}
+    Volume: 0.55
+    PitchSpread: 0.02
+    Range: 18
+  - Id: till
+    Clips:
+    - {fileID: 8300000, guid: cc62795436bcf59438efc56389251eed, type: 3}
+    Volume: 0.6
+    PitchSpread: 0.03
+    Range: 16
+  - Id: cash_dirty
+    Clips:
+    - {fileID: 8300000, guid: 3844ce7789b3080468f961d7a05f6ae6, type: 3}
+    Volume: 0.5
+    PitchSpread: 0.08
+    Range: 14
+  - Id: money_lost
+    Clips:
+    - {fileID: 8300000, guid: ed3fa8126b052d244b4c8e4739150a59, type: 3}
+    Volume: 0.7
+    PitchSpread: 0.02
+    Range: 25
+  - Id: machine_start
+    Clips:
+    - {fileID: 8300000, guid: caadf667a425b6a418ddbe2460d92399, type: 3}
+    Volume: 0.6
+    PitchSpread: 0.05
+    Range: 12
+  - Id: machine_done
+    Clips:
+    - {fileID: 8300000, guid: 87fec041c20aae14790915d4cbdc6c70, type: 3}
+    Volume: 0.5
+    PitchSpread: 0.01
+    Range: 18
+  - Id: machine_break
+    Clips:
+    - {fileID: 8300000, guid: b8911c675fd4a4a4b9f3da2589a3899b, type: 3}
+    Volume: 0.8
+    PitchSpread: 0.05
+    Range: 24
+  - Id: repair
+    Clips:
+    - {fileID: 8300000, guid: 6488ec5c60ee166419bc6bfd3967b6dc, type: 3}
+    Volume: 0.6
+    PitchSpread: 0.04
+    Range: 12
+  - Id: glass_break
+    Clips:
+    - {fileID: 8300000, guid: 229e98a38b7872142a6bd47e427e5212, type: 3}
+    Volume: 0.8
+    PitchSpread: 0.08
+    Range: 22
+  - Id: wood_break
+    Clips:
+    - {fileID: 8300000, guid: c16dc91414969ce4bb54596804ecf643, type: 3}
+    Volume: 0.8
+    PitchSpread: 0.08
+    Range: 22
+  - Id: punch
+    Clips:
+    - {fileID: 8300000, guid: 275787fc14a91ce4ca384c108b64e1ff, type: 3}
+    - {fileID: 8300000, guid: 87041c82481bbc641ad7f3c5dff90827, type: 3}
+    - {fileID: 8300000, guid: c479304d033b0da4ea8eb94a9e70a562, type: 3}
+    Volume: 0.9
+    PitchSpread: 0.1
+    Range: 20
+  - Id: body_fall
+    Clips:
+    - {fileID: 8300000, guid: 7927fea371dcc5c4fa30fabed5b777f5, type: 3}
+    Volume: 0.85
+    PitchSpread: 0.08
+    Range: 18
+  - Id: whistle
+    Clips:
+    - {fileID: 8300000, guid: 805105090b610b44a81bb81c1ef47a56, type: 3}
+    Volume: 0.3
+    PitchSpread: 0.08
+    Range: 16
+  - Id: swing
+    Clips:
+    - {fileID: 8300000, guid: 4b6c35c5a40025f4495ecad906867398, type: 3}
+    Volume: 0.45
+    PitchSpread: 0.1
+    Range: 8
+  - Id: gang_knock
+    Clips:
+    - {fileID: 8300000, guid: 6e5e42a8f2e5e1242870f324d8d2b68e, type: 3}
+    Volume: 0.9
+    PitchSpread: 0
+    Range: 30
+  - Id: fight_start
+    Clips:
+    - {fileID: 8300000, guid: b10f6b1de644e7d409629da745849405, type: 3}
+    Volume: 0.8
+    PitchSpread: 0
+    Range: 40
+  - Id: card
+    Clips:
+    - {fileID: 8300000, guid: 0fcc530aadac699468adc1e3009ffb58, type: 3}
+    - {fileID: 8300000, guid: 5adda636264a9c143bf25d6f9eca2236, type: 3}
+    - {fileID: 8300000, guid: a3fc2c826cfa0364681c5e8d2b6e3dad, type: 3}
+    Volume: 0.4
+    PitchSpread: 0.08
+    Range: 8
+  - Id: chips
+    Clips:
+    - {fileID: 8300000, guid: 7f22d07275ed42f48bb6dc751240ae9b, type: 3}
+    - {fileID: 8300000, guid: 91d4cb4a488838e46973771d99111467, type: 3}
+    - {fileID: 8300000, guid: 6a859638b7832624b8b3a081b2788c00, type: 3}
+    Volume: 0.5
+    PitchSpread: 0.08
+    Range: 10
+  - Id: pour
+    Clips:
+    - {fileID: 8300000, guid: 47750a0563a2e5d43a52d48eaf7db46f, type: 3}
+    Volume: 0.55
+    PitchSpread: 0.05
+    Range: 10
+  - Id: clink
+    Clips:
+    - {fileID: 8300000, guid: 8f1c5d0729fdd3d49b4a1ddd7e50c185, type: 3}
+    Volume: 0.4
+    PitchSpread: 0.05
+    Range: 10
+  - Id: ui_click
+    Clips:
+    - {fileID: 8300000, guid: 5f78d84e14464dd47bbb7352e8b8aee3, type: 3}
+    Volume: 0.5
+    PitchSpread: 0.04
+    Range: 0
+  - Id: day_open
+    Clips:
+    - {fileID: 8300000, guid: d90766eb278c90343a646c5cba6ab990, type: 3}
+    Volume: 0.6
+    PitchSpread: 0
+    Range: 40
+  - Id: day_close
+    Clips:
+    - {fileID: 8300000, guid: 4a3ee3d852f2bff4d86246525303b4ce, type: 3}
+    Volume: 0.6
+    PitchSpread: 0
+    Range: 40
+  - Id: caught
+    Clips:
+    - {fileID: 8300000, guid: 5133e099338f190429f56c0b2e2fa9ae, type: 3}
+    Volume: 0.7
+    PitchSpread: 0
+    Range: 30
+  - Id: cabinet
+    Clips:
+    - {fileID: 8300000, guid: 1a72ca22471956548bfacf59a44b7e5a, type: 3}
+    Volume: 0.6
+    PitchSpread: 0.04
+    Range: 14
+  - Id: purr
+    Clips:
+    - {fileID: 8300000, guid: 2c70c6e9b2ff87d42b159eb5e710d4a7, type: 3}
+    Volume: 0.6
+    PitchSpread: 0.05
+    Range: 8
+  - Id: babble
+    Clips:
+    - {fileID: 8300000, guid: 574e166e4bcad754f921c0cd719cd83d, type: 3}
+    - {fileID: 8300000, guid: d7a1b551c38709d4bbf9e6a51af95b53, type: 3}
+    - {fileID: 8300000, guid: af9a7c6da03f8c54daebecf2c7bd6bef, type: 3}
+    - {fileID: 8300000, guid: ec0e7251f3336574baafba7a7e06a960, type: 3}
+    - {fileID: 8300000, guid: 7177897a5c5269341a2b43f2e902f81b, type: 3}
+    - {fileID: 8300000, guid: 8eaf0c043788ee84d9953d6fea8e66ec, type: 3}
+    Volume: 0.42
+    PitchSpread: 0.03
+    Range: 10
+  - Id: win
+    Clips:
+    - {fileID: 8300000, guid: 106b090d90a7a6f46a91bac18f7f6e47, type: 3}
+    Volume: 0.45
+    PitchSpread: 0.06
+    Range: 14
+  - Id: lose
+    Clips:
+    - {fileID: 8300000, guid: b3ce206624aab5f4190c872af3cf4ac9, type: 3}
+    Volume: 0.32
+    PitchSpread: 0.06
+    Range: 12
+  - Id: day_ask
+    Clips:
+    - {fileID: 8300000, guid: 4a51a9eafa5d4ce4688fe4e76233680e, type: 3}
+    Volume: 0.8
+    PitchSpread: 0
+    Range: 40

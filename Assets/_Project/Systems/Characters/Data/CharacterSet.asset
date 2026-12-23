@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb09770ddc3f20e499e9de4720444f32, type: 3}
+  m_Name: CharacterSet
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterSet
+  _looks:
+  - Id: retired_uncle
+    Prefab: {fileID: 8468236166406420943, guid: 73a08d4a77052a943905eab317d6b168, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: student
+    Prefab: {fileID: 8954640945329814137, guid: 27b958af28be567439c5fb12774c0a4b, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: housewife
+    Prefab: {fileID: 5227415674326203500, guid: c0c90e474c8a6fd4d9badf5397ac5069, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: courier
+    Prefab: {fileID: 4394716029039832965, guid: 7b67c5583bcf662498cfe42f9c32cc87, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: suit_clerk
+    Prefab: {fileID: 9083505497331862698, guid: e24c07bbcfd5b8c4aa202d4e67f87b20, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: tracksuit_youth
+    Prefab: {fileID: 7102274090697795837, guid: 7d80e8fb37f6bb440b61c96fa10a509e, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: neighbour
+    Prefab: {fileID: 3769532555166426032, guid: eddf3eb3fef08954c89592bee9b6e937, type: 3}
+    Everyday: 1
+    Eats: 0
+  - Id: glutton
+    Prefab: {fileID: 6818145125429796148, guid: fce543cd2f883c04fb2197dd0bb958a2, type: 3}
+    Everyday: 0
+    Eats: 1
+  - Id: gang_member
+    Prefab: {fileID: 357484496442481358, guid: 0ccc85542c34cfc49a25cd0cb1a50919, type: 3}
+    Everyday: 0
+    Eats: 0
+  - Id: gang_leader
+    Prefab: {fileID: 1479061766570549531, guid: 0877b4224d8cf1a42a7c7feef794bfde, type: 3}
+    Everyday: 0
+    Eats: 0
+  - Id: old_man
+    Prefab: {fileID: 7857739379977788878, guid: 577452cbf5e357f4eafb3d839be40dc7, type: 3}
+    Everyday: 0
+    Eats: 0
+  - Id: thief
+    Prefab: {fileID: 6722715171308823522, guid: a25c8d7a25888364087fe759aab272d7, type: 3}
+    Everyday: 0
+    Eats: 0
+  - Id: employee
+    Prefab: {fileID: 3091032910301066437, guid: f208cf65ff1cad54ba382e73171ac3bb, type: 3}
+    Everyday: 0
+    Eats: 0
+  _playerTints:
+  - {r: 0.36, g: 0.62, b: 0.86, a: 1}
+  - {r: 0.93, g: 0.56, b: 0.32, a: 1}
+  - {r: 0.45, g: 0.72, b: 0.45, a: 1}
+  - {r: 0.8, g: 0.48, b: 0.72, a: 1}
+  - {r: 0.92, g: 0.78, b: 0.35, a: 1}
+  _everydayTints:
+  - {r: 0.36, g: 0.55, b: 0.74, a: 1}
+  - {r: 0.78, g: 0.36, b: 0.3, a: 1}
+  - {r: 0.45, g: 0.62, b: 0.42, a: 1}
+  - {r: 0.9, g: 0.74, b: 0.38, a: 1}
+  - {r: 0.58, g: 0.44, b: 0.64, a: 1}
+  - {r: 0.88, g: 0.86, b: 0.8, a: 1}
+  - {r: 0.3, g: 0.52, b: 0.54, a: 1}
+  - {r: 0.86, g: 0.56, b: 0.36, a: 1}
+  _walkClipSpeed: 1.35
+  _runClipSpeed: 4.2
+  _speedEase: 10
+  _poseEase: 7
+  _getUpSeconds: 0.45
+  _seatLift: 0
+  _restActing:
+    Left:
+      Wrist: {x: -0.15, y: 0.82, z: 0.33}
+      Fingers: {x: 0.4, y: -0.1, z: 0.9}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.2
+    Right:
+      Wrist: {x: 0.15, y: 0.82, z: 0.33}
+      Fingers: {x: -0.4, y: -0.1, z: 0.9}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.2
+    Lean: 9
+    Nod: 0
+    Turn: 0
+  _actingEase: 9
+  _gestureEase: 3.5
+  _breathDegrees: 1.2
+  _breathSpeed: 1.7
+  _gazeLimit: {x: 65, y: 20}
+  _gazeEase: 5
+  _tableHandDrift: 0.006
+  _bitePeriod: 3.2
+  _biteShare: 0.42
+  _biteHand: {x: 0.1, y: -0.06, z: 0.24}
+  _chewDegrees: 2.5
+  _chewSpeed: 13

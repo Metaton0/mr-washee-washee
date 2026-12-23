@@ -4,6 +4,10 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.Bar",
+        "MrWashee.Characters",
+        "MrWashee.Customers",
+        "MrWashee.Player",
+        "MrWashee.Venue.Editor",
         "FishNet.Runtime"
     ],
     "includePlatforms": [

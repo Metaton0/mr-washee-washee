@@ -2,7 +2,7 @@
 
 Menüler, HUD, gün sonu hesap ekranı ve defter. Assembly: `MrWashee.UI`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md), metinler [docs/20](../../../../docs/20-dil.md).
 
-> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD sonra gelir.
+> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD: nişangâh ve etkileşim ipucu (#178).
 
 ## Açılış akışı
 
@@ -47,6 +47,8 @@ Bağlama (#101): `Session/VenueSession` `Bind`'ı çağırır; host "Devam"a bas
 
 Ertesi günün polis rüşveti (#19): `PoliceBribeDue` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.bribe.next`), yalnızca ertesi güne aitse ve tutar > 0 ise. Olay defterden önce ya da sonra gelebilir.
 
+Büyük mafyanın vadesi (#144): `DebtStatusChanged` (host'ta Economy yayınlar, istemciye ağdan gelir) vade haber verildiyse defterde "Mafya vadesine N gün: X ₺" satırı olarak görünür (`report.debt.next`, `DayReport.DebtDaysLeft/DebtAmount`). Haber verilmeden satır yok.
+
 Şüphe durumu (docs/03): `SuspicionChanged` (host'ta Suspicion yayınlar, istemciye ağdan gelir) defterde bakiyelerin üstünde bir satır olarak görünür (`report.suspicion`, "Şüphe durumu: 63 / 100"), yalnızca bar açıksa (`IsRevealed`, 4. günden itibaren, docs/10). Olay defterden önce ya da sonra gelebilir; açık defter yenilenir.
 
 > **Öneri:** Satırın biçimi (0-100 tam sayı, en yakına yuvarlanır; bar doluyken biriken fazla gösterilmez, o rüşvet satırına yansır) ve yeri (rüşvetin üstü) docs/03'te yok.
@@ -71,5 +73,13 @@ Tasarım: docs/27.
 
 - Yayınlar: `DayReportConfirmed` (yalnızca host, "Devam").
 - Yayınlar: `DayAwardsDismissed` (yalnızca host, gazetede "Geç").
-- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged` (`DayReportFlow`).
+- Dinler: `DayEnded`, `DayStarted`, `DayReportConfirmed` (istemcide kapanır), `MoneyChanged`, `PoliceBribeDue`, `SuspicionChanged`, `DebtStatusChanged` (`DayReportFlow`).
 - Dinler: `DayAwardsReady`, `DayAwardsDismissed`, `DayStarted` (`DayAwardsFlow`).
+
+## HUD (#178)
+
+`Hud/HudView.cs` (`Prefabs/PlayerHud.prefab`, `Venue` sahnesinde) yerel oyuncuyu okur: `PlayerInteractor.Focused`, `PlayerGrabber.Target` / `Held`. Neyin yazılacağına `HudPrompt` (düz C#) karar verir; sıra oyunun tuş önceliğiyle aynı: eldeki eşya, tutma, etkileşim.
+
+- Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
+- Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
+- Sayılar ve renkler: `Data/HudConfig.asset`. Kurulum: `MrWashee/Kurulum/HUD`.

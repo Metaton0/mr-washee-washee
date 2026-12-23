@@ -810,6 +810,9 @@ GameObject:
   - component: {fileID: 6638522535142203746}
   - component: {fileID: 8072788684732218694}
   - component: {fileID: 3849852620151780067}
+  - component: {fileID: 5650915673244837624}
+  - component: {fileID: 6504645837675735275}
+  - component: {fileID: 5254513585124514331}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -999,6 +1002,11 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _body: {fileID: 0}
   _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _chairReach: 1.2
+  _tableHalfSize: {x: 0.8, y: 0.45}
+  _sitGap: 0.28
+  _scootSeconds: 0.4
+  _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
   _speechHeight: 2.25
   _speechSize: 2.2
 --- !u!114 &6638522535142203746
@@ -1058,6 +1066,172 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _promptKey: tables.prompt.accuse
   _signIndicator: {fileID: 7397161180631351174}
+  _markIndicator: {fileID: 0}
+  _markHeight: 2.3
+--- !u!114 &5650915673244837624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19229642ef1f18641bb15b906269d795, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterView
+  _set: {fileID: 11400000, guid: 5819c29ea1b98bb4c854cf7fcdb03641, type: 2}
+  _lookId: 
+  _anchor: {fileID: 0}
+  _greybox:
+  - {fileID: 4062267743566963216}
+  - {fileID: 6988907621322303290}
+  - {fileID: 1658626674461846139}
+  - {fileID: 6263096892281959387}
+  - {fileID: 6888179561396267020}
+  - {fileID: 1526567355525824786}
+  - {fileID: 1193500341820570363}
+--- !u!114 &6504645837675735275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ad4184c54944c1a6cd12122f689a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerSeatPose
+  _pelvisDrop: 0.42
+  _legPitch: -85
+  _armPitch: -55
+  _tableHeight: 0.79
+  _stoolSize: {x: 0.4, y: 0.46, z: 0.4}
+  _round:
+    Deal: 1.8
+    Think: 2.4
+    Bet: 1.3
+    Reveal: 1.4
+    Result: 3.2
+    Rest: 1.6
+  _moves:
+    _rest:
+      Wrist: {x: 0.16, y: 0.035, z: 0.31}
+      Fingers: {x: -0.45, y: -0.12, z: 0.9}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.22
+    _hold:
+      Wrist: {x: -0.1, y: 0.1, z: 0.27}
+      Fingers: {x: 0.35, y: 0.75, z: 0.45}
+      Palm: {x: 0.55, y: 0.1, z: -0.8}
+      Curl: 0.55
+    _chin:
+      Wrist: {x: 0.07, y: -0.17, z: 0.17}
+      Fingers: {x: -0.35, y: 0.75, z: -0.35}
+      Palm: {x: -0.3, y: -0.1, z: -0.9}
+      Curl: 0.7
+    _pick:
+      Wrist: {x: 0.16, y: 0.07, z: 0.36}
+      Fingers: {x: -0.1, y: -0.45, z: 0.85}
+      Palm: {x: 0, y: -0.85, z: -0.45}
+      Curl: 0.55
+    _push:
+      Wrist: {x: 0.05, y: 0.06, z: 0.5}
+      Fingers: {x: 0, y: -0.2, z: 0.95}
+      Palm: {x: 0, y: -1, z: 0}
+      Curl: 0.1
+    _cheer:
+      Wrist: {x: 0.24, y: 0.16, z: 0.1}
+      Fingers: {x: -0.1, y: 1, z: 0.05}
+      Palm: {x: -1, y: 0, z: -0.35}
+      Curl: 1
+    _face:
+      Wrist: {x: 0.13, y: 0.02, z: 0.2}
+      Fingers: {x: -0.6, y: 0.75, z: -0.2}
+      Palm: {x: -0.25, y: 0, z: -0.95}
+      Curl: 0.1
+    _shrug:
+      Wrist: {x: 0.3, y: 0.17, z: 0.22}
+      Fingers: {x: 0.75, y: 0.1, z: 0.6}
+      Palm: {x: -0.2, y: 1, z: 0}
+      Curl: 0.15
+    _sipGrab:
+      Wrist: {x: 0.09, y: 0.06, z: -0.06}
+      Fingers: {x: -0.35, y: 0.05, z: 0.93}
+      Palm: {x: -0.95, y: 0, z: -0.3}
+      Curl: 0.55
+    _sipMouth:
+      Wrist: {x: 0.1, y: -0.035, z: 0.14}
+      Fingers: {x: -0.5, y: 0.2, z: 0.84}
+      Palm: {x: -0.85, y: 0.1, z: -0.5}
+      Curl: 0.55
+    _sipNod: -12
+    _sipLean: 3
+    _restLean: 9
+    _thinkLean: 13
+    _winLean: -7
+    _loseLean: 17
+    _cardNod: 5
+    _pumpHeight: 0.09
+    _pumps: 4
+  _panicMoves:
+    _handsUp: {x: 0.27, y: 0.12, z: 0.14}
+    _tremble: {x: 0.006, y: 38}
+    _fold: {x: 0.21, y: 0.16, z: 0.3}
+    _foldSeconds: 1.5
+    _crawl: {x: 0.74, y: 0.3, z: 98, w: 0.7}
+  _shirtModel: {fileID: 919132149155446097, guid: 5a56c5e7dc1ac8c44961a4e89d6b26e8, type: 3}
+  _cardSpot: {x: -0.14, y: 0.005, z: 0.46}
+  _chipSpot: {x: 0.23, y: 0, z: 0.44}
+  _potRadius: 0.16
+  _cardInHand: {x: 0, y: 0.035, z: 0.14}
+  _betHeight: 0.4
+  _cardModel: {fileID: 919132149155446097, guid: 95c4c4ca5864dd143b80f91214f0caaf, type: 3}
+  _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
+  _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
+  _plateSpot: {x: -0.17, y: 0, z: 0.42}
+  _sipTimes:
+    FirstDelay: 1.2
+    Gap: 6
+    Sip: 2.8
+    SipsPerGlass: 4
+  _glassModel: {fileID: 919132149155446097, guid: ec94ed66e2e6c1941812e2593bf0f430, type: 3}
+  _drinkModel: {fileID: 919132149155446097, guid: 9bb05375b41c819429b94a9ecff0aba3, type: 3}
+  _glassSpot: {x: 0.34, y: 0, z: 0.36}
+  _glassInHand: {x: 0, y: 0.055, z: 0.09}
+  _glassDrop: 0.06
+  _glassTilt: {x: 28, y: 72}
+--- !u!114 &5254513585124514331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110f79293bd28a141a1f0fc8c834ed31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterLife
+  _lookDistance: 4.5
+  _lookMaxSpeed: 1.8
+  _talkSeconds: 4.5
+  _talk:
+    _open:
+      Wrist: {x: 0.23, y: 1.06, z: 0.27}
+      Fingers: {x: 0.15, y: 0.35, z: 0.9}
+      Palm: {x: -0.45, y: 0.85, z: -0.1}
+      Curl: 0.25
+    _low:
+      Wrist: {x: 0.2, y: 0.93, z: 0.2}
+      Fingers: {x: -0.35, y: 0.05, z: 0.9}
+      Palm: {x: -0.85, y: -0.35, z: 0}
+      Curl: 0.4
+    _handSeconds: 1.5
+    _beatHeight: 0.05
+    _beatSpeed: 1.6
+    _nod: 4
 --- !u!1 &4898775118989318402
 GameObject:
   m_ObjectHideFlags: 0

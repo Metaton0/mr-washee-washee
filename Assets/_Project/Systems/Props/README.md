@@ -120,3 +120,7 @@ Doğrulama (host, Play Mode, 2026-12-16):
 ## Kıranı bilinen kırılma (#140)
 
 Gün sonu gazetesi (docs/27) için kırılmanın sorumlusu bulunursa `PropBroken`'a ek olarak `PropBrokenBy(PropId, Player, RepairCost)` yayınlanır. Sorumlu: çarpan cismin (`IPlayerAttributable`: fırlatılan eşya, savrulan NPC) son tutan/fırlatan/vuran oyuncusu; yoksa eşyanın kendisininki; istemci bildirdiyse bildiren. Pencere `PropsConfig.AttributionWindowSeconds` (4 sn). NPC'nin tek başına kırdığı eşya kimseye yazılmaz.
+
+## Sandalye (#159)
+
+`Runtime/Chair.cs` (`ISeatFurniture`, Shared): host, oturan müşterinin altına en yakın boş sandalyeyi çeker. Kurulum: `MrWashee/Kurulum/Sandalye`.

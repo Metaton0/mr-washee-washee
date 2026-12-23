@@ -59,6 +59,8 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 > **Öneri:** Barmen içkiyi tek tek taşır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. 3. içki satılır ama etkisi yoktur. İçki sayıları `BarConfig`'te (Bar sistemi), etkiyi Customers uygular.
 
+> **Öneri (#159):** Obur misafir ([11-npc.md](11-npc.md#müşteri-tipleri)). İkram başına 12 ₺, keyif +15, süre +%5, ilk 10 ikram etkili (`BarConfig` > `_appetites`). Masa gelirindeki payı 0,1 (`TableConfig` > `_playShares`). Başlangıç keyfi 60, masada her 10 sn −4, kalış 150-200 sn, günde 1 kişi (`GluttonCustomer.asset`, `CustomerArrivalConfig`). Denge simülasyonuna henüz girmedi.
+
 Ortalama eski müşteri ≈ 45-60 ₺ kirli bırakır (içki, bahşiş ve bakılan masayla ≈ 100-130 ₺).
 
 ## Çamaşır makineleri ve aklama (`MachineConfig`, `LaunderingConfig`)
@@ -95,6 +97,7 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Biri dışarı atıldı (sokakta olay) | +2 |
 | Haksız hile suçlaması (masum müşteri) | +2 |
 | Tuzak sepetteki işaretli para aklandı | +10 |
+| **Öneri (#164):** arkaya bakan polis açıkta bir şey gördü | +4 (her şey için ayrı) |
 
 ### Azaltanlar
 
@@ -103,6 +106,7 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Her gece (gün başında) | −5 |
 | Sivil polis normal müşteri gibi ağırlanıp çamaşırı yıkandı | −3 |
 | Normal çamaşır müşterisi hizmet aldı | −0,5 (günde en fazla −6) |
+| **Öneri (#164):** arkaya bakan polis hiçbir şey bulamadı ([Alarm](04-sistemler.md#alarm)) | −8 |
 
 Çamaşırhaneyi düzgün işletmek paravanı güçlendirir; çamaşırhaneci rolü buradan değer kazanır.
 
@@ -135,6 +139,8 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Haraç | 800 ₺ (5 oyuncu) |
 | Kazanma | Tüm çeteciler sersemletilip dışarı atılır (90 sn içinde) |
 | Kaybetme | 90 sn dolar ya da tüm savaşan oyuncular yere düşer → 1.200 ₺ alıp giderler |
+
+> **Öneri (#172):** Tüm savaşan oyuncular aynı anda yere düşerse kavga ilk iki seferde bitmez, 3 sn sonra kalkıp sürdürürler; üçüncüde kaybedilir. Dışarı atılan çeteci bir kez geri döner, ikinci atılışta pes eder.
 
 Dövüşün kendisi (vuruş, sersemletme, savurma): [13-kavga-fizik.md](13-kavga-fizik.md). Burada yalnızca sonuç kuralları var.
 
@@ -260,3 +266,68 @@ Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama b
 | Barmen | İçki ve bahşiş yok. Başka etkisi yok. |
 
 Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yavaş: tamir, yakalama, aklama süreleri ×1,5).
+
+## Faz 2 öneri sayıları
+
+> **Öneri** (Efe'nin Faz 2 kapsamı, [#139](https://github.com/Metaton0/mr-washee-washee/issues/139)). Kurallar: [26](26-mekan-ve-siparis.md), [27](27-gun-sonu-odul-ekrani.md), [28](28-borc-ve-mafya.md). Simülasyonla henüz denenmedi.
+
+### Mekan ve build modu (`VenueExpansionConfig`, `BuildConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Grid hücresi | 0,5 m | `BuildConfig.cellSize` |
+| Satışta geri gelen | alış fiyatının %50'si (temiz) | `BuildConfig.sellRefundRatio` |
+| Gazinonun arka bölümü (küçük başlangıçtan büyüme, [26](26-mekan-ve-siparis.md#1-mekan-ölçüsü)) | 600 ₺ temiz, 2. gün sonu açılır | `BuildConfig` oda: `price`, `unlockDay` |
+| Çamaşırhane sol şeridi (henüz yok) | 900 ₺ temiz, 4. gün sonu | aynı |
+| Gazino genişletme (duvar yıkma) | 1.500 ₺ temiz, 6. gün sonu açılır | `RoomDefinition.price`, `unlockDay` |
+| VIP oda | 3.000 ₺ temiz, 10. gün sonu | aynı |
+| İkinci depo | 800 ₺ temiz, 8. gün sonu | aynı |
+| Yıkım günü şüphesi | +10 | `RoomDefinition.suspicionOnBuild` |
+| Depo dolabı tamiri | 60 ₺ | `BreakablePropDefinition` |
+
+### Sipariş ve hırsız (`OrdersConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Teslimat süresi | 120-240 sn | `deliveryMinSeconds`, `deliveryMaxSeconds` |
+| Paket alınmazsa hırsız bekleme | 45 sn | `unattendedSeconds` |
+| Hırsız gelme olasılığı (bekleme dolunca) | %40 | `thiefChance` |
+| Sigorta | fiyatın %15'i | `insuranceRatio` |
+| Hırsızı dövmek | +2 şüphe (sokak olayı, mevcut) | `SuspicionConfig` |
+
+### Gün sonu ödülleri (`AwardsConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Ekranda en fazla ödül | 6 (MVP her zaman) | `maxAwards` |
+| MVP puanı | hileci ×3, dışarı atılan ×2, yere serilen ×1, tamir ×1 | `mvp*Weight` |
+| Manşet eşikleri | 3 eşya kırıldıysa "eşyalar kırıldı", 3 arbedede "arbede" | `smashedHeadlineMinProps`, `brawlHeadlineMinBrawls` |
+| Ekran süresi | 25 sn (atlanabilir) | `DayReportConfig.awardsShowSeconds` |
+| Kim yaptı penceresi | eşya kırma 4 sn, dışarı atma 10 sn | `PropsConfig` / `CombatConfig` `attributionWindowSeconds` |
+
+### Mafya vadesi (`DebtConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Vade aralığı | 5 gün (ilk vade 10. gün sonu; 5. gün sonu yalnızca haber) | `intervalDays`, `firstDueDay` |
+| İlk vade | 3.000 ₺ temiz (5 oyuncu), sonra her vadede ×1,5 | `firstAmount`, `growth` |
+| Ödenemeyen kalan | sonraki vadeye ×2 | `unpaidMultiplier` |
+| Yaptırım süresi | 5 gün | `penaltyDays` |
+| Oyun biter | 2. ödenemeyen vade | `strikesToLose` |
+| Oyuncu sayısı | "Haraç, rüşvet tabanı" çarpanı | `PlayerScalingConfig` |
+
+### Eşya seviyeleri (`ItemTierConfig`)
+
+> **Öneri** ([26 §6](26-mekan-ve-siparis.md#6-eşya-seviyeleri-köhneden-cozyye)). Simülasyonla henüz denenmedi. Fiyatlar temiz para.
+
+| Değer | 1 → 2 | 2 → 3 | SO alanı |
+|---|---|---|---|
+| Çamaşır makinesi / kurutucu (tanesi) | 250 ₺ | 600 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
+| Gazino masası (sandalyeleriyle) | 300 ₺ | 800 ₺ | aynı |
+| Tezgah | 200 ₺ | 500 ₺ | aynı |
+| Duvar ve zemin (oda başına) | 400 ₺ | 900 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
+| Işık (oda başına) | 150 ₺ | 400 ₺ | aynı |
+| Köhne makinenin bozulma şansı (seviye 1 / 2 / 3) | ×2 / ×1,3 / ×1 (bugünkü bakım kuralına çarpan) | | `ItemTierConfig.breakdownMultiplier` |
+| Müşteri harcaması (mekanın ortalama seviyesi 1 / 2 / 3) | ×1 / ×1,08 / ×1,15 | | `ItemTierConfig.spendMultiplier` |
+
+Etki satırları yalnızca [07](07-acik-sorular.md#oyun-tasarımı)'deki açık soru "oynanışı etkilesin" diye kapanırsa kullanılır.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MrWashee.Tables
 {
@@ -8,7 +9,8 @@ namespace MrWashee.Tables
     /// </summary>
     public sealed class TableRules
     {
-        public TableRules(int startingTables, int maxTables, int seatsPerTable, float payoutIntervalSeconds, int incomePerSeatPerInterval, float attendedBonus)
+        public TableRules(int startingTables, int maxTables, int seatsPerTable, float payoutIntervalSeconds, int incomePerSeatPerInterval, float attendedBonus,
+            IReadOnlyDictionary<string, float> playShares = null)
         {
             if (maxTables < 1)
             {
@@ -46,7 +48,14 @@ namespace MrWashee.Tables
             PayoutIntervalSeconds = payoutIntervalSeconds;
             IncomePerSeatPerInterval = incomePerSeatPerInterval;
             AttendedBonus = attendedBonus;
+            _playShares = playShares;
         }
+
+        private readonly IReadOnlyDictionary<string, float> _playShares;
+
+        /// <summary>Bu tipin ne kadar oynadığı (1 = sıradan müşteri, 0,1 = on elde bir). Masa geliriyle çarpılır (öneri, #159).</summary>
+        public float PlayShareOf(string typeId) =>
+            typeId != null && _playShares != null && _playShares.TryGetValue(typeId, out var share) ? Math.Max(0f, share) : 1f;
 
         public int StartingTables { get; }
 

@@ -28,6 +28,10 @@ Asset kaynakları ve lisans kuralları: [12-gorsel-ve-assetler.md](12-gorsel-ve-
 - **Müzik dünyada çalar (diegetic):** gazinodaki pikap/plak ya da ileride sahnedeki çalgıcılardan 3D ses olarak gelir. Arka plan "film müziği" yok; yalnızca ana menüde.
 - Geliştirmeler sesi de büyütür: ilk gün tek bir pikap, büyüdükçe daha dolu bir orkestra (tam sürüm fikri).
 
+> **Öneri (#166):** Karakterler gerçek sözle değil **uydurma heceyle** konuşur; anlam balondaki yazıdadır (TR + EN aynı sesi kullanır). Her karakterin perdesi kendine özgüdür, soru sonda yükselir. Sesli sohbetle karışmasın diye kısa ve yakında duyulur.
+>
+> Demo efektleri dış kaynaktan değil, `sfx_build.py` ile **sıfırdan üretilir**; istenen ses beğenilmezse CC0 bir kayıtla tek tek değiştirilebilir (`SfxBank`).
+
 ## Teknik
 
 - Unity **AudioMixer**, gruplar: `Music`, `Sfx`, `Ambience`, `Voice`, `Ui`. Ayarlardaki ses sürgüleri bu gruplara bağlı.

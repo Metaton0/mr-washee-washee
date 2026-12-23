@@ -90,99 +90,123 @@ MonoBehaviour:
     m_Localized: Cash-out commission
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952290603008
+  - m_Id: 2557305194258432
+    m_Localized: Orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557305252978688
+    m_Localized: Order insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557305252978689
+    m_Localized: Insurance payout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563083636547584
+    m_Localized: Item sold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2563083699462144
+    m_Localized: Renovation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2567676814663680
+    m_Localized: Mafia payment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275727540576256
     m_Localized: RAID! Police storm the laundromat
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323264
+  - m_Id: 3275727544770560
     m_Localized: Gang thrown out on the street!
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323265
+  - m_Id: 3275727544770561
     m_Localized: Gang cleans out the till
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323266
+  - m_Id: 3275727544770562
     m_Localized: Protection paid, the street goes quiet
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323267
+  - m_Id: 3275727544770563
     m_Localized: Not a chair left standing
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323268
+  - m_Id: 3275727544770564
     m_Localized: Cheaters caught red-handed
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323269
+  - m_Id: 3275727548964864
     m_Localized: Fists fly at the casino
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323270
+  - m_Id: 3275727548964865
     m_Localized: A quiet night, spotless laundry
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323271
+  - m_Id: 3275727548964866
     m_Localized: Star of the Day
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323272
+  - m_Id: 3275727548964867
     m_Localized: '{0} points'
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323273
+  - m_Id: 3275727548964868
     m_Localized: Bull in a China Shop
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323274
+  - m_Id: 3275727548964869
     m_Localized: Broke {0} items
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323275
+  - m_Id: 3275727548964870
     m_Localized: Neighborhood Tough
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323276
+  - m_Id: 3275727548964871
     m_Localized: Knocked down {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323277
+  - m_Id: 3275727548964872
     m_Localized: Eagle Eye
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323278
+  - m_Id: 3275727548964873
     m_Localized: Caught {0} cheaters
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323279
+  - m_Id: 3275727548964874
     m_Localized: Bouncer
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323280
+  - m_Id: 3275727548964875
     m_Localized: Threw out {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323281
+  - m_Id: 3275727548964876
     m_Localized: Expensive Friend
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323282
+  - m_Id: 3275727548964877
     m_Localized: "\u20BA{0} in damage"
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323283
+  - m_Id: 3275727548964878
     m_Localized: Handyman
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323284
+  - m_Id: 3275727548964879
     m_Localized: Fixed {0} machines
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323285
+  - m_Id: 3275727548964880
     m_Localized: Zen Master
     m_Metadata:
       m_Items: []
-  - m_Id: 2547952349323286
+  - m_Id: 3275727548964881
     m_Localized: Stayed out of trouble
     m_Metadata:
       m_Items: []

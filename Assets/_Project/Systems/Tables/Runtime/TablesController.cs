@@ -22,19 +22,29 @@ namespace MrWashee.Tables
         {
             Unbind();
             IsHost = isHost;
+            _alarmStarted = bus.Subscribe<AlarmStarted>(_ => _paused = true);
+            _alarmEnded = bus.Subscribe<AlarmEnded>(_ => _paused = false);
             Tables = _config.CreateTables(_economy, bus, treasury, isHost);
         }
 
         private void Update()
         {
-            if (IsHost && Tables != null)
+            if (IsHost && Tables != null && !_paused)
             {
                 Tables.Tick(Time.deltaTime);
             }
         }
 
+        // Alarm sürerken oyun durur, masalar kazandırmaz (#164, öneri).
+        private bool _paused;
+        private System.IDisposable _alarmStarted;
+        private System.IDisposable _alarmEnded;
+
         private void Unbind()
         {
+            _alarmStarted?.Dispose();
+            _alarmEnded?.Dispose();
+            _paused = false;
             Tables?.Dispose();
             Tables = null;
         }

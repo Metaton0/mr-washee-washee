@@ -34,6 +34,22 @@ namespace MrWashee.Customers
         [Tooltip("Yürüme hızı (m/sn).")]
         [SerializeField, Min(0.1f)] private float _walkSpeed = 1.4f;
 
+        [Header("Görünüş ve masadaki istekler (öneri)")]
+        [Tooltip("Karakter görünüşü (Characters id'si). Boşsa sıradan müşteri görünüşlerinden biri.")]
+        [SerializeField] private string _lookId = string.Empty;
+
+        [Tooltip("Masada bir şey getirilmezse her 10 sn'de mutluluk kaybı (obur misafir). 0 = yok. Mutluluk 0 olunca kalkıp gider.")]
+        [SerializeField, Min(0f)] private float _tableMoodLossPer10s;
+
+        [Tooltip("Masada ara ara söylediği istek cümleleri (Customers tablosu). Boş = konuşmaz.")]
+        [SerializeField] private string[] _tableLineKeys = new string[0];
+
+        [Tooltip("İki istek arası en az / en çok süre (sn).")]
+        [SerializeField] private Vector2 _tableLineInterval = new Vector2(9f, 16f);
+
+        [Tooltip("İstek cümlesi ne kadar görünür (sn).")]
+        [SerializeField, Min(0.5f)] private float _tableLineSeconds = 4f;
+
         [Tooltip("Greybox kapsül rengi (görsel stil kararı değildir).")]
         [SerializeField] private Color _greyboxColor = new Color(0.35f, 0.6f, 0.95f);
 
@@ -45,7 +61,16 @@ namespace MrWashee.Customers
 
         public Color GreyboxColor => _greyboxColor;
 
+        public string LookId => _lookId;
+
+        public string[] TableLineKeys => _tableLineKeys;
+
+        public Vector2 TableLineInterval => _tableLineInterval;
+
+        public float TableLineSeconds => _tableLineSeconds;
+
         public CustomerTypeSpec ToSpec() =>
-            new CustomerTypeSpec(_id, _destination, _baseMood, _waitMoodLossPer10s, _serviceSecondsMin, _serviceSecondsMax, _insistChance);
+            new CustomerTypeSpec(_id, _destination, _baseMood, _waitMoodLossPer10s, _serviceSecondsMin, _serviceSecondsMax, _insistChance,
+                _tableMoodLossPer10s);
     }
 }

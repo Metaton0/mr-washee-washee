@@ -51,12 +51,15 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Ekonomi (kasa, kirli/temiz para) | `Economy` | [03](03-gun-dongusu.md) |
 | Roller | `Roles` | [02](02-roller.md) |
 | Müşteri NPC'leri (tipler, yürüme, masaya oturma) | `Customers` | [04](04-sistemler.md) |
+| Karakter modelleri + animasyon (yalnızca görünüş; öneri, #159) | `Characters` | [12](12-gorsel-ve-assetler.md) |
 | Kapı + şifre | `Entry` | [04](04-sistemler.md#şifre-ve-kapı) |
 | Masalar + hile | `Tables` | [04](04-sistemler.md#hileciler-ve-cctv) |
 | CCTV | `Cctv` | [04](04-sistemler.md#hileciler-ve-cctv) |
 | Kavga / dövüş | `Combat` | [13](13-kavga-fizik.md) |
 | Kırılabilir eşyalar + tamir | `Props` | [13](13-kavga-fizik.md#kırılabilir-eşyalar) |
 | Şüphe + polis + rüşvet + baskın | `Suspicion` | [04](04-sistemler.md#şüphe-barı-ve-polis) |
+| Ses ve his: olayların sesi, parçacığı, para yazısı (yalnızca görünüş) | `Feedback` | [22](22-muzik-ve-ses.md), [13](13-kavga-fizik.md) |
+| Gizli zil, gazinoyu saklama (öneri, #164) | `Alarm` | [04](04-sistemler.md#alarm) |
 | Çete + haraç | `Gang` | [04](04-sistemler.md#çete-ve-haraç) |
 | Para aklama (makineler) | `Laundering` | [04](04-sistemler.md#para-aklama-yıkama) |
 | Çamaşır makineleri (bozulma/bakım) | `Machines` | [02](02-roller.md) |
@@ -70,6 +73,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | [21](21-kontroller-ve-arayuz.md) |
 | Arayüz (HUD, şüphe barı, hesap ekranı, defter) | `UI` | [21](21-kontroller-ve-arayuz.md), [20](20-dil.md) |
+| Online sipariş, kurye, hırsız (Faz 2, öneri) | `Orders` | [26](26-mekan-ve-siparis.md#4-online-sipariş) |
 | Denge simülasyonu (yalnızca Editor/test, oyunda yok) | `Balance` | [10](10-denge.md#simülasyon) |
 
 ## Veri dosyaları (ScriptableObject, öneri)

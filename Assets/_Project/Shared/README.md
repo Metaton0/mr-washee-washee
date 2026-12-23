@@ -22,6 +22,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/EventBusTests.cs`             | `EventBus` EditMode testleri.                                          |
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
+| `Players/HandItems.cs`               | Oyuncunun elinde görünen küçük eşya, bu makinede (yalnızca görünüş).   |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
 | `Players/ISessionDirectoryProvider.cs` | Rehberi veren sahne nesnesi (`LobbyController`) ve `SessionDirectoryLookup` (bul; bilinmeyen bağlantıda bağlantı numarasına düş). Player ve Roles kullanır. Test: `Tests/SessionDirectoryLookupTests.cs`. |
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
@@ -33,7 +34,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Economy/MoneyKind.cs`               | Para türü: `Clean` (temiz) ve `Dirty` (kirli). Sayıları sabit.         |
 | `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
 | `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
-| `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları.   |
+| `Events/OrderEvents.cs`              | Gün içi sipariş (#142, Orders): `OrderPlaced`, `OrderDelivered`, `OrderStolen`, `OrderRecovered`, `OrderLost`, `OrderOpened`. |
+| `Events/BuildEvents.cs`              | Gün sonu build modu (#143, Upgrades): `BuildModeChanged`, `RoomOpened` (oda id'si, ör. `room.casino_ext`), `BuildItemChanged` (yerleşti / taşındı / satıldı). `SuspicionIncidentKind.Renovation` duvar yıkmanın şüphesidir. |
+| `Events/DayEvents.cs`                | `DayStarted`, `DayEnded`, `DayEventTriggered`: gün döngüsü olayları. `DayEndAsked`: istemci günü bitirmek istiyor (#176).   |
 | `Tests/DayEventsTests.cs`            | Gün olayları EditMode testleri.                                        |
 | `Roles/RoleId.cs`                    | `RoleId` (5 rol, sabit sayılar) ve `RoleIds` (sabit metin id'leri). Bkz. Roles README. |
 | `Roles/IRoleService.cs`              | Kim hangi rolde; barmenin boş role vekilliği (`CanActAs`).            |
@@ -47,6 +50,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/InteractableTests.cs`         | `IInteractable` EditMode testleri.                                     |
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
+| `Events/DebtEvents.cs`               | Büyük mafyanın vadesi (#144, Economy): `DebtStatusChanged` (defter satırı), `DebtAnnounced`, `DebtSettled`, `MafiaPenaltyStarted` / `MafiaPenaltyEnded` (`MafiaPenaltyKind`: oda kilidi, makineye el koyma), `MafiaTookOver` (oyun biter). |
+| `Events/CatEvents.cs`                | Mekan kedisi (#145, Venue): `CatPetted` (kim sevdi), `CatKnockedItem` (hangi raf, kaç eşya itildi). |
+| `Customers/INavigationRebuild.cs`    | Müşteri yürüme yüzeyini (NavMesh) yeniden kurar. `Customers` (`CustomerDirector`) uygular; Upgrades build modu oda açılınca ve yerleşim değişince çağırır (#143). |
 | `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
 | `Customers/ICustomerSpeakAs.cs`      | Tezgahta başka bir tipin cümlesini söyleyen müşteri (şifreyi bilen polis → `regular`, #131). `Customers` uygular, kapı kullanır. |
 | `Customers/CustomerTypeIds.cs`      | Müşteri türlerinin sabit metin id'leri (`laundry`, `regular`, `persistent`, `cop`). |

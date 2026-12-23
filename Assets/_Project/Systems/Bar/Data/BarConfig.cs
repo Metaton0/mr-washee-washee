@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MrWashee.Bar
@@ -33,7 +35,41 @@ namespace MrWashee.Bar
         [Tooltip("Masa başına koltuk (Customers'ın koltuk sırası ile aynı olmalı).")]
         [Min(1)] [SerializeField] private int _seatsPerTable = 4;
 
+        /// <summary>Bir müşteri tipinin ikram satırı.</summary>
+        [Serializable]
+        public struct AppetiteRow
+        {
+            [Tooltip("Müşteri tipi id'si (ör. glutton).")]
+            public string TypeId;
+
+            [Tooltip("İkram başına kirli gelir (₺).")]
+            [Min(0)] public int Price;
+
+            [Tooltip("İkram başına mutluluk artışı (0-100).")]
+            [Min(0f)] public float MoodGain;
+
+            [Tooltip("Kalış süresine eklenen oran.")]
+            [Min(0f)] public float PlayTimeBonus;
+
+            [Tooltip("Etkisi olan en fazla ikram.")]
+            [Min(0)] public int MaxEffective;
+        }
+
+        [Tooltip("İkramdan farklı etkilenen müşteri tipleri (öneri, #159). Listede olmayan genel değerleri kullanır.")]
+        [SerializeField] private AppetiteRow[] _appetites = new AppetiteRow[0];
+
+        private IEnumerable<BarAppetite> Appetites()
+        {
+            foreach (var row in _appetites)
+            {
+                if (!string.IsNullOrEmpty(row.TypeId))
+                {
+                    yield return new BarAppetite(row.TypeId, row.Price, row.MoodGain, row.PlayTimeBonus, row.MaxEffective);
+                }
+            }
+        }
+
         public BarRules CreateRules() => new BarRules(_drinkPrice, _drinkMoodGain, _drinkPlayTimeBonus, _maxEffectiveDrinks,
-            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable);
+            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable, Appetites());
     }
 }

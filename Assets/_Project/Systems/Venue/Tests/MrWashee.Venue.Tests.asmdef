@@ -4,7 +4,12 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "MrWashee.Venue"
+        "MrWashee.Venue",
+        "MrWashee.Shared",
+        "FishNet.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "MrWashee.Venue.Editor"
     ],
     "includePlatforms": [
         "Editor"

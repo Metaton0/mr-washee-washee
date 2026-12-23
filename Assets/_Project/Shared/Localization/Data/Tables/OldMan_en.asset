@@ -35,6 +35,114 @@ MonoBehaviour:
     m_Localized: Check the broken machines. Get the tables behind the curtain ready.
     m_Metadata:
       m_Items: []
+  - m_Id: 2885161803816960
+    m_Localized: You survived day one. I watched from the door and smiled, just so
+      you know.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228992
+    m_Localized: Cheaters smell money first. If a man's hand keeps visiting his lap,
+      look twice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228993
+    m_Localized: People without the password will come too. If they insist, show
+      them the door yourselves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228994
+    m_Localized: There may be a cheater at the tables, watch their hands. Throw out
+      anyone who insists without the password.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228995
+    m_Localized: "A few abis with shiny shoes will drop by today. They'll want their
+      hara\xE7, protection money."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228996
+    m_Localized: Pay, and the cash box cries. Refuse, and the chairs do. Your call.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228997
+    m_Localized: I refused once. That curtain went up the same day. Don't ask why.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228998
+    m_Localized: "The gang will want hara\xE7. Pay, or keep the brawler ready. If
+      we lose, they take more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228999
+    m_Localized: "So you paid the hara\xE7. The chairs are fine, your pride has a
+      scratch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229000
+    m_Localized: I'm not angry. But the neighborhood remembers who pays.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229001
+    m_Localized: You threw the gang out! The grocer told me three times, with more
+      men in it each time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229002
+    m_Localized: Bless your fists. But that kind of noise doesn't only reach the
+      grocer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229003
+    m_Localized: Look at the state of your faces. Cover the mirror for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229004
+    m_Localized: Money goes and comes back. The shop still stands, that's what counts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229005
+    m_Localized: The gang hasn't settled with you yet. Around here, silence isn't
+      good news.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229006
+    m_Localized: The neighborhood talks and the police listen. They'll drop by today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229007
+    m_Localized: Don't wait for a uniform, they come as customers. Check the shoes,
+      the bag and where the eyes wander.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229008
+    m_Localized: The police will come dressed as a customer. Wash their laundry,
+      don't send them to the gazino. No money washing while they're here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229009
+    m_Localized: Day five. I gave you three.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229010
+    m_Localized: Someone will bring a basket today. Could be socks in it, could be
+      a fortune.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229011
+    m_Localized: If your eyes can't cover the tables, get a camera. It never sleeps
+      and never asks for a bribe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229012
+    m_Localized: One day you'll ask why I gave this shop to you. Until then, don't
+      lose the keys.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229013
+    m_Localized: You never know if a basket holds money or laundry until it's open.
+      A camera makes the tables easier to watch.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

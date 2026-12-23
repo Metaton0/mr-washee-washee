@@ -34,7 +34,7 @@ Dinlenen (yalnızca host'ta):
 | `DayStarted`                          | DayCycle                         | Gün ≥ 2 ise gece düşüşü (−5); müşteri düşüş sayacı sıfırlanır; görünürlük güncellenir. |
 | `BrawlHappened { Scale, LocationId }` | Fighting / Gang                  | `Major` → +25. `Small` şüphe değiştirmez (docs/10'da yok).                             |
 | `ThrownOut { NpcId }`                 | Fighting                         | +2 (sokakta olay).                                                                     |
-| `SuspicionIncident { Kind }`          | Police, Laundry, Cheating, Door… | Miktar `SuspicionConfig`'ten (docs/10 tablosu).                                        |
+| `SuspicionIncident { Kind }`          | Police, Laundry, Cheating, Door… | Miktar `SuspicionConfig`'ten (docs/10 tablosu). `Renovation` (Upgrades build modu, duvar yıkma, #143): +10 (docs/10 Faz 2 öneri). |
 
 Yayınlanan: `SuspicionChanged { Value, Excess, IsRevealed }`. Her değişimde ve her gün başında.
 
@@ -111,3 +111,8 @@ Venue'ye `Suspicion_Hud` (sağ üstte greybox kırmızı bar + "Şüphe" başlı
 
 - Küçük kavga (`BrawlScale.Small`) docs/10 tablosunda yok, şüphe değiştirmiyor. Gerekirse docs/07'ye soru.
 - Baskından sonra kayda ne olacağı açık ([docs/07](../../../../docs/07-acik-sorular.md)): şimdilik son kayıt kalır; o kayıttan devam edilirse rüşvet yine ödenemez ve baskın tekrar olur.
+
+## Arkaya bakan polis (öneri, #164)
+
+- `CopPlanner`: günün ilk polisi `CopVisit.Inspects` olabilir; şansı şüphe durumuna göre (`SuspicionConfig._copInspectChance`). 4. günün senaryolu polisi hep bakar.
+- Yeni olay türleri: `InspectionExposed` (+4, açıkta kalan her şey için), `InspectionClean` (−8). `Alarm` yayınlar.

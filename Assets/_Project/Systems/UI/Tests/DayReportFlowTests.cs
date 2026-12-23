@@ -67,6 +67,43 @@ namespace MrWashee.UI.Tests
         }
 
         [Test]
+        public void DebtStatus_ShowsDaysLeftAndAmount_EitherOrder()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+
+                // Mafya vadesi (#144): host'ta gün sonunda defterden sonra da gelebilir.
+                _bus.Publish(new DayEnded(5));
+                Assert.AreEqual(0, shown.DebtDaysLeft, "haber verilmeden satır yok");
+
+                _bus.Publish(new DebtStatusChanged(true, 10, 3000, 0));
+                Assert.AreEqual(5, shown.DebtDaysLeft);
+                Assert.AreEqual(3000, shown.DebtAmount);
+
+                _bus.Publish(new DayStarted(6));
+                _bus.Publish(new DayEnded(8));
+                Assert.AreEqual(2, shown.DebtDaysLeft);
+            }
+        }
+
+        [Test]
+        public void DebtStatus_NotAnnounced_NoLine()
+        {
+            using (var flow = Flow())
+            {
+                DayReport shown = null;
+                flow.Shown += r => shown = r;
+                _bus.Publish(new DebtStatusChanged(false, 10, 3000, 0));
+
+                _bus.Publish(new DayEnded(3));
+
+                Assert.AreEqual(0, shown.DebtDaysLeft);
+            }
+        }
+
+        [Test]
         public void SuspicionHidden_BeforeBarIsRevealed()
         {
             using (var flow = Flow())

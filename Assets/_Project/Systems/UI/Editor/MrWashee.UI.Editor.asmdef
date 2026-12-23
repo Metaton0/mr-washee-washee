@@ -5,10 +5,10 @@
         "MrWashee.Shared",
         "MrWashee.UI",
         "MrWashee.DayCycle",
-        "Unity.Localization",
-        "Unity.Localization.Editor",
+        "UnityEngine.UI",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "Unity.Localization",
+        "Unity.Localization.Editor"
     ],
     "includePlatforms": [
         "Editor"

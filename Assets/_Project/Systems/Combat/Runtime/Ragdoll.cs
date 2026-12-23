@@ -137,6 +137,16 @@ namespace MrWashee.Combat
             }
         }
 
+        /// <summary>Parçaların en yüksek hızını ve ayrılma itmesini sınırlar; duvara sıkışan beden zeminden geçip gitmesin.</summary>
+        public void Limit(float maxSpeed, float maxPushOut)
+        {
+            foreach (var body in AllBodies())
+            {
+                body.maxLinearVelocity = maxSpeed;
+                body.maxDepenetrationVelocity = maxPushOut;
+            }
+        }
+
         /// <summary>Simüle edilen (kinematik olmayan) tüm parçalara aynı hızı verir: bütün beden birlikte uçar.</summary>
         public void Launch(Vector3 velocity)
         {

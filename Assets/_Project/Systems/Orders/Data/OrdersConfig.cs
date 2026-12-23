@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MrWashee.Orders
+{
+    /// <summary>
+    /// Gün içi sipariş, kurye ve hırsız sayıları (docs/10 "Sipariş ve hırsız", Öneri). Katalog fiyatları docs'ta yok: <b>Öneri</b>.
+    /// </summary>
+    [CreateAssetMenu(menuName = "MrWashee/Orders/Orders Config", fileName = "OrdersConfig")]
+    public sealed class OrdersConfig : ScriptableObject
+    {
+        [Serializable]
+        public sealed class CatalogEntry
+        {
+            [Tooltip("Sabit metin id (İngilizce, küçük harf). Ad metni: Orders tablosu 'item.<id>.name'.")]
+            public string id;
+            [Tooltip("Fiyat (temiz ₺).")]
+            [Min(0)] public int price;
+            [Tooltip("Paket açılınca gelen adet.")]
+            [Min(1)] public int quantity = 1;
+            [Tooltip("Build modunda yerleştirilen eşya (tabure, masa…); değilse sarf (stoğa girer).")]
+            public bool placeable;
+        }
+
+        [Header("Katalog (Öneri: docs/26 §4)")]
+        [SerializeField]
+        private List<CatalogEntry> _catalog = new List<CatalogEntry>
+        {
+            new CatalogEntry { id = "drinks_crate", price = 120, quantity = 1 },
+            new CatalogEntry { id = "detergent", price = 60, quantity = 1 },
+            new CatalogEntry { id = "chip_set", price = 150, quantity = 1 },
+            new CatalogEntry { id = "stool", price = 80, quantity = 1, placeable = true }
+        };
+
+        [Header("Teslimat ve hırsız (docs/10)")]
+        [Tooltip("Teslimat süresi alt sınırı (gerçek sn).")]
+        [Min(0f)][SerializeField] private float _deliveryMinSeconds = 120f;
+        [Tooltip("Teslimat süresi üst sınırı (gerçek sn).")]
+        [Min(0f)][SerializeField] private float _deliveryMaxSeconds = 240f;
+        [Tooltip("Paket bu kadar alınmazsa hırsız zarı atılır (sn).")]
+        [Min(0f)][SerializeField] private float _unattendedSeconds = 45f;
+        [Tooltip("Bekleme dolunca hırsız gelme olasılığı (0-1).")]
+        [Range(0f, 1f)][SerializeField] private float _thiefChance = 0.4f;
+        [Tooltip("Sigorta primi: fiyatın oranı.")]
+        [Range(0f, 1f)][SerializeField] private float _insuranceRatio = 0.15f;
+        [Tooltip("Aynı anda en fazla açık sipariş (Öneri).")]
+        [Min(1)][SerializeField] private int _maxActiveOrders = 3;
+
+        [Header("NPC'ler (Öneri)")]
+        [Tooltip("Kuryenin yürüme hızı (m/sn).")]
+        [Min(0.1f)][SerializeField] private float _courierSpeed = 2.2f;
+        [Tooltip("Hırsızın pakete yürüme hızı (m/sn).")]
+        [Min(0.1f)][SerializeField] private float _thiefWalkSpeed = 2.4f;
+        [Tooltip("Hırsızın paketle kaçış hızı (m/sn); koşan oyuncudan biraz yavaş olmalı.")]
+        [Min(0.1f)][SerializeField] private float _thiefRunSpeed = 4.2f;
+        [Tooltip("Pakete bu kadar yaklaşınca kapar / bırakır (m).")]
+        [Min(0.1f)][SerializeField] private float _reachDistance = 1.1f;
+        [Tooltip("NPC hedefe ulaşamazsa bu kadar sn sonra vazgeçer (kurye paketi olduğu yere bırakır).")]
+        [Min(1f)][SerializeField] private float _npcGiveUpSeconds = 40f;
+        [Tooltip("Paket hırsızın göğsünde taşınırken yükseklik (m).")]
+        [Min(0f)][SerializeField] private float _carryHeight = 1.1f;
+        [Tooltip("İşini bitiren NPC çıkışta bu kadar sn sonra silinir.")]
+        [Min(0f)][SerializeField] private float _despawnSeconds = 1f;
+
+        public IReadOnlyList<CatalogEntry> CatalogEntries => _catalog;
+        public float CourierSpeed => _courierSpeed;
+        public float ThiefWalkSpeed => _thiefWalkSpeed;
+        public float ThiefRunSpeed => _thiefRunSpeed;
+        public float ReachDistance => _reachDistance;
+        public float NpcGiveUpSeconds => _npcGiveUpSeconds;
+        public float CarryHeight => _carryHeight;
+        public float DespawnSeconds => _despawnSeconds;
+
+        public OrderRules CreateRules() =>
+            new OrderRules(_deliveryMinSeconds, _deliveryMaxSeconds, _unattendedSeconds, _thiefChance, _insuranceRatio, _maxActiveOrders);
+
+        public List<OrderCatalogItem> CreateCatalog()
+        {
+            var list = new List<OrderCatalogItem>();
+            foreach (var entry in _catalog)
+            {
+                if (entry != null && !string.IsNullOrEmpty(entry.id))
+                {
+                    list.Add(new OrderCatalogItem(entry.id, entry.price, entry.quantity, entry.placeable));
+                }
+            }
+
+            return list;
+        }
+    }
+}

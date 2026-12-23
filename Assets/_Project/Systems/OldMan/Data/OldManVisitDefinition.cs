@@ -28,8 +28,11 @@ namespace MrWashee.OldMan
         [Tooltip("Konuşma bitince anahtarları verir (1. gün).")]
         [SerializeField] private bool _givesKeys;
 
+        [Tooltip("Yalnızca bu hikaye bilgisi doğruysa gelir (StoryFacts), ör. gang.paid. Boş: her zaman.")]
+        [SerializeField] private string _requiredFact = "";
+
         public string VisitId => _visitId;
 
-        public OldManVisitSpec ToSpec() => new OldManVisitSpec(_visitId, _triggerDay, _triggerEventId, _lineKeys, _noteKey, _givesKeys);
+        public OldManVisitSpec ToSpec() => new OldManVisitSpec(_visitId, _triggerDay, _triggerEventId, _lineKeys, _noteKey, _givesKeys, _requiredFact);
     }
 }

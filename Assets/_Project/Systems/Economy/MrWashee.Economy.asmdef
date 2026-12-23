@@ -2,7 +2,11 @@
     "name": "MrWashee.Economy",
     "rootNamespace": "MrWashee.Economy",
     "references": [
-        "MrWashee.Shared"
+        "MrWashee.Shared",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

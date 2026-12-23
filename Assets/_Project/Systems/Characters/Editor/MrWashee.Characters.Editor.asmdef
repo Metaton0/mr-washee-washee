@@ -1,0 +1,21 @@
+{
+    "name": "MrWashee.Characters.Editor",
+    "rootNamespace": "MrWashee.Characters.Editor",
+    "references": [
+        "MrWashee.Characters",
+        "MrWashee.Player",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
