@@ -2,6 +2,8 @@
 
 Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" var ve roller birbirine ihtiyaç duyar; co-op'un tadı buradan geliyor.
 
+**Karar (Ferhat, 2026-12-19): rol kilidi yok.** Hiçbir eylem tek role kilitli değildir; her oyuncu her şeyi yapabilir (yönlendirme, tamir, aklama, fiş bozma, içki, hile yakalama, CCTV, dekor...). Roller yalnızca bazı işleri **çok daha iyi** yapar: uzmanlık bir çarpandır (ör. kavgacının itmesi, uzman olmayanın tamir/aklama süresi ×1,5; sayılar [10-denge.md](10-denge.md)). Aşağıdaki listeler "kim kilitli" değil, "kim en iyi yapar" demektir.
+
 ## 1. Çamaşırhaneci (kapı)
 
 - **Giriş kontrolü:** Gelen müşteriyi okur. Sıradan çamaşır müşterisi mi, şifreli eski müşteri mi, kılık değiştirmiş polis mi?
@@ -34,7 +36,7 @@ Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" va
 
 - Masalara **içki taşır**.
 - İçki alan, mutlu müşteri **daha çok oynar** ve **bahşiş** bırakır.
-- Gerektiğinde **boş kalan bir rolün yerine** geçebilir.
+- Gerektiğinde **boş kalan bir rolün yerine** geçebilir. (Rol kilidi kalktığı için artık herkes geçebilir; barmene özel bir üstünlük kalıp kalmayacağı açık soru: [07](07-acik-sorular.md).)
 
 ## Masaya bakmak (herkes)
 

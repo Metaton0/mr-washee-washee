@@ -333,8 +333,7 @@ namespace MrWashee.Cctv
 
         private bool Allowed(PlayerId actor)
         {
-            var roles = _cheating != null ? _cheating.Roles : null;
-            return roles == null || roles.CanActAs(actor, RoleId.CheatSpotter) || !roles.TryGetPlayer(RoleId.CheatSpotter, out _);
+            return true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
         }
 
         private static PlayerId Resolve(NetworkConnection caller) =>

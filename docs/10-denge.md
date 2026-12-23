@@ -265,7 +265,7 @@ Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama b
 | Kasiyer | Müşteriler kendi çıkar, kasiyer komisyonu yok. Gün sonunda kalan kirli paranın %85'i kendiliğinden temize geçer (aklama şüphesi yok, %15 kayıp; eskiden %70). Barmen varsa o aklar, kayıp yok. |
 | Barmen | İçki ve bahşiş yok. Başka etkisi yok. |
 
-Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yavaş: tamir, yakalama, aklama süreleri ×1,5).
+Rol kilidi yok ([docs/02](02-roller.md), karar Ferhat 2026-12-19): her oyuncu her rolün eylemini yapabilir. Uzman olmayan daha yavaştır: tamir ve aklama süreleri ×1,5 (`PlayerScalingConfig` / `LaunderingConfig` vekil çarpanları). Yönlendirme, kanat/dolap, içki, hile yakalama, CCTV ve dekorda henüz uzman çarpanı yok (açık soru: [07](07-acik-sorular.md)).
 
 ## Faz 2 öneri sayıları
 

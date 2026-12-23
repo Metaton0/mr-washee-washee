@@ -313,7 +313,7 @@ namespace MrWashee.Tables.Tests
         }
 
         [Test]
-        public void SightingByAnotherPlayer_DoesNotLetSpotterCatch()
+        public void SightingByAnyPlayer_Counts_ButOnlyForThatPlayer()
         {
             _roles.Roles.Clear();
             _roles.Roles[Spotter] = RoleId.CheatSpotter;
@@ -323,9 +323,9 @@ namespace MrWashee.Tables.Tests
             Seat(1);
             AdvanceUntilSign(1);
 
-            Assert.IsFalse(cheating.ReportSighting(Other, 1), "Rolü olmayan oyuncunun gördüğü sayılmaz.");
-            Assert.AreEqual(CheatAccusationResult.NotAllowed, cheating.Accuse(Other, 1));
-            Assert.AreEqual(CheatAccusationResult.Denied, cheating.Accuse(Spotter, 1));
+            Assert.IsTrue(cheating.ReportSighting(Other, 1), "Rol kilidi yok (docs/02): herkesin gördüğü sayılır.");
+            Assert.AreEqual(CheatAccusationResult.Denied, cheating.Accuse(Spotter, 1), "Tespitçi kendisi görmedi.");
+            Assert.AreEqual(CheatAccusationResult.Caught, cheating.Accuse(Other, 1));
         }
 
         [Test]

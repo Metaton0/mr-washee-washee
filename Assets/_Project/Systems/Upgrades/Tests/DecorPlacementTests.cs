@@ -93,7 +93,7 @@ namespace MrWashee.Upgrades.Tests
         }
 
         [Test]
-        public void Roles_SpotterPlaces_OthersOnlyWhenSpotterEmpty()
+        public void Roles_AnyonePlaces_NoRoleLock()
         {
             var spotter = new PlayerId(1);
             var brawler = new PlayerId(2);
@@ -102,7 +102,7 @@ namespace MrWashee.Upgrades.Tests
             roles.Set(brawler, RoleId.Brawler);
 
             Assert.IsTrue(DecorRoles.CanPlace(roles, spotter));
-            Assert.IsFalse(DecorRoles.CanPlace(roles, brawler));
+            Assert.IsTrue(DecorRoles.CanPlace(roles, brawler), "Rol kilidi yok (docs/02).");
             Assert.IsTrue(DecorRoles.CanPlace(null, brawler), "Rol servisi yoksa herkes.");
 
             roles.Remove(spotter);

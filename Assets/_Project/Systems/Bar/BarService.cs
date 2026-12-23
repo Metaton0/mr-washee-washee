@@ -50,8 +50,8 @@ namespace MrWashee.Bar
 
         public IReadOnlyCollection<PlayerId> Carriers => _carrying;
 
-        /// <summary>Bu oyuncu bardan içki alabilir mi (barmen ve elinde içki yok)?</summary>
-        public bool CanTakeDrink(PlayerId actor) => IsBartender(actor) && !_carrying.Contains(actor);
+        /// <summary>Bu oyuncu bardan içki alabilir mi (elinde içki yok)? Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.</summary>
+        public bool CanTakeDrink(PlayerId actor) => !_carrying.Contains(actor);
 
         public bool TakeDrink(PlayerId actor)
         {
@@ -81,7 +81,7 @@ namespace MrWashee.Bar
         }
 
         public bool CanServe(PlayerId actor, int tableIndex) =>
-            _carrying.Contains(actor) && IsBartender(actor) && SeatedAt(tableIndex) > 0;
+            _carrying.Contains(actor) && SeatedAt(tableIndex) > 0;
 
         /// <summary>
         /// Host: barmenin elindeki içkiyi masadaki bir müşteriye verir. Verilen müşterinin numarasını döner; veremezse 0.
@@ -147,8 +147,6 @@ namespace MrWashee.Bar
 
             _subscriptions.Clear();
         }
-
-        private bool IsBartender(PlayerId actor) => _roles == null || _roles.GetRole(actor) == RoleId.Bartender;
 
         private bool HasBartender() => _roles == null || _roles.TryGetPlayer(RoleId.Bartender, out _);
 

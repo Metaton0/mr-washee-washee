@@ -137,15 +137,7 @@ namespace MrWashee.Tables
         }
 
         /// <summary>Bu oyuncu hileci suçlayabilir mi? Hile tespitçisi (ya da yerine geçen barmen); rol boşsa herkes (docs/10).</summary>
-        public bool CanAccuse(PlayerId player)
-        {
-            if (_roles == null)
-            {
-                return true;
-            }
-
-            return _roles.CanActAs(player, RoleId.CheatSpotter) || !_roles.TryGetPlayer(RoleId.CheatSpotter, out _);
-        }
+        public bool CanAccuse(PlayerId player) => true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
 
         /// <summary>Host: zamanı ilerletir; işaretleri açar/kapatır.</summary>
         public void Tick(float deltaSeconds)
