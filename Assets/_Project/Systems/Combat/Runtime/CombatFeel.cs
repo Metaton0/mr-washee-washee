@@ -46,16 +46,10 @@ namespace MrWashee.Combat
         }
 
         private bool _downed;
+        private float _fall;
 
         /// <summary>Yerel oyuncu yere düştü / kalktı: kamera yere iner ve yana yatar.</summary>
-        public void SetDowned(bool downed)
-        {
-            _downed = downed;
-            if (!downed && _camera != null)
-            {
-                _camera.localRotation = Quaternion.identity;
-            }
-        }
+        public void SetDowned(bool downed) => _downed = downed;
 
         private void LateUpdate()
         {
@@ -64,22 +58,20 @@ namespace MrWashee.Combat
                 return;
             }
 
-            if (_downed)
-            {
-                _camera.localPosition = _cameraRest + Vector3.down * 1.3f;
-                _camera.localRotation = Quaternion.Euler(0f, 0f, 75f);
-                return;
-            }
-
+            var step = _config != null ? Time.deltaTime / _config.CameraFallSeconds : 1f;
+            _fall = Mathf.MoveTowards(_fall, _downed ? 1f : 0f, step);
+            var fall = Mathf.SmoothStep(0f, 1f, _fall);
+            var rest = _cameraRest + Vector3.down * (1.3f * fall);
+            _camera.localRotation = Quaternion.Euler(0f, 0f, 75f * fall);
             if (_shakeLeft <= 0f)
             {
-                _camera.localPosition = _cameraRest;
+                _camera.localPosition = rest;
                 return;
             }
 
             _shakeLeft -= Time.deltaTime;
             var strength = _shakeDuration > 0f ? Mathf.Clamp01(_shakeLeft / _shakeDuration) : 0f;
-            _camera.localPosition = _cameraRest + Random.insideUnitSphere * (_amplitude * strength);
+            _camera.localPosition = rest + Random.insideUnitSphere * (_amplitude * strength);
         }
     }
 }

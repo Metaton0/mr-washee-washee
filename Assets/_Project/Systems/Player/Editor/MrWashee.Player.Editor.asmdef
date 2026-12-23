@@ -1,0 +1,20 @@
+{
+    "name": "MrWashee.Player.Editor",
+    "rootNamespace": "MrWashee.Player.Editor",
+    "references": [
+        "MrWashee.Player",
+        "MrWashee.Characters",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -86,6 +86,45 @@ namespace MrWashee.Characters
         [Tooltip("Ellerin masada gezinmesi (m).")]
         [SerializeField, Min(0f)] private float _tableHandDrift = 0.006f;
 
+        [Header("Eller bir şeyde (taşıma, yumruk, dokunma)")]
+        [Tooltip("Ellerin taşınan şeye gitme / ayrılma hızı ve onu izleme yumuşaması (1/sn).")]
+        [SerializeField, Min(0.5f)] private float _handlingEase = 7f;
+
+        [SerializeField, Min(1f)] private float _handlingFollow = 20f;
+
+        [Tooltip("Yumruk / itme ve dokunma hareketinin süresi (sn).")]
+        [SerializeField, Min(0.05f)] private float _strikeSeconds = 0.3f;
+
+        [SerializeField, Min(0.05f)] private float _touchSeconds = 0.45f;
+
+        [Tooltip("Kolun yetmediği yere en çok uzaması (oran, 1 = uzamaz): taşırken, vururken, dokunurken.")]
+        [SerializeField, Min(1f)] private float _armStretch = 1.5f;
+
+        [Tooltip("Uzayan kol da yetmeyince gövdenin vurulana / dokunulana en çok ne kadar atılacağı (m).")]
+        [SerializeField, Min(0f)] private float _strikeLunge = 1.3f;
+
+        [SerializeField, Min(0f)] private float _touchLunge = 0.3f;
+
+        [Tooltip("İterken ellerin arası (m).")]
+        [SerializeField, Min(0f)] private float _pushSpread = 0.24f;
+
+        [Header("Eğilme (oyuncu)")]
+        [Tooltip("Eğilince kalçanın inmesi (m) ve öne eğilme (derece).")]
+        [SerializeField, Min(0f)] private float _crouchDrop = 0.42f;
+
+        [SerializeField] private float _crouchLean = 28f;
+
+        [Header("Yere serilme (oyuncu; NPC ragdoll olur)")]
+        [Tooltip("Sırtüstü düşme süresi (sn) ve yatarken kalçanın zeminden yüksekliği (m).")]
+        [SerializeField, Min(0.05f)] private float _fallSeconds = 0.25f;
+
+        [SerializeField, Min(0f)] private float _lieHeight = 0.13f;
+
+        [Tooltip("Yatarken kolların yana açılması (derece) ve bir ayağın kalçaya çekilmesi (m).")]
+        [SerializeField] private float _lieArms = 50f;
+
+        [SerializeField, Min(0f)] private float _lieKnee = 0.28f;
+
         [Header("Yemek")]
         [Tooltip("İki lokma arası (sn) ve lokmanın bu sürenin ne kadarı olduğu (0-1).")]
         [SerializeField, Min(0.5f)] private float _bitePeriod = 3.2f;
@@ -129,6 +168,34 @@ namespace MrWashee.Characters
         public float GazeEase => _gazeEase;
 
         public float TableHandDrift => _tableHandDrift;
+
+        public float HandlingEase => _handlingEase;
+
+        public float HandlingFollow => _handlingFollow;
+
+        public float StrikeSeconds => _strikeSeconds;
+
+        public float TouchSeconds => _touchSeconds;
+
+        public float ArmStretch => _armStretch;
+
+        public float StrikeLunge => _strikeLunge;
+
+        public float TouchLunge => _touchLunge;
+
+        public float PushSpread => _pushSpread;
+
+        public float CrouchDrop => _crouchDrop;
+
+        public float CrouchLean => _crouchLean;
+
+        public float FallSeconds => _fallSeconds;
+
+        public float LieHeight => _lieHeight;
+
+        public float LieArms => _lieArms;
+
+        public float LieKnee => _lieKnee;
 
         public float BitePeriod => _bitePeriod;
 

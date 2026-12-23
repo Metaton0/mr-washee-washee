@@ -13,6 +13,17 @@ namespace MrWashee.Player
             return settings.ThrowSpeed * Mathf.Clamp(fraction, minFraction, 1f);
         }
 
+        /// <summary>
+        /// Fırlatma yönü: eşya gözün altından, elden çıkar; bakılan çizgiyle <paramref name="focus"/> metre ötede buluşur ki
+        /// nişan alınan yere gitsin.
+        /// </summary>
+        public static Vector3 Aim(Vector3 from, Vector3 eye, Vector3 lookDirection, float focus)
+        {
+            var look = lookDirection.sqrMagnitude > 0f ? lookDirection.normalized : Vector3.forward;
+            var toFocus = eye + look * focus - from;
+            return Vector3.Dot(toFocus, look) > 0.1f ? toFocus.normalized : look;
+        }
+
         /// <summary>Bakılan yöne fırlatma hızı vektörü.</summary>
         public static Vector3 ThrowVelocity(Vector3 lookDirection, float mass, GrabSettings settings)
         {

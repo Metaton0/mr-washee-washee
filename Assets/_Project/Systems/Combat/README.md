@@ -9,7 +9,7 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 | Sol tık | Yumruk: NPC'yi iter ve sendeletir. Kavgacı 2, diğer roller 4 yumrukta yere serer. |
 | Sol tık basılı tut, bırak | Güçlü yumruk: dolunca NPC ragdoll olup uçar (kavgacıda 2 kat). |
 | Sağ tık | İtme: hasarsız iter. Takım arkadaşına yumruk da itme de yalnızca iter. |
-| E (yerdeki NPC'ye) | Pelvisinden tut, taşı. Tutulan NPC kalkmaz. |
+| E (yerdeki NPC'ye) | Yakasından tut, taşı. Tutulan NPC kalkmaz. |
 | Tutarken sol tık | Fırlat. Kapının dışına düşen NPC dışarı atılmış sayılır, kalkıp gider. |
 | Elde sopa/şişe + sol tık | Eşyayla vuruş (yumruktan sert). Şişe ilk vuruşta kırılır. |
 
@@ -22,9 +22,9 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 | `Logic/CombatRules.cs` | Kapının dışında mı, kavga nerede (çamaşırhane / gazino / sokak), bekleme süresi doğrulaması. |
 | `Data/CombatConfig.cs` + `.asset` | Tüm sayılar (ScriptableObject): roller, menzil, savurma hızları, yerde kalma, his (donma, sarsıntı). |
 | `Runtime/CombatBody.cs` | NPC kökünde (`NetworkBehaviour`). Kararı host verir; durum `SyncVar`. Sendeleme NavMesh üzerinde kısa itme, yere düşme ragdoll + savrulma. Müşteride `CustomerAgent`, diğer NPC'lerde (çeteci) doğrudan `NavMeshAgent` durur/devam eder; kimlik `INpcIdentity`'den. |
-| `Runtime/Ragdoll.cs` | Greybox ragdoll: pelvis + gövde, baş, kollar, bacaklar (`CharacterJoint`). Ayaktayken kinematik; ragdoll'da uzuvlar her makinede yerelde simüle edilir. |
-| `Runtime/PlayerCombat.cs` | Oyuncu prefab'ında. İstemci vuruşu hemen hisseder, host menzil/bekleme/rolü doğrular ve uygular. Oyuncu yere düşünce (`PlayerKnockedDown`) girdi kapanır, gövde yatar; `PlayerGotUp` ile kalkar. |
-| `Runtime/CombatFeel.cs` | Yalnızca yerel oyuncuda: kısa vuruş donması + küçük kamera sarsıntısı (tam ekran flaş yok); yerdeyken kamera yere iner. |
+| `Runtime/Ragdoll.cs` | Greybox ragdoll: pelvis + gövde, baş, kollar, bacaklar (`CharacterJoint`). Ayaktayken kinematik; ragdoll'da uzuvlar her makinede yerelde simüle edilir. Yakasından tutulurken göğüs dik durur (`HoldUp`); fırlatılınca bütün parçalar aynı hızla uçar (`LetGo`). |
+| `Runtime/PlayerCombat.cs` | Oyuncu prefab'ında. İstemci vuruşu hemen hisseder, host menzil/bekleme/rolü doğrular ve uygular. Yumruğun ve itmenin değdiği yeri ellere (`FistsView`) ve karaktere (`CharacterView.Strike`) verir, öteki oyunculara yollar. Oyuncu yere düşünce (`PlayerKnockedDown`) girdi kapanır, karakteri sırtüstü yatar, elindeki öne savrulur; `PlayerGotUp` ile kalkar. |
+| `Runtime/CombatFeel.cs` | Yalnızca yerel oyuncuda: kısa vuruş donması + küçük kamera sarsıntısı (tam ekran flaş yok); yerdeyken kamera yumuşakça yere iner. |
 | `Runtime/MeleeItem.cs` | Elde vurulan eşya; `BreaksOnHit` (şişe). Aynı nesnede `GrabbableBody` "Is Melee Weapon" açık olmalı. |
 | `Prefabs/TestBat.prefab`, `TestBottle.prefab` | Greybox deneme sopası ve şişesi (`Venue` > `TestProps`). |
 | `Tests/` | EditMode testleri (`MrWashee.Combat.Tests`). |

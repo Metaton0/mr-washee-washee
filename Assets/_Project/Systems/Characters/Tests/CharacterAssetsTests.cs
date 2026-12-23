@@ -59,6 +59,30 @@ namespace MrWashee.Characters.Tests
             Assert.Greater(renderer.sharedMesh.lodCount, 1, id + " uzaktan sadeleşmeli");
         }
 
+        [TestCaseSource(nameof(AllLooks))]
+        public void Look_IsStillDrawn_WhenTheBodyFliesAwayFromItsRoot(string id)
+        {
+            var visual = Object.Instantiate(Set().Find(id).Prefab);
+            try
+            {
+                var body = visual.Bone("Body");
+                var standing = visual.Renderer.bounds;
+                visual.FollowWithBounds(body);
+
+                // Unity sınırı bu kemikle taşır: beden kökten ne kadar uzağa giderse gitsin kutu üstünde kalır.
+                Assert.AreEqual(body, visual.Renderer.rootBone, id);
+                var box = visual.Renderer.localBounds;
+                box.Expand(0.01f);
+                Assert.IsTrue(box.Contains(body.InverseTransformPoint(standing.min)), id + " ayaklar");
+                Assert.IsTrue(box.Contains(body.InverseTransformPoint(standing.max)), id + " baş");
+                Assert.IsTrue(box.Contains(Vector3.zero), id + " gövde");
+            }
+            finally
+            {
+                Object.DestroyImmediate(visual.gameObject);
+            }
+        }
+
         [Test]
         public void PlayerCamera_IsTheMainCamera_SoTextsFaceThePlayer()
         {

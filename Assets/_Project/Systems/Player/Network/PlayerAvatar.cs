@@ -25,6 +25,9 @@ namespace MrWashee.Player
 
         private readonly SyncVar<int> _playerId = new SyncVar<int>(-1);
 
+        /// <summary>Oyuncunun karakter modeli: öteki oyuncuların gördüğü (sahibinde gölgesi).</summary>
+        public CharacterView Character => _character;
+
         /// <summary>
         /// Oturumdaki kimlik. Host <see cref="AssignPlayerId"/> ile verir.
         /// > Öneri: atanmamışsa geçici olarak FishNet bağlantı numarası kullanılır; <c>Networking</c>

@@ -593,6 +593,9 @@ MonoBehaviour:
   _body: {fileID: 529617974382848005}
   _config: {fileID: 11400000, guid: 2f8f3e036f358a2409015e242d4e3f97, type: 2}
   _isMeleeWeapon: 0
+  _holdStyle: 3
+  _gripPoint: {x: 0, y: 0.36, z: 0.09}
+  _tip: {x: 0, y: 1, z: 0}
 --- !u!1 &2987712672009986626
 GameObject:
   m_ObjectHideFlags: 0
@@ -894,6 +897,7 @@ MonoBehaviour:
   - {fileID: 4214454938707756935}
   - {fileID: 5156670031140838213}
   _standingCollider: {fileID: 5985236643525827828}
+  _straightenSpeed: 12
 --- !u!114 &3281032909403970888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -954,6 +958,7 @@ MonoBehaviour:
   - {fileID: 671820198095748393}
   - {fileID: 5001379925963906261}
   - {fileID: 7110744985573703048}
+  _groundOffset: 0
 --- !u!114 &4475356208341160669
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -963,6 +963,7 @@ GameObject:
   - component: {fileID: 8357918246535400161}
   - component: {fileID: 3167267718508029816}
   - component: {fileID: 8886946441050042057}
+  - component: {fileID: 6531325439765543097}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1207,7 +1208,6 @@ MonoBehaviour:
   _grabber: {fileID: 3314664018886706687}
   _avatar: {fileID: 7722959469112346527}
   _feel: {fileID: 6824434453838816947}
-  _graphics: {fileID: 0}
 --- !u!114 &3167267718508029816
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1225,6 +1225,7 @@ MonoBehaviour:
   _anchor: {fileID: 6206197069126529214}
   _greybox:
   - {fileID: 7492598654270719589}
+  _groundOffset: 0.08
 --- !u!114 &8886946441050042057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1257,6 +1258,23 @@ MonoBehaviour:
     Lean: 0
     Nod: 0
     Turn: 0
+--- !u!114 &6531325439765543097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734420715272888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4b7aa246095c43df94cde5d9cfc539f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.CarriedItemView
+  _movement: {fileID: 5569338804320286621}
+  _character: {fileID: 3167267718508029816}
+  _handleCurl: 1
+  _sideCurl: 0.25
+  _collarCurl: 0.9
 --- !u!1 &6773610323357273196
 GameObject:
   m_ObjectHideFlags: 0

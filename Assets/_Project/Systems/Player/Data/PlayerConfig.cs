@@ -68,16 +68,58 @@ namespace MrWashee.Player
         [SerializeField, Range(0f, 1.5f)] private float _punchStretch = 0.7f;
         [Tooltip("Güçlü yumruk dolarken elin titremesi (m).")]
         [SerializeField, Min(0f)] private float _chargeShake = 0.006f;
-        [Tooltip("E'ye basınca sağ elin uzanması (m) ve süresi (sn).")]
+        [Tooltip("E'ye basınca önünde bir şey yoksa sağ elin uzanması (m) ve uzanma süresi (sn).")]
         [SerializeField] private Vector3 _reachOffset = new Vector3(-0.12f, 0.1f, 0.24f);
         [SerializeField, Min(0.05f)] private float _reachSeconds = 0.4f;
+
+        [Header("Ellerin ölçüsü ve erişimi (görsel)")]
+        [Tooltip("Sağ omzun göze göre yeri: kol oradan gelir (m).")]
+        [SerializeField] private Vector3 _shoulder = new Vector3(0.35f, -0.42f, 0f);
+        [Tooltip("Sağ elin bileğe göre avucu, parmak ucu ve yumruk ucu (m).")]
+        [SerializeField] private Vector3 _palm = new Vector3(0f, -0.07f, 0.2f);
+        [SerializeField] private Vector3 _fingertips = new Vector3(0f, -0.04f, 0.33f);
+        [SerializeField] private Vector3 _knuckles = new Vector3(0f, 0f, 0.24f);
+        [Tooltip("Kolun boyu (m): el omuzdan daha uzağa giderse kol esner.")]
+        [SerializeField, Min(0.1f)] private float _armLength = 0.62f;
+        [Tooltip("Elin gözden en çok ne kadar öteye uzanacağı (m): vuruşun (CombatConfig: 2 + 0,25) ve E'nin (2,2) tuttuğu her hedefe yeter.")]
+        [SerializeField, Min(0.3f)] private float _handReach = 2.3f;
+        [Tooltip("İtme (sağ tık): iki elin öne gitmesi (m), süresi (sn) ve ellerin arası (m).")]
+        [SerializeField, Min(0f)] private float _shoveDistance = 0.3f;
+        [SerializeField, Min(0.05f)] private float _shoveSeconds = 0.28f;
+        [SerializeField, Min(0f)] private float _shoveSpread = 0.26f;
+
+        [Header("Tutulan eşyanın elde duruşu (öneri, oyun testinde ayarlanır)")]
+        [SerializeField] private HoldSettings _hold = new HoldSettings
+        {
+            Near = 0.38f,
+            TopBelowEye = 0.2f,
+            GripBelowTop = 0.09f,
+            GripInset = 0.09f,
+            OneHandSize = 0.2f,
+            OneHandPoint = new Vector3(0.24f, -0.27f, 0.5f),
+            OneHandTilt = new Vector3(28f, 0f, 12f),
+            CollarPoint = new Vector3(0f, -0.42f, 0.62f),
+            CollarSpread = 0.2f,
+            PitchLimit = new Vector2(25f, 15f),
+            OneHandPitchLimit = new Vector2(25f, 45f),
+            PullSeconds = 0.18f
+        };
+        [Tooltip("Elde sopa / şişe sallama.")]
+        [SerializeField] private SwingSettings _swing = new SwingSettings
+        {
+            WindupSeconds = 0.05f,
+            StrikeSeconds = 0.09f,
+            RecoverSeconds = 0.24f,
+            WindupMove = new Vector3(0.05f, 0.08f, -0.08f),
+            WindupTurn = new Vector3(-35f, 0f, -20f),
+            StrikeMove = new Vector3(-0.2f, 0.02f, 0.22f),
+            StrikeTurn = new Vector3(70f, 0f, 30f)
+        };
 
         [Header("Tut / fırlat (öneri, oyun testinde ayarlanır)")]
         [Tooltip("Eşyayı tutmak için gözden en fazla uzaklık (m).")]
         [SerializeField, Min(0.1f)] private float _grabRange = 2.2f;
-        [Tooltip("Tutulan eşyanın gözün önündeki uzaklığı (m).")]
-        [SerializeField, Min(0.1f)] private float _holdDistance = 1.2f;
-        [Tooltip("Eşya tutma noktasından bu kadar uzaklaşırsa (takıldı) elden düşer (m).")]
+        [Tooltip("Eşya elde duracağı yerden bu kadar uzaklaşırsa (takıldı) elden düşer (m).")]
         [SerializeField, Min(0.1f)] private float _holdBreakDistance = 1.5f;
         [Tooltip("Tutulabilecek en ağır eşya (kg).")]
         [SerializeField, Min(0.1f)] private float _maxGrabMass = 40f;
@@ -87,6 +129,10 @@ namespace MrWashee.Player
         [SerializeField, Min(0.1f)] private float _throwReferenceMass = 5f;
         [Tooltip("En ağır eşyanın bile alacağı en düşük hız oranı.")]
         [SerializeField, Range(0f, 1f)] private float _throwMinSpeedFraction = 0.35f;
+        [Tooltip("Fırlatılan eşya elden çıkar ve bakılan çizgiyle bu uzaklıkta buluşur (m).")]
+        [SerializeField, Min(1f)] private float _throwFocus = 6f;
+        [Tooltip("Yere serilen oyuncunun elindekinin öne savrulma hızı (m/sn).")]
+        [SerializeField, Min(0f)] private float _knockedDropSpeed = 2.5f;
         [Tooltip("Host'un affettiği fazla fırlatma hızı (oran).")]
         [SerializeField, Min(0f)] private float _hostThrowTolerance = 0.25f;
         [Tooltip("Bırakılan eşyanın sahipliği en erken bu süre sonra host'a döner (sn).")]
@@ -144,11 +190,37 @@ namespace MrWashee.Player
 
         public float ReachSeconds => _reachSeconds;
 
+        public Vector3 Shoulder => _shoulder;
+
+        public Vector3 Palm => _palm;
+
+        public Vector3 Fingertips => _fingertips;
+
+        public Vector3 Knuckles => _knuckles;
+
+        public float ArmLength => _armLength;
+
+        public float HandReach => _handReach;
+
+        public float ShoveDistance => _shoveDistance;
+
+        public float ShoveSpread => _shoveSpread;
+
+        public float ThrowFocus => _throwFocus;
+
+        public float KnockedDropSpeed => _knockedDropSpeed;
+
+        /// <summary>Tutulan eşya elde nasıl durur.</summary>
+        public HoldSettings Hold => _hold;
+
+        /// <summary>Elde sopa / şişe nasıl sallanır.</summary>
+        public SwingSettings Swing => _swing;
+
         public FistSettings Fists => new FistSettings(
-            _fistLungeDistance, _fistLungeDuration, _fistChargeDuration, _fistChargePullback, _fistChargedLungeMultiplier);
+            _fistLungeDistance, _fistLungeDuration, _fistChargeDuration, _fistChargePullback, _fistChargedLungeMultiplier, _shoveSeconds);
 
         public GrabSettings Grab => new GrabSettings(
-            _grabRange, _holdDistance, _holdBreakDistance, _maxGrabMass, _throwSpeed, _throwReferenceMass,
+            _grabRange, _holdBreakDistance, _maxGrabMass, _throwSpeed, _throwReferenceMass,
             _throwMinSpeedFraction, _hostThrowTolerance, _ownershipMinTime, _ownershipReturnTime, _restSpeed);
     }
 }

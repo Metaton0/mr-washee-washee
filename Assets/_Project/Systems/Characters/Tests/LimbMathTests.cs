@@ -38,6 +38,31 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void Stretch_OnlyWhenTheArmIsTooShort_AndOnlySoFar()
+        {
+            Assert.AreEqual(1f, LimbMath.Stretch(0.3f, 0.4f, 1.5f), 1e-4f);
+            Assert.AreEqual(1.25f, LimbMath.Stretch(0.5f, 0.4f, 1.5f), 1e-4f);
+            Assert.AreEqual(1.5f, LimbMath.Stretch(2f, 0.4f, 1.5f), 1e-4f);
+            Assert.AreEqual(1f, LimbMath.Stretch(2f, 0.4f, 0f), 1e-4f, "esnemeyen kol kısalmaz");
+            Assert.AreEqual(1f, LimbMath.Stretch(2f, 0f, 1.5f), 1e-4f);
+        }
+
+        [Test]
+        public void FallingHips_FeetNeverSinkIntoTheFloor()
+        {
+            const float standing = 0.85f;
+            const float lying = 0.13f;
+
+            Assert.AreEqual(standing, LimbMath.FallingHips(standing, lying, 0f), 1e-4f, "ayakta");
+            Assert.AreEqual(lying, LimbMath.FallingHips(standing, lying, 90f), 1e-4f, "yerde");
+            for (var tilt = 0f; tilt <= 90f; tilt += 5f)
+            {
+                var feet = LimbMath.FallingHips(standing, lying, tilt) - standing * Mathf.Cos(tilt * Mathf.Deg2Rad);
+                Assert.GreaterOrEqual(feet, -1e-4f, $"{tilt} derece");
+            }
+        }
+
+        [Test]
         public void SolveJoint_TargetOnTheRoot_StaysFinite()
         {
             var joint = LimbMath.SolveJoint(Vector3.zero, Vector3.zero, 0.3f, 0.3f, Vector3.down, out var end);
