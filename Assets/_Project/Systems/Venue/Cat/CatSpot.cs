@@ -23,17 +23,37 @@ namespace MrWashee.Venue
     [Serializable]
     public struct CatSpot
     {
+        /// <summary>Dibinden bu kadar yüksekteki nokta zıplanarak çıkılan yerdir (m).</summary>
+        private const float HighEnough = 0.05f;
+
         [SerializeField] private Vector3 _position;
         [SerializeField] private CatSpotKind _kind;
 
+        [Tooltip("Yüksekteki noktanın dibi: oraya buradan zıplar, inerken buraya atlar. Zemindekinde kullanılmaz.")]
+        [SerializeField] private Vector3 _foot;
+
+        [Tooltip("Varınca döndüğü yön (derece). Zeminde dolaşırken geldiği yöne bakar.")]
+        [SerializeField] private float _yaw;
+
         public CatSpot(Vector3 position, CatSpotKind kind)
+            : this(position, kind, new Vector3(position.x, 0f, position.z), 0f)
+        {
+        }
+
+        public CatSpot(Vector3 position, CatSpotKind kind, Vector3 foot, float yaw)
         {
             _position = position;
             _kind = kind;
+            _foot = foot;
+            _yaw = yaw;
         }
 
         public Vector3 Position => _position;
         public CatSpotKind Kind => _kind;
+        public Vector3 Foot => _foot;
+        public float Yaw => _yaw;
+
+        public bool IsHigh => _position.y > _foot.y + HighEnough;
     }
 
     /// <summary>Kedinin durumu (ağda bayt olarak gider).</summary>

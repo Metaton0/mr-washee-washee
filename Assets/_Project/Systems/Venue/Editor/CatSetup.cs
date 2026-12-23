@@ -113,14 +113,16 @@ namespace MrWashee.Venue.Editor
             return animator;
         }
 
-        // CatState adı → modeldeki klip.
+        // CatState adı (ve zıplama) → modeldeki klip.
         private static readonly string[][] StateClips =
         {
             new[] { "Idle", "idle" }, new[] { "Walking", "walk" }, new[] { "Sleeping", "sleep" },
-            new[] { "Knocking", "attack" }, new[] { "Guarding", "sit" }, new[] { "Purring", "idle_alt" }
+            new[] { "Knocking", "attack" }, new[] { "Guarding", "sit" }, new[] { "Purring", "idle_alt" },
+            new[] { CatController.JumpState, "jump" }
         };
 
-        private static AnimatorController BuildController()
+        /// <summary>Animatör durumlarını kliplere bağlar; tek başına da çağrılabilir (sahneye dokunmaz).</summary>
+        public static AnimatorController BuildController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (controller == null)

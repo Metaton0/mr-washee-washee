@@ -13,34 +13,71 @@ MonoBehaviour:
   m_Name: CatConfig
   m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.CatConfig
   _spots:
-  - _position: {x: 0, y: 0, z: 2.5}
-    _kind: 0
   - _position: {x: -1.5, y: 0, z: 5.5}
     _kind: 0
+    _foot: {x: -1.5, y: 0, z: 5.5}
+    _yaw: 0
   - _position: {x: 1.5, y: 0, z: 7.5}
     _kind: 0
+    _foot: {x: 1.5, y: 0, z: 7.5}
+    _yaw: 0
+  - _position: {x: 0.4, y: 0, z: 8.7}
+    _kind: 0
+    _foot: {x: 0.4, y: 0, z: 8.7}
+    _yaw: 0
   - _position: {x: -4, y: 0, z: 8.5}
     _kind: 0
-  - _position: {x: 2.5, y: 0, z: 3.5}
+    _foot: {x: -4, y: 0, z: 8.5}
+    _yaw: 0
+  - _position: {x: 2.6, y: 0, z: 5.2}
     _kind: 0
-  - _position: {x: 5.6, y: 0.9, z: 2.5}
+    _foot: {x: 2.6, y: 0, z: 5.2}
+    _yaw: 0
+  - _position: {x: 5.6, y: 1.82, z: 2.6}
     _kind: 1
-  - _position: {x: 5.6, y: 0.9, z: 5.5}
+    _foot: {x: 4.75, y: 0, z: 3}
+    _yaw: 270
+  - _position: {x: 5.6, y: 1.82, z: 5.4}
     _kind: 1
-  - _position: {x: -5.65, y: 0.44, z: 6}
+    _foot: {x: 4.75, y: 0, z: 5}
+    _yaw: 270
+  - _position: {x: -5.57, y: 0.46, z: 6.52}
     _kind: 1
-  - _position: {x: -2.5, y: 1.11, z: 3.4}
+    _foot: {x: -5, y: 0, z: 6.85}
+    _yaw: 180
+  - _position: {x: -2.66, y: 1.115, z: 3.77}
     _kind: 2
-  - _position: {x: -5.75, y: 2, z: 11}
+    _foot: {x: -1.35, y: 0, z: 3.77}
+    _yaw: 90
+  - _position: {x: -5.71, y: 1.945, z: 11.12}
     _kind: 2
-  - _position: {x: 3, y: 0, z: 12.9}
+    _foot: {x: -4.95, y: 0, z: 11.12}
+    _yaw: 90
+  - _position: {x: 2.35, y: 0, z: 13.1}
     _kind: 3
+    _foot: {x: 2.35, y: 0, z: 13.1}
+    _yaw: 180
   _startSpot: 0
   _obstacles:
   - _position: {x: 0, y: 0, z: 6}
     _radius: 1.05
+  - _position: {x: -1.5, y: 0, z: 8.3}
+    _radius: 0.9
+  - _position: {x: -1.9, y: 0, z: 4.2}
+    _radius: 0.5
+  - _position: {x: 2, y: 0, z: 9.4}
+    _radius: 0.45
+  - _position: {x: -2.6, y: 0, z: 12}
+    _radius: 0.7
+  _door:
+    _a: {x: 3, y: 0, z: 9}
+    _b: {x: 3, y: 0, z: 10.6}
   _walkSpeed: 0.9
-  _hopDistance: 0.8
+  _hopSpeed: 2.6
+  _crouchSeconds: 0.25
+  _hopPitch: 50
+  _turnSpeed: 400
+  _jumpClip: {x: 0.3, y: 0.68}
   _idleMin: 4
   _idleMax: 10
   _sleepMin: 25

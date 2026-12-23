@@ -6,7 +6,10 @@ namespace MrWashee.Venue
     public sealed class CatRules
     {
         public float WalkSpeed { get; }
-        public float HopDistance { get; }
+        public float HopSpeed { get; }
+        public float TurnSpeed { get; }
+        public float CrouchSeconds { get; }
+        public float HopPitch { get; }
         public float IdleMin { get; }
         public float IdleMax { get; }
         public float SleepMin { get; }
@@ -18,11 +21,14 @@ namespace MrWashee.Venue
         public float SleepWeight { get; }
         public float ShelfWeight { get; }
 
-        public CatRules(float walkSpeed, float hopDistance, float idleMin, float idleMax, float sleepMin, float sleepMax,
+        public CatRules(float walkSpeed, float hopSpeed, float turnSpeed, float crouchSeconds, float hopPitch, float idleMin, float idleMax, float sleepMin, float sleepMax,
             float knockDuration, float petDuration, float petCooldown, float floorWeight, float sleepWeight, float shelfWeight)
         {
             WalkSpeed = Math.Max(0.05f, walkSpeed);
-            HopDistance = Math.Max(0f, hopDistance);
+            HopSpeed = Math.Max(0.1f, hopSpeed);
+            TurnSpeed = Math.Max(1f, turnSpeed);
+            CrouchSeconds = Math.Max(0f, crouchSeconds);
+            HopPitch = Math.Max(0f, hopPitch);
             IdleMin = Math.Max(0f, idleMin);
             IdleMax = Math.Max(IdleMin, idleMax);
             SleepMin = Math.Max(0f, sleepMin);

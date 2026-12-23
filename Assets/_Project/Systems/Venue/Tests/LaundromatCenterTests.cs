@@ -60,7 +60,7 @@ namespace MrWashee.Venue.Tests
         [Test]
         public void Island_LeavesSpotsAndRoutesFree()
         {
-            var obstacle = Cat().Obstacles.Single();
+            var obstacle = Cat().Obstacles.First();
             var island = Look().Find(LaundromatCenterSetup.IslandName).position;
             Assert.Less(Flat(island, obstacle.Position), 0.01f, "kedi engeli adanın yerinde");
 

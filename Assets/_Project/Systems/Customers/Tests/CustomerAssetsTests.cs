@@ -3,8 +3,10 @@ using System.Reflection;
 using FishNet.Object;
 using MrWashee.Characters;
 using MrWashee.Shared;
+using MrWashee.Venue;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.AI;
 
 namespace MrWashee.Customers.Tests
@@ -68,6 +70,27 @@ namespace MrWashee.Customers.Tests
             Assert.IsNotNull(prefab.GetComponent<NetworkObject>());
             Assert.IsNotNull(prefab.GetComponent<NavMeshAgent>());
             Assert.IsNotNull(prefab.GetComponent<FishNet.Component.Transforming.NetworkTransform>());
+        }
+
+        /// <summary>Kedi müşteri sırasının içinde oyalanmaz (#187).</summary>
+        [Test]
+        public void CatFloorSpots_AreOutOfTheQueue()
+        {
+            const int longQueue = 14;
+            const float personAndCat = 0.55f;
+            var flow = AssetDatabase.LoadAssetAtPath<CustomerFlowConfig>(Root + "Data/CustomerFlowConfig.asset");
+            var cat = AssetDatabase.LoadAssetAtPath<CatConfig>("Assets/_Project/Systems/Venue/Data/CatConfig.asset");
+            var counter = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Systems/Venue/Prefabs/Laundromat.prefab")
+                .GetComponentsInChildren<Transform>(true).Single(t => t.name == "CounterCustomer");
+            var spots = new CustomerSpots(new Pose(counter.position, counter.rotation), flow.QueueSpacing, Pose.identity, 0f,
+                flow.QueueRow, flow.QueueRowGap);
+            foreach (var spot in cat.Spots.Where(s => s.Kind == CatSpotKind.Floor))
+            {
+                for (var i = 0; i < longQueue; i++)
+                {
+                    Assert.Greater(Vector3.Distance(spots.QueueSlot(i), spot.Position), personAndCat, $"{spot.Position}: sıradaki {i}. kişi");
+                }
+            }
         }
 
         /// <summary>FishNet ağdan gelen değerleri bildirim sırasıyla okur ve hemen haber verir: yer, onu kullanan durumdan önce olmalı.</summary>

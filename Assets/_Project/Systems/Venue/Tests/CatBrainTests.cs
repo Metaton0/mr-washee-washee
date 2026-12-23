@@ -19,8 +19,9 @@ namespace MrWashee.Venue.Tests
         };
 
         private static CatRules Rules(float floor = 1f, float sleep = 0f, float shelf = 0f) =>
-            new CatRules(walkSpeed: 1f, hopDistance: 0.5f, idleMin: 1f, idleMax: 1f, sleepMin: 10f, sleepMax: 10f,
-                knockDuration: 2f, petDuration: 3f, petCooldown: 5f, floorWeight: floor, sleepWeight: sleep, shelfWeight: shelf);
+            new CatRules(walkSpeed: 1f, hopSpeed: 10f, turnSpeed: 36000f, crouchSeconds: 0f, hopPitch: 0f, idleMin: 1f, idleMax: 1f,
+                sleepMin: 10f, sleepMax: 10f, knockDuration: 2f, petDuration: 3f, petCooldown: 5f, floorWeight: floor,
+                sleepWeight: sleep, shelfWeight: shelf);
 
         private static void Run(CatBrain brain, float seconds, float step = 0.1f)
         {
@@ -131,37 +132,23 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
-        public void Step_HopsOnlyNearTarget()
+        public void CopArrives_InTheAir_CatLandsFirst()
         {
-            var from = new Vector3(0f, 0f, 0f);
-            var to = new Vector3(2f, 1f, 0f);
-
-            var far = CatBrain.Step(from, to, 1f, 0.5f, 1f);
-            var near = CatBrain.Step(new Vector3(1.6f, 0f, 0f), to, 1f, 0.5f, 0.2f);
-
-            Assert.AreEqual(0f, far.y, 1e-4f, "uzaktayken zeminde");
-            Assert.Greater(near.y, 0f, "yaklaşınca yükselir");
-            Assert.AreEqual(to, CatBrain.Step(new Vector3(1.95f, 0.9f, 0f), to, 1f, 0.5f, 1f));
-        }
-
-        [Test]
-        public void Step_WalksAroundObstacle_AndArrives()
-        {
-            var obstacles = new[] { new CatObstacle(new Vector3(0f, 0f, 0f), 1f) };
-            var to = new Vector3(3f, 0f, 0f);
-            foreach (var startZ in new[] { 0f, 0.4f, -0.7f })
+            var brain = new CatBrain(Rules(floor: 0f, sleep: 1f), Spots, new Random(1));
+            for (var i = 0; i < 1000 && !brain.Body.InAir; i++)
             {
-                var at = new Vector3(-3f, 0f, startZ);
-                var steps = 0;
-                while (at != to && steps++ < 400)
-                {
-                    at = CatBrain.Step(at, to, 1f, 0.5f, 0.05f, obstacles);
-                    Assert.GreaterOrEqual(new Vector2(at.x, at.z).magnitude, 1f - 0.01f, "engelin içine girdi");
-                }
-
-                Assert.AreEqual(to, at, "vardı");
-                Assert.Less(steps * 0.05f, 8f, "kısa yoldan dolaştı");
+                brain.Tick(0.02f);
             }
+
+            Assert.IsTrue(brain.Body.InAir);
+            brain.SetCopInside(true);
+            Assert.AreEqual(2, brain.SpotIndex, "havada yolunu değiştirmez");
+            Assert.IsFalse(brain.Pet(), "havada sevilmez");
+
+            Run(brain, 0.5f, 0.02f);
+
+            Assert.AreEqual(CatState.Walking, brain.State);
+            Assert.AreEqual(4, brain.SpotIndex, "konunca nöbete gider");
         }
 
         [Test]
