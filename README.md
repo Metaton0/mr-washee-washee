@@ -39,5 +39,10 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 | [docs/23-steam.md](docs/23-steam.md) | Test AppID 480, Steamworks, demo yolu, mağaza sayfası |
 | [docs/24-test-ve-build.md](docs/24-test-ve-build.md) | GitHub Actions + GameCI: otomatik test ve build |
 | [docs/25-obje-envanteri.md](docs/25-obje-envanteri.md) | Demodaki her objenin listesi (ölçü, oda, kırılır mı) ve onu denetleyen test |
+| [docs/26-mekan-ve-siparis.md](docs/26-mekan-ve-siparis.md) | Faz 2 (öneri): mekan büyütme, depo + gizli dolap, build modu, duvar yıkma, online sipariş ve hırsız |
+| [docs/27-gun-sonu-odul-ekrani.md](docs/27-gun-sonu-odul-ekrani.md) | Faz 2 (öneri): gün sonu gazete ödül ekranı, olay kartları |
+| [docs/28-borc-ve-mafya.md](docs/28-borc-ve-mafya.md) | Faz 2 (öneri): büyük mafya vadesi, gerilim eğrisi, kaybetme sonrası |
+| [docs/29-faz2-issue-taslaklari.md](docs/29-faz2-issue-taslaklari.md) | Faz 2 issue listesi ve sırası |
+| [docs/30-rastgele-olaylar-ve-mekan-kisiligi.md](docs/30-rastgele-olaylar-ve-mekan-kisiligi.md) | Öneri: rastgele günlük olaylar, mekan kedisi, müdavimler |
 
 AI ajanları (Claude Code, Codex, Antigravity vb.) için: önce [AGENTS.md](AGENTS.md).

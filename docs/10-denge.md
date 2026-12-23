@@ -266,3 +266,68 @@ Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama b
 | Barmen | İçki ve bahşiş yok. Başka etkisi yok. |
 
 Barmen varsa ve bir rol boşsa, barmen o rolün eylemlerini yapabilir (daha yavaş: tamir, yakalama, aklama süreleri ×1,5).
+
+## Faz 2 öneri sayıları
+
+> **Öneri** (Efe'nin Faz 2 kapsamı, [#139](https://github.com/Metaton0/mr-washee-washee/issues/139)). Kurallar: [26](26-mekan-ve-siparis.md), [27](27-gun-sonu-odul-ekrani.md), [28](28-borc-ve-mafya.md). Simülasyonla henüz denenmedi.
+
+### Mekan ve build modu (`VenueExpansionConfig`, `BuildConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Grid hücresi | 0,5 m | `BuildConfig.cellSize` |
+| Satışta geri gelen | alış fiyatının %50'si (temiz) | `BuildConfig.sellRefundRatio` |
+| Gazinonun arka bölümü (küçük başlangıçtan büyüme, [26](26-mekan-ve-siparis.md#1-mekan-ölçüsü)) | 600 ₺ temiz, 2. gün sonu açılır | `BuildConfig` oda: `price`, `unlockDay` |
+| Çamaşırhane sol şeridi (henüz yok) | 900 ₺ temiz, 4. gün sonu | aynı |
+| Gazino genişletme (duvar yıkma) | 1.500 ₺ temiz, 6. gün sonu açılır | `RoomDefinition.price`, `unlockDay` |
+| VIP oda | 3.000 ₺ temiz, 10. gün sonu | aynı |
+| İkinci depo | 800 ₺ temiz, 8. gün sonu | aynı |
+| Yıkım günü şüphesi | +10 | `RoomDefinition.suspicionOnBuild` |
+| Depo dolabı tamiri | 60 ₺ | `BreakablePropDefinition` |
+
+### Sipariş ve hırsız (`OrdersConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Teslimat süresi | 120-240 sn | `deliveryMinSeconds`, `deliveryMaxSeconds` |
+| Paket alınmazsa hırsız bekleme | 45 sn | `unattendedSeconds` |
+| Hırsız gelme olasılığı (bekleme dolunca) | %40 | `thiefChance` |
+| Sigorta | fiyatın %15'i | `insuranceRatio` |
+| Hırsızı dövmek | +2 şüphe (sokak olayı, mevcut) | `SuspicionConfig` |
+
+### Gün sonu ödülleri (`AwardsConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Ekranda en fazla ödül | 6 (MVP her zaman) | `maxAwards` |
+| MVP puanı | hileci ×3, dışarı atılan ×2, yere serilen ×1, tamir ×1 | `mvp*Weight` |
+| Manşet eşikleri | 3 eşya kırıldıysa "eşyalar kırıldı", 3 arbedede "arbede" | `smashedHeadlineMinProps`, `brawlHeadlineMinBrawls` |
+| Ekran süresi | 25 sn (atlanabilir) | `DayReportConfig.awardsShowSeconds` |
+| Kim yaptı penceresi | eşya kırma 4 sn, dışarı atma 10 sn | `PropsConfig` / `CombatConfig` `attributionWindowSeconds` |
+
+### Mafya vadesi (`DebtConfig`)
+
+| Değer | Başlangıç | SO alanı |
+|---|---|---|
+| Vade aralığı | 5 gün (ilk vade 10. gün sonu; 5. gün sonu yalnızca haber) | `intervalDays`, `firstDueDay` |
+| İlk vade | 3.000 ₺ temiz (5 oyuncu), sonra her vadede ×1,5 | `firstAmount`, `growth` |
+| Ödenemeyen kalan | sonraki vadeye ×2 | `unpaidMultiplier` |
+| Yaptırım süresi | 5 gün | `penaltyDays` |
+| Oyun biter | 2. ödenemeyen vade | `strikesToLose` |
+| Oyuncu sayısı | "Haraç, rüşvet tabanı" çarpanı | `PlayerScalingConfig` |
+
+### Eşya seviyeleri (`ItemTierConfig`)
+
+> **Öneri** ([26 §6](26-mekan-ve-siparis.md#6-eşya-seviyeleri-köhneden-cozyye)). Simülasyonla henüz denenmedi. Fiyatlar temiz para.
+
+| Değer | 1 → 2 | 2 → 3 | SO alanı |
+|---|---|---|---|
+| Çamaşır makinesi / kurutucu (tanesi) | 250 ₺ | 600 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
+| Gazino masası (sandalyeleriyle) | 300 ₺ | 800 ₺ | aynı |
+| Tezgah | 200 ₺ | 500 ₺ | aynı |
+| Duvar ve zemin (oda başına) | 400 ₺ | 900 ₺ | `ItemTierConfig` (`priceTo2` / `priceTo3`) |
+| Işık (oda başına) | 150 ₺ | 400 ₺ | aynı |
+| Köhne makinenin bozulma şansı (seviye 1 / 2 / 3) | ×2 / ×1,3 / ×1 (bugünkü bakım kuralına çarpan) | | `ItemTierConfig.breakdownMultiplier` |
+| Müşteri harcaması (mekanın ortalama seviyesi 1 / 2 / 3) | ×1 / ×1,08 / ×1,15 | | `ItemTierConfig.spendMultiplier` |
+
+Etki satırları yalnızca [07](07-acik-sorular.md#oyun-tasarımı)'deki açık soru "oynanışı etkilesin" diye kapanırsa kullanılır.
