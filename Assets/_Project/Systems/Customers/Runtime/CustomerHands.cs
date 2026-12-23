@@ -29,6 +29,9 @@ namespace MrWashee.Customers
         [Tooltip("Eşyanın elden tezgaha, yere, öbür ele geçme süresi ve yere düşenin ele dönme süresi (sn).")]
         [SerializeField, Min(0.05f)] private float _moveSeconds = 0.4f;
 
+        [Tooltip("Yere serilip kalkanın düşürdüğü eşyayı alabildiği uzaklık (m); daha uzağa savrulursa eşya yerde kalır.")]
+        [SerializeField, Min(0f)] private float _reach = 1.1f;
+
         [Header("Modeller (Kurulum > Müşteri Eşyaları bağlar)")]
         [SerializeField] private GameObject _basketModel;
         [SerializeField] private GameObject _laundryModel;
@@ -47,6 +50,9 @@ namespace MrWashee.Customers
         private HandProp _laundry;
         private HandProp _bag;
         private StandMoment _moment;
+        private StandAct _act;
+        private bool _hasLaundry;
+        private bool _hasBag;
         private StandPose _pose;
         private Vector3 _spot;
         private bool _peeking;
@@ -77,9 +83,9 @@ namespace MrWashee.Customers
         /// <param name="spot">Makinenin ön yüzünün zemindeki ortası ya da sepetin tezgahtaki yeri (dünya).</param>
         public void SetAct(StandAct act, Vector3 spot)
         {
-            if (act != _moment.Act)
+            if (act != _act)
             {
-                _moment.Act = act;
+                _act = act;
                 _moment.Seconds = 0f;
             }
 
@@ -94,8 +100,8 @@ namespace MrWashee.Customers
         /// <summary>Polisin eşya işaretleri.</summary>
         public void SetThings(bool laundry, bool bag, bool boots)
         {
-            _moment.Laundry = laundry;
-            _moment.Bag = bag;
+            _hasLaundry = laundry;
+            _hasBag = bag;
             _wearsBoots = boots;
         }
 
@@ -105,6 +111,11 @@ namespace MrWashee.Customers
             {
                 return;
             }
+
+            // Yerde kalan eşyayı tutar gibi durmaz.
+            _moment.Act = HasBasket && !InHand(_basket) ? StandAct.None : _act;
+            _moment.Laundry = _hasLaundry && InHand(_laundry);
+            _moment.Bag = _hasBag && InHand(_bag);
 
             var dt = Time.deltaTime;
             _moment.Seconds += dt;
@@ -127,15 +138,18 @@ namespace MrWashee.Customers
             _view.SetSquat(_pose.Squat);
         }
 
+        private bool HasBasket => _act == StandAct.CarryBasket || _act == StandAct.PutBasket;
+
+        private static bool InHand(HandProp prop) => prop == null || prop.InHand;
+
         private static float Toward(float share, bool on, float seconds) =>
             Mathf.MoveTowards(share, on ? 1f : 0f, Time.deltaTime / seconds);
 
         /// <summary>Kemikler yerini aldıktan sonra eldekiler ve botlar.</summary>
         private void PlaceProps()
         {
-            var basket = _moment.Act == StandAct.CarryBasket || _moment.Act == StandAct.PutBasket;
-            Hold(ref _basket, _basketModel, basket, _pose.Basket);
-            Hold(ref _laundry, _laundryModel, _moment.Laundry, _pose.Laundry);
+            Hold(ref _basket, _basketModel, HasBasket, _pose.Basket);
+            Hold(ref _laundry, _laundryModel, _hasLaundry, _pose.Laundry);
             PlaceBag();
             WearBoots();
         }
@@ -150,7 +164,7 @@ namespace MrWashee.Customers
 
         private void PlaceBag()
         {
-            if (!Show(ref _bag, _bagModel, _moment.Bag, _bagHang))
+            if (!Show(ref _bag, _bagModel, _hasBag, _bagHang))
             {
                 return;
             }
@@ -203,7 +217,7 @@ namespace MrWashee.Customers
         {
             if (shown && prop == null && model != null)
             {
-                prop = new HandProp(Create(model, model.name), hang, _moveSeconds);
+                prop = new HandProp(Create(model, model.name), hang, _moveSeconds, _reach);
             }
 
             prop?.Item.gameObject.SetActive(shown);

@@ -13,6 +13,7 @@ namespace MrWashee.Orders
     /// </summary>
     /// <remarks>
     /// Kurye: koliyi iki eliyle sokaktan teslim noktasına taşır, önüne bırakır (<see cref="OrdersController.CourierArrived"/>), çıkışa döner.
+    /// Yolda yere serilirse koli düşer; kalkınca gidip alır, yoluna devam eder.
     /// Hırsız: pakete yürür, eğilip kapar (<see cref="OrdersController.TrySteal"/>), sokağın ucuna kaçar. Paketi taşırken yere serilirse paket düşer
     /// (<see cref="OrdersController.ThiefDropped"/>); kalkınca elleri boş kaçar. Paketle uca ulaşırsa kayıp (<see cref="OrdersController.ThiefEscaped"/>).
     /// Ellerini her makinede <see cref="OrderHands"/> oynatır.
@@ -95,7 +96,7 @@ namespace MrWashee.Orders
             _elapsed = 0f;
             _body = GetComponent<CombatBody>();
             _hands = GetComponent<OrderHands>();
-            _act.Value = (byte)Empty;
+            _act.Value = (byte)(_role == NpcRole.Courier ? BoxAct.Carry : BoxAct.None);
             _agent = _agent != null ? _agent : GetComponent<NavMeshAgent>();
             if (_agent != null && IsServerInitialized)
             {
@@ -176,14 +177,20 @@ namespace MrWashee.Orders
                     if (AtBox())
                     {
                         Stop();
-                        if (TurnTo(_target))
+                        if (TurnTo(Goal))
                         {
                             BeginHandling();
                         }
                     }
                     else if (_elapsed > _config.NpcGiveUpSeconds)
                     {
-                        if (_role == NpcRole.Courier)
+                        if (Act == BoxAct.Dropped)
+                        {
+                            // Düşürdüğü koliye ulaşamıyor: paket orada kalır.
+                            _controller.CourierArrived(this);
+                            Leave();
+                        }
+                        else if (_role == NpcRole.Courier)
                         {
                             // Yolu yoksa olduğu yere bırakır: paket her durumda gelir.
                             _target = OpenSpot();
@@ -234,28 +241,33 @@ namespace MrWashee.Orders
             }
         }
 
-        /// <summary>Paketi bırakmadan ya da kapmadan önce elindeki: kurye koliyle gelir.</summary>
-        private BoxAct Empty => _role == NpcRole.Courier ? BoxAct.Carry : BoxAct.None;
+        /// <summary>Yürüdüğü koli yeri: teslim noktası ya da paket; kurye düşürdüyse kolinin yattığı yer.</summary>
+        private Vector3 Goal => Act == BoxAct.Dropped ? _boxSpot.Value : _target;
 
         /// <summary>Paketin önünde duracağı yer.</summary>
-        private Vector3 StandSpot => _target + Flat(transform.position - _target).normalized * _config.BoxDistance;
+        private Vector3 StandSpot => Goal + Flat(transform.position - Goal).normalized * _config.BoxDistance;
 
         /// <summary>Pakete uzanacağı yerde mi: tam önünde ya da yolun çıktığı en yakın yerde.</summary>
         private bool AtBox()
         {
-            var gap = Flat(transform.position - _target).magnitude;
+            var gap = Flat(transform.position - Goal).magnitude;
             return gap <= _config.BoxDistance + StandSlack
                 || (gap <= _config.ReachDistance && !_agent.pathPending && _agent.remainingDistance <= StandSlack);
         }
 
         private void BeginHandling()
         {
-            var courier = _role == NpcRole.Courier;
+            var putDown = _role == NpcRole.Courier && Act != BoxAct.Dropped;
             var spot = _target;
-            var turn = transform.rotation;
-            if (courier)
+            var turn = _hands.Box.rotation;
+            if (putDown)
             {
-                spot.y = _hands.Floor + _hands.Moves.Size.y * 0.5f;
+                spot = OnFloor(spot);
+            }
+            else if (_role == NpcRole.Courier)
+            {
+                spot = _boxSpot.Value;
+                turn = _boxTurn.Value;
             }
             else if (!_controller.TryFindPackage(_orderId, out spot, out turn))
             {
@@ -265,7 +277,7 @@ namespace MrWashee.Orders
 
             _boxSpot.Value = spot;
             _boxTurn.Value = turn;
-            _act.Value = (byte)(courier ? BoxAct.PutDown : BoxAct.PickUp);
+            _act.Value = (byte)(putDown ? BoxAct.PutDown : BoxAct.PickUp);
             _handled = 0f;
             _phase = Phase.Handling;
         }
@@ -288,7 +300,7 @@ namespace MrWashee.Orders
                 return;
             }
 
-            if (_role == NpcRole.Courier)
+            if (Act == BoxAct.PutDown)
             {
                 _controller.CourierArrived(this);
                 Leave();
@@ -297,9 +309,15 @@ namespace MrWashee.Orders
             }
 
             _act.Value = (byte)BoxAct.Carry;
-            _phase = Phase.Carrying;
             _elapsed = 0f;
             _agent.isStopped = false;
+            if (_role == NpcRole.Courier)
+            {
+                _phase = Phase.ToTarget; // Düşürdüğünü aldı, yoluna devam eder.
+                return;
+            }
+
+            _phase = Phase.Carrying;
             _agent.speed = _config.ThiefRunSpeed;
         }
 
@@ -312,12 +330,24 @@ namespace MrWashee.Orders
                 _controller.ThiefDropped(this);
                 Leave();
             }
+            else if (_role == NpcRole.Courier && Act != BoxAct.None && Act != BoxAct.Dropped)
+            {
+                var box = _hands.Box;
+                _boxSpot.Value = OnFloor(box.position);
+                _boxTurn.Value = Quaternion.Euler(0f, box.rotation.eulerAngles.y, 0f);
+                _act.Value = (byte)BoxAct.Dropped;
+                _phase = Phase.ToTarget;
+                _elapsed = 0f;
+            }
             else if (_phase == Phase.Handling)
             {
-                _act.Value = (byte)Empty;
+                _act.Value = (byte)BoxAct.None;
                 _phase = Phase.ToTarget;
             }
         }
+
+        /// <summary>Koli burada yere konunca ortası.</summary>
+        private Vector3 OnFloor(Vector3 spot) => new Vector3(spot.x, _hands.Floor + _hands.Moves.Size.y * 0.5f, spot.z);
 
         private void Stop()
         {

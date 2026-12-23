@@ -14,7 +14,10 @@ namespace MrWashee.Orders
         PutDown = 2,
 
         /// <summary>Eğilip yerden kaldırır.</summary>
-        PickUp = 3
+        PickUp = 3,
+
+        /// <summary>Yere serilince elinden düştü: koli yerde, eller boş.</summary>
+        Dropped = 4
     }
 
     /// <summary>Koliyi tutan kişinin duruşu; yerler kişiye göre (x sağ, y yukarı, z öne).</summary>
@@ -110,6 +113,23 @@ namespace MrWashee.Orders
                 Lean = _lean * bend
             };
             return pose;
+        }
+
+        /// <summary>Elden düşen koli: <paramref name="from"/>'dan yerdeki yerine iner.</summary>
+        /// <param name="gravity">Yerçekimi (m/sn², artı).</param>
+        public static Pose Fall(Pose from, Pose ground, float seconds, float gravity)
+        {
+            var height = from.position.y - ground.position.y;
+            var fallen = 0.5f * gravity * seconds * seconds;
+            if (fallen >= height)
+            {
+                return ground;
+            }
+
+            var share = Mathf.Sqrt(fallen / height);
+            var at = Vector3.Lerp(from.position, ground.position, share);
+            at.y = from.position.y - fallen;
+            return new Pose(at, Quaternion.Slerp(from.rotation, ground.rotation, share));
         }
 
         private static HandPose Turned(HandPose hand, Quaternion turn, Vector3 around) =>

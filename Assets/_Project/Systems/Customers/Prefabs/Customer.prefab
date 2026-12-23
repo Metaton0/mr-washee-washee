@@ -1196,6 +1196,7 @@ MonoBehaviour:
   _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
   _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
   _plateSpot: {x: -0.17, y: 0, z: 0.42}
+  _propsDelay: 0.45
   _sipTimes:
     FirstDelay: 1.2
     Gap: 6
@@ -1279,6 +1280,7 @@ MonoBehaviour:
     _openCurl: 0.1
     _handleCurl: 0.95
   _moveSeconds: 0.4
+  _reach: 1.1
   _basketModel: {fileID: 919132149155446097, guid: f43b82e854abbfd4e81c68f679a9f1e3, type: 3}
   _laundryModel: {fileID: 919132149155446097, guid: 7cc939debefd846279955902589f75a5, type: 3}
   _bagModel: {fileID: 919132149155446097, guid: f8ec5c48b776a4c07897819bab66d635, type: 3}

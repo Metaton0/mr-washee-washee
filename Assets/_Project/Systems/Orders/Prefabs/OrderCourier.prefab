@@ -835,7 +835,6 @@ MonoBehaviour:
     _squat: 0.45
     _lean: 42
   _boxModel: {fileID: 919132149155446097, guid: 7272931fa117d4e4c9eb5ed886232294, type: 3}
-  _pickUpSeconds: 0.5
 --- !u!1 &2679130610432094481
 GameObject:
   m_ObjectHideFlags: 0

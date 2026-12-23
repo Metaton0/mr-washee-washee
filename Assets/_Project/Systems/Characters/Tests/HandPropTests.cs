@@ -7,6 +7,7 @@ namespace MrWashee.Characters.Tests
     public sealed class HandPropTests
     {
         private const float Step = 0.02f;
+        private const float Reach = 1f;
         private static readonly Pose Held = new Pose(new Vector3(2.4f, 0.95f, 3f), Quaternion.Euler(0f, 90f, 0f));
 
         private GameObject _item;
@@ -20,7 +21,7 @@ namespace MrWashee.Characters.Tests
         [Test]
         public void Carried_StaysWhereTheHandsHoldIt()
         {
-            new HandProp(_item.transform, 0f, 0.3f).Place(Held, false, 0f, Step);
+            new HandProp(_item.transform, 0f, 0.3f, Reach).Place(Held, false, 0f, Step);
             Assert.That(Vector3.Distance(Held.position, _item.transform.position), Is.LessThan(1e-3f));
             Assert.AreEqual(90f, _item.transform.eulerAngles.y, 0.1f);
         }
@@ -28,7 +29,7 @@ namespace MrWashee.Characters.Tests
         [Test]
         public void CarrierDown_ItemFallsWhereItWas_ThenComesBackToTheHands()
         {
-            var prop = new HandProp(_item.transform, 0.4f, 0.3f);
+            var prop = new HandProp(_item.transform, 0.4f, 0.3f, Reach);
             prop.Place(Held, false, 0f, Step);
             var far = new Pose(new Vector3(6f, 0.9f, 3f), Quaternion.identity); // Ragdoll taşıyanı savurur; eşya peşinden gitmez.
             for (var i = 0; i < 60; i++)
@@ -48,6 +49,25 @@ namespace MrWashee.Characters.Tests
             }
 
             Assert.That(Vector3.Distance(Held.position, last), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void CarrierThrownFar_ItemStaysOnTheFloor_UntilHeReachesIt()
+        {
+            var prop = new HandProp(_item.transform, 0f, 0.3f, Reach);
+            prop.Place(Held, false, 0f, Step);
+            prop.Place(Held, true, 0f, Step);
+            var far = new Pose(Held.position + Vector3.right * (Reach + 0.1f), Quaternion.identity);
+            for (var i = 0; i < 60; i++)
+            {
+                prop.Place(far, false, 0f, Step);
+            }
+
+            Assert.IsFalse(prop.InHand, "uzaktan eline uçmaz");
+            Assert.That(Vector3.Distance(new Vector3(2.4f, 0f, 3f), _item.transform.position), Is.LessThan(1e-3f), "düşmeyi bitirdi, yerde");
+
+            prop.Place(Held, false, 0f, Step);
+            Assert.IsTrue(prop.InHand, "yanına gelince alır");
         }
     }
 }

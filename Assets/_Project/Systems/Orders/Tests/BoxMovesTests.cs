@@ -104,6 +104,25 @@ namespace MrWashee.Orders.Tests
         }
 
         [Test]
+        public void Fall_FromTheHands_EndsWhereTheBoxLies()
+        {
+            var from = new Pose(new Vector3(1f, 1f, 2f), Quaternion.Euler(0f, 30f, 0f));
+            var ground = new Pose(new Vector3(1.1f, 0.2f, 2f), Quaternion.Euler(0f, 40f, 0f));
+            var last = from.position.y;
+            for (var t = 0f; t < 1f; t += 0.02f)
+            {
+                var pose = BoxMoves.Fall(from, ground, t, 9.81f);
+                Assert.LessOrEqual(pose.position.y, last + 1e-4f, "yukarı çıkmaz");
+                Assert.GreaterOrEqual(pose.position.y, ground.position.y, "zemine batmaz");
+                Assert.Less(last - pose.position.y, 0.1f, "sıçramaz");
+                last = pose.position.y;
+            }
+
+            Assert.AreEqual(ground, BoxMoves.Fall(from, ground, 1f, 9.81f));
+            Assert.AreEqual(ground, BoxMoves.Fall(ground, ground, 0f, 9.81f), "zaten yerde");
+        }
+
+        [Test]
         public void PutDown_EndsOnTheFloor_WithinReach()
         {
             var end = _moves.Pose(BoxAct.PutDown, _moves.SecondsOf(BoxAct.PutDown), Floor, 0, Shoulder);
