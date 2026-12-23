@@ -47,7 +47,7 @@ namespace MrWashee.Feedback.Editor
             ("clink", "Clink", 0.4f, 0.05f, 10f), ("ui_click", "Ui_Click", 0.5f, 0.04f, 0f), ("day_open", "Day_Open", 0.6f, 0f, 40f),
             ("day_close", "Day_Close", 0.6f, 0f, 40f), ("caught", "Caught", 0.7f, 0f, 30f), ("cabinet", "Cabinet", 0.6f, 0.04f, 14f),
             ("purr", "Purr", 0.6f, 0.05f, 8f), ("babble", "Babble", 0.42f, 0.03f, 10f), ("win", "Crowd_Win", 0.45f, 0.06f, 14f),
-            ("lose", "Crowd_Lose", 0.32f, 0.06f, 12f)
+            ("lose", "Crowd_Lose", 0.32f, 0.06f, 12f), ("day_ask", "Door_Bell", 0.8f, 0f, 40f)
         };
 
         // Sinyal → ses, parçacık, sayı, yükseklik.
@@ -61,7 +61,7 @@ namespace MrWashee.Feedback.Editor
             (FeedbackCue.FightStarted, "fight_start", Burst.None, 0, 1f), (FeedbackCue.PlayerDown, "body_fall", Burst.Stars, 12, 1f),
             (FeedbackCue.DayOpened, "day_open", Burst.None, 0, 1.5f), (FeedbackCue.DayClosed, "day_close", Burst.None, 0, 1.5f),
             (FeedbackCue.CheaterCaught, "caught", Burst.Stars, 12, 1.7f), (FeedbackCue.DrinkServed, "pour", Burst.Sparkle, 5, 1.1f),
-            (FeedbackCue.CatPurred, "purr", Burst.Sparkle, 6, 0.4f)
+            (FeedbackCue.CatPurred, "purr", Burst.Sparkle, 6, 0.4f), (FeedbackCue.DayEndAsked, "day_ask", Burst.None, 0, 0.4f)
         };
 
         [MenuItem("MrWashee/Kurulum/Ses ve his")]

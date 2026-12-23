@@ -98,6 +98,11 @@ MonoBehaviour:
     Burst: 5
     Count: 6
     Height: 0.4
+  - Cue: 18
+    Sound: day_ask
+    Burst: 0
+    Count: 0
+    Height: 0.4
   _mergeSeconds: 0.35
   _clean: {r: 0.45, g: 0.95, b: 0.5, a: 1}
   _dirty: {r: 1, g: 0.78, b: 0.3, a: 1}

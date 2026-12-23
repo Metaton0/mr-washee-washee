@@ -67,6 +67,7 @@ namespace MrWashee.Feedback
             On<PlayerKnockedDown>(bus, e => Show(FeedbackCue.PlayerDown, FeedbackPlace.Player, e.Player.Value));
             On<DayStarted>(bus, _ => Show(FeedbackCue.DayOpened, FeedbackPlace.Door));
             On<DayEnded>(bus, _ => Show(FeedbackCue.DayClosed, FeedbackPlace.Door));
+            On<DayEndAsked>(bus, _ => Show(FeedbackCue.DayEndAsked, FeedbackPlace.Counter));
             On<CheaterCaught>(bus, e => Show(FeedbackCue.CheaterCaught, FeedbackPlace.Customer, e.CustomerId));
             On<DrinkServed>(bus, e => Show(FeedbackCue.DrinkServed, FeedbackPlace.Customer, e.CustomerId));
             On<CatPetted>(bus, _ => Show(FeedbackCue.CatPurred, FeedbackPlace.Cat));

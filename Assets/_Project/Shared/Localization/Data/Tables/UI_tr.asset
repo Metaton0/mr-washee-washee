@@ -901,6 +901,14 @@ MonoBehaviour:
     m_Localized: "Paray\u0131 \xE7ama\u015F\u0131rla \xF6rt"
     m_Metadata:
       m_Items: []
+  - m_Id: 3091414288232448
+    m_Localized: "Arkada\u015F\u0131n g\xFCn\xFC bitirmek istiyor\nE \xB7 Onayla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3091414510530560
+    m_Localized: "Host'un onay\u0131 bekleniyor\nE \xB7 Zili \xE7al"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

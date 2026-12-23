@@ -74,6 +74,15 @@ namespace MrWashee.Feedback.Tests
         }
 
         [Test]
+        public void EndDayRequest_RingsAtTheCounter()
+        {
+            _bus.Publish(new DayEndAsked(new PlayerId(2)));
+
+            Assert.AreEqual(FeedbackCue.DayEndAsked, _shown.Single().Cue);
+            Assert.AreEqual(FeedbackPlace.Counter, _shown.Single().Place);
+        }
+
+        [Test]
         public void Machine_KeepsItsIndex()
         {
             _bus.Publish(new MachineBroke(3));
