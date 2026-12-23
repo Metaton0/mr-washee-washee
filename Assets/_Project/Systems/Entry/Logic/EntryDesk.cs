@@ -86,11 +86,9 @@ namespace MrWashee.Entry
         }
 
         /// <summary>
-        /// Bu oyuncu yönlendirebilir mi? Çamaşırhaneci (ya da onun yerine geçebilen barmen, docs/02).
-        /// <paramref name="roles"/> yoksa (rol sistemi sahnede değil, deneme) herkes.
+        /// Bu oyuncu yönlendirebilir mi? Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
         /// </summary>
-        public static bool CanRoute(PlayerId actor, IRoleService roles) =>
-            roles == null || roles.CanActAs(actor, RoleId.Laundromat);
+        public static bool CanRoute(PlayerId actor, IRoleService roles) => true;
 
         /// <summary>Çamaşırhanecinin seçimi. Yalnızca host. Müşteri yoksa, oyuncu yetkisizse ya da hedefte yer yoksa <c>false</c>.</summary>
         public bool TryRoute(ICustomerDesk desk, PlayerId actor, CustomerDestination destination, IRoleService roles)

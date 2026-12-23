@@ -83,14 +83,14 @@ namespace MrWashee.Bar.Tests
         }
 
         [Test]
-        public void OnlyTheBartender_ServesDrinks()
+        public void AnyRole_ServesDrinks_NoRoleLock()
         {
             Create(WithBartender());
             Seat(7, 0);
 
-            Assert.IsFalse(_bar.CanTakeDrink(Cashier));
-            Assert.IsFalse(_bar.TakeDrink(Cashier));
-            Assert.AreEqual(0, _bar.Serve(Cashier, 0));
+            Assert.IsTrue(_bar.CanTakeDrink(Cashier), "Rol kilidi yok (docs/02): kasiyer de içki taşır.");
+            Assert.IsTrue(_bar.TakeDrink(Cashier));
+            Assert.AreEqual(7, _bar.Serve(Cashier, 0));
         }
 
         [Test]

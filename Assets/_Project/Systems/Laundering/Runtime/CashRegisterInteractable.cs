@@ -53,8 +53,7 @@ namespace MrWashee.Laundering
                 return false;
             }
 
-            var roles = _controller != null ? _controller.Roles : null;
-            return roles == null || roles.CanActAs(actor, RoleId.Cashier);
+            return true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
         }
 
         public void Interact(PlayerId actor)

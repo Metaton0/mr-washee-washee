@@ -35,7 +35,7 @@ namespace MrWashee.Bar
         public bool IsCarrying(PlayerId player) => _carrier.Value == player.Value;
 
         public bool CanInteract(PlayerId actor) =>
-            _controller != null && _controller.IsBartender(actor) && !IsCarrying(actor);
+            _controller != null && !IsCarrying(actor); // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
 
         public void Interact(PlayerId actor)
         {

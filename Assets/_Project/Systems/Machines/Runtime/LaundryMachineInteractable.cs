@@ -62,8 +62,7 @@ namespace MrWashee.Machines
         {
             if (_canRepair.Value)
             {
-                var roles = _controller != null ? _controller.Roles : null;
-                return roles == null || roles.CanActAs(actor, RoleId.Laundromat);
+                return true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir. Çamaşırhaneci olmayan daha yavaş tamir eder.
             }
 
             var launder = _controller != null ? _controller.LaunderAction : null;
@@ -80,11 +79,7 @@ namespace MrWashee.Machines
 
             if (machines.CanRepair(_machineIndex))
             {
-                var roles = _controller.Roles;
-                if (roles == null || roles.CanActAs(actor, RoleId.Laundromat))
-                {
-                    machines.TryStartRepair(_machineIndex, actor, _controller.RepairScaleFor(actor));
-                }
+                machines.TryStartRepair(_machineIndex, actor, _controller.RepairScaleFor(actor));
             }
             else
             {

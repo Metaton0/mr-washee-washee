@@ -12,6 +12,7 @@ Bu repo **Mr Washee Washee** oyununun tasarım ve (ileride) kod deposudur. Ekip,
 ## Kurallar
 
 - **Tasarım kaynağı `docs/`'tur.** Koddaki davranış ile `docs/` çelişirse, `docs/` doğrudur; çelişkiyi bildir.
+- **Rol kilidi yok (karar, Ferhat 2026-12-19).** Hiçbir eylemi tek role kilitleme; her oyuncu her şeyi yapabilir. Rolün farkı yalnızca çarpandır (daha hızlı/güçlü), sayısı ScriptableObject'te. Bkz. [docs/02](docs/02-roller.md).
 - **Mekanik uydurma.** Dokümanda olmayan bir oyun kuralı gerekiyorsa, onu kendin karara bağlama. `docs/07-acik-sorular.md`'ye soru olarak ekle ya da açıkça **"Öneri:"** diye işaretle.
 - **Onaylanmış fikirleri kaybetme.** Bir tasarımı değiştirirken yalnızca isteneni değiştir; geri kalan onaylı fikirler olduğu gibi kalır.
 - **Teknik kararlar:** [docs/08-teknik-mimari.md](docs/08-teknik-mimari.md) ve [docs/09-ag.md](docs/09-ag.md). "Öneri" diye işaretli olanları kesin karar gibi varsayma.

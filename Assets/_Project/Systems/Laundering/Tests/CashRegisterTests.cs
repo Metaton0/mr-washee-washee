@@ -55,14 +55,14 @@ namespace MrWashee.Laundering.Tests
         }
 
         [Test]
-        public void OnlyTheCashier_CanCashOut()
+        public void AnyRole_CanCashOut_NoRoleLock()
         {
             Create(new FakeRoles().Set(Cashier, RoleId.Cashier).Set(Brawler, RoleId.Brawler));
             CasinoCustomerLeaves(1);
 
-            Assert.IsFalse(_register.CanCashOut(Brawler));
-            Assert.AreEqual(0, _register.CashOut(Brawler));
-            Assert.AreEqual(1, _register.PendingTickets);
+            Assert.IsTrue(_register.CanCashOut(Brawler), "Rol kilidi yok (docs/02).");
+            Assert.Greater(_register.CashOut(Brawler), 0);
+            Assert.AreEqual(0, _register.PendingTickets);
         }
 
         [Test]

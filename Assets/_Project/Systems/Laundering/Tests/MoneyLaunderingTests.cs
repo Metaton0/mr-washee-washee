@@ -91,7 +91,7 @@ namespace MrWashee.Laundering.Tests
         }
 
         [Test]
-        public void Launder_NeedsDirtyMoney_TheCashierRole_AndAFreeMachine()
+        public void Launder_NeedsDirtyMoney_AndAFreeMachine_AnyRole()
         {
             Host(CashierAndBrawler());
 
@@ -99,8 +99,7 @@ namespace MrWashee.Laundering.Tests
             Assert.IsFalse(_laundering.TryLaunder(Cashier, 0));
 
             GiveDirty(300);
-            Assert.IsFalse(_laundering.CanLaunder(Brawler), "Kavgacı aklayamaz.");
-            Assert.IsFalse(_laundering.TryLaunder(Brawler, 0));
+            Assert.IsTrue(_laundering.CanLaunder(Brawler), "Rol kilidi yok (docs/02): kavgacı da aklar, yalnızca yavaş.");
 
             _machines.TryStartWash(customerId: 1, preferredIndex: 0, out _);
             Assert.IsFalse(_laundering.TryLaunder(Cashier, 0), "Makinede müşteri var.");

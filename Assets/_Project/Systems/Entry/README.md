@@ -43,7 +43,7 @@ Yayınlar (host): `CustomerSpoke` ([Shared README](../../Shared/README.md#kapı-
 
 > **Öneri:** Yönlendirme tezgahtaki üç ayrı noktayla yapılır (makine / perde / reddet). Renkler greybox: mavi makine, turuncu perde, kırmızı reddet (Customers'ın müşteri renkleriyle aynı).
 
-> **Öneri:** Yönlendirmeyi çamaşırhaneci yapar; rolü boşsa barmen yerine geçebilir (docs/02, `IRoleService.CanActAs`). Rol sistemi sahnede yoksa (deneme) herkes yönlendirebilir.
+Yönlendirmeyi herkes yapabilir: rol kilidi yok (docs/02, karar Ferhat 2026-12-19). Çamaşırhaneci için bir uzman çarpanı henüz yok (docs/07).
 
 > **Öneri:** Şifre kağıdı etkileşimsiz okunur (docs/21 "bakınca okunur"); issue'daki "etkileşimle okunur" yerine doküman esas alındı.
 

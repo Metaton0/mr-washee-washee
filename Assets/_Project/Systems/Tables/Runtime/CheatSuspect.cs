@@ -113,9 +113,7 @@ namespace MrWashee.Tables
                 return true; // CCTV işareti: masadaki herkes yakalayabilir (docs/11).
             }
 
-            var controller = _controller != null ? _controller : FindController();
-            var roles = controller != null ? controller.Roles : null;
-            return roles == null || roles.CanActAs(actor, RoleId.CheatSpotter) || !roles.TryGetPlayer(RoleId.CheatSpotter, out _);
+            return true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
         }
 
         public void Interact(PlayerId actor)
