@@ -48,5 +48,30 @@ namespace MrWashee.Characters.Tests
             var point = CarryPoses.Point(target, Shoulder);
             Assert.That(Vector3.Distance(target, point.Wrist + point.Fingers.normalized * CarryPoses.Fingertips), Is.LessThan(1e-3f));
         }
+
+        [Test]
+        public void WindUp_PunchingHandIsBehindTheGuard_AndMirrors()
+        {
+            var set = ScriptableObject.CreateInstance<CharacterSet>();
+            try
+            {
+                var shoulder = new Vector3(0.13f, 1.25f, 0.04f);
+                var right = CarryPoses.WindUp(false, shoulder, set.CockedFist, set.GuardFist, set.WindUpLean);
+                Assert.Less(right.Right.Wrist.z, right.Left.Wrist.z - 0.1f, "vuracak el geride");
+                Assert.Greater(right.Right.Wrist.x, 0f, "sağ el sağda");
+                Assert.Less(right.Left.Wrist.x, 0f, "sol el solda");
+                Assert.AreEqual(1f, right.Right.Curl);
+                Assert.Less(Vector3.Distance(shoulder, right.Right.Wrist), 0.37f, "kol yeter");
+
+                var left = CarryPoses.WindUp(true, shoulder, set.CockedFist, set.GuardFist, set.WindUpLean);
+                var mirrored = left.Right.Mirrored();
+                Assert.That(Vector3.Distance(right.Left.Wrist, mirrored.Wrist), Is.LessThan(1e-4f));
+                Assert.That(Vector3.Distance(right.Right.Wrist, left.Left.Mirrored().Wrist), Is.LessThan(1e-4f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(set);
+            }
+        }
     }
 }

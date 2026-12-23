@@ -57,6 +57,22 @@ namespace MrWashee.Characters
             return new HandPose(target - arm * Knuckles, arm, palm, 1f);
         }
 
+        /// <summary>Yumruk kurma: vuracak el geride, öbürü çenenin önünde.</summary>
+        /// <param name="shoulder">Sağ omuz; sol aynalanır.</param>
+        /// <param name="cocked">Vuracak sağ el, kendi omzuna göre.</param>
+        /// <param name="guard">Koruyan sol el, kendi omzuna göre.</param>
+        public static SeatActing WindUp(bool left, Vector3 shoulder, HandPose cocked, HandPose guard, float lean)
+        {
+            var right = shoulder;
+            shoulder.x = -shoulder.x;
+            return new SeatActing
+            {
+                Right = (left ? guard.Mirrored() : cocked).Moved(right),
+                Left = (left ? cocked.Mirrored() : guard).Moved(shoulder),
+                Lean = lean
+            };
+        }
+
         /// <summary>İtme: avuç hedefe dayanır, parmaklar yukarı.</summary>
         public static HandPose Push(Vector3 target, Vector3 shoulder)
         {

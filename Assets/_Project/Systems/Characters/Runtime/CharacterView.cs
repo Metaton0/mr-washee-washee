@@ -81,6 +81,8 @@ namespace MrWashee.Characters
         private bool _strikeLeft;
         private bool _strikeRight;
         private Vector3? _strikeTarget;
+        private bool _windUpLeft;
+        private float _windUpSeconds;
         private Vector3 _touchPoint;
         private bool _handlingOn;
         private bool _handlingLeft;
@@ -194,6 +196,7 @@ namespace MrWashee.Characters
                 return;
             }
 
+            EndWindUp();
             _strikeLeft = left;
             _strikeRight = right;
             _strikeTarget = target;
@@ -201,6 +204,42 @@ namespace MrWashee.Characters
             if (left != right)
             {
                 Play(left ? Actions.PunchL : Actions.PunchR);
+            }
+        }
+
+        /// <summary>
+        /// Yumruk kurar: vuracak el geri çekilir, öbürü yüzü korur. <see cref="Strike"/> gelince ya da süre dolunca biter
+        /// (vuruş yarıda kalırsa kollar havada kalmasın).
+        /// </summary>
+        public void WindUp(bool left, float seconds)
+        {
+            _windUpLeft = left;
+            _windUpSeconds = seconds;
+        }
+
+        private void TickWindUp(float dt)
+        {
+            if (_windUpSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (_windUpSeconds <= dt || !TryGetShoulder(false, out var shoulder))
+            {
+                EndWindUp();
+                return;
+            }
+
+            _windUpSeconds -= dt;
+            SetHandling(CarryPoses.WindUp(_windUpLeft, shoulder, _set.CockedFist, _set.GuardFist, _set.WindUpLean));
+        }
+
+        private void EndWindUp()
+        {
+            if (_windUpSeconds > 0f)
+            {
+                _windUpSeconds = 0f;
+                ClearHandling();
             }
         }
 
@@ -379,6 +418,7 @@ namespace MrWashee.Characters
                 _lie = Mathf.MoveTowards(_lie, _lying ? 1f : 0f, dt / (_lying ? _set.FallSeconds : _set.GetUpSeconds));
             }
 
+            TickWindUp(dt);
             StepOut(ragdoll, dt);
             ApplyPose(dt);
             ApplyLying();

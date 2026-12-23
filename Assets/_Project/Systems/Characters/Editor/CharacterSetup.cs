@@ -101,6 +101,7 @@ namespace MrWashee.Characters.Editor
             Dress(Systems + "Orders/Prefabs/OrderThief.prefab", set, "thief");
             DressPlayer(set);
             AssetDatabase.SaveAssets();
+            Ground();
             Bubbles();
             Debug.Log("[CharacterSetup] Tamam: " + Looks.Length + " görünüş.");
         }
@@ -375,6 +376,28 @@ namespace MrWashee.Characters.Editor
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        /// <summary>NavMesh'te yürüyenin kökü zeminden bu kadar (m) yukarıda durur (yüzey zeminin biraz üstünde kurulur).</summary>
+        private const float NavMeshHeight = 0.05f;
+
+        /// <summary>NavMesh'te yürüyen herkesin ayağını zemine bastırır.</summary>
+        [MenuItem("MrWashee/Kurulum/NPC Ayakları Yere")]
+        public static void Ground()
+        {
+            foreach (var prefab in new[] { "Customers/Prefabs/Customer.prefab", "Gang/Prefabs/GangMember.prefab", "Orders/Prefabs/OrderCourier.prefab", "Orders/Prefabs/OrderThief.prefab" })
+            {
+                var root = PrefabUtility.LoadPrefabContents(Systems + prefab);
+                try
+                {
+                    root.GetComponent<CharacterView>().SetGroundOffset(NavMeshHeight);
+                    PrefabUtility.SaveAsPrefabAsset(root, Systems + prefab);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
             }
         }
 

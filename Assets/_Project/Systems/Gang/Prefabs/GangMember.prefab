@@ -1063,7 +1063,7 @@ MonoBehaviour:
   - {fileID: 6888179561396267020}
   - {fileID: 1526567355525824786}
   - {fileID: 1193500341820570363}
-  _groundOffset: 0
+  _groundOffset: 0.05
 --- !u!114 &3227063358130773468
 MonoBehaviour:
   m_ObjectHideFlags: 0

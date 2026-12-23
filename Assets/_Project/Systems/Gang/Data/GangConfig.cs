@@ -63,6 +63,12 @@ namespace MrWashee.Gang
         [Tooltip("Vuruş inerken oyuncu menzilin bu kadar dışındaysa ıskalar (m).")]
         [Min(0f)] [SerializeField] private float _missMargin = 0.3f;
 
+        [Tooltip("Yumruğun oyuncuda değdiği yer: zeminden yüksekliği ve gövdenin ortasından çeteciye doğru uzaklığı (m).")]
+        [SerializeField] private Vector2 _punchPoint = new Vector2(1.35f, 0.25f);
+
+        [Tooltip("Çeteci hedefine bu hızla döner (derece/sn).")]
+        [Min(1f)] [SerializeField] private float _turnSpeed = 540f;
+
         [Tooltip("Vurulan oyuncunun geri itilme hızı (m/sn).")]
         [Min(0f)] [SerializeField] private float _hitKnockbackSpeed = 5f;
 
@@ -88,8 +94,13 @@ namespace MrWashee.Gang
         [Tooltip("Görevi alan çeteci bu sürede makineye varamazsa vazgeçer (sn).")]
         [Min(1f)] [SerializeField] private float _knockJobTimeoutSeconds = 15f;
 
-        [Tooltip("Çetecinin makineyi devirebildiği mesafe (m, makine yerinin merkezine).")]
-        [Min(0.1f)] [SerializeField] private float _knockRange = 1.6f;
+        [Tooltip("Çetecinin makineye vurduğu mesafe (m, makine yerinin merkezine): kolunun ön yüze yettiği yer.")]
+        [Min(0.1f)] [SerializeField] private float _knockRange = 1.1f;
+
+        [Tooltip("Makinenin ön yüzünün merkeze uzaklığı ve yarı eni (m); yumruğun yüksekliği (m).")]
+        [SerializeField] private Vector2 _machineFront = new Vector2(0.4f, 0.25f);
+
+        [Min(0f)] [SerializeField] private float _machinePunchHeight = 1.15f;
 
         [Tooltip("Makine yerlerinin sahnedeki ad öneki (Venue: MachineSlot_1..N, makine sırası N-1).")]
         [SerializeField] private string _machineSlotPrefix = "MachineSlot_";
@@ -97,6 +108,10 @@ namespace MrWashee.Gang
         public PlayerScalingConfig PlayerScaling => _playerScaling;
 
         public float KnockRange => _knockRange;
+
+        public Vector2 MachineFront => _machineFront;
+
+        public float MachinePunchHeight => _machinePunchHeight;
 
         public string MachineSlotPrefix => _machineSlotPrefix;
 
@@ -114,6 +129,10 @@ namespace MrWashee.Gang
         public float ComebackSpeedMultiplier => _comebackSpeedMultiplier;
 
         public float MissMargin => _missMargin;
+
+        public Vector2 PunchPoint => _punchPoint;
+
+        public float TurnSpeed => _turnSpeed;
 
         public float HitKnockbackSpeed => _hitKnockbackSpeed;
 

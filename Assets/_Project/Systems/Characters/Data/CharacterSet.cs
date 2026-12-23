@@ -108,6 +108,13 @@ namespace MrWashee.Characters
         [Tooltip("İterken ellerin arası (m).")]
         [SerializeField, Min(0f)] private float _pushSpread = 0.24f;
 
+        [Tooltip("Yumruk kurarken: vuracak sağ el ve koruyan sol el (bilek, kendi omzuna göre); sol yumrukta aynalanır. Gövdenin eğilmesi (derece, eksi = geriye).")]
+        [SerializeField] private HandPose _cockedFist = new HandPose(new Vector3(0.09f, -0.09f, 0.02f), new Vector3(-0.15f, 0.35f, 0.9f), new Vector3(-1f, 0f, 0f), 1f);
+
+        [SerializeField] private HandPose _guardFist = new HandPose(new Vector3(0.05f, 0.02f, 0.24f), new Vector3(0.1f, 0.85f, 0.35f), new Vector3(1f, 0f, -0.2f), 1f);
+
+        [SerializeField] private float _windUpLean = -7f;
+
         [Header("Eğilme (oyuncu)")]
         [Tooltip("Eğilince kalçanın inmesi (m) ve öne eğilme (derece).")]
         [SerializeField, Min(0f)] private float _crouchDrop = 0.42f;
@@ -184,6 +191,12 @@ namespace MrWashee.Characters
         public float TouchLunge => _touchLunge;
 
         public float PushSpread => _pushSpread;
+
+        public HandPose CockedFist => _cockedFist;
+
+        public HandPose GuardFist => _guardFist;
+
+        public float WindUpLean => _windUpLean;
 
         public float CrouchDrop => _crouchDrop;
 

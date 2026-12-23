@@ -6,6 +6,7 @@ using MrWashee.Economy;
 using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
+using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace MrWashee.Gang
 {
@@ -139,8 +140,11 @@ namespace MrWashee.Gang
             return _players;
         }
 
-        /// <summary>Makinenin yeri: sahnedeki <c>MachineSlot_N</c> (makine sırası N-1). Bulunamazsa <c>null</c>.</summary>
-        private Vector3? MachinePosition(int machineIndex)
+        /// <summary>
+        /// Makinenin yeri: <c>MachineSlot_N</c> (makine sırası N-1). Mekan alt sahnelerdedir, o yüzden yüklü bütün sahnelere
+        /// bakılır. Bulunamazsa <c>null</c>.
+        /// </summary>
+        private Pose? MachinePose(int machineIndex)
         {
             if (_machineSlots.Count == 0)
             {
@@ -148,8 +152,8 @@ namespace MrWashee.Gang
             }
 
             return machineIndex >= 0 && machineIndex < _machineSlots.Count && _machineSlots[machineIndex] != null
-                ? _machineSlots[machineIndex].position
-                : (Vector3?)null;
+                ? new Pose(_machineSlots[machineIndex].position, _machineSlots[machineIndex].rotation)
+                : (Pose?)null;
         }
 
         private void FindMachineSlots()
@@ -162,15 +166,24 @@ namespace MrWashee.Gang
             }
 
             var byNumber = new SortedDictionary<int, Transform>();
-            foreach (var root in gameObject.scene.GetRootGameObjects())
+            for (var s = 0; s < UnitySceneManager.sceneCount; s++)
             {
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                var scene = UnitySceneManager.GetSceneAt(s);
+                if (!scene.isLoaded)
                 {
-                    if (t.name.StartsWith(prefix, StringComparison.Ordinal)
-                        && int.TryParse(t.name.Substring(prefix.Length), out var number) && number >= 1
-                        && !byNumber.ContainsKey(number))
+                    continue;
+                }
+
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (var t in root.GetComponentsInChildren<Transform>(true))
                     {
-                        byNumber[number] = t;
+                        if (t.name.StartsWith(prefix, StringComparison.Ordinal)
+                            && int.TryParse(t.name.Substring(prefix.Length), out var number) && number >= 1
+                            && !byNumber.ContainsKey(number))
+                        {
+                            byNumber[number] = t;
+                        }
                     }
                 }
             }
@@ -204,7 +217,7 @@ namespace MrWashee.Gang
                 var member = Instantiate(_memberPrefab, spot.position, spot.rotation);
                 Spawn(member.gameObject);
                 member.Setup(Director, _config, IsBrawler);
-                member.SetWrecking(Wrecking, MachinePosition);
+                member.SetWrecking(Wrecking, MachinePose);
                 if (_exitSpot != null)
                 {
                     member.SetThrownExit(_exitSpot.position);
