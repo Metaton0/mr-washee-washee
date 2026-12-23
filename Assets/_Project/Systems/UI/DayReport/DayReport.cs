@@ -60,9 +60,17 @@ namespace MrWashee.UI
         /// </summary>
         public int? Suspicion { get; }
 
+        /// <summary>Büyük mafyanın sıradaki vadesine kalan gün (Economy <c>DebtStatusChanged</c>, #144). 0 = satır yok.</summary>
+        public int DebtDaysLeft { get; }
+
+        /// <summary>Sıradaki vadede istenecek temiz para (₺).</summary>
+        public int DebtAmount { get; }
+
         public DayReport(int day, IReadOnlyList<DayReportSection> sections, int cleanBalance, int dirtyBalance,
-            int upcomingBribe = 0, int? suspicion = null)
+            int upcomingBribe = 0, int? suspicion = null, int debtDaysLeft = 0, int debtAmount = 0)
         {
+            DebtDaysLeft = debtDaysLeft < 0 ? 0 : debtDaysLeft;
+            DebtAmount = debtAmount < 0 ? 0 : debtAmount;
             Day = day;
             Sections = sections;
             CleanBalance = cleanBalance;
@@ -73,10 +81,14 @@ namespace MrWashee.UI
 
         /// <summary>Aynı defter, ertesi günün rüşvetiyle.</summary>
         public DayReport WithUpcomingBribe(int amount) =>
-            new DayReport(Day, Sections, CleanBalance, DirtyBalance, amount, Suspicion);
+            new DayReport(Day, Sections, CleanBalance, DirtyBalance, amount, Suspicion, DebtDaysLeft, DebtAmount);
 
         /// <summary>Aynı defter, şüphe durumuyla (<c>null</c> = gösterme).</summary>
         public DayReport WithSuspicion(int? suspicion) =>
-            new DayReport(Day, Sections, CleanBalance, DirtyBalance, UpcomingBribe, suspicion);
+            new DayReport(Day, Sections, CleanBalance, DirtyBalance, UpcomingBribe, suspicion, DebtDaysLeft, DebtAmount);
+
+        /// <summary>Aynı defter, mafya vadesi satırıyla (<paramref name="daysLeft"/> 0 ise satır yok).</summary>
+        public DayReport WithDebt(int daysLeft, int amount) =>
+            new DayReport(Day, Sections, CleanBalance, DirtyBalance, UpcomingBribe, Suspicion, daysLeft, amount);
     }
 }

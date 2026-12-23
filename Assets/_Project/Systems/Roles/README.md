@@ -2,7 +2,7 @@
 
 Lobide rol seçimi ve "kim hangi rolde" sorgusu. Assembly: `MrWashee.Roles`. Tasarım: [docs/02](../../../../docs/02-roller.md) (5 rol), [docs/10](../../../../docs/10-denge.md#oyuncu-sayısına-göre-ölçek) (az oyuncuda ölçek), [docs/16](../../../../docs/16-baglanti-kopmasi.md) (ayrılan/dönen oyuncu).
 
-> **Durum (#7, son adım):** Kurallar, ağ servisi, EditMode testleri, `Data/PlayerScalingConfig.asset`, 5 `RoleDefinition` (`Data/Roles/`), `roles.*` metinleri UI tablosunda (TR + EN), `Prefabs/RoleService.prefab` (host oturumu açınca Networking'in `SessionServicesConfig`'i ile global doğar) ve `Lobby` sahnesinin lobi panelinde `RolePickerView` (5 rol düğmesi) var. **Henüz yok:** rolün oyundaki yetenekleri (ilgili sistemlerde), barmen vekilliğinin yavaşlık çarpanını uygulayan sistemler.
+> **Durum (#7, son adım):** Kurallar, ağ servisi, EditMode testleri, `Data/PlayerScalingConfig.asset`, 5 `RoleDefinition` (`Data/Roles/`), `roles.*` metinleri UI tablosunda (TR + EN), `Prefabs/RoleService.prefab` (host oturumu açınca Networking'in `SessionServicesConfig`'i ile global doğar) ve `Lobby` sahnesinin lobi panelinde `RolePickerView` (5 rol düğmesi) var. Rolün oyundaki işleri ilgili sistemlerde `CanActAs` ile bağlı: kapı ve tamir (Entry, Machines), dövüş sayıları (Combat `CombatConfig.For(role)`), hileci yakalama ve CCTV (Tables, Cctv), kasa ve aklama (Laundering), içki (Bar). Barmen vekilliğinin ×1,5 yavaşlığı aklamada (Laundering `StandInSlowdown`) ve tamirde (Machines `StandInRepairScale`, #133) uygulanır. Hileci yakalama anlık olduğu için orada süre çarpanı yok.
 
 ## Kurallar
 

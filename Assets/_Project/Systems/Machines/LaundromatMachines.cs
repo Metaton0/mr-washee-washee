@@ -16,7 +16,7 @@ namespace MrWashee.Machines
     /// bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
     /// çamaşırhaneci tamir edince tekrar çalışır.
     /// </remarks>
-    public sealed class LaundromatMachines : ILaunderingMachines, IExpandableMachines, IDisposable
+    public sealed class LaundromatMachines : ILaunderingMachines, IExpandableMachines, IKnockableMachines, IDisposable
     {
         private sealed class Machine
         {
@@ -239,9 +239,10 @@ namespace MrWashee.Machines
 
         /// <summary>
         /// Host: bozuk makinenin tamirini başlatır; <see cref="MachineRules.RepairSeconds"/> sonra çalışır.
-        /// Rol kontrolü (çamaşırhaneci) çağıran bağlayıcının işidir.
+        /// Rol kontrolü (çamaşırhaneci) çağıran bağlayıcının işidir. <paramref name="durationScale"/>: süre çarpanı
+        /// (çamaşırhanecinin yerine geçen barmen için <see cref="MachineConfig.StandInRepairScale"/>, docs/10).
         /// </summary>
-        public bool TryStartRepair(int machineIndex, PlayerId actor)
+        public bool TryStartRepair(int machineIndex, PlayerId actor, float durationScale = 1f)
         {
             RequireAuthority();
             var machine = Get(machineIndex);
@@ -251,14 +252,44 @@ namespace MrWashee.Machines
             }
 
             machine.Repairer = actor;
-            if (_rules.RepairSeconds <= 0f)
+            var seconds = _rules.RepairSeconds * Math.Max(1f, durationScale);
+            if (seconds <= 0f)
             {
                 FinishRepair(machineIndex, machine);
                 return true;
             }
 
             machine.Status = MachineStatus.Repairing;
-            machine.Remaining = _rules.RepairSeconds;
+            machine.Remaining = seconds;
+            RaiseSnapshot();
+            return true;
+        }
+
+        /// <summary>
+        /// Host: çete kavgasında makine devrilir (docs/11), bozulur ve <see cref="MachineBroke"/> yayınlanır.
+        /// Bozuk ya da tamirdeyse <c>false</c>.
+        /// </summary>
+        /// <remarks>
+        /// Öneri: makine o sırada yıkıyorsa yıkama hemen biter (çamaşır ücreti ya da aklama yükü kaybolmaz), sonra bozulur.
+        /// Böylece müşteri ve kasiyer tarafında yarım kalan iş olmaz; bedeli tamirdir.
+        /// </remarks>
+        public bool TryKnockOver(int machineIndex)
+        {
+            RequireAuthority();
+            var machine = Get(machineIndex);
+            if (machine.Status != MachineStatus.Idle && machine.Status != MachineStatus.Washing)
+            {
+                return false;
+            }
+
+            if (machine.Status == MachineStatus.Washing)
+            {
+                CompleteWash(machineIndex, machine);
+            }
+
+            machine.Status = MachineStatus.Broken;
+            machine.Remaining = 0f;
+            _bus.Publish(new MachineBroke(machineIndex));
             RaiseSnapshot();
             return true;
         }
@@ -379,6 +410,19 @@ namespace MrWashee.Machines
 
         private void FinishWash(int index, Machine machine)
         {
+            CompleteWash(index, machine);
+            if (_random.NextDouble() < _rules.BreakChancePerCycle)
+            {
+                machine.Status = MachineStatus.Broken;
+                _bus.Publish(new MachineBroke(index));
+            }
+
+            RaiseSnapshot();
+        }
+
+        /// <summary>Yıkamayı bitirir: ücret ya da aklama yükü olayı. Bozulma zarı ve anlık görüntü çağıranın işi.</summary>
+        private void CompleteWash(int index, Machine machine)
+        {
             var customerId = machine.CustomerId;
             var loadId = machine.LoadId;
             machine.CustomerId = 0;
@@ -399,14 +443,6 @@ namespace MrWashee.Machines
 
                 _bus.Publish(new LaundryWashed(index, customerId));
             }
-
-            if (_random.NextDouble() < _rules.BreakChancePerCycle)
-            {
-                machine.Status = MachineStatus.Broken;
-                _bus.Publish(new MachineBroke(index));
-            }
-
-            RaiseSnapshot();
         }
 
         private void FinishRepair(int index, Machine machine)

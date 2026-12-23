@@ -39,6 +39,20 @@ namespace MrWashee.Tables.Tests
             _bus.Publish(new CustomerLeft(customerId, "regular", CustomerLeaveReason.Served, 50f));
 
         [Test]
+        public void Glutton_BringsOnlyAShareOfTheTableIncome()
+        {
+            var shares = new System.Collections.Generic.Dictionary<string, float> { { "glutton", 0.2f } };
+            _tables = new CasinoTables(new TableRules(2, 3, 4, Interval, Income, Bonus, shares), _bus, _treasury, isAuthority: true);
+            Seat(1);
+            var alone = _tables.GetIncomePerInterval(0);
+
+            _bus.Publish(new CustomerRouted(2, "glutton", CustomerDestination.Casino, selfService: false));
+
+            Assert.AreEqual(Income, alone);
+            Assert.AreEqual(Income + 1, _tables.GetIncomePerInterval(0), "Koltuk dolu ama oyun payı beşte bir.");
+        }
+
+        [Test]
         public void CasinoCustomer_SitsAtFirstFreeSeat()
         {
             var tables = Host();

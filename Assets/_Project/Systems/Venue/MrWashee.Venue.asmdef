@@ -2,7 +2,11 @@
     "name": "MrWashee.Venue",
     "rootNamespace": "MrWashee.Venue",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "MrWashee.Shared",
+        "FishNet.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

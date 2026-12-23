@@ -16,6 +16,12 @@ namespace MrWashee.Upgrades
 
         /// <summary>Çamaşırhaneye bir makine ekler (<c>IExpandableMachines.TryAddMachine</c>, docs/10).</summary>
         LaundryMachine = 3,
+
+        /// <summary>
+        /// Dekor parçası (docs/10): alınınca gazinoda yerleştirilmeyi bekler; hile tespitçisi yerleştirince yeni
+        /// müşterilerin baz mutluluğu artar (<c>DecorPlacement</c>).
+        /// </summary>
+        Decor = 4,
     }
 
     /// <summary>Satıştaki bir geliştirme (düz C#). <c>UpgradeDefinition</c>'dan üretilir.</summary>
@@ -25,7 +31,8 @@ namespace MrWashee.Upgrades
         /// <param name="nameKey">Adının metin anahtarı (<c>UI</c> tablosu).</param>
         /// <param name="price">Temiz para fiyatı.</param>
         /// <param name="unlockAfterDay">Hangi günün sonunda satışa çıkar (docs/10 "Açılış").</param>
-        public UpgradeOffer(string id, string nameKey, int price, int unlockAfterDay, UpgradeEffect effect)
+        /// <param name="requiresRoom">Bu oda (build modu) açılmadan satın alınamaz; boş ya da <c>null</c>: şart yok (#155).</param>
+        public UpgradeOffer(string id, string nameKey, int price, int unlockAfterDay, UpgradeEffect effect, string requiresRoom = null)
         {
             if (string.IsNullOrWhiteSpace(id))
             {
@@ -47,6 +54,7 @@ namespace MrWashee.Upgrades
             Price = price;
             UnlockAfterDay = unlockAfterDay;
             Effect = effect;
+            RequiresRoom = requiresRoom ?? string.Empty;
         }
 
         public string Id { get; }
@@ -58,5 +66,8 @@ namespace MrWashee.Upgrades
         public int UnlockAfterDay { get; }
 
         public UpgradeEffect Effect { get; }
+
+        /// <summary>Satın almadan önce açık olması gereken oda id'si; boşsa şart yok.</summary>
+        public string RequiresRoom { get; }
     }
 }

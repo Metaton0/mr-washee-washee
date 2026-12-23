@@ -53,6 +53,22 @@ namespace MrWashee.Gang
         /// <summary>Host'ta kayıt kaynağı (Save sistemine verilir); istemcide null.</summary>
         public GangSaveable Saveable { get; private set; }
 
+        /// <summary>Host'ta kavgada makine devirme (docs/11); istemcide null.</summary>
+        public GangWrecking Wrecking { get; private set; }
+
+        private IKnockableMachines _machines;
+        private readonly List<Transform> _machineSlots = new List<Transform>();
+
+        /// <summary>Host: devrilebilecek makineler (oturum bağlar; Machines). <see cref="Bind"/>'dan önce ya da sonra çağrılabilir.</summary>
+        public void UseMachines(IKnockableMachines machines)
+        {
+            _machines = machines;
+            if (Wrecking != null)
+            {
+                Wrecking.Machines = machines;
+            }
+        }
+
         /// <summary>Oturuma bağlar. Yalnızca host'ta mantık kurulur. <paramref name="roles"/> kavgacıyı bulmak için (yoksa herkes eşit).</summary>
         public void Bind(EventBus bus, Treasury treasury, IRoleService roles, bool isHost)
         {
@@ -70,6 +86,7 @@ namespace MrWashee.Gang
             _roles = roles;
             Director = _config.CreateDirector(bus, treasury, CurrentPlayers);
             Saveable = new GangSaveable(Director);
+            Wrecking = new GangWrecking(_config.WreckSettings, bus) { Machines = _machines };
             _subscriptions.Add(bus.Subscribe<GangArrived>(OnArrived));
             _subscriptions.Add(bus.Subscribe<GangFightStarted>(_ => OnFightStarted()));
             _subscriptions.Add(bus.Subscribe<GangResolved>(OnResolved));
@@ -78,6 +95,7 @@ namespace MrWashee.Gang
         private void Update()
         {
             Director?.Tick(Time.deltaTime);
+            Wrecking?.Tick(Time.deltaTime);
             if (_despawnLeft >= 0f)
             {
                 _despawnLeft -= Time.deltaTime;
@@ -101,6 +119,8 @@ namespace MrWashee.Gang
             DespawnAll();
             Director?.Dispose();
             Director = null;
+            Wrecking?.Dispose();
+            Wrecking = null;
             Saveable = null;
             _roles = null;
         }
@@ -117,6 +137,53 @@ namespace MrWashee.Gang
             }
 
             return _players;
+        }
+
+        /// <summary>Makinenin yeri: sahnedeki <c>MachineSlot_N</c> (makine sırası N-1). Bulunamazsa <c>null</c>.</summary>
+        private Vector3? MachinePosition(int machineIndex)
+        {
+            if (_machineSlots.Count == 0)
+            {
+                FindMachineSlots();
+            }
+
+            return machineIndex >= 0 && machineIndex < _machineSlots.Count && _machineSlots[machineIndex] != null
+                ? _machineSlots[machineIndex].position
+                : (Vector3?)null;
+        }
+
+        private void FindMachineSlots()
+        {
+            _machineSlots.Clear();
+            var prefix = _config != null ? _config.MachineSlotPrefix : null;
+            if (string.IsNullOrEmpty(prefix))
+            {
+                return;
+            }
+
+            var byNumber = new SortedDictionary<int, Transform>();
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name.StartsWith(prefix, StringComparison.Ordinal)
+                        && int.TryParse(t.name.Substring(prefix.Length), out var number) && number >= 1
+                        && !byNumber.ContainsKey(number))
+                    {
+                        byNumber[number] = t;
+                    }
+                }
+            }
+
+            foreach (var pair in byNumber)
+            {
+                while (_machineSlots.Count < pair.Key - 1)
+                {
+                    _machineSlots.Add(null);
+                }
+
+                _machineSlots.Add(pair.Value);
+            }
         }
 
         private bool IsBrawler(PlayerId player) => _roles != null && _roles.GetRole(player) == RoleId.Brawler;
@@ -137,6 +204,7 @@ namespace MrWashee.Gang
                 var member = Instantiate(_memberPrefab, spot.position, spot.rotation);
                 Spawn(member.gameObject);
                 member.Setup(Director, _config, IsBrawler);
+                member.SetWrecking(Wrecking, MachinePosition);
                 if (_exitSpot != null)
                 {
                     member.SetThrownExit(_exitSpot.position);

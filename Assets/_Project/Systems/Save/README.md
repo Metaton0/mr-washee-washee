@@ -11,8 +11,11 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `SaveService.cs` | Kayda katılan sistemleri (`Shared.ISaveable`) toplar: `Capture(meta)` → `SaveFile`, `Restore(file)`. Sistemlerin içini bilmez. |
 | `SaveFile.cs`, `SaveMeta.cs` | Kayıt içeriği (docs/19 kök alanları) ve sistem dışı kök bilgiler (`runId`, seed, gün, sürüm). |
 | `SaveSerializer.cs` | JSON yaz/oku: checksum → `saveVersion` → migration → kök alanlar. Sonuç `SaveReadResult` (`SaveReadStatus`). |
-| `SaveFormat.cs` | `CurrentVersion` (şu an 1) ve `runId` biçim denetimi. |
+| `SaveFormat.cs` | `CurrentVersion` (şu an 3) ve `runId` biçim denetimi. |
 | `ISaveMigration.cs`, `SaveMigrator.cs` | Sürüm yükseltme zinciri (v1 → v2 → …). Üretimdeki liste `SaveMigrator.ProductionMigrations`. |
+| `SaveV1ToV2.cs` | v1 → v2 (#143): `state.venue` (açılan odalar, build modu yerleşimleri, yerleşmemiş eşyalar) eklendi; eski kayda boş mekan yazılır. Sahibi Upgrades (`VenueSaveable`). Fixture: `Tests/Fixtures/save_v2.json` (genişletme açık, bir tabure yerleşmiş, biri envanterde). |
+| `SaveV2ToV3.cs` | v2 → v3 (#144): `state.debt` (büyük mafya vadesi) eklendi; eski kayda varsayılan yazılır (haber verilmedi, ilk vade sırada, ödenemeyen yok). Sahibi Economy (`DebtSaveable`). Fixture: `Tests/Fixtures/save_v3.json` (11. gün, bir vade ödenememiş, makineye el konulmuş). |
+| `SaveV3ToV4.cs` | v3 → v4 (#155): mekan küçük başlar (gazinonun arka bölümü `room.casino_back` build modunda açılır). Eski kayıtta gazino büyüktü: oda `state.venue.rooms`'a açık yazılır. Fixture: `Tests/Fixtures/save_v4.json` (3. gün, arka bölüm kapalı). |
 | `SaveStorage.cs` | `<kök>/Saves/<runId>/day_<N>.json`: `.tmp` + yerine koyma, son 3 gün, en yeni kayıt, "Devam et" listesi (`ListRuns`). |
 | `ISaveFileSystem.cs`, `DiskSaveFileSystem.cs` | Dosya işlemleri soyutlaması ve gerçek disk uygulaması. |
 | `SaveSync.cs` | `Shared.ISaveBlobSource` (host: son kaydın baytları) + `ISaveBlobStore` (istemci: gelen kaydı doğrula ve sakla). |
@@ -83,3 +86,4 @@ Kayıtlar `Application.persistentDataPath` altına yazılır; Windows'ta `%USERP
 
 - Yukarıdaki oturum bağlaması (gün sahnesi / oturum görevi). `Save`, `Networking` koduna bağımlı değildir; yalnızca `Shared` arayüzlerini uygular.
 - Demo 5. gün sonunda `flags.demoCompleted` (docs/19) ve şüphe, geliştirme, öde/kavga seçimleri: o sistemler kendi `ISaveable`'larını eklediğinde.
+- v5 (#156): `SaveV4ToV5` eski kayda `state.venue.tierDefault = 3` yazar (mekan Cozy kalır). Fixture `save_v5.json`.

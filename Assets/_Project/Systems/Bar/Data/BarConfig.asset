@@ -20,3 +20,9 @@ MonoBehaviour:
   _tipMax: 25
   _tipMoodThreshold: 70
   _seatsPerTable: 4
+  _appetites:
+  - TypeId: glutton
+    Price: 12
+    MoodGain: 15
+    PlayTimeBonus: 0.05
+    MaxEffective: 10

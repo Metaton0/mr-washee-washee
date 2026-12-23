@@ -14,7 +14,7 @@ namespace MrWashee.Customers
     /// Müşteri akışını sahneye bağlar (yalnızca host): gün başlayınca planı üretir, müşteriyi kapıda doğurur,
     /// NavMesh'le yürütür, çıkışta kaldırır. Mantık <see cref="CustomerFlow"/>'da. <c>Venue</c> sahnesinde durur.
     /// </summary>
-    public sealed class CustomerDirector : MonoBehaviour
+    public sealed class CustomerDirector : MonoBehaviour, INavigationRebuild
     {
         private const string SeedSystemId = "Customers";
 
@@ -53,6 +53,8 @@ namespace MrWashee.Customers
         /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
         private const int CarrierFirstId = 100000;
         private IDisposable _drinkServed;
+        private IDisposable _alarmStarted;
+        private IDisposable _alarmEnded;
         private CustomerFlow _flow;
         private CustomerSpots _spots;
         private NavMeshDataInstance _navMesh;
@@ -65,6 +67,83 @@ namespace MrWashee.Customers
 
         /// <summary>Kapı sistemi (#12) buradan yönlendirir. Host hazır olana kadar <c>null</c>.</summary>
         public ICustomerDesk Desk => _flow;
+
+        private IVenueMoodBonus _moodBonus;
+        private IInspectionSite _inspectionSite;
+        private InspectionTour _tour;
+        private bool _alarm;
+
+        /// <summary>Host: arkaya bakan polisin gezeceği yer (Alarm). Bağlanmazsa polisler sıradan ziyaret yapar.</summary>
+        public void UseInspection(IInspectionSite site)
+        {
+            _inspectionSite = site;
+            CreateTour();
+        }
+
+        private void CreateTour()
+        {
+            _tour = null;
+            if (_flow == null || _inspectionSite == null)
+            {
+                return;
+            }
+
+            _tour = new InspectionTour(_flow, _inspectionSite);
+            _tour.Said += OnInspectorSaid;
+            _spots.InspectorSide = -_config.CarrierSideOffset;
+            _spots.InspectionPoint = _inspectionSite.PointAt;
+        }
+
+        private void OnInspectorSaid(int customerId, string line)
+        {
+            if (_agents.TryGetValue(customerId, out var agent) && agent != null)
+            {
+                agent.Say(line);
+            }
+
+            if (_copBehaviour.TryGetValue(customerId, out var cop))
+            {
+                cop.LineTimer = -1f; // İşaret cümlesinin sayacı bu balonu kapatmasın.
+            }
+        }
+
+        /// <summary>Alarm: masadakiler numarasına göre donar, masanın altına girer ya da çamaşır katlar.</summary>
+        private void DriveInspection(float deltaTime)
+        {
+            _flow.CasinoPaused = _alarm;
+            foreach (var customer in _flow.Customers)
+            {
+                if (_agents.TryGetValue(customer.Id, out var agent) && agent != null)
+                {
+                    agent.SetPanic(_alarm && agent.IsSeated ? PanicActs.For(customer.Id) : PanicAct.None);
+                }
+            }
+
+            if (_tour == null)
+            {
+                return;
+            }
+
+            _tour.Tick(deltaTime);
+            if (_tour.TryGetLook(out var inspector, out var point) && _agents.TryGetValue(inspector, out var cop) && cop != null && !cop.Suspended)
+            {
+                var look = _inspectionSite.FocusAt(point) - cop.transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f)
+                {
+                    cop.transform.rotation = Quaternion.RotateTowards(cop.transform.rotation, Quaternion.LookRotation(look), 360f * deltaTime);
+                }
+            }
+        }
+
+        private void OnAlarmEnded(AlarmEnded e)
+        {
+            _alarm = false;
+            _flow?.LowerCasinoMood(e.MoodLoss);
+        }
+
+        /// <summary>Host: yeni müşterinin baz mutluluk artışı (yerleştirilmiş dekor, Upgrades). Oturum bağlar.</summary>
+        public void UseMoodBonus(IVenueMoodBonus bonus) => _moodBonus = bonus;
 
         /// <summary>Müşteri olaylarının yayınlandığı olay yolu.</summary>
         public EventBus Bus => _bus;
@@ -93,6 +172,8 @@ namespace MrWashee.Customers
         /// director kendi yolunu kullanır ve Editor'de test günü başlatır.
         /// </summary>
         private ILaundryMachines _laundryMachines;
+        private readonly Dictionary<int, float> _tableLines = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> _tableLineEnds = new Dictionary<int, float>();
 
         public void Bind(EventBus bus, RunSeed? seed = null)
         {
@@ -109,7 +190,9 @@ namespace MrWashee.Customers
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
-            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
+            _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
+            _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
+            _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
         }
@@ -124,6 +207,9 @@ namespace MrWashee.Customers
             if (_flow != null)
             {
                 _flow.MachineAvailable = MachineAvailable;
+            _flow.BaseMoodBonus = () => _moodBonus != null ? _moodBonus.BaseMoodBonus : 0f;
+            var cops = _cops;
+            _flow.SpeakAs = id => cops.SpeakAs(id);
             }
         }
 
@@ -158,6 +244,8 @@ namespace MrWashee.Customers
 
         public void EndDay()
         {
+            _tour?.Stop();
+            _alarm = false;
             _flow?.EndDay();
             _carriers?.EndDay();
             _cops?.EndDay();
@@ -213,6 +301,15 @@ namespace MrWashee.Customers
             }
         }
 
+        private void OnDrinkServed(DrinkServed e)
+        {
+            if (_flow != null && _flow.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus) &&
+                _agents.TryGetValue(e.CustomerId, out var agent) && agent != null)
+            {
+                agent.SetDrinks(e.DrinkNumber);
+            }
+        }
+
         private void Awake()
         {
             _seed = RunSeed.CreateNew();
@@ -220,7 +317,21 @@ namespace MrWashee.Customers
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
-            _drinkServed = _bus.Subscribe<DrinkServed>(e => _flow?.ApplyDrink(e.CustomerId, e.MoodGain, e.PlayTimeBonus));
+            _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
+        }
+
+        /// <summary>
+        /// Mekanın şekli değişti (ör. duvar yıkıldı, #143): NavMesh'i aynı sınırla yeniden kurar. Yolda olan müşteri yeni yüzeye oturur.
+        /// </summary>
+        public bool RebuildNavigation()
+        {
+            var built = RuntimeNavMesh.Build(_navigationBounds, _agentRadius, ref _navMesh);
+            if (!built)
+            {
+                Debug.LogWarning("[CustomerDirector] NavMesh yeniden kurulamadı.", this);
+            }
+
+            return built;
         }
 
         private void OnDestroy()
@@ -239,6 +350,10 @@ namespace MrWashee.Customers
             _dayEnded?.Dispose();
             _dayEvent?.Dispose();
             _drinkServed?.Dispose();
+            _alarmStarted?.Dispose();
+            _alarmEnded?.Dispose();
+            _alarmStarted = null;
+            _alarmEnded = null;
             _drinkServed = null;
             _dayStarted = null;
             _dayEnded = null;
@@ -266,6 +381,8 @@ namespace MrWashee.Customers
             _carriers.Tick(deltaTime);
             DriveCarriers(Time.deltaTime);
             DriveCops(deltaTime);
+            DriveInspection(deltaTime);
+            DriveTableLines(deltaTime);
         }
 
         private bool TryCreateFlow()
@@ -337,6 +454,7 @@ namespace MrWashee.Customers
             _flow.MachineAvailable = MachineAvailable;
             _flow.Spawned += SpawnAgent;
             _flow.Despawned += DespawnAgent;
+            CreateTour();
 
             _carriers = new BasketCarriers(_config.CarrierWaitSeconds, CarrierFirstId);
             _carriers.Spawned += SpawnCarrier;
@@ -392,14 +510,28 @@ namespace MrWashee.Customers
             UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
             _types.TryGetValue(customer.Type.Id, out var type);
             var color = type != null ? type.GreyboxColor : Color.white;
+            var look = type != null && !string.IsNullOrEmpty(type.LookId) ? type.LookId
+                : agent.Looks != null ? agent.Looks.EverydayLook(customer.Id) : string.Empty;
+            if (agent.Looks != null && (type == null || string.IsNullOrEmpty(type.LookId)))
+            {
+                // Tipin rengi kimin şifreli olduğunu ele verirdi; sıradan müşteri karışık renk giyer.
+                color = agent.Looks.EverydayTint(customer.Id);
+            }
+
             if (_cops != null && _cops.TryGetVisit(customer.Id, out var visit))
             {
                 // Kılık yalnızca görünüş: rengi kılıktan, işaretler ayrıca çizilir.
                 color = _config.DisguiseColorFor(visit.DisguiseId, color);
+                look = visit.DisguiseId;
                 agent.SetCopSigns(string.Join(",", visit.SignIds));
                 _copBehaviour[customer.Id] = new CopBehaviour();
+                if (visit.Inspects)
+                {
+                    _tour?.Watch(customer.Id);
+                }
             }
 
+            agent.SetLook(look);
             agent.Setup(customer.Id, color, type != null ? type.WalkSpeed : 1.4f, customer.Type.Id);
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);
@@ -490,8 +622,54 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Host: masada bir şey isteyen misafir (obur) ara ara cümlesini söyler (öneri, #159).</summary>
+        private void DriveTableLines(float deltaTime)
+        {
+            foreach (var customer in _flow.Customers)
+            {
+                if (!_types.TryGetValue(customer.Type.Id, out var type) || type.TableLineKeys.Length == 0 ||
+                    !_agents.TryGetValue(customer.Id, out var agent) || agent == null)
+                {
+                    continue;
+                }
+
+                if (customer.State != CustomerState.AtDestination)
+                {
+                    if (_tableLines.Remove(customer.Id))
+                    {
+                        agent.Say(string.Empty);
+                    }
+
+                    continue;
+                }
+
+                if (!_tableLines.TryGetValue(customer.Id, out var left))
+                {
+                    left = type.TableLineSeconds * 1.5f;
+                }
+
+                var before = left;
+                left -= deltaTime;
+                if (left <= 0f)
+                {
+                    agent.Say(type.TableLineKeys[UnityEngine.Random.Range(0, type.TableLineKeys.Length)]);
+                    // Sayaç yeni aralığı ve cümlenin görünme süresini birlikte sayar; ara değere inince cümle kapanır.
+                    left = UnityEngine.Random.Range(type.TableLineInterval.x, type.TableLineInterval.y) + type.TableLineSeconds;
+                    _tableLineEnds[customer.Id] = left - type.TableLineSeconds;
+                }
+                else if (_tableLineEnds.TryGetValue(customer.Id, out var end) && before > end && left <= end)
+                {
+                    agent.Say(string.Empty);
+                }
+
+                _tableLines[customer.Id] = left;
+            }
+        }
+
         private void DespawnAgent(Customer customer)
         {
+            _tableLines.Remove(customer.Id);
+            _tableLineEnds.Remove(customer.Id);
             _sentTargets.Remove(customer.Id);
             _copBehaviour.Remove(customer.Id);
             if (_agents.TryGetValue(customer.Id, out var agent))
@@ -515,6 +693,7 @@ namespace MrWashee.Customers
             var position = _spots.Street;
             var agent = Instantiate(_config.CustomerPrefab, position, Quaternion.identity);
             UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
+            agent.SetLook(agent.Looks != null ? agent.Looks.EverydayLook(carrier.Id) : string.Empty);
             agent.Setup(carrier.Id, _config.CarrierColor, _config.CarrierWalkSpeed, BasketCarriers.TypeId);
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);

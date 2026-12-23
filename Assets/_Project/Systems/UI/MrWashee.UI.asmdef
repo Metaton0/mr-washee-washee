@@ -7,7 +7,10 @@
         "Unity.Localization",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "MrWashee.Economy"
+        "MrWashee.Economy",
+        "MrWashee.Player",
+        "FishNet.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

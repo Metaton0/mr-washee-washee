@@ -18,6 +18,8 @@ namespace MrWashee.Customers
         Gone = 4,
         /// <summary>Israrcı: ikinci kez reddedildi, gitmiyor; perdeye yürüyüp orada oyalanır (docs/11). Sabrı bitince gider.</summary>
         Lingering = 5,
+        /// <summary>Arkaya bakmak isteyen polis: tezgahın yanında izin bekler, sonra gazinoyu gezer (#164, <see cref="InspectionTour"/>).</summary>
+        Inspecting = 6,
     }
 
     /// <summary>Müşterinin yürüdüğü yer.</summary>
@@ -33,6 +35,10 @@ namespace MrWashee.Customers
         Exit = 3,
         /// <summary>Perde önü (ısrarcının oyalandığı yer).</summary>
         Curtain = 4,
+        /// <summary>Tezgahın yanı (izin bekleyen polis).</summary>
+        CounterSide = 5,
+        /// <summary>Gazino turunun <c>Index</c>. durağı.</summary>
+        Inspection = 6,
     }
 
     /// <summary>Müşterinin şu anki hedefi.</summary>

@@ -50,7 +50,8 @@ namespace MrWashee.UI
                 // Ertesi günün polis rüşveti (Suspicion, docs/10): defterde önceden görünür.
                 bus.Subscribe<PoliceBribeDue>(OnBribeDue),
                 // Şüphe durumu (docs/03): host'ta Suspicion yayınlar, istemcide senkronla gelir.
-                bus.Subscribe<SuspicionChanged>(OnSuspicionChanged)
+                bus.Subscribe<SuspicionChanged>(OnSuspicionChanged),
+                bus.Subscribe<DebtStatusChanged>(OnDebtStatus)
             };
         }
 
@@ -88,6 +89,15 @@ namespace MrWashee.UI
         private int _bribeDay;
         private int _bribeAmount;
 
+        /// <summary>Bilinen son mafya vadesi (#144): haber verildiyse vade günü ve tutar.</summary>
+        private DebtStatusChanged _debt;
+
+        private void OnDebtStatus(DebtStatusChanged e)
+        {
+            _debt = e;
+            Refresh();
+        }
+
         private void OnBribeDue(PoliceBribeDue e)
         {
             _bribeDay = e.DayNumber;
@@ -121,6 +131,7 @@ namespace MrWashee.UI
         {
             var report = DayReportModel.Build(day, _snapshot(), _layout);
             report = report.WithSuspicion(_suspicion);
+            report = _debt.Announced && _debt.DueDay > day ? report.WithDebt(_debt.DueDay - day, _debt.Amount) : report;
             Current = _bribeDay == day + 1 && _bribeAmount > 0 ? report.WithUpcomingBribe(_bribeAmount) : report;
             Shown?.Invoke(Current);
         }

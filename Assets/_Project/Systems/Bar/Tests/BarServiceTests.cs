@@ -42,6 +42,26 @@ namespace MrWashee.Bar.Tests
             _bus.Publish(new CustomerRouted(customerId, "regular", CustomerDestination.Casino, false, slot));
 
         [Test]
+        public void Glutton_PaysHisOwnPrice_AndKeepsWantingMore()
+        {
+            var rules = new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 4, new[] { new BarAppetite("glutton", 12, 15f, 0.05f, 10) });
+            _bar = new BarService(rules, _bus, _treasury, WithBartender(), new Random(3));
+            Seat(1, 0);
+            _bus.Publish(new CustomerRouted(2, "glutton", CustomerDestination.Casino, false, 1));
+
+            var toGlutton = 0;
+            for (var i = 0; i < 12; i++)
+            {
+                Assert.IsTrue(_bar.TakeDrink(Bartender));
+                toGlutton += _bar.Serve(Bartender, 0) == 2 ? 1 : 0;
+            }
+
+            Assert.AreEqual(10, toGlutton, "12 ikramın 10'u obura, 2'si sıradan müşteriye.");
+            Assert.AreEqual(10 * 12 + 2 * 15, _treasury.DirtyBalance);
+            Assert.AreEqual(15f, _served.FindLast(s => s.CustomerId == 2).MoodGain);
+        }
+
+        [Test]
         public void Bartender_TakesADrink_AndServesItAtATable()
         {
             Create(WithBartender());

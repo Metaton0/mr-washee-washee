@@ -1,5 +1,6 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Customers;
 using MrWashee.Player;
 using MrWashee.Shared;
@@ -22,6 +23,7 @@ namespace MrWashee.Combat
         [SerializeField] private GrabbableBody _grab;
         [SerializeField] private CustomerAgent _agent;
 
+        private CharacterView _view;
         private readonly SyncVar<CombatState> _state = new SyncVar<CombatState>(CombatState.Standing);
 
         private readonly Combatant _logic = new Combatant();
@@ -34,6 +36,9 @@ namespace MrWashee.Combat
         private bool _thrownOut;
         private bool _reportedAssault;
 
+        /// <summary>Her makinede: bu gövde bir vuruş yedi (ses, parçacık).</summary>
+        public event System.Action<CombatBody, HitEffect> HitShown;
+
         public CombatState State => _state.Value;
 
         public bool IsDown => _state.Value == CombatState.Down;
@@ -41,8 +46,14 @@ namespace MrWashee.Combat
         private void Awake()
         {
             _state.OnChange += OnStateChanged;
+            _view = GetComponent<CharacterView>();
             _identity = GetComponent<INpcIdentity>();
             _navAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (_ragdoll != null && _config != null)
+            {
+                _ragdoll.Limit(_config.RagdollMaxSpeed, _config.RagdollMaxPushOut);
+            }
+
             if (_grab != null)
             {
                 _grab.PhysicsEnabled = false;
@@ -74,6 +85,11 @@ namespace MrWashee.Combat
 
         private void Apply(CombatState state, CombatState previous)
         {
+            if (state == CombatState.Staggered && previous != CombatState.Staggered && _view != null)
+            {
+                _view.Play(CharacterView.Actions.Hit);
+            }
+
             var down = state == CombatState.Down;
             if (_ragdoll != null && _ragdoll.Active != down)
             {
@@ -135,6 +151,11 @@ namespace MrWashee.Combat
                     break;
             }
 
+            if (result.Effect != HitEffect.None)
+            {
+                RpcHit(result.Effect);
+            }
+
             if (result.Damaging)
             {
                 Publish(new BrawlHappened(BrawlScale.Small, BrawlAreas.ToLocationId(AreaOf(transform.position))));
@@ -147,6 +168,9 @@ namespace MrWashee.Combat
 
             return result;
         }
+
+        [ObserversRpc]
+        private void RpcHit(HitEffect effect) => HitShown?.Invoke(this, effect);
 
         private void Update()
         {
@@ -169,6 +193,12 @@ namespace MrWashee.Combat
                 {
                     ResumeWalking();
                 }
+            }
+
+            if (_logic.State == CombatState.Down && _ragdoll != null
+                && CombatRules.IsLost(_ragdoll.PelvisPosition, transform.position, _config.LostDrop))
+            {
+                BringBack();
             }
 
             var held = _grab != null && _grab.HolderClientId >= 0;
@@ -197,6 +227,17 @@ namespace MrWashee.Combat
             }
         }
 
+        /// <summary>Dünyadan düşen beden kökün (yere serildiği yerin) üstüne döner; oradan normal kalkar (#177).</summary>
+        private void BringBack()
+        {
+            if (_grab != null && _grab.Owner.IsValid)
+            {
+                _grab.ServerReclaim();
+            }
+
+            _ragdoll.RestorePose();
+        }
+
         /// <summary>Kök, pelvisin düştüğü yere taşınır; ragdoll kapanınca beden orada ayağa kalkar.</summary>
         private void StandUpWhereTheBodyLies()
         {
@@ -221,6 +262,9 @@ namespace MrWashee.Combat
             transform.SetPositionAndRotation(ground, yaw);
             _ragdoll.SetActive(false);
         }
+
+        /// <summary>Host: bu gövde bir daha dışarı atılırsa yeniden <see cref="ThrownOut"/> yayınlansın (geri dönen çeteci).</summary>
+        public void AllowThrowOutAgain() => _thrownOut = false;
 
         private void CheckThrownOut()
         {

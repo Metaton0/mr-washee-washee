@@ -1,7 +1,9 @@
 # Venue
 
-Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
+Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dönen dolabının arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
 
+> **Durum (#141):** Mekan Faz 2 ölçüsünde ([docs/26](../../../../docs/26-mekan-ve-siparis.md)): genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Eski perde yerine depo kapısı + dönen dolap. Kurulum: `Editor/VenueLayoutSetup.cs` (bkz. aşağıda).
+>
 > **Durum (#5, #6):** Greybox yerleşim ve yer işaretleri var. `Venue` sahnesinde geçici yürüyücü yerine Player sisteminin `PlayerSpawner`'ı duruyor: lobiden "Oyunu başlat" ile gelinince her oyuncuya karakter doğar; ana menüdeki "Mekanı gez" (#62) ağsız açar, yerel host kurulur ve aynı yoldan tek oyuncu doğar.
 
 ## Sahneler ve prefab'lar
@@ -10,13 +12,52 @@ Mekanın greybox yerleşimi: önde çamaşırhane, perdenin arkasında gazino od
 
 | Sahne | Prefab | İçerik |
 | ----- | ------ | ------ |
-| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README). |
-| `Venue_Laundromat` | `Laundromat` | 10 × 8 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m), tezgah, bekleme bankı, arka duvarda perdeli geçiş (1,6 m). |
-| `Venue_BackRoom` | `BackRoom` | 10 × 9 m gazino odası, 3 tahta masa + tabureler. |
-| `Venue_Bar` | `Bar` | Arka odanın sol arka köşesinde bar tezgahı ve raf. |
-| `Venue_Lighting` | `VenueLights` | Güneş + odalara nokta ışıklar (çamaşırhane soğuk beyaz, arka oda sıcak). Gerçek zamanlı, bake yok. |
+| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil), `Depot_Cabinet`, `Audio_CurtainMuffle` (Audio prefab'ı) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README); dönen dolap (ağ nesnesi); müzik boğukluğu. |
+| `Venue_Laundromat` | `Laundromat` | 12 × 10 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m) ve iki vitrin, tezgah, bekleme bankı, arka duvarda depo kapısı (x 3, 1,4 m). `Depot` çocuğu: 12 × 4 m depo, raflar, çamaşır torbaları, kargo paketleri; arka duvarında dolap boşluğu (x 3, 1,6 m). |
+| `Venue_BackRoom` | `BackRoom` | 12 × 11 m gazino odası, 3 tahta masa + tabureler. |
+| `Venue_Bar` | `Bar` | Gazinonun sol arka köşesinde bar tezgahı ve raf (arka ve sol duvara yaslı). |
+| `Venue_Lighting` | `VenueLights` | Güneş + odalara nokta ışıklar (çamaşırhane soğuk beyaz, arka oda sıcak). Gerçek zamanlı, bake yok. Depoda loş sıcak `Light_Depot`. |
 
-Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip perdeden arka odaya geçebildiğini kontrol eder.
+Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, dolabın boşluğundan gazinoya geçebildiğini kontrol eder (sokak → depo → dolap → gazino).
+
+### Depo görünüşü (#170)
+
+`Editor/DepotLookSetup.cs`, menü `MrWashee/Kurulum/Depo görünüşü` (kapalıyken `-executeMethod MrWashee.Venue.Editor.DepotLookSetup.Run`). `Laundromat.prefab` içindeki düz raf ve koli kutularının yalnızca çizimini kapatır, çarpıştırıcıları kalır; `Depot/DepotLook` altına dolu rafları, kolileri, kazanı, kayıp çoraplar panosunu ve lambaları kurar. `Venue Buyut` yeniden çalıştırılırsa ardından bu da çalıştırılır. Modeller: `Art/Kit/~Source/kit_build.py` (`depot_*`).
+
+### Depo ve dönen dolap (#141)
+
+- `Runtime/SecretCabinet.cs` (`NetworkBehaviour`, `IInteractable`, `IPassageState`): E ile döner (açılır/kapanır). Durum `SyncVar`, yalnızca host değiştirir; kapak (`Leaf`) her istemcide yerelde döner. Depo yüzü raf görünümünde.
+- Mantık düz C#: `Layout/CabinetLogic.cs`. Yaklaşan müşteri (etkin `NavMeshAgent`) dolabı kendiliğinden açar, yakında kimse kalmayınca `NpcCloseDelay` sonra kapanır; oyuncunun açtığı dolap açık kalır.
+- `CurtainPassage` yer işareti adını korudu, artık dolabın önünde (3, 0, 14). Perde nesnesi kalktı. Müşteri NavMesh'i ağ nesnelerini saymadığı için dolabın boşluğundan yol geçer.
+- Ses: Audio'nun `CurtainMuffleDriver`'ı `IPassageState`'i bulur; dolap açıkken çamaşırhaneden de müzik az boğuk duyulur.
+
+> **Öneri:** (1) Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için. (2) Müşteriler dolabı kendiliğinden açar (docs'ta yok; yoksa gazinoya ulaşamazlar). (3) Kırılabilir dolap (60 ₺) ve "polis dolap açıkken gazinoyu görür" kuralı yapılmadı; Props/Police görevlerinde.
+
+### Kurulum (`Editor/VenueLayoutSetup.cs`)
+
+Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, dolabı ve depo ışığını yeniler, UI metinlerini (`venue.cabinet.open/close`) ekler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
+
+### Gazino görünüşü (#174)
+
+`Editor/CasinoLookSetup.cs`, menü `MrWashee/Kurulum/Gazino görünüşü`. `BackRoom.prefab` altında `CasinoLook`: iki tek kollu makine (sol duvar) ve ördek yarışı panosu (ön duvar). Yıkılabilir duvarlara bir şey asılmaz. Yalnızca dekor.
+
+### Gazino genişletme: yıkılabilir duvar (#143)
+
+- Gazinonun sağ duvarı üç parçadır: `Wall_Right_Front`, yıkılabilir `Wall_Breakable_casino_ext` (gazino başından 2 m sonra, 5,2 m boy) ve `Wall_Right_Back`.
+- Arkadaki 6 × 11 m oda `Room_casino_ext` olarak `BackRoom` prefab'ında baştan kapalı durur; zemini, tavanı, duvarları ve ışığı vardır.
+- Duvarı build modu yıkar (Upgrades `BuildController`): duvarı kapatır, odayı açar.
+- Adlar ve oda id'si (`room.casino_ext`): `Layout/VenueRooms.cs`.
+
+### Küçük başlangıç: gazinonun kapalı arka bölümü (#155)
+
+- Mekan küçük başlar (karar Efe, docs/26 §1). Gazinonun arka-sağ bölümü (3. masa ve CCTV yeri) L biçimli ara duvarla kapalıdır: `Wall_Breakable_casino_back` (`_Across` ve `_Along` iki parça), oda kökü `Room_casino_back` (boş, kapalı). Oda id'si `room.casino_back`.
+- Baştan açık: gazinonun ön bölümü (masa 1 ve 2, yazar kasa, dolap) ve bara giden sol koridor (bar hep açık).
+- Ölçüler `VenueLayoutConfig`'te: `_casinoBackStart` (ara duvarın gazino başından uzaklığı, 5,4 m), `_casinoBackCorridor` (bar koridoru, 3,6 m). Alanlar: `CasinoBackArea()`, `CasinoOpenAreas()`.
+- Odayı build modu (Upgrades) açar; açılış sırası ve fiyatı `BuildConfig`'te (önce arka bölüm, sonra genişletme).
+- Kurulum: `MrWashee/Kurulum/Venue Kucuk Baslangic` (yalnızca ara duvar, kabuğun geri kalanına dokunmaz), sonra `Cozy Stil` (malzeme + pişirme). Tam kurulum (`Venue Buyut`) ara duvarı da kurar.
+- Çamaşırhanenin sol şeridi henüz kapanmıyor: bekleme köşesi ve deneme eşyaları orada (docs/26 §1 notu).
+- Ölçüler `VenueLayoutConfig`'te: `ExtensionWidth`, `BreakableStart`, `BreakableLength`. Alanları Upgrades'e `CasinoArea()`, `ExtensionArea()` ve `BreakableRange()` verir.
+- Yalnızca bu kısmı yeniden kurmak için: `MrWashee/Kurulum/Venue Genisletme Odasi`, ya da `-executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.RunExtension`. BackRoom kabuğunu ve müşteri NavMesh sınırını yeniler; diğer prefab'lara dokunmaz.
 
 ## Yer işaretleri (diğer sistemler için)
 
@@ -24,7 +65,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 | Prefab | Yer işareti | Kullanacak sistem |
 | ------ | ----------- | ----------------- |
-| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` | Entry, Customers |
+| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` (dolabın önü, z 14) | Entry, Customers, Combat, Audio |
 | `Laundromat` | `MachineSlot_1..6` (sağ duvar, ön yüz -X) | Machines, Laundering |
 | `Laundromat` | `PlayerSpawn_1..5` | Player, Networking |
 | `BackRoom` | `TableSlot_1..3` | Tables |
@@ -38,22 +79,91 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Deneme küpleri (GEÇİCİ)
 
-`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 1 `TestInteractableCube` (E ile renk değişir, herkes görür) ve 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
+`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
 
 > **Öneri:** Geçicidir; gerçek etkileşimli eşyalar ve kırılabilen mobilyalar (#16/#35) gelince `TestProps` kaldırılır.
 
 ## Veri (ScriptableObject)
 
+- `Data/VenueLayoutConfig.asset` (#141): oda ölçüleri, kapı/dolap genişliği, dolabın açısı ve hızı, müşteri açma yarıçapı ve kapanma gecikmesi, eski düzen değerleri (taşıma için). Kod: `Layout/VenueLayout.cs` (düz C#).
 - `Data/VenueConfig.asset`: alt sahne listesi, ESC ile dönülen sahne, yürüyücünün hız/fare/yerçekimi değerleri. Yeni: `Assets > Create > MrWashee > Venue > Venue Config`.
 
 ## Malzemeler
 
-`Materials/Greybox_*.mat`: URP Lit, düz renk. Yalnızca bölgeleri ayırt etmek için (zemin, duvar, ahşap, perde, makine, sokak). **Görsel stil kararı değildir** ([docs/12](../../../../docs/12-gorsel-ve-assetler.md)).
+`Materials/Greybox_*.mat`: URP Lit, düz renk. Yalnızca bölgeleri ayırt etmek için (zemin, duvar, ahşap, perde, makine, sokak). Cozy stil kurulumu sahnelerde ve prefab'larda bunları `Materials/Cozy/` ile değiştirir; dosyalar silinmez.
+
+## Cozy stil (#145, öneri: Ferhat'ın onayını bekler)
+
+> **Öneri:** Mekanın görünüşü "cozy": çamaşırhane krem duvar, mint zemin ve makine, sarı tezgah, sıcak beyaz ışık; gazino koyu kırmızı duvar, yeşil çuha masa, kadife sandalye, turuncu loş ışık. Stil kararı [docs/12](../../../../docs/12-gorsel-ve-assetler.md) gereği Ferhat'ındır; geri almak için Greybox malzemeleri yerinde durur.
+
+- **Ayar:** `Data/CozyStyleConfig.asset` (palet, Greybox→Cozy eşleşmeleri, prefab parça kuralları, ışık rengi/şiddeti, ortam ışığı, post-process, lightmap ve ışık probu ayarları). Sayı koda gömülü değil.
+- **Kurulum:** `Editor/CozyStyleSetup.cs`. Menü `MrWashee/Kurulum/Cozy Stil` (pişirir, ~1-2 dk) ya da `Cozy Stil (pisirmeden)`. Kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.CozyStyleSetup.Run -quit` (**`-nographics` olmadan**, pişirme GPU ister). Tekrar çalıştırılabilir.
+- **Ne kurar:** `Materials/Cozy/Cozy_*.mat`; Laundromat/BackRoom/Bar prefab'larında ve Props (masa, sandalye, kırık halleri), Baskets (sepet) prefab'larında malzeme; mimari parçalar (duvar, zemin, tavan) statik + lightmap; ışıklar Mixed ve yumuşak gölgeli; `Venue_Lighting` sahnesinde `Cozy_Volume` (global Volume + `Data/CozyVolumeProfile.asset` + `VenueCameraStyle`), `Cozy_LightProbes` (hareketli eşya ve oyuncular için), `Cozy_Reflections` (oda başına kutu yansıma probu); `Data/CozyLighting.lighting` ve pişmiş `Scenes/Venue/` (lightmap ~1,7 MB, LFS).
+- **Sıra:** oda ölçüsü değişirse önce `VenueLayoutSetup` (ya da `Venue Tavan Kenarlari`), sonra `Cozy Stil`. Pişmiş ışık eski kalırsa duvar ışığı yanlış görünür.
+- `Runtime/VenueCameraStyle.cs`: oyuncu kamerasında (Player prefab'ına dokunmadan) post-process ve SMAA'yı açar.
+- Tavanlar duvar üstünü örter (`VenueLayoutSetup.CeilingWidth`): köşedeki ışık sızıntısı çizgisi bunun için.
+
+### Cozy denemesindeki 12 bilinen sorunun durumu (docs/12)
+
+| # | Durum |
+|---|---|
+| 1 | Çözüldü: mimari statik ve pişmiş, eşyalar ışık probundan aydınlanıyor |
+| 2 | Zaten var: Props'ta `*_Fractured` prefab'ları; Cozy malzemesi onlara da uygulandı |
+| 3 | Lightmap küçük tutuldu (~1,7 MB); oda değişince kurulum yeniden çalışır |
+| 6 | Çözüldü: duvar/tavan köşesindeki ışık sızıntısı (tavan genişletildi, gölge bias ayarlı) |
+| 11 | Mekan kedisi eklendi (aşağıda) |
+| 12 | Game kamerasından (göz hizası 1,65 m) ekran görüntüsüyle kontrol edildi |
+| 4, 5, 7, 8, 9, 10 | Dioramanın eşyaları modüler set olarak yeniden yapıldı ve gerçek mekana yerleşti (aşağıda "Cozy dekor") |
+
+### Cozy dekor (#145, öneri)
+
+Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: pembe-krem dama zemin, mint fayans lambri ve beyaz korkuluk, krem sıva, karo tavan; üst üste pastel çamaşır ve kurutma makineleri, ahşap panelli tezgah, katlama masası, tel araba, bekleme sandalyeleri, saksılar, şişe rafı, vantilatör, saat, bayrak süsü, mantar pano, kadife perdeli depo kapısı; gazinoda duvar kâğıdı, halı, koyu ahşap lambri, masa lambaları, aplikler, tablolar.
+
+- **Modeller:** `Art/Kit/Models/*.fbx` (62 parça) Blender'da kodla üretilir: `Art/Kit/~Source/kit_build.py` (+ `mwlib.py`, `realism.py`). Yeniden üretmek: `blender -b --factory-startup -P Art/Kit/~Source/kit_build.py`; tek parça için sonuna `-- chandelier` gibi fonksiyon adı (saniyeler sürer). Malzeme listesi `Art/Kit/kit_materials.json`'a yazılır. Kurallar: ön yüz +Z, orijin zemin teması (duvar eşyasında arka yüz, tavan eşyasında tavan), 1 UV birimi = 2 m. Dış asset yok.
+- **Ayar:** `Data/CozyKitConfig.asset`: oda çapaları (id, prefab, üst nesne, oda başlangıcı), eşya yerleşimleri (model, oda id, odaya göre konum, yön, collider), görüntüsü kapanan greybox parçalar, yüzey dokuları (desen, iki renk, metre), lambri (oda, duvar malzemesi, yükseklik, malzeme, korkuluk).
+- **Kurulum:** `Editor/CozyKitSetup.cs` (`CozyStyleSetup` pişirmeden önce çağırır; tek başına menü `MrWashee/Kurulum/Cozy Dekor (pisirmeden)`). Kurduğu: `Art/Kit/Materials/Kit_*.mat`, `Art/Kit/Textures/*.png` (`Editor/CozyTextures.cs`, kodla üretilen döşenebilir desenler), dokulu yüzeylerde küplerin yerine dünya-uzayı UV'li kutular `Art/Kit/Meshes/KitBox_*.asset` (desen parçalar arasında kesintisiz), duvarların çocuğu `Cozy_Wainscot`/`Cozy_Rail`, eşyalar oda nesnesinin altında `CozyKit_<oda id>` içinde (her çalıştırmada yeniden kurulur).
+- **Oyun mantığı değişmez:** makine, tezgah, bank, çamaşır torbası greybox parçalarının yalnızca renderer'ı kapanır; collider, etkileşim ve oyun düğmeleri yerinde kalır. Zemindeki eşyalarda kutu collider var; müşteri yolu (kapı → depo kapısı → makineler) açık.
+- **Odaya bağlı (mekan büyümesi, docs/26 §1):** eşyalar oda nesnesinin (ör. `Shell`, `Depot`) çocuğu ve konumları oda başlangıcına göre. Oda taşınırsa ya da kapanırsa dekor da gider/gizlenir. Büyüme sistemi yeni oda eklediğinde config'e bir çapa satırı (`id`, prefab, `Room_*` yolu, başlangıç) ve o odanın eşya satırları eklenir; koordinat gömülü değil.
+- **Kalite:** her desen için kodla üretilen normal (`*_N.png`) ve parlaklık (`*_M.png`, derz ve ek yerleri mat) haritaları; Blender'da bütün kutu ve silindirlerde ince pah (bevel, sertleştirilmiş normal); büyük eşyalar (en büyük ölçüsü `LightmapMinSize` üstü: makine, tezgah, masa, sandalye) lightmap'e pişer ve zemine temas gölgesi alır, küçükler ışık probundan aydınlanır. Ekran SSAO'su URP renderer'ında zaten açık.
+- **Yüzey fotoğrafı:** `Art/Kit/PolyHaven~` (CC0, bkz. `ASSETS.md`) + `Editor/CozyPhotoDetail.cs`: renk ve desen bizden, damar/iplik/pütür fotoğraftan. Malzeme başına güç `CozyKitConfig` > `_detail`; Kit ahşabı `_kitWood`. Girdisi değişmeyen doku yeniden üretilmez (damga: içe aktarıcının `userData`'sı); üreten kod değişirse `TextureVersion`'ı artır.
+- **Lamba ışığı:** `CozyKitConfig` > `_modelLights` (gölgesiz; masa abajuru, aplik, avize, neon, çıplak ampul).
+- **Depo-gazino duvarı** `Laundromat` prefab'ında; gazinoya bakan yüzü `Cozy_Facing` + lambri ile kaplanır, çamaşırhane fayansı depoya taşmaz (`_oneSidedPath`). `Cozy_SunCap`: tavan kenarından güneş sızmasın diye yalnızca gölge veren kutu.
+- **Sıra:** `kit_build.py` → `Cozy Stil` (dekor + pişirme).
+
+## Cihaz modelleri (#159)
+
+- Oyuncunun kullandığı şeyler artık kutu değil: sipariş bilgisayarı, yazar kasa, dönen dolap, kamera masası, kapı düğmeleri, gün düğmesi, sepet (para çıkınca desteler), koli, zarf, şişe, kart, fiş, sopa.
+- Modeller `kit_build.py` "Cihazlar" bölümünde (`Dev_*`), bağlama `Editor/DeviceSetup.cs`, menü `MrWashee/Kurulum/Cihaz Modelleri`. Işık pişirmez.
+- Yalnızca görünüş değişir: kutunun çizicisi kapanır, `Model` çocuğu eklenir; collider ve ağ bileşenleri aynı kalır.
+- Siparis, Laundering ya da Cctv kurulumu yeniden çalıştırılırsa bu menü de bir kez daha çalıştırılır.
+
+## Sokak ve ön cephe (#159)
+
+- Kapıdan ve vitrinden artık sokak görünür: yol, kaldırım, karşı binalar, komşular, arabalar, ağaç, lamba; dükkanın kapısı, vitrin çerçevesi, tabelası, üst katları. `Editor/StreetSetup.cs`, menü `MrWashee/Kurulum/Sokak ve Cephe`.
+- `Laundromat.prefab` altında `Street_Scenery` (yalnızca görünüş) ve `Street_Limits` (sokağın uçlarında görünmez duvar; oyuncu boşluğa düşmez). `VenueLayoutSetup` yeniden çalışırsa bu menü de çalıştırılır.
+- `ShopWindow` camlarını duvardaki boşluğa oturtur (yerleşim #141'de değişmiş, camlar 0,5 m kayık kalmıştı).
+
+## Mekan kedisi (#145)
+
+> **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino dolabının önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
+
+- **Mantık:** `Cat/CatBrain.cs` (düz C#, durum makinesi: Idle, Walking, Sleeping, Knocking, Guarding, Purring), `Cat/CatSpot.cs`, `Cat/CatRules.cs`.
+- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet), hız, süreler, ağırlıklar, itme yarıçapı/kuvveti, model ölçeği, ağ senkron aralığı.
+- **Bağlantı:** `Runtime/CatController.cs` (NetworkBehaviour, `IInteractable`). Akıl yalnızca host'ta çalışır; durum ve konum `ObserversRpc(BufferLast)` ile gider. `VenueSession` bağlar.
+- **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, `Art/Cat` modeli ve `Cat.controller`: her `CatState` bir animasyon, #159), `Cozy_CatFur` malzemesi, UI metni `venue.cat.pet`.
 
 ## Yayınladığı / dinlediği olaylar
 
-Yok.
+Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); dinler `CustomerArrived/Left` (polis), `DayStarted`. `Shared/Interaction/IPassageState` arayüzünü `SecretCabinet` uygular (#141).
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı ve perdeden geçilebiliyor, yürüyücü hesapları.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
+
+## Eşya seviyeleri (#156, docs/26 §6)
+
+- `Layout/VenueTierState.cs`: seviye durumu (1 köhne, 2 düzgün, 3 Cozy) ve grup id'leri (`item.machine_N`, `item.table_N`, `item.counter`, `room.<oda>.surface`, `room.<oda>.light`). Oyun yokken her şey 3.
+- `Runtime/TierOnly.cs`: grubun belirli seviyelerinde çizici, ışık ve Volume açar. Makine gibi eşyalarda çarpışma kalır; süslerde (`_colliders`) o da kapanır.
+- `Editor/VenueTierSetup.cs` (menü `MrWashee/Kurulum/Venue Esya Seviyeleri`, Cozy Stil de çağırır): makine/tezgah/masa/sandalyeye köhne ve düzgün modeller, seviye 1'de kir lekeleri, dökülen duvar (`Tier_Peel`), ağarmış halı (`Tier_Worn`), gazinoda çıplak ampul ve kova, 1-2'de oda ışık hacmi. Köhne/düzgün parçalar pişirmeye girmez.
+- Oda görüntüsü seviyeye göre (`CozyStyleConfig._tierLooks`: pozlama, kontrast, doygunluk, renk) → `Art/Tiers/Tier_Light{1,2}[_casino].asset`. Çıplak ampul gölge verir (`CozyKitConfig._modelLights`).
+- Modeller: `Art/Kit/~Source/kit_build.py` (`Washer_Old`, `Washer_Plain`, `CasinoTable_Cozy`, `Chair_Cozy` …).

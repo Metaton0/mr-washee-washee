@@ -2,7 +2,8 @@
     "name": "MrWashee.Audio",
     "rootNamespace": "MrWashee.Audio",
     "references": [
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "MrWashee.Shared"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

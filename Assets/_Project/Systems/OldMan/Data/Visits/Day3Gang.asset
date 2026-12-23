@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5172c2703e51da4faf46ca87910a831, type: 3}
+  m_Name: Day3Gang
+  m_EditorClassIdentifier: MrWashee.OldMan::MrWashee.OldMan.OldManVisitDefinition
+  _visitId: day3_gang
+  _triggerDay: 3
+  _triggerEventId: 
+  _lineKeys:
+  - oldman.gang.line1
+  - oldman.gang.line2
+  - oldman.gang.line3
+  _noteKey: oldman.note.day3
+  _givesKeys: 0
+  _requiredFact: 

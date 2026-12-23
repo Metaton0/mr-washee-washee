@@ -34,12 +34,16 @@ namespace MrWashee.Machines
         [Tooltip("Tamir süresi (sn).")]
         [Min(0f)] [SerializeField] private float _repairSeconds = 8f;
 
+        [Tooltip("Çamaşırhanecinin yerine barmen tamir edince süre çarpanı (docs/10 boş rol: ×1,5).")]
+        [Min(1f)] [SerializeField] private float _standInRepairScale = 1.5f;
+
         public int MachineCount => _machineCount;
         public int MaxMachines => Mathf.Max(_machineCount, _maxMachines);
         public int BrokenOnFirstDay => _brokenOnFirstDay;
         public float WashCycleSeconds => _washCycleSeconds;
         public float BreakChancePerCycle => _breakChancePerCycle;
         public float RepairSeconds => _repairSeconds;
+        public float StandInRepairScale => _standInRepairScale;
 
         public MachineRules CreateRules(EconomyConfig economy) => new MachineRules(
             _machineCount, Mathf.Min(_brokenOnFirstDay, _machineCount), _washCycleSeconds, _breakChancePerCycle, _repairSeconds,

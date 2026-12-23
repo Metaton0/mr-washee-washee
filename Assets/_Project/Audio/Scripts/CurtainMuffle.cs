@@ -33,6 +33,16 @@ namespace MrWashee.Audio
         }
 
         /// <summary>
+        /// Geçit kapısı hesaba katılmış açıklık (docs/26): kapı açıkken çamaşırhaneden de en az
+        /// <paramref name="openAudibility"/> kadar duyulur; kapalıyken yalnızca derinlik.
+        /// </summary>
+        public static float Openness(float depthBehindCurtain, float blendWidth, bool passageOpen, float openAudibility)
+        {
+            var byDepth = Openness(depthBehindCurtain, blendWidth);
+            return passageOpen ? Math.Max(byDepth, Math.Min(1f, Math.Max(0f, openAudibility))) : byDepth;
+        }
+
+        /// <summary>
         /// Açıklığa göre kesim frekansı. Kulak frekansı logaritmik duyduğu için iki uç arasında logaritmik
         /// ara değer alınır.
         /// </summary>

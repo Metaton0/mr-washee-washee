@@ -27,15 +27,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000002
-    m_Localized: "limon"
+    m_Localized: limon
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000003
-    m_Localized: "papatya"
+    m_Localized: papatya
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000004
-    m_Localized: "karpuz"
+    m_Localized: karpuz
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000005
@@ -47,15 +47,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000007
-    m_Localized: "kimyon"
+    m_Localized: kimyon
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000008
-    m_Localized: "kedi"
+    m_Localized: kedi
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000009
-    m_Localized: "tavuk"
+    m_Localized: tavuk
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000010
@@ -63,15 +63,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000011
-    m_Localized: "lale"
+    m_Localized: lale
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000012
-    m_Localized: "kavun"
+    m_Localized: kavun
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000013
-    m_Localized: "karga"
+    m_Localized: karga
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000014
@@ -119,11 +119,80 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000511
-    m_Localized: "Ge\xE7 saate kadar m\u0131 a\xE7\u0131ks\u0131n\u0131z? Arkada ne var?"
+    m_Localized: "Ge\xE7 saate kadar m\u0131 a\xE7\u0131ks\u0131n\u0131z? Arkada
+      ne var?"
     m_Metadata:
       m_Items: []
   - m_Id: 912000000000512
     m_Localized: "Her hafta gelirim ama... y\u0131kama ka\xE7 parayd\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759441604608
+    m_Localized: "{0} yahnisi var m\u0131? Kokusu sokaktan geliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817280
+    m_Localized: "Ge\xE7en {0} dediler, ben tabak sand\u0131m. A\xE7\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817281
+    m_Localized: "Bir {0}, yan\u0131na da ne varsa. Oyun mu? Oynar\u0131z bir el."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817282
+    m_Localized: "Bir tabak daha alay\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817283
+    m_Localized: "B\xF6re\u011Fin yan\u0131na \xE7ay yok mu?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817284
+    m_Localized: "Siz oynay\u0131n, ben yiyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817285
+    m_Localized: "Bu porsiyonlar k\xFC\xE7\xFClm\xFC\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2854759726817286
+    m_Localized: "Kartlar ya\u011Fland\u0131ysa kusura bakmay\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747410698240
+    m_Localized: "Arkada ne var? Bir bakaca\u011F\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498880
+    m_Localized: "Dur bakal\u0131m, bu ne?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498881
+    m_Localized: "Bunu not al\u0131yorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693184
+    m_Localized: "\xC7ama\u015F\u0131rhanede bunun ne i\u015Fi var?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693185
+    m_Localized: "Hm. \xC7ama\u015F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693186
+    m_Localized: "Yine \xE7ama\u015F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693187
+    m_Localized: "G\xFCzel katlam\u0131\u015Fs\u0131n\u0131z."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693188
+    m_Localized: "\u015Eey\u2026 Kusura bakmay\u0131n, kolay gelsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693189
+    m_Localized: "Bu i\u015F burada bitmedi."
     m_Metadata:
       m_Items: []
   references:

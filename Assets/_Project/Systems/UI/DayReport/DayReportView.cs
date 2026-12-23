@@ -98,6 +98,11 @@ namespace MrWashee.UI
                 Spawn(_rowTemplate, Amount("report.bribe.next", _report.UpcomingBribe));
             }
 
+            if (_report.DebtDaysLeft > 0)
+            {
+                Spawn(_rowTemplate, DebtLine(_report.DebtDaysLeft, _report.DebtAmount));
+            }
+
             _cleanBalance.text = Amount("report.balance.clean", _report.CleanBalance);
             _dirtyBalance.text = Amount("report.balance.dirty", _report.DirtyBalance);
             _continueButton.gameObject.SetActive(_canConfirm);
@@ -125,6 +130,9 @@ namespace MrWashee.UI
 
         private static string Amount(string key, int value) =>
             string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, key), value);
+
+        private static string DebtLine(int daysLeft, int amount) =>
+            string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, "report.debt.next"), daysLeft, amount);
 
         private void Spawn(TMP_Text template, string text)
         {

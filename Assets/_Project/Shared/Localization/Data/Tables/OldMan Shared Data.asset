@@ -31,6 +31,98 @@ MonoBehaviour:
     m_Key: oldman.note.day1
     m_Metadata:
       m_Items: []
+  - m_Id: 2885161803816960
+    m_Key: oldman.trouble.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228992
+    m_Key: oldman.trouble.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228993
+    m_Key: oldman.trouble.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228994
+    m_Key: oldman.note.day2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228995
+    m_Key: oldman.gang.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228996
+    m_Key: oldman.gang.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228997
+    m_Key: oldman.gang.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228998
+    m_Key: oldman.note.day3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942228999
+    m_Key: oldman.paid.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229000
+    m_Key: oldman.paid.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229001
+    m_Key: oldman.won.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229002
+    m_Key: oldman.won.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229003
+    m_Key: oldman.lost.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229004
+    m_Key: oldman.lost.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229005
+    m_Key: oldman.quiet.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229006
+    m_Key: oldman.police.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229007
+    m_Key: oldman.police.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229008
+    m_Key: oldman.note.day4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229009
+    m_Key: oldman.basket.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229010
+    m_Key: oldman.basket.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229011
+    m_Key: oldman.basket.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229012
+    m_Key: oldman.basket.line4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2885161942229013
+    m_Key: oldman.note.day5
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

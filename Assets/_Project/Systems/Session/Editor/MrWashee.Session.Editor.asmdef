@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Session.Editor",
+    "rootNamespace": "MrWashee.Session.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Session",
+        "FishNet.Runtime",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

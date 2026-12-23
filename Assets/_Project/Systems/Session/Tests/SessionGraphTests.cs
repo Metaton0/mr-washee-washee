@@ -225,6 +225,41 @@ namespace MrWashee.Session.Tests
         }
 
         [Test]
+        public void ClientEndRequest_IsAnnounced_UntilHostEndsTheDay()
+        {
+            var graph = CreateHost();
+            var asked = new List<PlayerId>();
+            using (_bus.Subscribe<DayEndAsked>(e => asked.Add(e.Player)))
+            {
+                graph.StartNextDay();
+                Assert.IsFalse(graph.EndDayAsked);
+
+                graph.RequestEndDay(Client);
+                graph.RequestEndDay(Client);
+                Assert.IsTrue(graph.EndDayAsked);
+                CollectionAssert.AreEqual(new[] { Client, Client }, asked, "Her basışta zil yeniden çalar.");
+
+                graph.RequestEndDay(Host);
+                Assert.IsFalse(graph.EndDayAsked);
+                Assert.AreEqual(2, asked.Count, "Host'un kendi bitirişi istek değildir.");
+            }
+        }
+
+        [TestCase(false, false, true, DayPrompt.StartKey)]
+        [TestCase(true, false, true, DayPrompt.EndKey)]
+        [TestCase(true, true, true, DayPrompt.ApproveKey)]
+        [TestCase(true, true, false, DayPrompt.WaitingKey)]
+        public void DayPrompt_TellsHostAndOthersApart(bool running, bool asked, bool isHost, string key) =>
+            Assert.AreEqual(key, DayPrompt.KeyFor(running, asked, isHost));
+
+        [Test]
+        public void DayPrompt_Pulse_StartsDarkAndPeaksHalfway()
+        {
+            Assert.AreEqual(0f, DayPrompt.Pulse(0f, 2f), 1e-4f);
+            Assert.AreEqual(1f, DayPrompt.Pulse(0.25f, 2f), 1e-4f);
+        }
+
+        [Test]
         public void Client_CannotStartOrEndDays()
         {
             _graph = SessionGraph.CreateClient(_bus, new RunSeed(42), _economy, _suspicion, Plans());

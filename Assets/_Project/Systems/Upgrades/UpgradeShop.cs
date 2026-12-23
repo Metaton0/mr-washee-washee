@@ -26,6 +26,9 @@ namespace MrWashee.Upgrades
 
         /// <summary>Etki uygulanamadı (ör. masa sınırı); para alınmadı.</summary>
         CannotApply = 6,
+
+        /// <summary>Geliştirmenin durduğu oda henüz açılmadı (küçük başlangıç, #155); para alınmadı.</summary>
+        RoomRequired = 7,
     }
 
     /// <summary>
@@ -40,14 +43,17 @@ namespace MrWashee.Upgrades
         private readonly EventBus _bus;
         private readonly Treasury _treasury;
         private readonly Func<UpgradeOffer, bool> _apply;
+        private readonly Func<string, bool> _isRoomOpen;
         private readonly HashSet<string> _owned = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<string> _ownedOrder = new List<string>();
         private readonly IDisposable[] _subscriptions;
 
         /// <param name="apply">Etkiyi uygular (ör. masa açar); uygulanamazsa <c>false</c> döner, para alınmaz.
         /// <c>null</c>: her etki uygulanmış sayılır.</param>
+        /// <param name="isRoomOpen">Oda açık mı (build modu, #155); <c>null</c>: her oda açık sayılır. Kayıttan devamda
+        /// (<see cref="Restore"/>) sorulmaz.</param>
         public UpgradeShop(IEnumerable<UpgradeOffer> catalog, EventBus bus, Treasury treasury, bool isAuthority,
-            Func<UpgradeOffer, bool> apply = null)
+            Func<UpgradeOffer, bool> apply = null, Func<string, bool> isRoomOpen = null)
         {
             if (catalog == null)
             {
@@ -57,6 +63,7 @@ namespace MrWashee.Upgrades
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
             _apply = apply;
+            _isRoomOpen = isRoomOpen;
             IsAuthority = isAuthority;
             _catalog = new List<UpgradeOffer>();
             var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -91,6 +98,9 @@ namespace MrWashee.Upgrades
 
         /// <summary>Ekran açıldı/kapandı ya da alınanlar değişti.</summary>
         public event Action Changed;
+
+        /// <summary>Kayıttan geri konan id'ler (<see cref="Restore"/>; yeni alınanlar değil). Dekor bunlarla yerleşmiş sayılır.</summary>
+        public event Action<IReadOnlyList<string>> Restored;
 
         public bool Owns(string id) => id != null && _owned.Contains(id);
 
@@ -148,6 +158,11 @@ namespace MrWashee.Upgrades
                 return UpgradeBuyResult.Locked;
             }
 
+            if (!string.IsNullOrEmpty(offer.RequiresRoom) && _isRoomOpen != null && !_isRoomOpen(offer.RequiresRoom))
+            {
+                return UpgradeBuyResult.RoomRequired;
+            }
+
             if (_treasury.CleanBalance < offer.Price)
             {
                 return UpgradeBuyResult.NotEnoughCleanMoney;
@@ -181,6 +196,7 @@ namespace MrWashee.Upgrades
             }
 
             var changed = false;
+            var restored = new List<string>();
             foreach (var id in ids)
             {
                 if (string.IsNullOrEmpty(id) || _owned.Contains(id))
@@ -189,6 +205,7 @@ namespace MrWashee.Upgrades
                 }
 
                 AddOwned(id);
+                restored.Add(id);
                 changed = true;
                 if (_apply != null && TryGetOffer(id, out var offer))
                 {
@@ -198,6 +215,7 @@ namespace MrWashee.Upgrades
 
             if (changed)
             {
+                Restored?.Invoke(restored);
                 Changed?.Invoke();
             }
         }

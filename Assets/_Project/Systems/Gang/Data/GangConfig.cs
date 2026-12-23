@@ -39,7 +39,13 @@ namespace MrWashee.Gang
         [Min(0.1f)] [SerializeField] private float _playerDownSeconds = 3f;
 
         [Tooltip("Öneri: oyuncu kaç çeteci vuruşunda yere düşer.")]
-        [Min(1)] [SerializeField] private int _hitsToKnockDownPlayer = 2;
+        [Min(1)] [SerializeField] private int _hitsToKnockDownPlayer = 3;
+
+        [Tooltip("Öneri: herkes aynı anda yere düşünce kavga kaç kez bitmez, oyuncular kalkıp sürdürür.")]
+        [Min(0)] [SerializeField] private int _standUpChances = 2;
+
+        [Tooltip("Öneri: bir çeteci kaç kez dışarı atılınca pes eder (1 = hemen).")]
+        [Min(1)] [SerializeField] private int _throwOutsToBeat = 2;
 
         [Tooltip("Oyuncu sayısına göre haraç çarpanı ve çeteci sayısı (Roles).")]
         [SerializeField] private PlayerScalingConfig _playerScaling;
@@ -51,8 +57,17 @@ namespace MrWashee.Gang
         [Tooltip("İki vuruş arası (sn).")]
         [Min(0.1f)] [SerializeField] private float _attackCooldownSeconds = 1.2f;
 
+        [Tooltip("Çeteci yumruğa başladıktan kaç sn sonra vuruş iner (oyuncu bu arada kaçabilir ya da vurup kesebilir).")]
+        [Min(0f)] [SerializeField] private float _windupSeconds = 0.45f;
+
+        [Tooltip("Vuruş inerken oyuncu menzilin bu kadar dışındaysa ıskalar (m).")]
+        [Min(0f)] [SerializeField] private float _missMargin = 0.3f;
+
         [Tooltip("Vurulan oyuncunun geri itilme hızı (m/sn).")]
         [Min(0f)] [SerializeField] private float _hitKnockbackSpeed = 5f;
+
+        [Tooltip("Dışarı atılıp geri dönen çeteci bu kadar hızlanır (çarpan).")]
+        [Min(1f)] [SerializeField] private float _comebackSpeedMultiplier = 1.35f;
 
         [Tooltip("Hedefi yeniden seçme aralığı (sn).")]
         [Min(0.05f)] [SerializeField] private float _retargetSeconds = 0.5f;
@@ -60,7 +75,33 @@ namespace MrWashee.Gang
         [Tooltip("Karşılaşma bitince çetenin mekandan çıkıp kaybolma süresi (sn).")]
         [Min(0f)] [SerializeField] private float _leaveSeconds = 6f;
 
+        [Header("Makine devirme (öneri, docs/11)")]
+        [Tooltip("Kavga başladıktan kaç sn sonra bir çeteci ilk makineyi devirmeye gider.")]
+        [Min(0f)] [SerializeField] private float _firstKnockDelaySeconds = 12f;
+
+        [Tooltip("Bir devirmeden sonra sıradakine kadar bekleme (sn).")]
+        [Min(0f)] [SerializeField] private float _knockIntervalSeconds = 25f;
+
+        [Tooltip("Bir kavgada en fazla kaç makine devrilir (0 = hiç).")]
+        [Min(0)] [SerializeField] private int _maxKnocksPerFight = 2;
+
+        [Tooltip("Görevi alan çeteci bu sürede makineye varamazsa vazgeçer (sn).")]
+        [Min(1f)] [SerializeField] private float _knockJobTimeoutSeconds = 15f;
+
+        [Tooltip("Çetecinin makineyi devirebildiği mesafe (m, makine yerinin merkezine).")]
+        [Min(0.1f)] [SerializeField] private float _knockRange = 1.6f;
+
+        [Tooltip("Makine yerlerinin sahnedeki ad öneki (Venue: MachineSlot_1..N, makine sırası N-1).")]
+        [SerializeField] private string _machineSlotPrefix = "MachineSlot_";
+
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float KnockRange => _knockRange;
+
+        public string MachineSlotPrefix => _machineSlotPrefix;
+
+        public GangWreckSettings WreckSettings =>
+            new GangWreckSettings(_firstKnockDelaySeconds, _knockIntervalSeconds, _maxKnocksPerFight, _knockJobTimeoutSeconds);
 
         public float LeaveSeconds => _leaveSeconds;
 
@@ -68,12 +109,19 @@ namespace MrWashee.Gang
 
         public float AttackCooldownSeconds => _attackCooldownSeconds;
 
+        public float WindupSeconds => _windupSeconds;
+
+        public float ComebackSpeedMultiplier => _comebackSpeedMultiplier;
+
+        public float MissMargin => _missMargin;
+
         public float HitKnockbackSpeed => _hitKnockbackSpeed;
 
         public float RetargetSeconds => _retargetSeconds;
 
         public GangSettings Settings => new GangSettings(_encounterId, _day, _arrivalEventId, _memberTypeId, _harac,
-            _fightLossTake, _decisionSeconds, _fightTimeLimitSeconds, _playerDownSeconds, _hitsToKnockDownPlayer);
+            _fightLossTake, _decisionSeconds, _fightTimeLimitSeconds, _playerDownSeconds, _hitsToKnockDownPlayer,
+            _standUpChances, _throwOutsToBeat);
 
         /// <summary>Oyuncu sayısına göre ölçek; <see cref="PlayerScaling"/> yoksa ×1, 3 çeteci.</summary>
         public GangScale ScaleFor(int playerCount)

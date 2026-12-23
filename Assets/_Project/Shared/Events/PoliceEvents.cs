@@ -72,8 +72,12 @@ namespace MrWashee.Shared
         /// <summary>4. günün senaryolu ilk ziyareti mi (öğretici, 3 işaret).</summary>
         public bool Scripted { get; }
 
-        public CopVisit(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword, bool scripted)
+        /// <summary>Arkaya bakmak ister mi (gizli zil ve saklama telaşı, #164, öneri).</summary>
+        public bool Inspects { get; }
+
+        public CopVisit(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword, bool scripted, bool inspects = false)
         {
+            Inspects = inspects;
             DisguiseId = disguiseId ?? string.Empty;
             SignIds = signIds ?? Array.Empty<string>();
             KnowsPassword = knowsPassword;

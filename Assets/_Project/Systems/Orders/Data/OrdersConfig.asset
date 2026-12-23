@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb45506b079334042a64ac4a285c9208, type: 3}
+  m_Name: OrdersConfig
+  m_EditorClassIdentifier: MrWashee.Orders::MrWashee.Orders.OrdersConfig
+  _catalog:
+  - id: drinks_crate
+    price: 120
+    quantity: 1
+    placeable: 0
+  - id: detergent
+    price: 60
+    quantity: 1
+    placeable: 0
+  - id: chip_set
+    price: 150
+    quantity: 1
+    placeable: 0
+  - id: stool
+    price: 80
+    quantity: 1
+    placeable: 1
+  _deliveryMinSeconds: 120
+  _deliveryMaxSeconds: 240
+  _unattendedSeconds: 45
+  _thiefChance: 0.4
+  _insuranceRatio: 0.15
+  _maxActiveOrders: 3
+  _courierSpeed: 2.2
+  _thiefWalkSpeed: 2.4
+  _thiefRunSpeed: 4.2
+  _reachDistance: 1.1
+  _npcGiveUpSeconds: 40
+  _carryHeight: 1.1
+  _despawnSeconds: 1

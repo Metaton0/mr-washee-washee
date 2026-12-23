@@ -42,6 +42,8 @@ namespace MrWashee.Machines
         /// <summary>Host'tan gelen durum: makine bozuk ve tamir bekliyor.</summary>
         public bool CanRepair => _canRepair.Value;
 
+        public int MachineIndex => _machineIndex;
+
         private void Awake()
         {
             _canRepair.OnChange += (_, next, __) => ShowBroken(next);
@@ -81,7 +83,7 @@ namespace MrWashee.Machines
                 var roles = _controller.Roles;
                 if (roles == null || roles.CanActAs(actor, RoleId.Laundromat))
                 {
-                    machines.TryStartRepair(_machineIndex, actor);
+                    machines.TryStartRepair(_machineIndex, actor, _controller.RepairScaleFor(actor));
                 }
             }
             else

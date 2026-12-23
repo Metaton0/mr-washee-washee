@@ -14,4 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: MrWashee.OldMan::MrWashee.OldMan.OldManConfig
   _visits:
   - {fileID: 11400000, guid: 31e84e337a8029e4d8dfbbbd39d8e83a, type: 2}
+  - {fileID: 11400000, guid: 0306e38e4b7ebe74ea41309ad3f49031, type: 2}
+  - {fileID: 11400000, guid: a71233be14abc1e4bb1cd2d3de94207d, type: 2}
+  - {fileID: 11400000, guid: 34b8b02ff1c6f7e45849e781fcf0a0b6, type: 2}
+  - {fileID: 11400000, guid: 614288d201f36a14ebe7f653f571eb84, type: 2}
+  - {fileID: 11400000, guid: 96c34107b481cd246bb2ea57c937b9db, type: 2}
+  - {fileID: 11400000, guid: ea531f1587a2843419fd69001aa4de82, type: 2}
+  - {fileID: 11400000, guid: ec972c5f35c432a4baa4af9be9457d38, type: 2}
   _minLineSeconds: 0.5

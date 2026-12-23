@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MrWashee.Customers",
+        "MrWashee.Characters",
         "MrWashee.Shared",
         "MrWashee.Venue",
         "MrWashee.Roles",

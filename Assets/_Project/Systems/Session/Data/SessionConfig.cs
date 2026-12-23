@@ -23,6 +23,22 @@ namespace MrWashee.Session
         [Tooltip("Oyuncu sayısı çarpanları (docs/10): polis rüşveti tabanı (ExtortionBase) ve sivil polis sıklığı (IncidentFrequency). Boşsa ×1.")]
         [SerializeField] private PlayerScalingConfig _playerScaling;
 
+        [Header("Günü bitir isteği (#176)")]
+        [Tooltip("Onay beklerken gün düğmesinin saniyedeki atış sayısı.")]
+        [Min(0f)] [SerializeField] private float _askPulsesPerSecond = 1.4f;
+
+        [Tooltip("Atışta düğmenin büyüme oranı.")]
+        [Range(0f, 1f)] [SerializeField] private float _askGrow = 0.22f;
+
+        [Tooltip("Atışın tepesinde uyarı lambasının parlaklığı.")]
+        [Min(0f)] [SerializeField] private float _askLight = 2.5f;
+
+        public float AskPulsesPerSecond => _askPulsesPerSecond;
+
+        public float AskGrow => _askGrow;
+
+        public float AskLight => _askLight;
+
         public EconomyConfig Economy => _economy;
 
         public SuspicionConfig Suspicion => _suspicion;

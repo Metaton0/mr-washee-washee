@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using MrWashee.Economy;
 using MrWashee.Shared;
 using UnityEngine;
@@ -29,13 +31,41 @@ namespace MrWashee.Tables
         [Tooltip("Oyuncu algılama sıklığı (sn).")]
         [Min(0.05f)] [SerializeField] private float _attendanceCheckSeconds = 0.25f;
 
+        /// <summary>Sıradandan farklı oynayan müşteri tipi.</summary>
+        [Serializable]
+        public struct PlayShareRow
+        {
+            [Tooltip("Müşteri tipi id'si (ör. glutton).")]
+            public string TypeId;
+
+            [Tooltip("Masa gelirine katkısı (1 = sıradan müşteri, 0,1 = onda biri).")]
+            [Min(0f)] public float Share;
+        }
+
+        [Tooltip("Az (ya da çok) oynayan müşteri tipleri (öneri, #159). Listede olmayan 1 sayılır.")]
+        [SerializeField] private PlayShareRow[] _playShares = new PlayShareRow[0];
+
+        private Dictionary<string, float> PlayShares()
+        {
+            var shares = new Dictionary<string, float>(StringComparer.Ordinal);
+            foreach (var row in _playShares)
+            {
+                if (!string.IsNullOrEmpty(row.TypeId))
+                {
+                    shares[row.TypeId] = row.Share;
+                }
+            }
+
+            return shares;
+        }
+
         public Vector3 AttendanceHalfExtents => _attendanceHalfExtents;
         public float AttendanceCheckSeconds => _attendanceCheckSeconds;
 
         public TableRules CreateRules(EconomyConfig economy) => new TableRules(
             Mathf.Min(_startingTables, _maxTables), _maxTables, _seatsPerTable, _payoutIntervalSeconds,
             economy != null ? economy.TableIncomePerSeatPer10s : 0,
-            economy != null ? economy.AttendedTableBonus : 0f);
+            economy != null ? economy.AttendedTableBonus : 0f, PlayShares());
 
         public CasinoTables CreateTables(EconomyConfig economy, EventBus bus, Treasury treasury, bool isAuthority) =>
             new CasinoTables(CreateRules(economy), bus, treasury, isAuthority);

@@ -13,6 +13,7 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 | `Runtime/BarCounterInteractable.cs` | Bar tezgahı: barmen E → eline içki ("E · İçki al"). Elinde içki olan oyuncu `SyncVar` ile herkese gider. |
 | `Runtime/DrinkTableSpot.cs` | Masanın üstündeki tetik: elinde içki olan barmen E → içki o masadaki bir müşteriye ("E · İçki ver"). |
 | `Editor/BarSetup.cs` | Kurulum scripti (docs/17): `MrWashee/Kurulum/Bar` ya da `-executeMethod MrWashee.Bar.Editor.BarSetup.Run`. Venue'ye `Bar_Logic`, `Bar_Counter_Drinks` (bar tezgahı `Bar_Top` üstü) ve her `TableSlot_N` üstüne `Bar_DrinkSpot_N` kurar. |
+| `Editor/BarLookSetup.cs` | Görünüş (#168): `MrWashee/Kurulum/Bar görünüşü`. `Bar.prefab`'daki kaba kutuları gizler, makine kapaklı dolabı, tezgahı, tabureleri, lambaları ve tabelayı kurar; bardağı oyuncuya ve müşteriye bağlar. Modeller: `Venue/Art/Kit/~Source/kit_build.py` (`Bar_*`). |
 | `Tests/` | EditMode testleri. |
 
 ## Akış
@@ -25,6 +26,12 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 
 > **Öneri:** İçki tek tek taşınır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. Bahşiş tutarı `RunSeed` "Bar" ile aralıktan seçilir.
 > **Öneri:** docs/10 içki etkilerini `TableConfig`/`CustomerTypeDefinition`'a yazıyor; içki Bar'ın işi olduğu için sayılar `BarConfig`'te, etkiyi Customers uygular.
+
+> **Öneri (#159):** Müşteri tipine göre iştah: `BarConfig` > `_appetites` (`BarAppetite.cs`). Obur misafir ikram başına kendi fiyatını öder ve çok daha fazla ikramdan etkilenir. Masada sıra, doyma oranı en düşük olanındır; listede olmayan tip eski kurala uyar.
+
+## Bardak (yalnızca görünüş)
+
+Barmen içki alınca bardak elinde herkese görünür: `BarCounterInteractable` taşıyanı `HandItems`'a (Shared) yazar, oyuncudaki `HandItemView` gösterir. Müşteriye verilen içki önüne konur, yudum yudum azalır (`Customers`: `SeatSips`, `SeatMoves.Sip`).
 
 ## Olaylar
 

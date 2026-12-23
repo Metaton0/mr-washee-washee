@@ -7,8 +7,9 @@ namespace MrWashee.Customers
     /// <summary>Bir sivil polisin görünüşü ve işaretleri (docs/11 "Sivil polis"). Kimlikler sabit metin id.</summary>
     public readonly struct CopVisitSpec
     {
-        public CopVisitSpec(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword)
+        public CopVisitSpec(string disguiseId, IReadOnlyList<string> signIds, bool knowsPassword, bool inspects = false)
         {
+            Inspects = inspects;
             DisguiseId = disguiseId ?? string.Empty;
             SignIds = signIds ?? Array.Empty<string>();
             KnowsPassword = knowsPassword;
@@ -19,6 +20,9 @@ namespace MrWashee.Customers
 
         /// <summary>Gösterdiği işaretler (ör. <c>police_boots</c>).</summary>
         public IReadOnlyList<string> SignIds { get; }
+
+        /// <summary>Arkaya bakmak ister mi (#164).</summary>
+        public bool Inspects { get; }
 
         /// <summary>Kapı şifresini biliyor mu.</summary>
         public bool KnowsPassword { get; }
@@ -97,6 +101,13 @@ namespace MrWashee.Customers
         public bool TryGetVisit(int customerId, out CopVisitSpec visit) => _active.TryGetValue(customerId, out visit);
 
         public bool IsCop(int customerId) => _active.ContainsKey(customerId);
+
+        /// <summary>
+        /// Şifreyi bilen polis (docs/11, şüphe ≥ 80) tezgahta eski müşteri gibi konuşur, şifreyi söyler:
+        /// <see cref="CustomerTypeIds.Regular"/>. Bilmeyen ya da polis olmayan için <c>null</c>.
+        /// </summary>
+        public string SpeakAs(int customerId) =>
+            _active.TryGetValue(customerId, out var visit) && visit.KnowsPassword ? CustomerTypeIds.Regular : null;
 
         /// <summary>Gün bitti: bekleyen ve içerideki polisler unutulur.</summary>
         public void EndDay()

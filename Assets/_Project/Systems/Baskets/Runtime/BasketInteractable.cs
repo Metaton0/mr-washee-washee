@@ -26,6 +26,12 @@ namespace MrWashee.Baskets
         private const byte OpenedMoney = 3;
 
         [SerializeField] private Renderer _renderer;
+
+        [Tooltip("Sepetten para çıkınca görünen desteler (boş olabilir).")]
+        [SerializeField] private GameObject _moneyContent;
+
+        [Tooltip("Para çıkınca kapanan çamaşırlı görünüş; altında boş sepet kalır (boş olabilir).")]
+        [SerializeField] private GameObject _laundryContent;
         [SerializeField] private string _promptKey = "player.prompt.use";
         [SerializeField] private Color _laundryColor = new Color(0.55f, 0.75f, 0.95f);
         [SerializeField] private Color _moneyColor = new Color(0.3f, 0.8f, 0.35f);
@@ -110,6 +116,16 @@ namespace MrWashee.Baskets
 
             _openingElapsed = -1f;
             transform.localScale = _baseScale;
+            if (_moneyContent != null)
+            {
+                _moneyContent.SetActive(state == OpenedMoney);
+            }
+
+            if (_laundryContent != null)
+            {
+                _laundryContent.SetActive(state != OpenedMoney);
+            }
+
             if ((state == OpenedLaundry || state == OpenedMoney) && _renderer != null)
             {
                 // İşaretli para da para gibi görünür (docs/11); fark kasiyer incelemesinde.

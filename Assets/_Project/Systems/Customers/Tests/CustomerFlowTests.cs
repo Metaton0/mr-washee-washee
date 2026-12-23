@@ -169,6 +169,22 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void DecorMoodBonus_RaisesNewCustomersBaseMood_CappedAt100()
+        {
+            var flow = Create();
+            var bonus = 6f;
+            flow.BaseMoodBonus = () => bonus;
+            flow.StartDay(1, Plan((0f, "regular"), (1f, "laundry")));
+            flow.Tick(0f, false);
+            Assert.AreEqual(56f, flow.Queue[0].Mood, 0.001f, "docs/10: yerleşmiş dekor yeni müşterinin baz mutluluğuna eklenir.");
+
+            bonus = 80f;
+            flow.Tick(1f, false);
+            Assert.LessOrEqual(flow.Queue[1].Mood, 100f, "Mutluluk 100'ü geçmez.");
+            Assert.Greater(flow.Queue[1].Mood, 99f);
+        }
+
+        [Test]
         public void Waiting_LowersMood_AndImpatientCustomerLeaves()
         {
             var flow = Create();

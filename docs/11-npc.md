@@ -31,6 +31,12 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 | **Çete** | Senaryolu, 3. gün | Bkz. [Çete](#çete) | — |
 | **Yaşlı adam** | Senaryolu | Bkz. [04-sistemler.md](04-sistemler.md#yaşlı-adam) | — |
 
+> **Öneri (#159, fikir Efe):** **Obur misafir** (`glutton`). Eski müşteri gibi şifreyi bilir ama gazinoya yemek için gelir: elinde börek, masada durmadan yer, on elde bir oynar.
+> - Koltuğu kaplar ama masaya az para bırakır (oyun payı düşük).
+> - Asıl geliri bardan: barmen ikram getirdikçe öder ve keyfi yerine gelir; sıradan müşteri 2 ikramla doyarken o çok daha fazlasını ister.
+> - Masada aç kaldıkça keyfi düşer, ikram gelmezse söylenip kalkar.
+> - Günde bir tane gelir. Kapıda şifreyi yemekle karıştırarak söyler. Sayılar: [10-denge.md](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition).
+
 **Israrcı:** Reddedilince %50 gider, %50 bir kez daha ısrar eder, sonra tezgahta oyalanır ve perdeye doğru yürümeye çalışır. Kavgacı dışarı atar (+2 şüphe). 2. gün ilk ısrarcı senaryoludur (onaylı).
 
 **Şifre varyasyonları (öneri):** Eski müşteri şifreyi her seferinde düz söylemez, cümlenin içine koyar ("Bugün tavşan gibi koştum"). Israrcı ise benzer ama yanlış kelime kullanır ("Kedi…", "Tavuk…"). Çamaşırhaneci dinleyerek ayırır.
@@ -66,6 +72,10 @@ Kılık yalnızca görünüştür; polisi ele veren işaretlerdir.
 | Gazinoya yönlendirir | Polis içeriyi görür, **+20 şüphe** |
 | Kaba reddeder / kavgacı dışarı atar | **+8 şüphe** |
 | Polis çamaşırhanedeyken bir makinede aklama var | Yük başına **+5 şüphe** (kasiyerle iletişim önemli) |
+
+> **Öneri (#164):** Bazı polisler tezgahta "Arkada ne var? Bir bakacağım." der. Artık yönlendirilemez; ekip gizli zille gazinoyu saklar, polis sırayla dolaba, paraya, masalara ve bara bakar. Kural ve sayılar: [04 · Alarm](04-sistemler.md#alarm). Kovulursa kaba reddetme sayılır (+8).
+>
+> **Müşterilerin alarm tepkisi:** masadakilerden biri elleri havada donar, biri masanın altına girer, biri tişört katlıyormuş gibi yapar. Hangisini yapacağı müşteriye göre değişir; alarm bitince oyuna dönerler.
 
 - Polis tezgahta 60-90 sn oyalanır, makinesinin başında bekler, sonra çıkar.
 - **Şüphe ≥ 80:** Polisler şifreyi de bilebilir (%50). Artık şifre yetmez, çamaşırhaneci işaretlere bakmak zorunda.

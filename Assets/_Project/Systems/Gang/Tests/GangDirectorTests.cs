@@ -17,9 +17,9 @@ namespace MrWashee.Gang.Tests
         private GangDirector _gang;
         private readonly List<IGameEvent> _events = new List<IGameEvent>();
 
-        private static GangSettings Settings() => new GangSettings("day3_harac", 3, "gang_arrives", "gang",
+        private static GangSettings Settings(int standUpChances = 0, int throwOutsToBeat = 1) => new GangSettings("day3_harac", 3, "gang_arrives", "gang",
             harac: 600, fightLossTake: 900, decisionSeconds: 30f, fightTimeLimitSeconds: 90f, playerDownSeconds: 3f,
-            hitsToKnockDownPlayer: 2);
+            hitsToKnockDownPlayer: 2, standUpChances: standUpChances, throwOutsToBeat: throwOutsToBeat);
 
         [SetUp]
         public void SetUp()
@@ -136,6 +136,24 @@ namespace MrWashee.Gang.Tests
         }
 
         [Test]
+        public void MemberComesBack_UntilThrownOutEnoughTimes()
+        {
+            _gang.Dispose();
+            _gang = new GangDirector(Settings(throwOutsToBeat: 2), _bus, _treasury, () => _players, _ => new GangScale(1f, 1));
+            ArriveOnDay3();
+            _gang.Refuse(A);
+
+            _bus.Publish(new ThrownOut("gang_10"));
+            Assert.AreEqual(GangPhase.Fighting, _gang.Phase);
+            Assert.AreEqual(1, _gang.TimesThrownOut("gang_10"));
+            Assert.IsFalse(_gang.WasThrownOut("gang_10"), "İlk atılışta pes etmez, geri döner.");
+
+            _bus.Publish(new ThrownOut("gang_10"));
+            Assert.IsTrue(_gang.WasThrownOut("gang_10"));
+            Assert.AreEqual(GangOutcome.FightWon, Resolved().Outcome);
+        }
+
+        [Test]
         public void TimeLimit_LosesFight_GangTakesExtra()
         {
             ArriveOnDay3();
@@ -183,6 +201,44 @@ namespace MrWashee.Gang.Tests
 
             Assert.AreEqual(GangOutcome.FightLost, Resolved().Outcome);
             Assert.AreEqual(2, _events.OfType<PlayerGotUp>().Count());
+        }
+
+        [Test]
+        public void AllFightersDown_WithStandUpChances_FightGoesOnUntilTheyRunOut()
+        {
+            _gang.Dispose();
+            _players.Remove(B);
+            _gang = new GangDirector(Settings(standUpChances: 1), _bus, _treasury, () => _players, _ => new GangScale(1f, 1));
+            ArriveOnDay3();
+            _gang.Refuse(A);
+
+            _gang.HitPlayer(A);
+            _gang.HitPlayer(A);
+            Assert.AreEqual(GangPhase.Fighting, _gang.Phase, "Tek oyuncu ilk düşüşte kaybetmez.");
+            Assert.AreEqual(0, _gang.StandUpsLeft);
+            _gang.Tick(3.1f);
+            Assert.IsFalse(_gang.IsPlayerDown(A));
+
+            _gang.HitPlayer(A);
+            _gang.HitPlayer(A);
+            Assert.AreEqual(GangOutcome.FightLost, Resolved().Outcome);
+        }
+
+        [Test]
+        public void PlayerLeavingWhileAllDown_DoesNotUseAnotherChance()
+        {
+            _gang.Dispose();
+            _gang = new GangDirector(Settings(standUpChances: 1), _bus, _treasury, () => _players, _ => new GangScale(1f, 2));
+            ArriveOnDay3();
+            _gang.Refuse(A);
+            foreach (var p in new[] { A, A, B, B })
+            {
+                _gang.HitPlayer(p);
+            }
+
+            _bus.Publish(new PlayerLeft(B));
+
+            Assert.AreEqual(GangPhase.Fighting, _gang.Phase);
         }
 
         [Test]

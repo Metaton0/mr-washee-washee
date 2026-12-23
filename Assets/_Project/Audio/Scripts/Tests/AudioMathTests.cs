@@ -121,5 +121,23 @@ namespace MrWashee.Audio.Tests
                 Assert.IsTrue(names.Add(MixerParameters.Volume(group)), group.ToString());
             }
         }
+
+        [Test]
+        public void Openness_PassageClosed_UsesDepthOnly()
+        {
+            Assert.AreEqual(0f, CurtainMuffle.Openness(-5f, 1.5f, false, 0.6f));
+        }
+
+        [Test]
+        public void Openness_PassageOpen_AtLeastAudibility()
+        {
+            Assert.AreEqual(0.6f, CurtainMuffle.Openness(-5f, 1.5f, true, 0.6f), 1e-5f);
+        }
+
+        [Test]
+        public void Openness_PassageOpenBehindCurtain_StaysFullyOpen()
+        {
+            Assert.AreEqual(1f, CurtainMuffle.Openness(5f, 1.5f, true, 0.6f), 1e-5f);
+        }
     }
 }

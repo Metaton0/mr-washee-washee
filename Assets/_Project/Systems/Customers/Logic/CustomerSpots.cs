@@ -42,6 +42,12 @@ namespace MrWashee.Customers
             _hasCurtain = true;
         }
 
+        /// <summary>İzin bekleyen polisin tezgaha göre yana uzaklığı (m).</summary>
+        public float InspectorSide { get; set; }
+
+        /// <summary>Gazino turunun durakları (Alarm verir).</summary>
+        public Func<int, Vector3> InspectionPoint { get; set; }
+
         private bool _hasCurtain;
 
         /// <summary>Makine yeri (<c>MachineSlot_N</c>); müşteri ön yüzünde <paramref name="standOff"/> m durur.</summary>
@@ -87,6 +93,10 @@ namespace MrWashee.Customers
                     return Pick(_seats, target.Index);
                 case CustomerTargetKind.Curtain:
                     return _hasCurtain ? Curtain : QueueSlot(0);
+                case CustomerTargetKind.CounterSide:
+                    return CounterSide(InspectorSide);
+                case CustomerTargetKind.Inspection:
+                    return InspectionPoint != null ? InspectionPoint(target.Index) : QueueSlot(0);
                 default:
                     return Street;
             }

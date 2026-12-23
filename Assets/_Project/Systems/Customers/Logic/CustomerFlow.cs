@@ -69,7 +69,7 @@ namespace MrWashee.Customers
     /// hedefte bekler, çıkar. Sabrı biten çıkar. Yürümeyi bilmez: hedefi verir, Unity tarafı yürütüp
     /// <see cref="ReportArrived"/> der. Düz C#; <c>CustomerDirector</c> bağlar.
     /// </summary>
-    public sealed class CustomerFlow : ICustomerDesk
+    public sealed class CustomerFlow : ICustomerDesk, ICustomerSpeakAs
     {
         private readonly EventBus _bus;
         private readonly Dictionary<string, CustomerTypeSpec> _types = new Dictionary<string, CustomerTypeSpec>();
@@ -247,6 +247,25 @@ namespace MrWashee.Customers
             return front != null;
         }
 
+        /// <summary>
+        /// Yeni gelen müşterinin baz mutluluğuna eklenen değer (docs/10: yerleştirilmiş dekor, en fazla +20; Upgrades).
+        /// <c>null</c> ya da 0 ise eklenmez. <c>CustomerDirector</c> bağlar.
+        /// </summary>
+        public Func<float> BaseMoodBonus { get; set; }
+
+        /// <summary>
+        /// Müşteri numarası → tezgahta cümlesini söylediği başka tip (ör. şifreyi bilen polis için <c>regular</c>);
+        /// yoksa <c>null</c>. <c>CustomerDirector</c> bağlar.
+        /// </summary>
+        public Func<int, string> SpeakAs { get; set; }
+
+        /// <inheritdoc />
+        public bool TryGetSpeakAs(int customerId, out string speakAsTypeId)
+        {
+            speakAsTypeId = SpeakAs?.Invoke(customerId);
+            return !string.IsNullOrEmpty(speakAsTypeId);
+        }
+
         /// <summary>Sıranın başında, tezgaha varmış ve yönlendirilmeyi bekleyen müşteri.</summary>
         public Customer WaitingCustomer =>
             _queue.Count > 0 && _queue[0].AtTarget && _queue[0].State == CustomerState.InQueue ? _queue[0] : null;
@@ -327,6 +346,51 @@ namespace MrWashee.Customers
             SetTarget(customer, new CustomerTarget(CustomerTargetKind.Curtain, 0));
         }
 
+        /// <summary>Alarm (#164): gazinoda oyun durdu; masadaki müşterinin süresi ve mutluluğu işlemez.</summary>
+        public bool CasinoPaused { get; set; }
+
+        /// <summary>Alarm (#164): masada oturan herkesin mutluluğu düşer (boşuna basılan zil).</summary>
+        public void LowerCasinoMood(float amount)
+        {
+            foreach (var customer in _customers)
+            {
+                if (AtTable(customer))
+                {
+                    customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
+                }
+            }
+        }
+
+        private static bool AtTable(Customer customer) =>
+            customer.State == CustomerState.AtDestination && customer.Target.Kind == CustomerTargetKind.Seat;
+
+        public Customer Get(int customerId) => Find(customerId);
+
+        /// <summary>Müşteri sıradan ya da makineden ayrılır, tezgahın yanında bekler (<see cref="InspectionTour"/>).</summary>
+        internal void BeginInspection(Customer customer)
+        {
+            RemoveFromQueue(customer);
+            ReleaseSlot(customer);
+            customer.State = CustomerState.Inspecting;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.CounterSide, 0));
+        }
+
+        internal void SendInspector(Customer customer, CustomerTarget target)
+        {
+            if (customer.State == CustomerState.Inspecting)
+            {
+                SetTarget(customer, target);
+            }
+        }
+
+        internal void EndInspection(Customer customer)
+        {
+            if (customer.State == CustomerState.Inspecting)
+            {
+                Leave(customer, CustomerLeaveReason.Inspected);
+            }
+        }
+
         /// <summary>Kavga: sersem müşteri kapıdan dışarı atıldı. Sokağa yürüyüp gider.</summary>
         public bool ThrowOut(int customerId) => ForceLeave(customerId, CustomerLeaveReason.ThrownOut);
 
@@ -364,6 +428,12 @@ namespace MrWashee.Customers
             }
 
             var customer = new Customer(_nextId++, type) { State = CustomerState.InQueue };
+            var bonus = BaseMoodBonus != null ? BaseMoodBonus() : 0f;
+            if (bonus > 0f)
+            {
+                customer.Mood = Math.Min(100f, customer.Mood + bonus);
+            }
+
             _customers.Add(customer);
             _queue.Add(customer);
             customer.Target = new CustomerTarget(CustomerTargetKind.QueueSlot, _queue.Count - 1);
@@ -392,7 +462,22 @@ namespace MrWashee.Customers
 
                     break;
                 case CustomerState.AtDestination:
+                    if (CasinoPaused && AtTable(customer))
+                    {
+                        break;
+                    }
+
                     customer.Timer -= deltaTime;
+                    if (customer.Type.TableMoodLossPer10s > 0f)
+                    {
+                        customer.Mood = Math.Max(0f, customer.Mood - customer.Type.TableMoodLossPer10s * deltaTime / 10f);
+                        if (customer.Mood <= 0f)
+                        {
+                            Leave(customer, CustomerLeaveReason.Impatient);
+                            break;
+                        }
+                    }
+
                     if (customer.Timer <= 0f)
                     {
                         Leave(customer, CustomerLeaveReason.Served);

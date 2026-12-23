@@ -11,8 +11,8 @@ davranış [docs/11](../../../../docs/11-npc.md#çete), kavga [docs/13](../../..
 2. Tezgahta iki etkileşim (`GangChoiceTarget`): zarf **"Öde"** (`gang.prompt.pay`), lider **"Defol"** (`gang.prompt.refuse`). Lider `decisionSeconds` (30 sn) bekler; süre dolarsa ödeme reddedilmiş sayılır.
 3. **Öde:** haraç kasadan alınır (`Treasury.Extract`, kalem `gang_protection`, gün sonu hesabında görünür). Para yetmezse ne varsa alınır. `GangResolved(Paid)`, lider "Haftaya görüşürüz" der.
 4. **Kavga:** `GangFightStarted` + `BrawlHappened(Laundromat, 3, "gang")` (Suspicion 4. gün polisi buna bağlar). Çeteciler önce kavgacıya, sonra en yakın oyuncuya gider (`GangTargeting`), vurur; `hitsToKnockDownPlayer` vuruşta oyuncu yere düşer (`PlayerKnockedDown`, 3 sn, ölüm yok), sonra `PlayerGotUp`.
-   - **Kazanma:** her çeteci dışarı atılır (`ThrownOut`, tip `gang`, `Combat` yayınlar). `GangResolved(FightWon)`, para gitmez.
-   - **Kaybetme:** `fightTimeLimitSeconds` (90 sn) dolar ya da savaşan oyuncuların hepsi aynı anda yerde. Çete `fightLossTake` (900) alır, `GangResolved(FightLost)`.
+   - **Kazanma:** her çeteci pes edene kadar (`throwOutsToBeat`) dışarı atılır (`ThrownOut`, tip `gang`, `Combat` yayınlar). `GangResolved(FightWon)`, para gitmez.
+   - **Kaybetme:** `fightTimeLimitSeconds` (90 sn) dolar ya da savaşan oyuncuların hepsi aynı anda yerde ve kalkma hakkı (`standUpChances`) bitmiş. Çete `fightLossTake` (900) alır, `GangResolved(FightLost)`.
 5. Sonuç kayda yazılır; aynı karşılaşma bir daha gelmez. Çete `leaveSeconds` içinde çıkışa yürüyüp kaldırılır.
 
 Haraç ve kayıp tutarı `PlayerScalingConfig.ExtortionBase` ile, çeteci sayısı `GangMembers` ile oyuncu sayısına göre ölçeklenir (5 oyuncu: 600/900, 3 çeteci).
@@ -23,7 +23,11 @@ Anahtar `gang`: `{ "outcomes": { "day3_harac": "paid" | "fight_won" | "fight_los
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
-> **Öneri:** Oyuncu 2 çeteci vuruşunda yere düşer (`hitsToKnockDownPlayer`). Çeteci 1,4 m'den vurur, 1,2 sn arayla, vuruş 5 m/sn geri iter.
+> **Öneri:** Oyuncu 3 çeteci vuruşunda yere düşer (`hitsToKnockDownPlayer`). Çeteci 1,4 m'den vurur, 1,2 sn arayla, vuruş 5 m/sn geri iter. Yumruk başladıktan 0,45 sn sonra iner (`windupSeconds`); bu arada geri çekilen oyuncu kurtulur, çeteciye vuran yumruğu keser.
+
+> **Öneri (#172):** Savaşanların hepsi aynı anda yere düşünce kavga iki kez bitmez, oyuncular 3 sn sonra kalkıp sürdürür (`standUpChances`); üçüncüde kaybedilir. Tek oyuncu ilk düşüşte kaybetmesin diye.
+
+> **Öneri (#172):** Dışarı atılan çeteci bir kez hırslanıp daha hızlı geri döner, ikinci atılışta pes eder (`throwOutsToBeat`, `comebackSpeedMultiplier`). Her atılış docs/10'daki "dışarı atıldı" şüphesini ayrıca ekler.
 
 > **Öneri:** Gün karar verilmeden biterse haraç ödenmiş, kavga sürerken biterse kavga kaybedilmiş sayılır.
 
@@ -62,6 +66,8 @@ Dinler: `DayEventTriggered`, `DayEnded`, `ThrownOut`, `PlayerJoined`, `PlayerLef
 - Combat uyumu: `ThrownOut` kimliği `gang_<id>` (`BrawlAreas.NpcKey`), kavga `BrawlHappened(BrawlScale.Major, "laundromat")`. Dışarı atılan çeteci kalkınca kavgaya dönmez, `ExitSpot`'a yürür. Sendelerken/yerdeyken yürümez.
 - Dene (host): `GangController.Director.Arrive()` → zarfa E (öde) ya da lidere E (defol) → güçlü yumrukla hepsini kapıdan at / herkes yere düşerse kayıp.
 
-## Henüz yapılmayanlar
+## Makine devirme (#132)
 
-- **Machines:** "Makineleri devirebilirler" (docs/11) henüz yok.
+docs/11: kavgada adamlar makineleri devirebilir, her devrilen makine bozuk olur (çamaşırhanecinin işi). `GangWrecking` (düz C#, host) kavga başlayınca `firstKnockDelaySeconds` (12) sonra bir "devirme görevi" açar; ilk isteyen çeteci (`GangMember`) görevi alır, hedef makinenin yerine (`MachineSlot_N`, makine sırası N-1) yürür, `knockRange` (1,6 m) içine girince devirir (Machines `IKnockableMachines.TryKnockOver`). Sonraki görev `knockIntervalSeconds` (25) sonra; bir kavgada en fazla `maxKnocksPerFight` (2). Çeteci `knockJobTimeoutSeconds` (15) içinde varamazsa (dövülüyor, yol kapalı) ya da dışarı atılırsa görev bırakılır. Kavga bitince devirme durur. Bağlama: oturum (`VenueSession`) `GangController.UseMachines(makineler)` çağırır.
+
+> **Öneri:** Sayılar yukarıdaki gibi (GangConfig "Makine devirme"). Boştaki makine yıkayana tercih edilir, sonra sıra numarası küçük olan. Görevdeki çeteci oyunculara vurmaz; varınca tek hamlede devirir (animasyon yok, greybox).

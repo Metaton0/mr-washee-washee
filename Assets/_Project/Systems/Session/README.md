@@ -20,7 +20,7 @@ Bağlanan sistemler (sahnede ne varsa): `CustomerDirector` (olay yolu + tohum, h
 `GangController`, `TablesController`, `CheatingController`, `MachinesController`, `BarController` (içki ve bahşiş, #21),
 `LaunderingController` (makinelerden sonra; aklama eylemini makinelere verir), `BasketsController`,
 `OldManController`, `PropsController`, `DayReportController` (hesap defteri), `SuspicionBarView`, `RaidScreenView` (herkes),
-`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23). CCTV monitörü
+`UpgradesController` (masalardan sonra; 3. masa geliştirmesi `TablesController.Tables`'a masa ekler, #23), `OrdersController` (barın ardından; gün içi sipariş, kurye, hırsız, #142), `BuildController` (siparişin ardından; gün sonu build modu ve duvar yıkma, `state.venue` kaydı, müşteri NavMesh'ini yeniden kurmak için `CustomerDirector`'ı alır, #143), `DebtController` (büyük mafyanın vadesi, `state.debt` kaydı; seed'den `"Debt"` rastgelesi ve oyuncu sayısının "Haraç, rüşvet tabanı" çarpanı, #144), `CatController` (mekan kedisi; seed'den `"Cat"` rastgelesi, akıl yalnızca host'ta, #145). CCTV monitörü
 bağlanmaz: CCTV'nin alınıp alınmadığını `IUpgradeState`'ten sorar.
 
 Polis (#19): host'ta günün `CopVisitsPlanned` planı `CustomerDirector.PlanCops`'a verilir (polisler müşteri olarak doğar).
@@ -62,3 +62,11 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 ## Metinler
 
 `UI` tablosu: `session.prompt.start_day` ("E · Günü başlat" / "E · Start the day"), `session.prompt.end_day` ("E · Günü bitir" / "E · End the day").
+
+## Günü bitir isteği (#176)
+
+> **Öneri:** Kural aynı (istemci ister, host onaylar), istek artık görünüyor. `SessionGraph.RequestEndDay` istemciden gelen her basışta `DayEndAsked` yayınlar (Feedback tezgahta zil çalar); `DayButton` onay bekleyene kadar herkeste atar ve kırmızı yanar. Host "Arkadaşın günü bitirmek istiyor", diğerleri "Host'un onayı bekleniyor" görür (`DayPrompt`). Hız, büyüme ve parlaklık `SessionConfig`'te. Kurulum: `MrWashee/Kurulum/Günü bitir isteği`.
+
+## Alarm (#164)
+
+`VenueSession` sahnedeki `AlarmController`'ı oyuncu sayısıyla bağlar ve `CustomerDirector`'a inceleme yeri olarak verir. Alarm sahnede yoksa polis eskisi gibi davranır.

@@ -1,3 +1,4 @@
+using MrWashee.Shared;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -14,8 +15,18 @@ namespace MrWashee.Audio
         [SerializeField] private AudioMixer _mixer;
         [SerializeField] private AudioConfig _config;
 
-        [Tooltip("Perde geçişi (Venue'daki CurtainPassage yer işareti).")]
+        [Tooltip("Perde geçişi (Venue'daki CurtainPassage yer işareti). Boşsa alt sahnede adıyla aranır.")]
         [SerializeField] private Transform _curtain;
+
+        [Tooltip("Boşsa sahnede IPassageState (depodaki dolap) aranır; yoksa yalnızca derinlik.")]
+        [SerializeField] private MonoBehaviour _passage;
+
+        [Tooltip("Geçidi ve dinleyiciyi arama aralığı (sn); alt sahneler geç yüklenir.")]
+        [Min(0.1f)] [SerializeField] private float _searchInterval = 1f;
+
+        private const string PassageAnchorName = "CurtainPassage";
+        private float _searchLeft;
+        private IPassageState _passageState;
 
         [Tooltip("Boşsa sahnedeki AudioListener aranır.")]
         [SerializeField] private Transform _listener;
@@ -29,9 +40,18 @@ namespace MrWashee.Audio
 
         private void Update()
         {
-            if (_mixer == null || _config == null || _curtain == null)
+            if (_mixer == null || _config == null)
             {
                 return;
+            }
+
+            if (_curtain == null || _passageState == null)
+            {
+                Search();
+                if (_curtain == null)
+                {
+                    return;
+                }
             }
 
             if (_listener == null)
@@ -51,13 +71,49 @@ namespace MrWashee.Audio
                 depth = -depth;
             }
 
-            var openness = CurtainMuffle.Openness(depth, _config.CurtainBlendWidth);
+            var open = _passageState != null && _passageState.IsOpen;
+            var openness = CurtainMuffle.Openness(depth, _config.CurtainBlendWidth, open, _config.OpenPassageAudibility);
             var target = CurtainMuffle.CutoffHz(openness, _config.CurtainClosedCutoffHz, _config.CurtainOpenCutoffHz);
             _currentHz = _config.CurtainSmoothing <= 0f
                 ? target
                 : Mathf.Lerp(_currentHz, target, 1f - Mathf.Exp(-_config.CurtainSmoothing * Time.deltaTime));
 
             _mixer.SetFloat(MixerParameters.MusicLowpassCutoff, _currentHz);
+        }
+
+        private void Search()
+        {
+            _searchLeft -= Time.unscaledDeltaTime;
+            if (_searchLeft > 0f)
+            {
+                return;
+            }
+
+            _searchLeft = _searchInterval;
+            _passageState ??= _passage as IPassageState;
+            if (_passageState == null)
+            {
+                foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                {
+                    if (behaviour is IPassageState state)
+                    {
+                        _passageState = state;
+                        break;
+                    }
+                }
+            }
+
+            if (_curtain == null)
+            {
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                {
+                    if (t.name == PassageAnchorName)
+                    {
+                        _curtain = t;
+                        break;
+                    }
+                }
+            }
         }
     }
 }

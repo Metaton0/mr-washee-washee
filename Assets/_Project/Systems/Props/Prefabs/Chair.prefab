@@ -88,7 +88,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 066fd39d0f822ac4d92713fb04cc9117, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -126,6 +126,7 @@ GameObject:
   - component: {fileID: 8189897160364188760}
   - component: {fileID: 8148542289913310212}
   - component: {fileID: 35015748074802384}
+  - component: {fileID: 6201599019387330481}
   m_Layer: 0
   m_Name: Chair
   m_TagString: Untagged
@@ -297,6 +298,7 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _body: {fileID: 6668840759057396334}
   _config: {fileID: 11400000, guid: 2f8f3e036f358a2409015e242d4e3f97, type: 2}
+  _isMeleeWeapon: 0
 --- !u!114 &35015748074802384
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,6 +318,19 @@ MonoBehaviour:
   _config: {fileID: 11400000, guid: c529bb88daab27d4fbdaf020b0ac329d, type: 2}
   _intact: {fileID: 8341999994142689659}
   _fracturedPrefab: {fileID: 3846279000014114085, guid: d46e064b60bbc694d864763f118a6414, type: 3}
+--- !u!114 &6201599019387330481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093930023177574478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e4c40e0a89c1cc4f9ef39b73f3a9b14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Props::MrWashee.Props.Chair
+  _leaveDistance: 0.6
 --- !u!1 &3034292381484666029
 GameObject:
   m_ObjectHideFlags: 0
@@ -404,7 +419,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 066fd39d0f822ac4d92713fb04cc9117, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -516,7 +531,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 066fd39d0f822ac4d92713fb04cc9117, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -628,7 +643,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 066fd39d0f822ac4d92713fb04cc9117, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -740,7 +755,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: bded77a81875b1349a01573d941f8a06, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -852,7 +867,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 066fd39d0f822ac4d92713fb04cc9117, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
