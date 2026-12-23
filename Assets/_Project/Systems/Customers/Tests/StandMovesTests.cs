@@ -13,6 +13,7 @@ namespace MrWashee.Customers.Tests
         private const float CounterTop = 1.06f;
 
         private static readonly Vector3 Shoulder = new Vector3(0.13f, 1.25f, 0.06f);
+        private static readonly Vector3 Hip = new Vector3(0f, 0.85f, 0f);
         private static readonly Vector3 MachineFront = new Vector3(0f, -0.05f, 0.46f);
         private static readonly Vector3 BasketOnCounter = new Vector3(0f, CounterTop, 0.7f);
         private readonly StandMoves _moves = new StandMoves();
@@ -20,10 +21,12 @@ namespace MrWashee.Customers.Tests
         private static StandMoment Moment(StandAct act, float seconds = 0f) =>
             new StandMoment { Act = act, Seconds = seconds, Spot = MachineFront, Shoulder = Shoulder };
 
-        private static float Reach(HandPose hand, bool right)
+        /// <summary>Omuzdan bileğe uzaklık; öne eğilince omuz kalçanın üstünde öne gelir.</summary>
+        private static float Reach(StandPose pose, bool right)
         {
             var shoulder = right ? Shoulder : new Vector3(-Shoulder.x, Shoulder.y, Shoulder.z);
-            return Vector3.Distance(shoulder, hand.Wrist);
+            shoulder = Hip + Quaternion.Euler(pose.Hands.Lean, 0f, 0f) * (shoulder - Hip) + Vector3.down * pose.Squat;
+            return Vector3.Distance(shoulder, (right ? pose.Hands.Right : pose.Hands.Left).Wrist);
         }
 
         [Test]
@@ -49,6 +52,7 @@ namespace MrWashee.Customers.Tests
                 Assert.LessOrEqual(tip.z, MachineFront.z + 0.001f, "el makinenin içine girmez");
                 Assert.Greater(tip.z, MachineFront.z - 0.06f, "el makineden kopmaz");
                 Assert.That(tip.y, Is.InRange(0.4f, 1f), "kapak ve düğme hizası");
+                Assert.Less(Reach(pose, true), ArmToWrist * LongestStretch, "kol yeter");
                 touched += tip.z > MachineFront.z - 0.005f ? step : 0f;
             }
 
@@ -91,7 +95,7 @@ namespace MrWashee.Customers.Tests
 
             Assert.Greater(pose.Laundry.z - 0.13f, 0.18f, "karnın içine girmez");
             Assert.Less(pose.Laundry.z + 0.13f, CounterEdge, "tezgaha girmez");
-            Assert.Less(Reach(pose.Hands.Right, true), ArmToWrist * 1.1f);
+            Assert.Less(Reach(pose, true), ArmToWrist * 1.1f);
         }
 
         [Test]
@@ -105,7 +109,7 @@ namespace MrWashee.Customers.Tests
             Assert.IsFalse(pose.Right);
             Assert.AreEqual(0f, pose.BagOnArm, "sapı avuçta");
             Assert.Greater(StandMoves.Palm(pose.Hands.Left).y, 0.7f, "torba yere değmez");
-            Assert.Less(Reach(pose.Hands.Left, false), ArmToWrist * 1.1f);
+            Assert.Less(Reach(pose, false), ArmToWrist * 1.1f);
         }
 
         [Test]
@@ -138,9 +142,9 @@ namespace MrWashee.Customers.Tests
             var pose = _moves.Pose(Moment(StandAct.CarryBasket));
             Assert.IsTrue(pose.Left && pose.Right);
             Assert.AreEqual(-pose.Hands.Left.Wrist.x, pose.Hands.Right.Wrist.x, 1e-3f);
-            Assert.AreEqual(0.275f, StandMoves.Palm(pose.Hands.Right).x, 1e-3f, "avuç sepetin yan yüzünde");
+            Assert.That(Vector3.Distance(pose.Basket + new Vector3(0.265f, 0.37f, 0f), StandMoves.Palm(pose.Hands.Right)), Is.LessThan(1e-3f), "avuç kulpta");
             Assert.Greater(pose.Basket.z - 0.205f, 0.18f, "karnın içine girmez");
-            Assert.Less(Reach(pose.Hands.Right, true), ArmToWrist * LongestStretch);
+            Assert.Less(Reach(pose, true), ArmToWrist * LongestStretch);
         }
 
         [Test]
@@ -154,7 +158,7 @@ namespace MrWashee.Customers.Tests
                 moment.Put = put;
                 var pose = _moves.Pose(moment);
                 Assert.Less(Vector3.Distance(last, pose.Basket), 0.05f, "sıçramaz");
-                Assert.Less(Reach(pose.Hands.Right, true), ArmToWrist * LongestStretch, "kol yeter");
+                Assert.Less(Reach(pose, true), ArmToWrist * LongestStretch, "kol yeter");
                 if (put > 0.5f)
                 {
                     Assert.GreaterOrEqual(pose.Basket.y, CounterTop - 1e-3f, "tezgahın kenarına girmez");

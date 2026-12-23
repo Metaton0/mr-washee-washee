@@ -66,6 +66,9 @@ namespace MrWashee.Customers
         [Tooltip("Tabağın yeri (x sağ, z öne; y masa üstünden, m).")]
         [SerializeField] private Vector3 _plateSpot = new Vector3(-0.17f, 0f, 0.42f);
 
+        [Tooltip("Çip, kart ve tabak oturduktan bu kadar sonra görünür (sn): masaya yanaşırken gövdeyle birlikte havada gelmesinler.")]
+        [SerializeField, Min(0f)] private float _propsDelay = 0.45f;
+
         [Header("İçki")]
         [SerializeField] private SipTimes _sipTimes = new SipTimes { FirstDelay = 1.2f, Gap = 6f, Sip = 2.8f, SipsPerGlass = 4 };
 
@@ -117,6 +120,7 @@ namespace MrWashee.Customers
         private bool _eats;
         private float _top;
         private float _nextStoolCheck;
+        private float _propsAt;
 
         // Aynı masadakiler aynı eli paylaşır (bu makinede). Anahtar: masanın yuvarlanmış yeri.
         private static readonly Dictionary<Vector3Int, CardTable> Tables = new Dictionary<Vector3Int, CardTable>();
@@ -298,7 +302,8 @@ namespace MrWashee.Customers
 
             if (_props != null)
             {
-                _props.SetActive(seated);
+                _propsAt = Time.time + _propsDelay;
+                _props.SetActive(false);
                 // Koltukta gerçek bir sandalye varsa (Props) greybox tabure çıkmaz.
                 _stool.gameObject.SetActive(seated && !ChairUnder());
             }
@@ -430,6 +435,7 @@ namespace MrWashee.Customers
                 return;
             }
 
+            _props.SetActive(Time.time >= _propsAt);
             if (Time.time >= _nextStoolCheck && _stool.gameObject.activeSelf)
             {
                 _nextStoolCheck = Time.time + 1f;

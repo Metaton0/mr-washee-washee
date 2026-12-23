@@ -1,3 +1,4 @@
+using System;
 using MrWashee.Characters;
 using UnityEngine;
 
@@ -11,6 +12,18 @@ namespace MrWashee.Customers
     [DefaultExecutionOrder(-10)] // El duruşu CharacterView.LateUpdate'ten önce verilir.
     public sealed class CustomerHands : MonoBehaviour
     {
+        /// <summary>Kemikle dönen giysi parçası (botun ayağı, koncu).</summary>
+        [Serializable]
+        public struct WornPart
+        {
+            public string Bone;
+            public GameObject Model;
+
+            [Tooltip("Kemiğe göre yeri (kemik ekseninde, m) ve dönüşü.")]
+            public Vector3 Offset;
+            public Vector3 Euler;
+        }
+
         [SerializeField] private StandMoves _moves = new StandMoves();
 
         [Tooltip("Eşyanın elden tezgaha, yere, öbür ele geçme süresi ve yere düşenin ele dönme süresi (sn).")]
@@ -22,19 +35,12 @@ namespace MrWashee.Customers
 
         [Tooltip("Kökeni sapında; boyu kökenden aşağı (m).")]
         [SerializeField] private GameObject _bagModel;
-        [SerializeField, Min(0f)] private float _bagHang = 0.55f;
+        [SerializeField, Min(0f)] private float _bagHang = 0.57f;
 
-        [Tooltip("Polis botu: ayağı ve konçu ayrı, ayak ve baldır kemiğini izler.")]
-        [SerializeField] private GameObject _bootModel;
-        [SerializeField] private GameObject _bootShaftModel;
+        [Tooltip("Polis botları: ayak ve baldır kemiklerini izler.")]
+        [SerializeField] private WornPart[] _boots = new WornPart[0];
 
-        [Tooltip("Botun ve koncun kemiğe göre yeri (kemik ekseninde, m) ve dönüşü.")]
-        [SerializeField] private Vector3 _bootOffset;
-        [SerializeField] private Vector3 _bootShaftOffset;
-        [SerializeField] private Vector3 _bootEuler = new Vector3(-90f, 0f, 0f);
-
-        private readonly Transform[] _boots = new Transform[2];
-        private readonly Transform[] _shafts = new Transform[2];
+        private Transform[] _worn = new Transform[0];
         private CharacterView _view;
         private Transform _props;
         private HandProp _basket;
@@ -131,8 +137,7 @@ namespace MrWashee.Customers
             Hold(ref _basket, _basketModel, basket, _pose.Basket);
             Hold(ref _laundry, _laundryModel, _moment.Laundry, _pose.Laundry);
             PlaceBag();
-            Wear(_boots, _bootModel, "Foot", _bootOffset);
-            Wear(_shafts, _bootShaftModel, "LowerLeg", _bootShaftOffset);
+            WearBoots();
         }
 
         private void Hold(ref HandProp prop, GameObject model, bool shown, Vector3 local)
@@ -170,25 +175,27 @@ namespace MrWashee.Customers
         private void Place(HandProp prop, Pose held) =>
             prop.Place(held, _view.IsDown, transform.position.y - _view.GroundOffset, Time.deltaTime);
 
-        private void Wear(Transform[] pair, GameObject model, string bone, Vector3 offset)
+        private void WearBoots()
         {
-            for (var i = 0; i < pair.Length; i++)
+            if (_worn.Length == 0 && _wearsBoots)
             {
-                if (!_wearsBoots || model == null || _view.Visual == null)
-                {
-                    if (pair[i] != null)
-                    {
-                        pair[i].gameObject.SetActive(false);
-                    }
+                _worn = new Transform[_boots.Length];
+            }
 
-                    continue;
+            for (var i = 0; i < _worn.Length; i++)
+            {
+                var part = _boots[i];
+                var bone = _wearsBoots && part.Model != null ? _view.Visual.Bone(part.Bone) : null;
+                if (bone != null)
+                {
+                    _worn[i] = _worn[i] != null ? _worn[i] : Create(part.Model, "Boot_" + part.Bone);
+                    _worn[i].SetPositionAndRotation(bone.position + bone.rotation * part.Offset, bone.rotation * Quaternion.Euler(part.Euler));
                 }
 
-                var side = i == 0 ? ".L" : ".R";
-                var leg = _view.Visual.Bone(bone + side);
-                pair[i] = pair[i] != null ? pair[i] : Create(model, "Boot" + bone + side);
-                pair[i].gameObject.SetActive(true);
-                pair[i].SetPositionAndRotation(leg.position + leg.rotation * offset, leg.rotation * Quaternion.Euler(_bootEuler));
+                if (_worn[i] != null)
+                {
+                    _worn[i].gameObject.SetActive(bone != null);
+                }
             }
         }
 

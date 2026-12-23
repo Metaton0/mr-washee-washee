@@ -51,7 +51,7 @@ namespace MrWashee.Customers
         [Tooltip("Makinenin merkezine göre: müşterinin durduğu yer ve makinenin ön yüzü (m). Aradaki fark kol mesafesidir.")]
         [SerializeField, Min(0f)] private float _machineStandOff = 0.84f;
 
-        [SerializeField, Min(0f)] private float _machineFrontOffset = 0.38f;
+        [SerializeField, Min(0f)] private float _machineFrontOffset = 0.4f;
 
         [Tooltip("Israrcı perde geçidinin bu kadar önünde (çamaşırhane tarafında) oyalanır (m).")]
         [SerializeField, Min(0f)] private float _curtainStandOff = 1f;

@@ -1,5 +1,7 @@
 using System.Linq;
+using System.Reflection;
 using FishNet.Object;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using NUnit.Framework;
 using UnityEditor;
@@ -66,6 +68,38 @@ namespace MrWashee.Customers.Tests
             Assert.IsNotNull(prefab.GetComponent<NetworkObject>());
             Assert.IsNotNull(prefab.GetComponent<NavMeshAgent>());
             Assert.IsNotNull(prefab.GetComponent<FishNet.Component.Transforming.NetworkTransform>());
+        }
+
+        /// <summary>FishNet ağdan gelen değerleri bildirim sırasıyla okur ve hemen haber verir: yer, onu kullanan durumdan önce olmalı.</summary>
+        [TestCase("_table", "_seated")]
+        [TestCase("_standSpot", "_stand")]
+        public void Agent_SendsThePlace_BeforeTheStateThatUsesIt(string place, string state)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public; // FishNet derlerken alanı herkese açar.
+            var first = typeof(CustomerAgent).GetField(place, flags);
+            var second = typeof(CustomerAgent).GetField(state, flags);
+            Assert.IsNotNull(first, place);
+            Assert.IsNotNull(second, state);
+            Assert.Less(first.MetadataToken, second.MetadataToken, place + " " + state + " alanından önce bildirilmeli");
+        }
+
+        [Test]
+        public void Prefab_CarriesThings_AndStandsOnTheFloor()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(Root + "Prefabs/Customer.prefab");
+            Assert.Greater(prefab.GetComponent<CharacterView>().GroundOffset, 0f, "NavMesh zeminden yukarıda; ayak zemine inmeli");
+            var hands = new SerializedObject(prefab.GetComponent<CustomerHands>());
+            foreach (var model in new[] { "_basketModel", "_laundryModel", "_bagModel" })
+            {
+                Assert.IsNotNull(hands.FindProperty(model).objectReferenceValue, model);
+            }
+
+            var boots = hands.FindProperty("_boots");
+            Assert.AreEqual(4, boots.arraySize, "iki ayak, iki konç");
+            for (var i = 0; i < boots.arraySize; i++)
+            {
+                Assert.IsNotNull(boots.GetArrayElementAtIndex(i).FindPropertyRelative("Model").objectReferenceValue);
+            }
         }
 
         [Test]

@@ -100,10 +100,9 @@ namespace MrWashee.Customers
         [SerializeField] private float _panelLean = 9f;
 
         [Header("Sepet")]
-        [Tooltip("Sepetin altının yeri ve boyu (m); eller üstünden ve yakın yüzünden bu kadar içeride tutar.")]
-        [SerializeField] private Vector3 _basketSpot = new Vector3(0f, 0.8f, 0.41f);
-        [SerializeField] private Vector3 _basketSize = new Vector3(0.55f, 0.4f, 0.41f);
-        [SerializeField] private Vector2 _basketGrip = new Vector2(0.09f, 0.1f);
+        [Tooltip("Elde taşınan sepetin altının yeri ve kulpunun ona göre yeri (sağ; sol aynalanır), m.")]
+        [SerializeField] private Vector3 _basketSpot = new Vector3(0f, 0.66f, 0.41f);
+        [SerializeField] private Vector3 _basketHandle = new Vector3(0.265f, 0.37f, 0f);
 
         [Tooltip("Sepeti tezgaha koyma süresi (sn), önce ne kadar yukarı kalktığı (m) ve öne eğilme (derece).")]
         [SerializeField, Min(0.05f)] private float _putSeconds = 0.9f;
@@ -131,9 +130,8 @@ namespace MrWashee.Customers
         [Tooltip("Tezgahın altına bakarken elin tezgahın kenarındaki yeri (sağ; sol aynalanır).")]
         [SerializeField] private Vector3 _counterEdge = new Vector3(0.24f, 1.06f, 0.56f);
 
-        [Tooltip("Parmakların kapanması: açık el, kenar tutan, sap tutan.")]
+        [Tooltip("Parmakların kapanması: açık el, sap tutan.")]
         [SerializeField, Range(0f, 1f)] private float _openCurl = 0.1f;
-        [SerializeField, Range(0f, 1f)] private float _edgeCurl = 0.55f;
         [SerializeField, Range(0f, 1f)] private float _handleCurl = 0.95f;
 
         /// <summary>Sepetin tezgaha konması (ya da geri alınması) bu kadar sürer (sn).</summary>
@@ -245,8 +243,8 @@ namespace MrWashee.Customers
             var down = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, moment.Put));
             pose.Basket = Vector3.Lerp(_basketSpot, moment.Spot, ahead);
             pose.Basket.y = Mathf.Lerp(_basketSpot.y, moment.Spot.y + _putLift * (1f - down), up);
-            pose.Hands = CarryPoses.Box(new Bounds(pose.Basket + Vector3.up * (_basketSize.y * 0.5f), _basketSize), moment.Shoulder,
-                _basketGrip.x, _basketGrip.y, _edgeCurl);
+            pose.Hands.Right = CarryPoses.Grip(pose.Basket + _basketHandle, Vector3.forward, true, moment.Shoulder, _handleCurl);
+            pose.Hands.Left = CarryPoses.Grip(pose.Basket + Mirror(_basketHandle), Vector3.forward, false, Mirror(moment.Shoulder), _handleCurl);
             pose.Hands.Lean = _putLean * ahead;
             pose.Left = pose.Right = true;
         }

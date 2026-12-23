@@ -1,6 +1,25 @@
 {
   "materials": [
     {
+      "name": "Kit_BagCanvas",
+      "color": [
+        0.76,
+        0.7,
+        0.58
+      ],
+      "color2": [
+        0.66,
+        0.6,
+        0.48
+      ],
+      "smoothness": 0.05,
+      "metallic": 0.0,
+      "kind": "fabric",
+      "scale": 24,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_BarAmber",
       "color": [
         0.72,
@@ -127,6 +146,25 @@
         0.52
       ],
       "smoothness": 0.6,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_BootBlack",
+      "color": [
+        0.045,
+        0.045,
+        0.052
+      ],
+      "color2": [
+        0.045,
+        0.045,
+        0.052
+      ],
+      "smoothness": 0.68,
       "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,
