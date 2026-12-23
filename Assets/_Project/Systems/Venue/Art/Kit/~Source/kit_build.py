@@ -2945,6 +2945,92 @@ def depot_parcels():
     return "Depot_Parcels", p
 
 
+# ---------------- Gazino: tek kollu makine ve ördek yarışı ----------------
+slot_red = M("Kit_SlotRed", (0.78, 0.16, 0.18), rough=0.35)
+slot_cream = M("Kit_SlotCream", (0.96, 0.88, 0.70), rough=0.4)
+slot_green = M("Kit_SlotFelt", (0.10, 0.36, 0.26), rough=0.9)
+
+
+def duck(x, y, z, s, m, face=1):
+    """Yandan görünen küçük ördek; gagası face yönüne (x) bakar."""
+    f = face
+    return [
+        mw.sphere("dk", (x, y, z), (0.20 * s, 0.13 * s, 0.13 * s), m, segs=16),
+        mw.sphere("dt", (x - 0.10 * s * f, y, z + 0.035 * s), (0.08 * s, 0.07 * s, 0.07 * s), m, segs=10),
+        mw.sphere("dh", (x + 0.06 * s * f, y, z + 0.11 * s), (0.11 * s, 0.10 * s, 0.11 * s), m, segs=16),
+        mw.sphere("db", (x + 0.125 * s * f, y, z + 0.10 * s), (0.06 * s, 0.05 * s, 0.022 * s), coral, segs=10),
+        mw.sphere("de", (x + 0.08 * s * f, y - 0.045 * s, z + 0.13 * s), (0.02 * s, 0.014 * s, 0.02 * s), rubber, segs=8),
+    ]
+
+
+@asset
+def casino_slot():
+    # Çamaşır makinesinden bozma "tek kollu": 0,74 x 0,70 x 1,86 m, ön -Y. Üç kapak penceresi, sağda kol, tepede ördek.
+    p = [B("body", (0, 0, 0.47), (0.74, 0.62, 0.90), slot_cream, bevel=0.03)]
+    p.append(B("plinth", (0, 0, 0.03), (0.70, 0.58, 0.06), rubber, bevel=0.01))
+    # Alt gövde hâlâ çamaşır makinesi: kapağı para haznesi olmuş
+    p.append(mw.torus("door", (0, -0.315, 0.46), 0.19, 0.032, chrome, rot=(90, 0, 0)))
+    p.append(mw.cyl("glass", (0, -0.312, 0.46), 0.18, 0.02, rubber, rot=(90, 0, 0), verts=32))
+    random.seed(41)
+    for k in range(16):
+        a, r = random.uniform(195, 345), random.uniform(0.04, 0.14)
+        p.append(mw.cyl("coin", (r * math.cos(math.radians(a)), -0.328, 0.46 + r * math.sin(math.radians(a))), 0.030, 0.010, brass, rot=(90 + random.uniform(-25, 25), random.uniform(-25, 25), 0), verts=14))
+    p.append(B("tray", (0, -0.36, 0.17), (0.44, 0.14, 0.05), brass, bevel=0.012))
+    for k in range(5):
+        p.append(mw.cyl("tc", (-0.14 + k * 0.07, -0.37 + 0.02 * (k % 2), 0.203), 0.028, 0.012, brass, rot=(12 * (k % 3), 0, 0), verts=14))
+    # Üst gövde: üç makara penceresi
+    p.append(B("head", (0, 0.03, 1.20), (0.74, 0.54, 0.58), slot_red, bevel=0.05))
+    p.append(B("frame", (0, -0.245, 1.20), (0.64, 0.03, 0.30), brass, bevel=0.012))
+    p.append(B("reel", (0, -0.262, 1.20), (0.58, 0.012, 0.24), paper, bevel=0.004))
+    for x in (-0.097, 0.097):
+        p.append(B("div", (x, -0.27, 1.20), (0.014, 0.016, 0.24), brass, bevel=0.003))
+    p += duck(-0.20, -0.275, 1.185, 0.62, butter) + duck(0.0, -0.275, 1.185, 0.62, butter)
+    p += sock(0.185, 1.275, cloth_s, coral, 0.52, 0, y=-0.275)
+    for x, m in ((-0.22, slot_cream), (0.0, slot_red), (0.22, slot_cream)):
+        p.append(mw.cyl("btn", (x, -0.262, 0.985), 0.032, 0.03, m, rot=(90, 0, 0), verts=18, bevel=0.005))
+    # Tepe levhası: ampul çerçeveli kemer, üstünde ördek
+    p.append(mw.cyl("arch", (0, 0.0, 1.49), 0.30, 0.10, slot_red, rot=(90, 0, 0), verts=40, bevel=0.012))
+    p.append(mw.cyl("archf", (0, -0.054, 1.49), 0.235, 0.012, slot_green, rot=(90, 0, 0), verts=40))
+    for k in range(9):
+        a = math.radians(12 + k * 19.5)
+        p.append(mw.sphere("bulb", (0.268 * math.cos(a), -0.060, 1.49 + 0.268 * math.sin(a)), (0.042, 0.036, 0.042), warm, segs=10))
+    p += duck(-0.01, -0.075, 1.56, 1.15, butter)
+    # Kol
+    p.append(mw.cyl("hub", (0.40, -0.02, 1.10), 0.06, 0.08, chrome, rot=(0, 90, 0), verts=20, bevel=0.008))
+    p.append(pipe("arm", [(0.43, -0.02, 1.10), (0.45, -0.05, 1.22), (0.45, -0.08, 1.36), (0.45, -0.09, 1.50)], 0.014, chrome))
+    p.append(mw.sphere("knob", (0.45, -0.09, 1.54), (0.095, 0.095, 0.095), slot_red, segs=18))
+    # Bant yaması: elde yapılmış
+    p.append(B("patch", (-0.25, -0.312, 0.80), (0.16, 0.006, 0.05), tape, bevel=0, rot=(0, 9, 0)))
+    return "Casino_Slot", p
+
+
+@asset
+def casino_duck_race():
+    # Ördek yarışı panosu: beş kulvar, beş ördek, bitişte damalı şerit. 1,8 x 1,1 m; köken ortası, arka y=0.
+    p = [B("board", (0, -0.02, 0), (1.76, 0.04, 1.06), slot_green, bevel=0.006)]
+    for z in (-0.54, 0.54):
+        p.append(B("fr", (0, -0.03, z), (1.86, 0.07, 0.07), brass, bevel=0.012))
+    for x in (-0.90, 0.90):
+        p.append(B("fr", (x, -0.03, 0), (0.07, 0.07, 1.02), brass, bevel=0.012))
+    ms = (butter, coral, sky, mint, white)
+    for k in range(5):
+        z = 0.39 - k * 0.195
+        p.append(B("slot", (0, -0.043, z - 0.055), (1.62, 0.006, 0.014), rubber, bevel=0))
+        if k:
+            p.append(pipe("wave", [(-0.80 + 0.1 * j, -0.044, z + 0.10 + 0.010 * (-1) ** j) for j in range(16)], 0.004, sky))
+        x = (0.32, -0.22, 0.55, 0.04, -0.52)[k]
+        p += duck(x, -0.075, z, 0.92, ms[k])
+        p.append(mw.cyl("peg", (x, -0.06, z - 0.055), 0.008, 0.05, chrome, rot=(90, 0, 0), verts=8))
+        p.append(mw.cyl("no", (-0.80, -0.046, z), 0.052, 0.012, ms[k], rot=(90, 0, 0), verts=20))
+        for j in range(k + 1):
+            p.append(B("tick", (-0.80 + (j - k / 2) * 0.016, -0.054, z), (0.007, 0.004, 0.05), rubber, bevel=0))
+    for i in range(2):
+        for j in range(20):
+            p.append(B("chk", (0.72 + i * 0.05, -0.044, 0.475 - j * 0.05), (0.05, 0.006, 0.05), white if (i + j) % 2 else rubber, bevel=0))
+    p += duck(0.0, -0.04, 0.63, 1.3, butter)
+    return "Casino_DuckRace", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

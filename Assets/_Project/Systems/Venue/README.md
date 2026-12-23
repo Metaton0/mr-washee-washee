@@ -37,6 +37,10 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dön
 
 Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, dolabı ve depo ışığını yeniler, UI metinlerini (`venue.cabinet.open/close`) ekler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
 
+### Gazino görünüşü (#174)
+
+`Editor/CasinoLookSetup.cs`, menü `MrWashee/Kurulum/Gazino görünüşü`. `BackRoom.prefab` altında `CasinoLook`: iki tek kollu makine (sol duvar) ve ördek yarışı panosu (ön duvar). Yıkılabilir duvarlara bir şey asılmaz. Yalnızca dekor.
+
 ### Gazino genişletme: yıkılabilir duvar (#143)
 
 - Gazinonun sağ duvarı üç parçadır: `Wall_Right_Front`, yıkılabilir `Wall_Breakable_casino_ext` (gazino başından 2 m sonra, 5,2 m boy) ve `Wall_Right_Back`.
