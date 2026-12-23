@@ -16,6 +16,9 @@ namespace MrWashee.Combat
             return Vector3.Dot(position - door.position, inward) < -margin;
         }
 
+        /// <summary>Gövde dünyadan düşmüş mü: köke göre <paramref name="drop"/> m'den aşağıda (ya da konumu bozuk).</summary>
+        public static bool IsLost(Vector3 body, Vector3 root, float drop) => !(body.y >= root.y - drop);
+
         /// <summary>Kavganın olduğu taraf: kapının dışı sokak, perdenin arkası gazino, arası çamaşırhane.</summary>
         public static BrawlArea AreaOf(Vector3 position, Pose door, Pose curtain)
         {

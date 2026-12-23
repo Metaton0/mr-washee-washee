@@ -52,6 +52,14 @@ namespace MrWashee.Combat
         [Tooltip("Kapı eşiğinden bu kadar dışarısı sokak sayılır (m).")]
         [SerializeField, Min(0f)] private float _thrownOutMargin = 0.4f;
 
+        [Header("Dünyadan düşmeme (#177)")]
+        [Tooltip("Ragdoll parçalarının en yüksek hızı (m/sn): savrulma ve fırlatma bunun altında kalır.")]
+        [SerializeField, Min(1f)] private float _ragdollMaxSpeed = 18f;
+        [Tooltip("İç içe geçen parçaların ayrılma hızı sınırı (m/sn).")]
+        [SerializeField, Min(0.1f)] private float _ragdollMaxPushOut = 3f;
+        [Tooltip("Gövde, düştüğü yerin bu kadar altına inerse dünyadan düşmüş sayılır ve geri getirilir (m).")]
+        [SerializeField, Min(0.5f)] private float _lostDrop = 3f;
+
         [Header("His (yalnızca yerel)")]
         [Tooltip("Vuruş anı donması (sn). docs/13: 50-70 ms.")]
         [SerializeField, Min(0f)] private float _hitStopSeconds = 0.06f;
@@ -73,6 +81,9 @@ namespace MrWashee.Combat
         public float ShakeSeconds => _shakeSeconds;
         public float ChargedShakeMultiplier => _chargedShakeMultiplier;
         public float LaunchUpSpeed => _launchUpSpeed;
+        public float RagdollMaxSpeed => _ragdollMaxSpeed;
+        public float RagdollMaxPushOut => _ragdollMaxPushOut;
+        public float LostDrop => _lostDrop;
 
         public RoleCombatSettings For(RoleId role) => role == RoleId.Brawler
             ? new RoleCombatSettings(_brawlerPunchesToStun, _brawlerChargeSeconds, _brawlerChargeLaunchMultiplier, _brawlerCooldownSeconds)

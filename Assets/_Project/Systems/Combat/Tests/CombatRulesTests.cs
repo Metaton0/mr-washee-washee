@@ -18,6 +18,16 @@ namespace MrWashee.Combat.Tests
         }
 
         [Test]
+        public void IsLost_OnlyFarBelowTheRootOrBroken()
+        {
+            var root = new Vector3(2f, 0.05f, 3f);
+            Assert.IsFalse(CombatRules.IsLost(new Vector3(9f, 0.2f, -6f), root, 3f), "Uzağa atılan beden kayıp değildir.");
+            Assert.IsFalse(CombatRules.IsLost(new Vector3(2f, -1f, 3f), root, 3f));
+            Assert.IsTrue(CombatRules.IsLost(new Vector3(2f, -3.5f, 3f), root, 3f));
+            Assert.IsTrue(CombatRules.IsLost(new Vector3(0f, float.NaN, 0f), root, 3f));
+        }
+
+        [Test]
         public void AreaOf_SplitsStreetLaundromatCasino()
         {
             Assert.AreEqual(BrawlArea.Street, CombatRules.AreaOf(new Vector3(0f, 0f, -2f), Door, Curtain));
