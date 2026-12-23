@@ -8,6 +8,7 @@ using MrWashee.Customers;
 using MrWashee.DayCycle;
 using MrWashee.Economy;
 using MrWashee.Entry;
+using MrWashee.Feedback;
 using MrWashee.Gang;
 using MrWashee.Laundering;
 using MrWashee.Machines;
@@ -323,6 +324,12 @@ namespace MrWashee.Session
                         director.UseInspection(alarm);
                     }
                 }
+            }
+
+            // Ses ve his: olayların sesi, parçacığı, para yazısı. Yalnızca görünüş, kayda ve kurallara dokunmaz.
+            foreach (var feedback in FindObjectsByType<FeedbackController>(FindObjectsSortMode.None))
+            {
+                feedback.Bind(bus, isHost, new[] { MoneyCategories.Sync, MoneyCategories.SaveLoad });
             }
 
             // Mekan kedisi (#145, docs/30): host'ta gezer, polis içerideyken dolabın önüne oturur, E ile sevilir.

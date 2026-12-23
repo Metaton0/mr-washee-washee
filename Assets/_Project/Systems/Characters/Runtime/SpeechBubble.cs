@@ -56,6 +56,9 @@ namespace MrWashee.Characters
             return bubble;
         }
 
+        /// <summary>Şu an görünen söz; balon kapalıysa boş.</summary>
+        public string Shown => isActiveAndEnabled ? _shown : null;
+
         /// <summary>Son sözün ne kadardır göründüğü (sn); balon kapalıysa sonsuz.</summary>
         public float SecondsShown => isActiveAndEnabled && !string.IsNullOrEmpty(_shown) ? Time.time - _changedAt : float.PositiveInfinity;
 

@@ -1,0 +1,27 @@
+{
+    "name": "MrWashee.Feedback",
+    "rootNamespace": "MrWashee.Feedback",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Audio",
+        "MrWashee.Characters",
+        "MrWashee.Customers",
+        "MrWashee.Combat",
+        "MrWashee.Player",
+        "MrWashee.Machines",
+        "MrWashee.Venue",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

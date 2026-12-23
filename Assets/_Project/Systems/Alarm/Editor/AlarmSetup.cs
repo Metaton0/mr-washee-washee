@@ -220,6 +220,7 @@ namespace MrWashee.Alarm.Editor
             light.range = range;
             light.shadows = LightShadows.None;
             light.lightmapBakeType = LightmapBakeType.Realtime;
+            light.enabled = false; // AlarmView alarmda açar.
             return light;
         }
 

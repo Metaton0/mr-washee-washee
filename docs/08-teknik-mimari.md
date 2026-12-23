@@ -58,6 +58,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Kavga / dövüş | `Combat` | [13](13-kavga-fizik.md) |
 | Kırılabilir eşyalar + tamir | `Props` | [13](13-kavga-fizik.md#kırılabilir-eşyalar) |
 | Şüphe + polis + rüşvet + baskın | `Suspicion` | [04](04-sistemler.md#şüphe-barı-ve-polis) |
+| Ses ve his: olayların sesi, parçacığı, para yazısı (yalnızca görünüş) | `Feedback` | [22](22-muzik-ve-ses.md), [13](13-kavga-fizik.md) |
 | Gizli zil, gazinoyu saklama (öneri, #164) | `Alarm` | [04](04-sistemler.md#alarm) |
 | Çete + haraç | `Gang` | [04](04-sistemler.md#çete-ve-haraç) |
 | Para aklama (makineler) | `Laundering` | [04](04-sistemler.md#para-aklama-yıkama) |

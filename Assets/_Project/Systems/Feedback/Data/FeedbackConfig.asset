@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 753a03461fc77e94b86d88761bcd821a, type: 3}
+  m_Name: FeedbackConfig
+  m_EditorClassIdentifier: MrWashee.Feedback::MrWashee.Feedback.FeedbackConfig
+  _cues:
+  - Cue: 1
+    Sound: door_bell
+    Burst: 0
+    Count: 0
+    Height: 2.1
+  - Cue: 2
+    Sound: till
+    Burst: 3
+    Count: 8
+    Height: 0.25
+  - Cue: 3
+    Sound: cash_dirty
+    Burst: 4
+    Count: 7
+    Height: 0.75
+  - Cue: 4
+    Sound: money_lost
+    Burst: 4
+    Count: 10
+    Height: 0.25
+  - Cue: 5
+    Sound: machine_start
+    Burst: 0
+    Count: 0
+    Height: 0.8
+  - Cue: 6
+    Sound: machine_done
+    Burst: 5
+    Count: 10
+    Height: 1
+  - Cue: 7
+    Sound: machine_break
+    Burst: 6
+    Count: 18
+    Height: 0.9
+  - Cue: 8
+    Sound: repair
+    Burst: 5
+    Count: 14
+    Height: 0.9
+  - Cue: 9
+    Sound: wood_break
+    Burst: 2
+    Count: 12
+    Height: 0.4
+  - Cue: 10
+    Sound: gang_knock
+    Burst: 0
+    Count: 0
+    Height: 1.2
+  - Cue: 11
+    Sound: fight_start
+    Burst: 0
+    Count: 0
+    Height: 1
+  - Cue: 12
+    Sound: body_fall
+    Burst: 1
+    Count: 12
+    Height: 1
+  - Cue: 13
+    Sound: day_open
+    Burst: 0
+    Count: 0
+    Height: 1.5
+  - Cue: 14
+    Sound: day_close
+    Burst: 0
+    Count: 0
+    Height: 1.5
+  - Cue: 15
+    Sound: caught
+    Burst: 1
+    Count: 12
+    Height: 1.7
+  - Cue: 16
+    Sound: pour
+    Burst: 5
+    Count: 5
+    Height: 1.1
+  - Cue: 17
+    Sound: purr
+    Burst: 5
+    Count: 6
+    Height: 0.4
+  _mergeSeconds: 0.35
+  _clean: {r: 0.45, g: 0.95, b: 0.5, a: 1}
+  _dirty: {r: 1, g: 0.78, b: 0.3, a: 1}
+  _lost: {r: 1, g: 0.38, b: 0.32, a: 1}
+  _rise: {x: 0.7, y: 1.5, z: 2.6}
+  _steps:
+    WalkStride: 0.78
+    RunStride: 1.25
+    RunSpeed: 4.6
+    MinSpeed: 0.35
+    MaxJump: 1.5
+  _carpetFromZ: 14.05
+  _ownStepVolume: 0.55
+  _syllableSeconds: 0.095
+  _maxSyllables: 14
+  _voicePitch: {x: 0.72, y: 1.55}
+  _hitStars: 7
+  _fallDust: 14

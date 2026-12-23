@@ -5,6 +5,7 @@
 # Çıktı: ../Models/<Ad>.fbx ve ../kit_materials.json. Kurallar: köken eşyanın zemine değen merkezi, ön yüz -Y
 # (duvar eşyasında arka yüz y=0, tavan eşyasında köken tavana değen nokta). Unity tarafı: Editor/CozyKitSetup.cs.
 import bpy, sys, os, math, random, types, json
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "Models"))
@@ -2387,6 +2388,79 @@ def alarm_shirt():
     # Çamaşır katlıyormuş gibi yapan müşterinin elindeki tişört. Köken ortası.
     o = outline("shirt", [(-0.13, -0.17), (0.13, -0.17), (0.13, 0.08), (0.21, 0.03), (0.25, 0.11), (0.12, 0.19), (0.05, 0.19), (0, 0.165), (-0.05, 0.19), (-0.12, 0.19), (-0.25, 0.11), (-0.21, 0.03), (-0.13, 0.08)], 0, 0.02, coral, bevel=0.007)
     return "Alarm_Shirt", [o, heart(0, -0.013, 0.03, 0.05, white)]
+
+
+@asset
+def audio_turntable():
+    # Gazinonun pikabı: ceviz kasa, pirinç borulu hoparlör, plak hafif yamuk. Köken tezgah üstünde, taban ortası.
+    p = [B("case", (0, 0, 0.075), (0.46, 0.38, 0.11), wood_dark, bevel=0.018), B("top", (0, 0, 0.133), (0.42, 0.34, 0.012), brass, bevel=0.004)]
+    for x in (-0.19, 0.19):
+        for y in (-0.15, 0.15):
+            p.append(mw.sphere("foot", (x, y, 0.014), (0.045, 0.045, 0.03), rubber, segs=12))
+    p.append(mw.cyl("platter", (-0.05, -0.01, 0.146), 0.145, 0.014, chrome, verts=40, bevel=0.003))
+    p.append(mw.cyl("record", (-0.05, -0.01, 0.158), 0.138, 0.006, rubber, rot=(1.6, -1.2, 0), verts=40, bevel=0.002))
+    p.append(mw.cyl("label", (-0.05, -0.01, 0.1625), 0.047, 0.004, duck_o, rot=(1.6, -1.2, 0), verts=24))
+    p.append(mw.cyl("pin", (-0.05, -0.01, 0.168), 0.005, 0.018, chrome, verts=10))
+    p.append(mw.cyl("armbase", (0.16, 0.10, 0.155), 0.024, 0.032, chrome, verts=20, bevel=0.004))
+    p.append(mw.cyl("arm", (0.098, 0.045, 0.178), 0.006, 0.17, chrome, rot=(90, 0, -48), verts=10))
+    p.append(B("head", (0.035, -0.012, 0.172), (0.03, 0.045, 0.014), rubber, bevel=0.004, rot=(0, 0, -48)))
+    for i, x in enumerate((-0.12, -0.03, 0.10)):
+        p.append(mw.cyl("knob", (x, -0.196, 0.075), 0.021 if i < 2 else 0.03, 0.02, brass, rot=(90, 0, 0), verts=20, bevel=0.004))
+    # Boru: arkadan çıkar, öne ve yukarı açılır; ağzı biraz ezik.
+    path = [(0.15, 0.13, 0.15, 0.017), (0.15, 0.16, 0.24, 0.019), (0.14, 0.165, 0.33, 0.026), (0.12, 0.13, 0.42, 0.040), (0.09, 0.06, 0.48, 0.066), (0.06, -0.01, 0.51, 0.110), (0.045, -0.055, 0.525, 0.175)]
+    verts, faces, n = [], [], 28
+    for k, (x, y, z, r) in enumerate(path):
+        a = path[max(0, k - 1)]
+        b = path[min(len(path) - 1, k + 1)]
+        d = Vector((b[0] - a[0], b[1] - a[1], b[2] - a[2])).normalized()
+        u = d.cross(Vector((1, 0, 0))).normalized()
+        w = d.cross(u)
+        for j in range(n):
+            t = 2 * math.pi * j / n
+            petal = 1 + (0.07 * math.cos(8 * t) if k == len(path) - 1 else 0.03 * math.cos(8 * t) if k == len(path) - 2 else 0)
+            dent = 1 - 0.10 * max(0, math.cos(t - 0.9)) ** 6 * (k == len(path) - 1)
+            verts.append(Vector((x, y, z)) + (u * math.cos(t) + w * math.sin(t)) * r * petal * dent)
+    for k in range(len(path) - 1):
+        for j in range(n):
+            faces.append((k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j))
+    me = bpy.data.meshes.new("horn")
+    me.from_pydata(verts, [], faces)
+    horn = bpy.data.objects.new("horn", me)
+    bpy.context.collection.objects.link(horn)
+    me.materials.append(brass)
+    for f in me.polygons:
+        f.use_smooth = True
+    bpy.context.view_layer.objects.active = horn
+    solid = horn.modifiers.new("s", "SOLIDIFY")
+    solid.thickness = 0.005
+    solid.offset = 0
+    with bpy.context.temp_override(object=horn, active_object=horn, selected_objects=[horn]):
+        bpy.ops.object.modifier_apply(modifier="s")
+    p.append(horn)
+    return "Audio_Turntable", p
+
+
+@asset
+def audio_radio():
+    # Tezgah radyosu: yuvarlak sırtlı krem kasa, bantla tutturulmuş askı telinden anten. Köken taban ortası.
+    p = [B("body", (0, 0, 0.105), (0.32, 0.13, 0.18), cream, bevel=0.045, segs=6), B("band", (0, 0, 0.03), (0.325, 0.136, 0.024), red_b, bevel=0.01)]
+    p.append(mw.cyl("grille", (-0.065, -0.066, 0.11), 0.062, 0.012, rubber, rot=(90, 0, 0), verts=32, bevel=0.003))
+    p.append(mw.cyl("rim", (-0.065, -0.064, 0.11), 0.069, 0.010, brass, rot=(90, 0, 0), verts=32, bevel=0.003))
+    for i in range(5):
+        z = 0.11 + (i - 2) * 0.021
+        w = 2 * (0.058 ** 2 - (z - 0.11) ** 2) ** 0.5
+        p.append(B("slat", (-0.065, -0.0735, z), (w, 0.006, 0.007), cream, bevel=0.002))
+    p.append(B("dial", (0.075, -0.066, 0.145), (0.105, 0.010, 0.038), amber, bevel=0.004))
+    p.append(B("needle", (0.092, -0.0725, 0.145), (0.004, 0.004, 0.034), red_b, bevel=0.001))
+    p.append(mw.cyl("knob1", (0.045, -0.072, 0.085), 0.019, 0.022, brass, rot=(90, 0, 0), verts=20, bevel=0.004))
+    p.append(mw.cyl("knob2", (0.105, -0.072, 0.085), 0.015, 0.022, red_b, rot=(90, 0, 0), verts=20, bevel=0.004))
+    # Askı teli: iki kez bükülmüş, dibinde bant yumağı
+    p.append(mw.cyl("wire1", (0.115, 0.02, 0.265), 0.0035, 0.17, chrome, rot=(0, 14, 0), verts=8))
+    p.append(mw.cyl("wire2", (0.114, 0.02, 0.395), 0.0035, 0.115, chrome, rot=(0, -23, 0), verts=8))
+    p.append(mw.sphere("hook", (0.092, 0.02, 0.449), (0.014, 0.014, 0.014), chrome, segs=10))
+    p.append(mw.cyl("tape", (0.098, 0.02, 0.2), 0.012, 0.03, tape, rot=(0, 14, 0), verts=12, bevel=0.003))
+    return "Audio_Radio", p
+
 
 
 def main():

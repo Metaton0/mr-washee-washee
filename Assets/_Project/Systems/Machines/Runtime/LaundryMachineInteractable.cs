@@ -42,6 +42,8 @@ namespace MrWashee.Machines
         /// <summary>Host'tan gelen durum: makine bozuk ve tamir bekliyor.</summary>
         public bool CanRepair => _canRepair.Value;
 
+        public int MachineIndex => _machineIndex;
+
         private void Awake()
         {
             _canRepair.OnChange += (_, next, __) => ShowBroken(next);

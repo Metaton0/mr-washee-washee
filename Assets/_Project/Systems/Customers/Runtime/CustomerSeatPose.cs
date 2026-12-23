@@ -112,6 +112,9 @@ namespace MrWashee.Customers
         /// <summary>Masanın altına girerken gövdenin öne kayması (m); host konuma ekler.</summary>
         public float CrawlOffset => Mathf.SmoothStep(0f, 1f, _crawl) * _panicMoves.CrawlForward;
 
+        /// <summary>Masadaki o anki hareketi (ses ve parçacık bunu izler).</summary>
+        public SeatAct Act { get; private set; }
+
         /// <summary>Alarm tepkisi; <see cref="PanicAct.None"/> oyuna döndürür.</summary>
         public void SetPanic(PanicAct act)
         {
@@ -370,6 +373,7 @@ namespace MrWashee.Customers
             }
 
             var moment = _table.At(this, Time.timeAsDouble);
+            Act = moment.Act;
             var holds = !_eats && moment.HasCards && moment.Act != SeatAct.Reveal && moment.Act != SeatAct.Win && moment.Act != SeatAct.Lose;
             if (_view != null)
             {
