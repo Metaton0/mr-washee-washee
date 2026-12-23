@@ -374,9 +374,9 @@ namespace MrWashee.Characters
             if (_pelvis == null)
             {
                 // Sırtüstü yatan kalçasının üstüne devrilir: kök, ayaktaki yerinin altında kalır.
-                var lie = Mathf.SmoothStep(0f, 1f, _lie);
-                var turn = Quaternion.AngleAxis(-90f * lie, transform.right);
-                place += transform.up * Mathf.Lerp(_hips, _set.LieHeight, lie) - turn * (transform.up * _hips);
+                var tilt = 90f * Mathf.SmoothStep(0f, 1f, _lie);
+                var turn = Quaternion.AngleAxis(-tilt, transform.right);
+                place += transform.up * LimbMath.FallingHips(_hips, _set.LieHeight, tilt) - turn * (transform.up * _hips);
                 _visual.transform.rotation = turn * _visual.transform.parent.rotation * _visualRest;
             }
 

@@ -36,6 +36,16 @@ namespace MrWashee.Characters
         public static float Stretch(float distance, float length, float longest) =>
             length <= 0f ? 1f : Mathf.Clamp(distance / length, 1f, Mathf.Max(1f, longest));
 
+        /// <summary>Sırtüstü devrilen kişinin kalçasının yerden yüksekliği (m): ayakları yerde kalır, zemine batmaz.</summary>
+        /// <param name="standing">Ayakta kalçanın yüksekliği (m).</param>
+        /// <param name="lying">Yatarken kalçanın yüksekliği (m).</param>
+        /// <param name="tilt">Devrilme açısı (derece): 0 ayakta, 90 yerde.</param>
+        public static float FallingHips(float standing, float lying, float tilt)
+        {
+            var angle = Mathf.Clamp(tilt, 0f, 90f) * Mathf.Deg2Rad;
+            return standing * Mathf.Cos(angle) + lying * Mathf.Sin(angle);
+        }
+
         /// <summary>Kare hızından bağımsız yaklaşma oranı (0-1).</summary>
         public static float Ease(float speed, float deltaTime) => 1f - Mathf.Exp(-Mathf.Max(0f, speed) * Mathf.Max(0f, deltaTime));
 
