@@ -939,6 +939,10 @@ MonoBehaviour:
     m_Key: awards.screen.row
     m_Metadata:
       m_Items: []
+  - m_Id: 3398736444121088
+    m_Key: build.room.laundromat_left
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

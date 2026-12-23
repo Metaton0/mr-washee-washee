@@ -133,8 +133,8 @@ MonoBehaviour:
     _collider: 0
   - _model: PriceBoard
     _room: laundromat
-    _position: {x: -3.5, y: 1.9, z: 10}
-    _yaw: 180
+    _position: {x: -6, y: 1.8, z: 2.5}
+    _yaw: 90
     _collider: 0
   - _model: SoapDispenser
     _room: laundromat
@@ -143,7 +143,7 @@ MonoBehaviour:
     _collider: 0
   - _model: Bunting
     _room: laundromat
-    _position: {x: -2, y: 2.85, z: 9.95}
+    _position: {x: -0.4, y: 2.85, z: 9.95}
     _yaw: 180
     _collider: 0
   - _model: RetroTV
@@ -203,12 +203,12 @@ MonoBehaviour:
     _collider: 1
   - _model: TrashBin
     _room: laundromat
-    _position: {x: -1.9, y: 0, z: 0.5}
+    _position: {x: -1.05, y: 0, z: 0.25}
     _yaw: 0
     _collider: 1
   - _model: LostBox
     _room: laundromat
-    _position: {x: -1.9, y: 0, z: 4.2}
+    _position: {x: -0.1, y: 0, z: 9.7}
     _yaw: 15
     _collider: 1
   - _model: ClothBundle

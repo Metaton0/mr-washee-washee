@@ -13,11 +13,11 @@ namespace MrWashee.Venue
             new CatSpot(new Vector3(-1.5f, 0f, 5.5f), CatSpotKind.Floor),
             new CatSpot(new Vector3(1.5f, 0f, 7.5f), CatSpotKind.Floor),
             new CatSpot(new Vector3(0.4f, 0f, 8.7f), CatSpotKind.Floor),
-            new CatSpot(new Vector3(-4f, 0f, 8.5f), CatSpotKind.Floor),
+            new CatSpot(new Vector3(-4f, 0f, 8.5f), CatSpotKind.Floor, VenueRooms.LaundromatLeft),
             new CatSpot(new Vector3(2.6f, 0f, 5.2f), CatSpotKind.Floor),
             new CatSpot(new Vector3(5.6f, 1.82f, 2.6f), CatSpotKind.Sleep, new Vector3(4.75f, 0f, 3f), 270f),
             new CatSpot(new Vector3(5.6f, 1.82f, 5.4f), CatSpotKind.Sleep, new Vector3(4.75f, 0f, 5f), 270f),
-            new CatSpot(new Vector3(-5.57f, 0.46f, 6.52f), CatSpotKind.Sleep, new Vector3(-5f, 0f, 6.85f), 180f),
+            new CatSpot(new Vector3(-5.57f, 0.46f, 6.52f), CatSpotKind.Sleep, new Vector3(-5f, 0f, 6.85f), 180f, VenueRooms.LaundromatLeft),
             new CatSpot(new Vector3(-2.66f, 1.115f, 3.77f), CatSpotKind.Shelf, new Vector3(-1.35f, 0f, 3.77f), 90f),
             new CatSpot(new Vector3(-5.71f, 1.945f, 11.12f), CatSpotKind.Shelf, new Vector3(-4.95f, 0f, 11.12f), 90f),
             new CatSpot(new Vector3(2.35f, 0f, 13.1f), CatSpotKind.Guard, new Vector3(2.35f, 0f, 13.1f), 180f)
@@ -25,12 +25,12 @@ namespace MrWashee.Venue
 
         [Min(0)][SerializeField] private int _startSpot;
 
-        [Tooltip("Çevresinden dolaştığı eşyalar. İlki çamaşırhanenin ortası (kurulum scripti yazar); sonra katlama masası, kayıp eşya kutusu, kapı yanındaki kumaş yığını, depodaki koliler.")]
+        [Tooltip("Çevresinden dolaştığı eşyalar. İlki çamaşırhanenin ortası (kurulum scripti yazar); sonra katlama masası, kayıp eşya kutusu (arka duvarın dibi), kapı yanındaki kumaş yığını, depodaki koliler.")]
         [SerializeField] private List<CatObstacle> _obstacles = new List<CatObstacle>
         {
             new CatObstacle(new Vector3(0f, 0f, 6f), 1.05f),
             new CatObstacle(new Vector3(-1.5f, 0f, 8.3f), 0.9f),
-            new CatObstacle(new Vector3(-1.9f, 0f, 4.2f), 0.5f),
+            new CatObstacle(new Vector3(-0.1f, 0f, 9.7f), 0.5f),
             new CatObstacle(new Vector3(2f, 0f, 9.4f), 0.45f),
             new CatObstacle(new Vector3(-2.6f, 0f, 12f), 0.7f)
         };

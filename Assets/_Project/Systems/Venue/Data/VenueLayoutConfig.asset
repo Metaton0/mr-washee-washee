@@ -25,6 +25,10 @@ MonoBehaviour:
   _extensionWidth: 6
   _breakableStart: 2
   _breakableLength: 5.2
+  _casinoBackStart: 5.4
+  _casinoBackCorridor: 3.6
+  _laundromatLeftStart: 4.85
+  _laundromatLeftWidth: 3.4
   _cabinetOpenAngle: 90
   _cabinetTurnSpeed: 240
   _npcOpenRadius: 1.8

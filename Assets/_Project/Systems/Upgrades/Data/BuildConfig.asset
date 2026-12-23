@@ -26,6 +26,9 @@ MonoBehaviour:
   - id: room.casino_back
     price: 600
     unlockDay: 2
+  - id: room.laundromat_left
+    price: 900
+    unlockDay: 4
   - id: room.casino_ext
     price: 1500
     unlockDay: 6

@@ -152,6 +152,60 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
+        public void ClosedRoom_IsNeverChosen()
+        {
+            var spots = new List<CatSpot>(Spots)
+            {
+                new CatSpot(new Vector3(4f, 0f, 0f), CatSpotKind.Floor, "room.x"),
+                new CatSpot(new Vector3(4f, 1f, 3f), CatSpotKind.Sleep, "room.x")
+            };
+            var brain = new CatBrain(Rules(floor: 1f, sleep: 1f), spots, new Random(7), isRoomOpen: _ => false);
+
+            var visited = Visit(brain, 600f);
+
+            CollectionAssert.IsSubsetOf(visited, new[] { 0, 1, 2 }, "duvarın arkasına yürümez");
+        }
+
+        [Test]
+        public void OpenedRoom_JoinsTheChoices()
+        {
+            var spots = new List<CatSpot>(Spots) { new CatSpot(new Vector3(4f, 0f, 0f), CatSpotKind.Floor, "room.x") };
+            var open = false;
+            var brain = new CatBrain(Rules(), spots, new Random(7), isRoomOpen: id => open && id == "room.x");
+            CollectionAssert.DoesNotContain(Visit(brain, 100f), 5);
+
+            open = true;
+
+            CollectionAssert.Contains(Visit(brain, 100f), 5, "duvar yıkılınca oraya da gider");
+        }
+
+        [Test]
+        public void OnlyClosedSleepSpots_CatRestsOnTheFloor()
+        {
+            var spots = new[]
+            {
+                new CatSpot(new Vector3(0f, 0f, 0f), CatSpotKind.Floor),
+                new CatSpot(new Vector3(2f, 0f, 0f), CatSpotKind.Floor),
+                new CatSpot(new Vector3(4f, 1f, 3f), CatSpotKind.Sleep, "room.x")
+            };
+            var brain = new CatBrain(Rules(floor: 0f, sleep: 1f), spots, new Random(1), isRoomOpen: _ => false);
+
+            CollectionAssert.DoesNotContain(Visit(brain, 60f), 2);
+        }
+
+        private static HashSet<int> Visit(CatBrain brain, float seconds)
+        {
+            var visited = new HashSet<int>();
+            for (var t = 0f; t < seconds; t += 0.1f)
+            {
+                brain.Tick(0.1f);
+                visited.Add(brain.SpotIndex);
+            }
+
+            return visited;
+        }
+
+        [Test]
         public void SameSeed_SameChoices()
         {
             var a = new CatBrain(Rules(1f, 1f, 1f), Spots, new Random(42));

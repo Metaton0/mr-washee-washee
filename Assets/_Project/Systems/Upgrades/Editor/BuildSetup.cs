@@ -45,6 +45,7 @@ namespace MrWashee.Upgrades.Editor
             new[] { "build.sell", "Sat (+{0} ₺)", "Sell (+₺{0})" },
             new[] { "build.item.stool", "Bar taburesi", "Bar stool" },
             new[] { "build.room.casino_back", "Gazinonun arka bölümü (duvarı yık)", "Casino back section (knock down wall)" },
+            new[] { "build.room.laundromat_left", "Çamaşırhanenin sol bölümü (duvarı yık)", "Laundromat left section (knock down wall)" },
             new[] { "build.room.casino_ext", "Gazino genişletme (duvarı yık)", "Casino extension (knock down wall)" },
             new[] { "upgrades.status.room_required", "Önce gazinonun arka bölümü açılmalı (build modu, B).", "Open the casino back section first (build mode, B)." },
             new[] { "build.room.open", "Duvarı yık ({0} ₺)", "Knock down (₺{0})" },
@@ -236,7 +237,8 @@ namespace MrWashee.Upgrades.Editor
             }
 
             var so = new SerializedObject(config);
-            EnsureCasinoBackRoom(so.FindProperty("_rooms"));
+            EnsureRoom(so.FindProperty("_rooms"), 0, VenueRooms.CasinoBack, 600, 2);
+            EnsureRoom(so.FindProperty("_rooms"), 1, VenueRooms.LaundromatLeft, 900, 4);
             so.FindProperty("_layout").objectReferenceValue = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(LayoutConfigPath);
             var items = so.FindProperty("_items");
             for (var i = 0; i < items.arraySize; i++)
@@ -255,24 +257,24 @@ namespace MrWashee.Upgrades.Editor
         }
 
         /// <summary>
-        /// Küçük başlangıç (#155): gazinonun arka bölümü odalar listesinin başında durur (sırayla açılır, docs/26 §1).
-        /// Varsa dokunmaz; fiyat ve gün sonradan asset'ten ayarlanır.
+        /// Küçük başlangıç (#155): oda listede <paramref name="place"/>. sırada durur (sırayla açılır, docs/26 §1). Varsa dokunmaz;
+        /// fiyat ve gün sonradan asset'ten ayarlanır.
         /// </summary>
-        private static void EnsureCasinoBackRoom(SerializedProperty rooms)
+        private static void EnsureRoom(SerializedProperty rooms, int place, string id, int price, int unlockDay)
         {
             for (var i = 0; i < rooms.arraySize; i++)
             {
-                if (rooms.GetArrayElementAtIndex(i).FindPropertyRelative("id").stringValue == VenueRooms.CasinoBack)
+                if (rooms.GetArrayElementAtIndex(i).FindPropertyRelative("id").stringValue == id)
                 {
                     return;
                 }
             }
 
-            rooms.InsertArrayElementAtIndex(0);
-            var entry = rooms.GetArrayElementAtIndex(0);
-            entry.FindPropertyRelative("id").stringValue = VenueRooms.CasinoBack;
-            entry.FindPropertyRelative("price").intValue = 600;
-            entry.FindPropertyRelative("unlockDay").intValue = 2;
+            rooms.InsertArrayElementAtIndex(place);
+            var entry = rooms.GetArrayElementAtIndex(place);
+            entry.FindPropertyRelative("id").stringValue = id;
+            entry.FindPropertyRelative("price").intValue = price;
+            entry.FindPropertyRelative("unlockDay").intValue = unlockDay;
         }
 
         /// <summary>3. masa ve CCTV gazinonun arka bölümünde durur: o oda açılmadan satın alınamaz (#155).</summary>

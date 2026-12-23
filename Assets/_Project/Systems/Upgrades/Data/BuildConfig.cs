@@ -71,6 +71,7 @@ namespace MrWashee.Upgrades
         private List<RoomEntry> _rooms = new List<RoomEntry>
         {
             new RoomEntry { id = VenueRooms.CasinoBack, price = 600, unlockDay = 2 },
+            new RoomEntry { id = VenueRooms.LaundromatLeft, price = 900, unlockDay = 4 },
             new RoomEntry()
         };
 
@@ -120,7 +121,10 @@ namespace MrWashee.Upgrades
             return list;
         }
 
-        /// <summary>Odalar; alanı Venue ölçüsünden (gazino arka bölümü ve gazino genişletme tanınıyor).</summary>
+        /// <summary>
+        /// Odalar; yerleşim alanı Venue ölçüsünden (gazino arka bölümü ve gazino genişletme). Eşya yalnızca gazinoya konduğu için
+        /// çamaşırhanenin sol bölümünün alanı boştur.
+        /// </summary>
         public List<RoomSpec> CreateRooms()
         {
             var list = new List<RoomSpec>();

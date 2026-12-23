@@ -17,7 +17,10 @@ namespace MrWashee.Save
 
         public int FromVersion => 3;
 
-        public void Migrate(JObject root)
+        public void Migrate(JObject root) => OpenRoom(root, CasinoBackRoom);
+
+        /// <summary>Odayı <c>state.venue.rooms</c>'a açık yazar; zaten yazılıysa dokunmaz.</summary>
+        internal static void OpenRoom(JObject root, string roomId)
         {
             if (!(root["state"] is JObject state))
             {
@@ -39,13 +42,13 @@ namespace MrWashee.Save
 
             foreach (var room in rooms)
             {
-                if (room.Type == JTokenType.String && (string)room == CasinoBackRoom)
+                if (room.Type == JTokenType.String && (string)room == roomId)
                 {
                     return;
                 }
             }
 
-            rooms.Add(CasinoBackRoom);
+            rooms.Add(roomId);
         }
     }
 }

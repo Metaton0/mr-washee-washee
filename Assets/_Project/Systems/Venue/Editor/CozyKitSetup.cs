@@ -766,38 +766,103 @@ namespace MrWashee.Venue.Editor
             }
 
             kit.TryGetValue(spec.RailMaterial ?? "", out var railMaterial);
-            var wallName = "Cozy_" + spec.WallMaterial;
-            var walls = new List<MeshRenderer>();
+            var walls = new List<Transform>();
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                var path = RelativePath(r.transform, root.transform);
-                if (r.sharedMaterial != null && r.sharedMaterial.name == wallName && BoxBounds(r.transform).min.y < (spec.OnlyOneSided ? spec.Height - 0.05f : 0.05f) &&
-                    (!spec.OnlyOneSided || path.Contains(spec.OneSidedPath)) &&
-                    (string.IsNullOrEmpty(spec.ExcludePath) || !path.Contains(spec.ExcludePath)))
+                if (TakesWainscot(spec, r, root.transform))
                 {
-                    walls.Add(r);
+                    walls.Add(r.transform);
                 }
             }
 
             foreach (var wall in walls)
             {
-                var b = BoxBounds(wall.transform);
-                var alongX = b.size.x >= b.size.z;
-                var height = Mathf.Min(spec.Height, b.max.y);
-                var oneSided = !string.IsNullOrEmpty(spec.OneSidedPath) &&
-                    RelativePath(wall.transform, root.transform).Contains(spec.OneSidedPath);
-                Bounds Around(float depth) => oneSided ? FaceSlab(b, spec.OneSidedFacing, depth) : b;
-                float Overhang(float depth) => oneSided ? 0f : depth;
-                var depth = spec.Depth > 0f ? spec.Depth : config.WainscotDepth;
-                Strip(wall.transform, railMaterial != null ? WainscotName : FacingName, Around(depth), alongX, Mathf.Max(0f, b.min.y), height,
-                    Overhang(depth), material, room, ref meshIndex);
-                if (railMaterial != null && b.max.y > spec.Height + config.RailHeight)
+                AddWainscot(wall, root.transform, room, spec, config, material, railMaterial, ref meshIndex);
+            }
+        }
+
+        private static bool TakesWainscot(CozyKitConfig.Wainscot spec, MeshRenderer wall, Transform root)
+        {
+            var path = RelativePath(wall.transform, root);
+            return wall.sharedMaterial != null && wall.sharedMaterial.name == "Cozy_" + spec.WallMaterial &&
+                BoxBounds(wall.transform).min.y < (spec.OnlyOneSided ? spec.Height - 0.05f : 0.05f) &&
+                (!spec.OnlyOneSided || path.Contains(spec.OneSidedPath)) &&
+                (string.IsNullOrEmpty(spec.ExcludePath) || !path.Contains(spec.ExcludePath));
+        }
+
+        private static void AddWainscot(Transform wall, Transform root, KitRoom room, CozyKitConfig.Wainscot spec, CozyKitConfig config,
+            Material material, Material railMaterial, ref int meshIndex)
+        {
+            var b = BoxBounds(wall);
+            var alongX = b.size.x >= b.size.z;
+            var height = Mathf.Min(spec.Height, b.max.y);
+            var oneSided = !string.IsNullOrEmpty(spec.OneSidedPath) && RelativePath(wall, root).Contains(spec.OneSidedPath);
+            // Köşeli ara duvarda köşe enine parçanın ucudur: kaplama ucu da sarar, boyuna parçanınkinin bir tık önünde biter (aynı
+            // düzlemde titremesin). Duvara dayanan öbür ucu duvarın içinde kalır.
+            var corner = wall.name.EndsWith(VenueLayoutSetup.AcrossSuffix, StringComparison.Ordinal);
+            Bounds Around(float depth) => oneSided ? FaceSlab(b, spec.OneSidedFacing, depth) : b;
+            float Overhang(float depth) => oneSided ? 0f : depth;
+            float Ends(float depth) => corner ? depth + CornerLead : 0f;
+            var depth = spec.Depth > 0f ? spec.Depth : config.WainscotDepth;
+            Strip(wall, railMaterial != null ? WainscotName : FacingName, Around(depth), alongX, Mathf.Max(0f, b.min.y), height,
+                Overhang(depth), Ends(depth), material, room, ref meshIndex);
+            if (railMaterial != null && b.max.y > spec.Height + config.RailHeight)
+            {
+                Strip(wall, RailName, Around(config.RailDepth), alongX, spec.Height - config.RailHeight * 0.5f, spec.Height + config.RailHeight * 0.5f,
+                    Overhang(config.RailDepth), Ends(config.RailDepth), railMaterial, room, ref meshIndex);
+            }
+        }
+
+        private const float CornerLead = 0.002f;
+
+        /// <summary>
+        /// Kurulu odaya sonradan eklenen (ya da değişen) duvarı odanın öbür duvarları gibi kaplar: malzeme, dünya-uzayı UV, lambri.
+        /// Odanın geri kalanına ve pişmiş ışığa dokunmaz; var olan kaplamayı silmeden yeniler.
+        /// </summary>
+        /// <param name="surface">Cozy palet malzemesi (<see cref="CozyStyleConfig"/> adı), ör. <c>Wall</c>.</param>
+        /// <param name="probeAnchor">
+        /// Doluysa duvar pişmemiştir, ışığını probdan alır: köşesinde ton farkı olmasın diye bütün parçalar aynı yerden.
+        /// </param>
+        public static void DressWall(GameObject root, KitRoom room, Transform wall, string surface, Transform probeAnchor = null)
+        {
+            var config = LoadConfig();
+            var material = AssetDatabase.LoadAssetAtPath<Material>(CozyStyleSetup.MaterialPath(surface));
+            var meshIndex = 0;
+            foreach (Transform piece in wall)
+            {
+                if (!piece.TryGetComponent<MeshRenderer>(out var renderer))
                 {
-                    Strip(wall.transform, RailName, Around(config.RailDepth), alongX, spec.Height - config.RailHeight * 0.5f, spec.Height + config.RailHeight * 0.5f,
-                        Overhang(config.RailDepth), railMaterial, room, ref meshIndex);
+                    continue;
+                }
+
+                renderer.sharedMaterial = material;
+                piece.GetComponent<MeshFilter>().sharedMesh = WorldUvBox(room, RelativePath(piece, root.transform), meshIndex++,
+                    root.transform.worldToLocalMatrix * piece.localToWorldMatrix);
+                foreach (var spec in config.Wainscots)
+                {
+                    if (spec.Room == room && TakesWainscot(spec, renderer, root.transform))
+                    {
+                        AddWainscot(piece, root.transform, room, spec, config, KitMaterial(spec.Material), KitMaterial(spec.RailMaterial),
+                            ref meshIndex);
+                    }
+                }
+
+                if (probeAnchor == null)
+                {
+                    continue;
+                }
+
+                foreach (var part in piece.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+                    part.receiveGI = ReceiveGI.LightProbes;
+                    part.probeAnchor = probeAnchor;
                 }
             }
         }
+
+        private static Material KitMaterial(string name) =>
+            string.IsNullOrEmpty(name) ? null : AssetDatabase.LoadAssetAtPath<Material>(KitMaterialPath(name));
 
         /// <summary>Duvarın yalnızca <paramref name="facing"/> yüzüne yapışan ince dilim (öbür odadan görünmez).</summary>
         private static Bounds FaceSlab(Bounds wall, Vector3 facing, float depth)
@@ -815,22 +880,26 @@ namespace MrWashee.Venue.Editor
             return new Bounds(wall.center + facing * (alongFacing * 0.5f + depth * 0.5f), size);
         }
 
-        /// <summary>Duvarın iki yüzüne taşan ince kutu; duvarın çocuğu (yıkılan duvarla birlikte gider).</summary>
-        private static void Strip(Transform wall, string name, Bounds wallBounds, bool alongX, float y0, float y1, float depth,
+        /// <summary>
+        /// Duvarın iki yüzüne <paramref name="depth"/>, iki ucuna <paramref name="ends"/> kadar taşan ince kutu; duvarın çocuğu (yıkılan
+        /// duvarla birlikte gider). Varsa yerinde yenilenir (nesne değişirse pişmiş ışığını kaybeder).
+        /// </summary>
+        private static void Strip(Transform wall, string name, Bounds wallBounds, bool alongX, float y0, float y1, float depth, float ends,
             Material material, KitRoom room, ref int meshIndex)
         {
             var size = alongX
-                ? new Vector3(wallBounds.size.x, y1 - y0, wallBounds.size.z + depth * 2f)
-                : new Vector3(wallBounds.size.x + depth * 2f, y1 - y0, wallBounds.size.z);
+                ? new Vector3(wallBounds.size.x + ends * 2f, y1 - y0, wallBounds.size.z + depth * 2f)
+                : new Vector3(wallBounds.size.x + depth * 2f, y1 - y0, wallBounds.size.z + ends * 2f);
             var center = new Vector3(wallBounds.center.x, (y0 + y1) * 0.5f, wallBounds.center.z);
-            var go = new GameObject(name);
+            var old = wall.Find(name);
+            var go = old != null ? old.gameObject : new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(wall, false);
             go.transform.position = center;
             go.transform.rotation = Quaternion.identity;
             var s = wall.lossyScale;
             go.transform.localScale = new Vector3(size.x / s.x, size.y / s.y, size.z / s.z);
-            var filter = go.AddComponent<MeshFilter>();
-            var renderer = go.AddComponent<MeshRenderer>();
+            var filter = go.GetComponent<MeshFilter>();
+            var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             filter.sharedMesh = WorldUvBox(room, RelativePath(go.transform, wall.root), meshIndex++,
                 wall.root.worldToLocalMatrix * go.transform.localToWorldMatrix);

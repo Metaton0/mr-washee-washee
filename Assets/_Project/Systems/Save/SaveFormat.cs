@@ -9,7 +9,7 @@ namespace MrWashee.Save
         /// Kayıt formatının sürümü. Format değişince 1 artar; aynı PR'da <see cref="ISaveMigration"/> ve
         /// <c>Tests/Fixtures/save_v&lt;N&gt;.json</c> eklenir (docs/19 kural 3-4).
         /// </summary>
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         /// <summary>
         /// Kayıtta izin verilen en büyük gün. Yazma, okuma ve budama aynı sınırı kullanır (dosya adı <c>day_N</c>);

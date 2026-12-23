@@ -950,6 +950,10 @@ MonoBehaviour:
     m_Localized: "<b>{0}</b> \u2014 {1}\n<size=75%><i>{2}</i></size>"
     m_Metadata:
       m_Items: []
+  - m_Id: 3398736444121088
+    m_Localized: Laundromat left section (knock down wall)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

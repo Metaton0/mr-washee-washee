@@ -38,6 +38,9 @@ Ayrıntı ve issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslakl
 - Eşya seviyeleri ([26 §6](26-mekan-ve-siparis.md#6-eşya-seviyeleri-köhneden-cozyye)) oynanışı etkilesin mi, yoksa yalnızca görünüş mü?
   > **Öneri:** Küçük bir etki olsun: köhne makine daha sık bozulur (bugünkü bakım kuralı, [#132](https://github.com/Metaton0/mr-washee-washee/issues/132)), mekanın ortalama seviyesi müşteri harcamasını biraz artırır. Şüpheye etkisi olmasın. Sayılar [10](10-denge.md#eşya-seviyeleri-itemtierconfig)'da.
 
+- Çamaşırhanenin sol bölümü 900 ₺'ye açılınca ([26 §1](26-mekan-ve-siparis.md#1-mekan-ölçüsü), [#155](https://github.com/Metaton0/mr-washee-washee/issues/155)) oyuncuya ne kazandırsın? Bugün yalnızca yer ve görünüş: bekleme köşesi, mekan kedisi de oraya gider. Gazinonun arka bölümü 3. masayı ve CCTV'yi getiriyor, burada böyle bir karşılık yok.
+  > **Öneri:** Kasadaki müşteri sırası uzayınca arkadakiler sandalyelere otursun ve sabırları daha yavaş azalsın.
+
 - Rol kilidi kalktı (karar Ferhat 2026-12-19, [02](02-roller.md)). Uzmanın üstünlüğü henüz olmayan işler: yönlendirme, kanat/dolap, içki servisi, hile yakalama, CCTV, dekor, fiş bozma. Bunlarda uzman çarpanı ne olsun? Barmenin "boş rolü doldurur" özelliği ayrıca bir üstünlük olarak kalsın mı?
   > **Öneri:** Tamir ve aklamadaki kalıp: uzman olmayan ×1,5 sürede yapar. Barmen boş kalan rolün işini cezasız (×1,0) yapar.
 
