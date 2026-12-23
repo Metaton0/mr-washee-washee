@@ -145,6 +145,26 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
+        public void Step_WalksAroundObstacle_AndArrives()
+        {
+            var obstacles = new[] { new CatObstacle(new Vector3(0f, 0f, 0f), 1f) };
+            var to = new Vector3(3f, 0f, 0f);
+            foreach (var startZ in new[] { 0f, 0.4f, -0.7f })
+            {
+                var at = new Vector3(-3f, 0f, startZ);
+                var steps = 0;
+                while (at != to && steps++ < 400)
+                {
+                    at = CatBrain.Step(at, to, 1f, 0.5f, 0.05f, obstacles);
+                    Assert.GreaterOrEqual(new Vector2(at.x, at.z).magnitude, 1f - 0.01f, "engelin içine girdi");
+                }
+
+                Assert.AreEqual(to, at, "vardı");
+                Assert.Less(steps * 0.05f, 8f, "kısa yoldan dolaştı");
+            }
+        }
+
+        [Test]
         public void SameSeed_SameChoices()
         {
             var a = new CatBrain(Rules(1f, 1f, 1f), Spots, new Random(42));

@@ -3031,6 +3031,82 @@ def casino_duck_race():
     return "Casino_DuckRace", p
 
 
+# ---------------- Çamaşırhanenin ortası (#182) ----------------
+isle_cushion = M("Kit_IsleCushion", (0.90, 0.42, 0.36), rough=0.6)
+
+
+@asset
+def laundromat_island():
+    # Bekleme adası: ortasında çamaşır taşan eski tambur, tepesinde nöbetçi ördek, çevresinde yuvarlak minder.
+    # Çap 1,7 m (kilim 2,7 m), yükseklik 1,6 m. Köken zemin.
+    p = [mw.cyl("rug", (0, 0, 0.005), 1.35, 0.010, bohca, verts=56)]
+    p.append(mw.cyl("rug2", (0, 0, 0.007), 1.20, 0.012, cloth_w, verts=56))
+    p.append(lathe("base", 0, 0, 0.0, [(0.74, 0), (0.74, 0.10), (0.78, 0.12), (0.78, 0.30)], wood_panel, n=48))
+    p.append(mw.torus("kick", (0, 0, 0.115), 0.775, 0.012, brass))
+    p.append(lathe("seat", 0, 0, 0.28, [(0.78, 0), (0.84, 0.03), (0.855, 0.09), (0.83, 0.15), (0.76, 0.175), (0.42, 0.16)], isle_cushion, n=48))
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        c_, s_ = math.cos(a), math.sin(a)
+        p.append(pipe("seam", [(0.44 * c_, 0.44 * s_, 0.445), (0.62 * c_, 0.62 * s_, 0.452), (0.77 * c_, 0.77 * s_, 0.452), (0.856 * c_, 0.856 * s_, 0.37)], 0.007, butter, res=1))
+        b = math.radians(k * 45)
+        p.append(mw.sphere("btn", (0.62 * math.cos(b), 0.62 * math.sin(b), 0.452), (0.045, 0.045, 0.02), butter, segs=10))
+    # Tambur: sırt dayanağı
+    p.append(lathe("drum", 0, 0, 0.42, [(0.40, 0), (0.40, 0.60), (0.43, 0.63), (0.43, 0.67), (0.36, 0.67), (0.35, 0.56)], drum, n=40))
+    for z in (0.52, 0.94):
+        p.append(mw.torus("rib", (0, 0, z), 0.402, 0.012, chrome))
+    for row in range(3):
+        for k in range(14):
+            a = 2 * math.pi * (k + 0.5 * (row % 2)) / 14
+            p.append(mw.sphere("hole", (0.400 * math.cos(a), 0.400 * math.sin(a), 0.62 + row * 0.11), (0.034, 0.034, 0.034), rubber, segs=6))
+    # Taşan çamaşır
+    core = mw.sphere("core", (0, 0, 1.06), (0.70, 0.70, 0.34), white, segs=24)
+    wall = mw.cyl("wall", (0, 0, 0.75), 0.45, 0.68, white, verts=32)
+    cl = []
+    for k, (m, size, rot) in enumerate(((cloth_s, (1.10, 1.0), 10), (cloth_y, (0.62, 0.55), 50), (cloth_p, (0.55, 0.62), -35))):
+        c = R.cloth("spill%d" % k, ((0, 0), (0.17, -0.13), (-0.17, 0.12))[k] + (1.24 + 0.05 * k,), size, m, [core, wall] + cl, frames=44, height=0.03, res=22, stiffness=3, bend=0.03, rot=(0, 0, rot), seed=182 + k)
+        cl.append(c)
+    R.remove_colliders()
+    drop([core, wall])
+    p += cl
+    # Nöbetçi ördek: ön -Y
+    z, q = 1.235, 2.0
+    p.append(mw.sphere("d_body", (0, 0.02, z + 0.075), (0.135 * q, 0.17 * q, 0.105 * q), duck_y, segs=24))
+    p.append(mw.sphere("d_head", (0, -0.09, z + 0.225), (0.088 * q, 0.09 * q, 0.086 * q), duck_y, segs=22))
+    p.append(mw.cone("d_tail", (0, 0.20, z + 0.12), 0.034 * q, 0.07 * q, duck_y, rot=(-52, 0, 0), verts=14))
+    p.append(mw.sphere("d_beak", (0, -0.196, z + 0.21), (0.052 * q, 0.05 * q, 0.022 * q), duck_o, segs=14))
+    for s_ in (-1, 1):
+        p.append(mw.sphere("d_wing", (s_ * 0.118, 0.05, z + 0.075), (0.034 * q, 0.10 * q, 0.056 * q), duck_y, segs=14))
+        p.append(mw.sphere("d_eye", (s_ * 0.054, -0.156, z + 0.257), (0.04, 0.028, 0.048), white, segs=10))
+        p.append(mw.sphere("d_pupil", (s_ * 0.052, -0.170, z + 0.255), (0.022, 0.016, 0.026), rubber, segs=8))
+    # Minderde unutulanlar: katlı havlular ve tek çorap
+    p += folded(0.60, -0.20, 0.45, 0.24, 0.20, (cloth_w, mint, cloth_p), 9)
+    return "Laundromat_Island", p
+
+
+@asset
+def ceiling_airer():
+    # Tavana asılı ahşap çamaşır askısı: 1,9 x 0,6 m; köken tavana değen nokta, en alçak çamaşır -1,07 m.
+    p = []
+    for x in (-0.75, 0.75):
+        p.append(mw.cyl("hook", (x, 0, -0.015), 0.045, 0.03, brass, verts=16, bevel=0.004))
+        for y in (-0.27, 0.27):
+            p.append(pipe("rope", [(x, 0, -0.03), (x, y, -0.52)], 0.006, cloth_w, res=1))
+        p.append(B("arm", (x, 0, -0.53), (0.03, 0.62, 0.05), woodl, bevel=0.008))
+    ys = (-0.27, -0.09, 0.09, 0.27)
+    for y in ys:
+        p.append(mw.cyl("slat", (0, y, -0.51), 0.014, 1.9, woodl, rot=(0, 90, 0), verts=10))
+    shirt = [(-0.10, 0), (0.10, 0), (0.27, -0.06), (0.33, -0.20), (0.24, -0.24), (0.19, -0.17), (0.20, -0.52), (-0.20, -0.52), (-0.19, -0.17), (-0.24, -0.24), (-0.33, -0.20), (-0.27, -0.06)]
+    for x, y, m, s_ in ((-0.45, ys[0], coral, 1.0), (0.38, ys[2], sky, 0.92)):
+        p.append(outline("shirt", [(x + a * s_, -0.52 + b * s_) for a, b in shirt], y, 0.02, m, bevel=0.007))
+        for d in (-0.07, 0.07):
+            p.append(B("pin", (x + d, y, -0.505), (0.014, 0.05, 0.06), wood_panel, bevel=0.003))
+    for x, y, w, h, m in ((0.45, ys[0], 0.50, 0.42, cloth_s), (-0.42, ys[2], 0.46, 0.50, cloth_y), (0.0, ys[3], 0.60, 0.36, cloth_p)):
+        p.append(B("towel", (x, y, -0.51 - h / 2), (w, 0.034, h), m, bevel=0.012))
+    for k, (x, m) in enumerate(((-0.62, mint), (-0.40, butter), (-0.10, cloth_s), (0.14, coral), (0.62, sky))):
+        p += sock(x, -0.52, m, white if m is not cloth_s else coral, (1, -1)[k % 2] * 1.05, (-4, 3, 5, -3, 4)[k], y=ys[1])
+    return "CeilingAirer", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

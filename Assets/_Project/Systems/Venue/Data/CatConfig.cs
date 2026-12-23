@@ -25,6 +25,9 @@ namespace MrWashee.Venue
 
         [Min(0)][SerializeField] private int _startSpot;
 
+        [Tooltip("Çevresinden dolaştığı eşyalar. Çamaşırhane ortası kurulum scripti yazar.")]
+        [SerializeField] private List<CatObstacle> _obstacles = new List<CatObstacle>();
+
         [Header("Hareket")]
         [Min(0.05f)][SerializeField] private float _walkSpeed = 0.9f;
         [Tooltip("Hedefe bu kadar kala zıplar (yükseklik değişir).")]
@@ -60,6 +63,7 @@ namespace MrWashee.Venue
 
         public IReadOnlyList<CatSpot> Spots => _spots;
         public int StartSpot => _startSpot;
+        public IReadOnlyList<CatObstacle> Obstacles => _obstacles;
         public float KnockRadius => _knockRadius;
         public float KnockImpulse => _knockImpulse;
         public float SyncInterval => _syncInterval;
