@@ -23,6 +23,9 @@ namespace MrWashee.Session
         [Tooltip("Oyuncu sayısı çarpanları (docs/10): polis rüşveti tabanı (ExtortionBase) ve sivil polis sıklığı (IncidentFrequency). Boşsa ×1.")]
         [SerializeField] private PlayerScalingConfig _playerScaling;
 
+        [Tooltip("Gün sonu gazetesi (ödül ekranı, docs/27). Boşsa ödül hesaplanmaz, ekran açılmaz.")]
+        [SerializeField] private AwardsConfig _awards;
+
         [Header("Günü bitir isteği (#176)")]
         [Tooltip("Onay beklerken gün düğmesinin saniyedeki atış sayısı.")]
         [Min(0f)] [SerializeField] private float _askPulsesPerSecond = 1.4f;
@@ -46,6 +49,8 @@ namespace MrWashee.Session
         public IReadOnlyList<DayDefinition> Days => _days;
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public AwardsConfig Awards => _awards;
 
         public DayPlanBook CreatePlanBook() =>
             new DayPlanBook(_days.Where(d => d != null).Select(d => d.ToPlan()), _defaultOpenSeconds);

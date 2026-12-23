@@ -56,4 +56,8 @@ Dinlenenler: `PlayerKnockedDown` / `PlayerGotUp` (#17 çete).
 
 > **Öneri:** Ayarlar docs/13'teki hisse göre. Değiştirmek için `Data/CombatConfig.asset`.
 
+## Kim yaptı (#140)
+
+Gün sonu gazetesi (docs/27) için: `PlayerCombat` vuranın oyuncu kimliğini `CombatBody.ServerHit(..., by)`'a verir. Yere serince `NpcKnockedDownBy`, dışarı atılınca `NpcThrownOutBy` yayınlanır (var olan `ThrownOut` aynen). Atan: şu an ya da yakın zamanda tutan/fırlatan, yoksa son vuran; pencere `CombatConfig.AttributionWindowSeconds` (10 sn). `CombatBody` `IPlayerAttributable`'dır: savrulan NPC'nin kırdığı eşya da onu savurana yazılır.
+
 Geri dönen çeteci (#172): `CombatBody.AllowThrowOutAgain()` (host) gövdenin yeniden `ThrownOut` yayınlayabilmesini sağlar; `Gang` çağırır.

@@ -915,6 +915,30 @@ MonoBehaviour:
     m_Key: player.key.mouse_left
     m_Metadata:
       m_Items: []
+  - m_Id: 3275731801989120
+    m_Key: awards.screen.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097984
+    m_Key: awards.screen.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097985
+    m_Key: awards.screen.photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097986
+    m_Key: awards.screen.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097987
+    m_Key: awards.screen.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731873292288
+    m_Key: awards.screen.row
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -51,6 +51,8 @@ namespace MrWashee.Combat
         [SerializeField, Min(0f)] private float _restSpeed = 0.6f;
         [Tooltip("Kapı eşiğinden bu kadar dışarısı sokak sayılır (m).")]
         [SerializeField, Min(0f)] private float _thrownOutMargin = 0.4f;
+        [Tooltip("Ödül ekranı (docs/27): NPC dışarı düştüğünde bu kadar saniye içinde onu vuran ya da tutan/fırlatan oyuncu 'attı' sayılır.")]
+        [SerializeField, Min(0f)] private float _attributionWindowSeconds = 10f;
 
         [Header("Dünyadan düşmeme (#177)")]
         [Tooltip("Ragdoll parçalarının en yüksek hızı (m/sn): savrulma ve fırlatma bunun altında kalır.")]
@@ -76,6 +78,7 @@ namespace MrWashee.Combat
         public float PushPlayerSpeed => _pushPlayerSpeed;
         public float RestSpeed => _restSpeed;
         public float ThrownOutMargin => _thrownOutMargin;
+        public float AttributionWindowSeconds => _attributionWindowSeconds;
         public float HitStopSeconds => _hitStopSeconds;
         public float ShakeAmplitude => _shakeAmplitude;
         public float ShakeSeconds => _shakeSeconds;

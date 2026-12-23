@@ -926,6 +926,30 @@ MonoBehaviour:
     m_Localized: Left click
     m_Metadata:
       m_Items: []
+  - m_Id: 3275731801989120
+    m_Localized: "THE LAUNDRY POST \xB7 DAY {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097984
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097985
+    m_Localized: Take photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097986
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097987
+    m_Localized: Nobody made the papers today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731873292288
+    m_Localized: "<b>{0}</b> \u2014 {1}\n<size=75%><i>{2}</i></size>"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

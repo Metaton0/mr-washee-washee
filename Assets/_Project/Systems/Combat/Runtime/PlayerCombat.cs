@@ -310,7 +310,7 @@ namespace MrWashee.Combat
             if (body != null)
             {
                 var charge = kind == HitKind.Punch ? Combatant.EffectiveCharge(heldSeconds, role) : 0f;
-                body.ServerHit(kind, charge, role, direction);
+                body.ServerHit(kind, charge, role, direction, _avatar != null ? _avatar.Id : (PlayerId?)null);
             }
             else if (target.TryGetComponent<PlayerMovement>(out var other))
             {

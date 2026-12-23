@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Props
@@ -18,6 +19,9 @@ namespace MrWashee.Props
     /// </remarks>
     public sealed class BreakableProp : NetworkBehaviour
     {
+        /// <summary>Host'un kendi gördüğü çarpışma: bildiren istemci yok.</summary>
+        private const int NoReporter = -1;
+
         private static readonly List<BreakableProp> Instances = new List<BreakableProp>();
         private static ImpactReportBudget _reportBudget;
 
@@ -35,6 +39,8 @@ namespace MrWashee.Props
         private RigidbodyConstraints _constraints;
         private Vector3 _startPosition;
         private Quaternion _startRotation;
+        private bool _hasBreaker;
+        private PlayerId _breaker;
 
         /// <summary>Host: bir eşya kırıldı (eşya, çarpma yönü). <c>PropsController</c> olay yoluna taşır.</summary>
         public static event Action<BreakableProp, Vector3> BrokenOnServer;
@@ -45,6 +51,13 @@ namespace MrWashee.Props
         public BreakablePropDefinition Definition => _definition;
 
         public bool IsBroken => _broken.Value;
+
+        /// <summary>Host: son kırılmada kıran oyuncu (docs/27); NPC tek başına kırdıysa ya da bilinmiyorsa false.</summary>
+        public bool TryGetBreaker(out PlayerId player)
+        {
+            player = _breaker;
+            return _hasBreaker;
+        }
 
         private PropDamage Damage => _damage ??= new PropDamage(_definition.CreateRules());
 
@@ -119,7 +132,7 @@ namespace MrWashee.Props
 
             if (IsServerInitialized)
             {
-                Impact(speed, direction);
+                Impact(speed, direction, collision.rigidbody != null ? collision.rigidbody.gameObject : null, NoReporter);
             }
             else if (SimulatedHere(_body))
             {
@@ -154,16 +167,48 @@ namespace MrWashee.Props
                 return;
             }
 
-            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction);
+            // Bildiren çarpan cismin sahibidir: tutan/fırlatan bilinmiyorsa kırılma bildirene yazılır.
+            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction, impactor.gameObject, sender.ClientId);
         }
 
-        private void Impact(float speed, Vector3 direction)
+        /// <summary>
+        /// Kırılmanın sorumlusu (docs/27): çarpan cismin, yoksa eşyanın kendisinin son tutan/fırlatan/vuran oyuncusu;
+        /// ikisi de yoksa çarpmayı bildiren istemci. Oyuncu kimliği sahne taranarak bulunur
+        /// (<see cref="SessionDirectoryLookup.FindDirectory"/>); bu yüzden yalnızca eşya kırılınca çağrılır.
+        /// </summary>
+        private PlayerId? Responsible(GameObject impactor, int reporterClientId)
+        {
+            var window = _config != null ? _config.AttributionWindowSeconds : 0f;
+            if (impactor != null && impactor != gameObject)
+            {
+                var other = impactor.GetComponentInParent<IPlayerAttributable>();
+                if (other != null && other.TryGetResponsiblePlayer(Time.time, window, out var by))
+                {
+                    return by;
+                }
+            }
+
+            var self = GetComponentInParent<IPlayerAttributable>();
+            if (self != null && self.TryGetResponsiblePlayer(Time.time, window, out var mine))
+            {
+                return mine;
+            }
+
+            return reporterClientId == NoReporter
+                ? (PlayerId?)null
+                : SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), reporterClientId);
+        }
+
+        private void Impact(float speed, Vector3 direction, GameObject impactor, int reporterClientId)
         {
             if (_broken.Value || !Damage.RegisterImpact(speed, Time.time))
             {
                 return;
             }
 
+            var by = Responsible(impactor, reporterClientId);
+            _hasBreaker = by.HasValue;
+            _breaker = by ?? default;
             _broken.Value = true;
             ApplyBroken(true);
             Shatter(direction);

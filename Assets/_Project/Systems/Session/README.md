@@ -63,6 +63,10 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 
 `UI` tablosu: `session.prompt.start_day` ("E · Günü başlat" / "E · Start the day"), `session.prompt.end_day` ("E · Günü bitir" / "E · End the day").
 
+## Gün sonu gazetesi (#140)
+
+Host'ta `SessionConfig.Awards` doluysa `DayAwardsTracker` kurulur (oyuncu listesi sahnedeki `PlayerAvatar`'lardan). `DayAwardsReady` ve `DayAwardsDismissed` istemcilere `ObserversRpc` ile gider (tampon yok: geç katılan eski gazeteyi görmez). `DayAwardsController`'lar `Bind(bus, isHost)` ile bağlanır.
+
 ## Günü bitir isteği (#176)
 
 > **Öneri:** Kural aynı (istemci ister, host onaylar), istek artık görünüyor. `SessionGraph.RequestEndDay` istemciden gelen her basışta `DayEndAsked` yayınlar (Feedback tezgahta zil çalar); `DayButton` onay bekleyene kadar herkeste atar ve kırmızı yanar. Host "Arkadaşın günü bitirmek istiyor", diğerleri "Host'un onayı bekleniyor" görür (`DayPrompt`). Hız, büyüme ve parlaklık `SessionConfig`'te. Kurulum: `MrWashee/Kurulum/Günü bitir isteği`.

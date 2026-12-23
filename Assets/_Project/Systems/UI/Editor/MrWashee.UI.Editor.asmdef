@@ -4,6 +4,7 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.UI",
+        "MrWashee.DayCycle",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
         "Unity.Localization",

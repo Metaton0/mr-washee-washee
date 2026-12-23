@@ -193,6 +193,17 @@ Her sistem kendi durumunu `ISaveable` ile verir; `Save` sistemi `state.<SaveKey>
 - `Restore` bilinmeyen alanı yok sayar, eksik alanı varsayılanla doldurur; alt nesne hiç yoksa `null` gelir.
 - JSON: `com.unity.nuget.newtonsoft-json` 3.2.2 (`Packages/manifest.json`'da sabit). `Shared` assembly'si `Newtonsoft.Json.dll`'yi otomatik görür; testler `precompiledReferences`'a ekler.
 
+## Gün sonu gazetesi olayları (#140)
+
+Tasarım: docs/27. Olaylar `AwardEvents.cs`'te; var olan olaylara dokunulmadı, kim yaptığını bildiren ek olaylar geldi:
+
+- `PropBrokenBy(PropId, Player, RepairCost)`: kıranı bilinen kırılmada `PropBroken`'a ek (Props yayınlar).
+- `NpcKnockedDownBy(NpcKey, Player)`: oyuncu NPC'yi yere serdi (Combat).
+- `NpcThrownOutBy(NpcKey, Player)`: `ThrownOut`'a ek; son tutan/fırlatan ya da son vuran (Combat).
+- `DayAwardsReady(DayNumber, HeadlineKey, Awards)` ve `AwardResult(AwardId, Player, Value)`: host hesaplar (DayCycle), oturum istemcilere yollar.
+- `DayAwardsDismissed(DayNumber)`: host gazeteyi geçti, herkeste kapanır.
+- `Players/IPlayerAttributable`: "bu cisim kimin işi" (son tutan/vuran, pencere içinde). `PlayerTouch` (düz C#) son dokunanı ve zamanı tutar. Uygulayanlar: `GrabbableBody`, `CombatBody`.
+
 ## Olay sistemi
 
 Sistemler birbirini doğrudan çağırmaz; olay yayınlar ve dinler ([docs/08](../../../docs/08-teknik-mimari.md)).

@@ -933,6 +933,30 @@ MonoBehaviour:
     m_Localized: "Sol t\u0131k"
     m_Metadata:
       m_Items: []
+  - m_Id: 3275731801989120
+    m_Localized: "\xC7AMA\u015EIR POSTASI \xB7 {0}. G\xDCN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097984
+    m_Localized: "Ge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097985
+    m_Localized: "Foto\u011Fraf \xE7ek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097986
+    m_Localized: Oyuncu {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731869097987
+    m_Localized: "Bug\xFCn kimse man\u015Fete \xE7\u0131kmad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3275731873292288
+    m_Localized: "<b>{0}</b> \u2014 {1}\n<size=75%><i>{2}</i></size>"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

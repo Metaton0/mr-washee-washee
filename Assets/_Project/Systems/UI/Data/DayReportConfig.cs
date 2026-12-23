@@ -30,6 +30,17 @@ namespace MrWashee.UI
 
         [SerializeField] private string _otherTitleKey = "section.other";
 
+        [Header("Gün sonu gazetesi (docs/27)")]
+        [Tooltip("Ödül ekranı kendiliğinden kaç saniyede kapanır (atlanabilir).")]
+        [Min(1f)] [SerializeField] private float _awardsShowSeconds = 25f;
+
+        [Tooltip("Gazetenin basılma (dönerek büyüme) animasyonu (sn).")]
+        [Min(0f)] [SerializeField] private float _awardsPrintSeconds = 0.6f;
+
+        public float AwardsShowSeconds => _awardsShowSeconds;
+
+        public float AwardsPrintSeconds => _awardsPrintSeconds;
+
         public DayReportLayout CreateLayout() => new DayReportLayout(_sections, _hidden, _otherTitleKey);
     }
 }

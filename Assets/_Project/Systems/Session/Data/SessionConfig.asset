@@ -21,6 +21,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 99d2c23577504336ad59baa43098ed0a, type: 2}
   _defaultOpenSeconds: 720
   _playerScaling: {fileID: 11400000, guid: 5c6961090e44b1a439b9ae8e315404a8, type: 2}
+  _awards: {fileID: 11400000, guid: 9935851d1766ab84282581d91cf59c52, type: 2}
   _askPulsesPerSecond: 1.4
   _askGrow: 0.22
   _askLight: 2.5
