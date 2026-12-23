@@ -143,6 +143,10 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 - `Laundromat.prefab` altında `Street_Scenery` (yalnızca görünüş) ve `Street_Limits` (sokağın uçlarında görünmez duvar; oyuncu boşluğa düşmez). `VenueLayoutSetup` yeniden çalışırsa bu menü de çalıştırılır.
 - `ShopWindow` camlarını duvardaki boşluğa oturtur (yerleşim #141'de değişmiş, camlar 0,5 m kayık kalmıştı).
 
+### Çamaşırhanenin ortası (#182)
+
+`Editor/LaundromatCenterSetup.cs`, menü `MrWashee/Kurulum/Çamaşırhane ortası` (kapalıyken `-executeMethod MrWashee.Venue.Editor.LaundromatCenterSetup.Run`). `Laundromat.prefab` altında `CenterLook`: yuvarlak bekleme adası (minder ve tambur çarpıştırıcılı) ve tavana asılı iki çamaşır askısı (başların üstünde, çarpıştırıcısız). Yalnızca dekor; adaya oturulmaz. Kedi düz çizgide yürüdüğü için script adayı `CatConfig` engel listesine de yazar, kedi çevresinden dolaşır. Ada taşınırsa yalnızca scriptteki konum değişir. Modeller: `laundromat_island`, `ceiling_airer`.
+
 ## Mekan kedisi (#145)
 
 > **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino dolabının önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
@@ -158,7 +162,7 @@ Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); di
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği, engelin çevresinden dolaşma). `LaundromatCenterTests`: orta dekor kurulu, duraklar ve ana yollar boş, askılar baş üstünde. `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
 
 ## Eşya seviyeleri (#156, docs/26 §6)
 

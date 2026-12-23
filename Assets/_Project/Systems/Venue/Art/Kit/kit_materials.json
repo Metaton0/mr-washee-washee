@@ -1293,6 +1293,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_IsleCushion",
+      "color": [
+        0.9,
+        0.42,
+        0.36
+      ],
+      "color2": [
+        0.9,
+        0.42,
+        0.36
+      ],
+      "smoothness": 0.4,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Laminate",
       "color": [
         0.98,

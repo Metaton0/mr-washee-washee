@@ -12,12 +12,17 @@ namespace MrWashee.Venue
     /// </summary>
     public sealed class CatBrain
     {
+        /// <summary>Hesap payı (m): engelin tam kenarındaki kedi engellenmiş sayılmasın.</summary>
+        private const float EdgeTolerance = 0.001f;
+
         private readonly CatRules _rules;
         private readonly IReadOnlyList<CatSpot> _spots;
         private readonly Random _random;
+        private readonly IReadOnlyList<CatObstacle> _obstacles;
         private float _petCooldown;
 
-        public CatBrain(CatRules rules, IReadOnlyList<CatSpot> spots, Random random, int startSpot = 0)
+        public CatBrain(CatRules rules, IReadOnlyList<CatSpot> spots, Random random, int startSpot = 0,
+            IReadOnlyList<CatObstacle> obstacles = null)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _spots = spots ?? throw new ArgumentNullException(nameof(spots));
@@ -27,6 +32,7 @@ namespace MrWashee.Venue
             }
 
             _random = random ?? new Random(0);
+            _obstacles = obstacles;
             SpotIndex = Mathf.Clamp(startSpot, 0, _spots.Count - 1);
             Position = _spots[SpotIndex].Position;
             State = CatState.Idle;
@@ -91,7 +97,7 @@ namespace MrWashee.Venue
             switch (State)
             {
                 case CatState.Walking:
-                    Position = Step(Position, Target, _rules.WalkSpeed, _rules.HopDistance, deltaTime);
+                    Position = Step(Position, Target, _rules.WalkSpeed, _rules.HopDistance, deltaTime, _obstacles);
                     if (Position == Target)
                     {
                         Arrive();
@@ -118,13 +124,14 @@ namespace MrWashee.Venue
 
         /// <summary>
         /// Bir adım yürür: yatayda sabit hızla gider, hedefe <paramref name="hopDistance"/>'tan yakınken yüksekliği değişir (zıplama).
-        /// İstemci aynı fonksiyonla kedinin yerini kendisi yürütür.
+        /// Yolundaki engelin çevresinden dolaşır. İstemci aynı fonksiyonla kedinin yerini kendisi yürütür.
         /// </summary>
-        public static Vector3 Step(Vector3 from, Vector3 to, float speed, float hopDistance, float deltaTime)
+        public static Vector3 Step(Vector3 from, Vector3 to, float speed, float hopDistance, float deltaTime,
+            IReadOnlyList<CatObstacle> obstacles = null)
         {
             var flatFrom = new Vector2(from.x, from.z);
             var flatTo = new Vector2(to.x, to.z);
-            var next = Vector2.MoveTowards(flatFrom, flatTo, speed * deltaTime);
+            var next = StepAround(flatFrom, flatTo, speed * deltaTime, obstacles);
             var left = Vector2.Distance(next, flatTo);
             float y;
             if (left <= 0.0001f)
@@ -142,6 +149,52 @@ namespace MrWashee.Venue
             }
 
             return new Vector3(next.x, y, next.y);
+        }
+
+        /// <summary>Düz gider; hedefle arasındaki en yakın engelde teğete, engelin kenarında kenar boyunca yürür.</summary>
+        private static Vector2 StepAround(Vector2 from, Vector2 to, float distance, IReadOnlyList<CatObstacle> obstacles)
+        {
+            var nearest = float.MaxValue;
+            var center = Vector2.zero;
+            var radius = 0f;
+            for (var i = 0; obstacles != null && i < obstacles.Count; i++)
+            {
+                var c = new Vector2(obstacles[i].Position.x, obstacles[i].Position.z);
+                var gap = Vector2.Distance(from, c);
+                if (gap < nearest && Blocks(from, to, c, obstacles[i].Radius))
+                {
+                    nearest = gap;
+                    center = c;
+                    radius = obstacles[i].Radius;
+                }
+            }
+
+            if (nearest >= float.MaxValue || nearest <= EdgeTolerance)
+            {
+                return Vector2.MoveTowards(from, to, distance);
+            }
+
+            var toCenter = (center - from) / nearest;
+            var toTarget = to - from;
+            var side = (toCenter.x * toTarget.y) - (toCenter.y * toTarget.x) >= 0f ? 1f : -1f;
+            var angle = side * Mathf.Asin(Mathf.Min(1f, radius / nearest));
+            var cos = Mathf.Cos(angle);
+            var sin = Mathf.Sin(angle);
+            var next = from + (new Vector2((toCenter.x * cos) - (toCenter.y * sin), (toCenter.x * sin) + (toCenter.y * cos)) * distance);
+            var away = next - center;
+            return away.magnitude < radius ? center + (away.normalized * radius) : next;
+        }
+
+        private static bool Blocks(Vector2 from, Vector2 to, Vector2 center, float radius)
+        {
+            if (Vector2.Distance(to, center) <= radius)
+            {
+                return false;
+            }
+
+            var path = to - from;
+            var t = path.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(center - from, path) / path.sqrMagnitude) : 0f;
+            return Vector2.Distance(from + (path * t), center) < radius - EdgeTolerance;
         }
 
         private void Arrive()

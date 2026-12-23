@@ -36,6 +36,9 @@ MonoBehaviour:
   - _position: {x: 3, y: 0, z: 12.9}
     _kind: 3
   _startSpot: 0
+  _obstacles:
+  - _position: {x: 0, y: 0, z: 6}
+    _radius: 1.05
   _walkSpeed: 0.9
   _hopDistance: 0.8
   _idleMin: 4
@@ -50,7 +53,6 @@ MonoBehaviour:
   _shelfWeight: 1
   _knockRadius: 0.6
   _knockImpulse: 0.6
-  _furColor: {r: 0.96, g: 0.66, b: 0.38, a: 1}
-  _accentColor: {r: 0.2, g: 0.14, b: 0.12, a: 1}
+  _modelScale: 1
   _interactRadius: 0.35
   _syncInterval: 1

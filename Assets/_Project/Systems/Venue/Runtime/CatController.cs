@@ -58,7 +58,7 @@ namespace MrWashee.Venue
                 return;
             }
 
-            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot);
+            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot, _config.Obstacles);
             Brain.Changed += OnChanged;
             Brain.Knocked += OnKnocked;
             transform.position = Brain.Position;
@@ -162,7 +162,7 @@ namespace MrWashee.Venue
             }
             else if (State == CatState.Walking && _config != null)
             {
-                Move(CatBrain.Step(transform.position, _target, _config.WalkSpeed, _config.HopDistance, dt));
+                Move(CatBrain.Step(transform.position, _target, _config.WalkSpeed, _config.HopDistance, dt, _config.Obstacles));
             }
 
             Pose(dt);
