@@ -69,13 +69,15 @@ namespace MrWashee.Orders
         /// <summary>Hareketin süresi (sn); taşıma sürer, 0.</summary>
         public float SecondsOf(BoxAct act) => act == BoxAct.PutDown ? _putSeconds : act == BoxAct.PickUp ? _pickSeconds : 0f;
 
+        /// <summary>Yerdeki koli hangi yanından tutulur (çeyrek dönüş): enine duran kısa yanlarından. Kalan açı kaldırırken düzelir.</summary>
+        public static int QuartersOf(Quaternion box) => Mathf.RoundToInt(Yaw(box) / 90f);
+
         /// <param name="seconds">Harekete başlayalı geçen süre.</param>
-        /// <param name="ground">Kolinin yerdeki (bırakılacağı ya da alındığı) ortası.</param>
+        /// <param name="ground">Kolinin yerdeki (bırakılacağı ya da alındığı) ortası; taşırken önemsiz.</param>
+        /// <param name="quarters">Elde duruşu (<see cref="QuartersOf"/>); taşıyan dönse de değişmez.</param>
         /// <param name="shoulder">Sağ omuz; sol aynalanır.</param>
-        public BoxPose Pose(BoxAct act, float seconds, Pose ground, Vector3 shoulder)
+        public BoxPose Pose(BoxAct act, float seconds, Pose ground, int quarters, Vector3 shoulder)
         {
-            // Enine duran koli kısa yanlarından tutulur; kalan açı taşınırken düzelir.
-            var quarters = Mathf.RoundToInt(Yaw(ground.rotation) / 90f);
             var size = quarters % 2 == 0 ? _size : new Vector3(_size.z, _size.y, _size.x);
             var carry = new Pose(_carry, Quaternion.Euler(0f, quarters * 90f, 0f));
             var away = 0f; // 0 = elde, 1 = yerde

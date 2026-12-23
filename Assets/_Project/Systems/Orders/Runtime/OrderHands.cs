@@ -25,6 +25,7 @@ namespace MrWashee.Orders
         private HandProp _prop;
         private BoxAct _act;
         private float _seconds;
+        private int _quarters;
 
         public BoxMoves Moves => _moves;
 
@@ -51,6 +52,11 @@ namespace MrWashee.Orders
             }
 
             var began = _act != _npc.Act;
+            if (began && _npc.Act != BoxAct.Carry)
+            {
+                _quarters = _npc.Act == BoxAct.None ? 0 : BoxMoves.QuartersOf(Quaternion.Inverse(transform.rotation) * _npc.BoxOnGround.rotation);
+            }
+
             _act = _npc.Act;
             _seconds = began ? 0f : _seconds + Time.deltaTime;
             if (Holds)
@@ -73,8 +79,8 @@ namespace MrWashee.Orders
         {
             var ground = _npc.BoxOnGround;
             _view.TryGetShoulder(false, out var shoulder);
-            var pose = _moves.Pose(_act, _seconds,
-                new Pose(transform.InverseTransformPoint(ground.position), Quaternion.Inverse(transform.rotation) * ground.rotation), shoulder);
+            var local = new Pose(transform.InverseTransformPoint(ground.position), Quaternion.Inverse(transform.rotation) * ground.rotation);
+            var pose = _moves.Pose(_act, _seconds, local, _quarters, shoulder);
             _view.SetHandling(pose.Hands);
             _view.SetSquat(pose.Squat);
             Box = new Pose(transform.TransformPoint(pose.Box.position), transform.rotation * pose.Box.rotation);

@@ -43,7 +43,7 @@ namespace MrWashee.Orders.Tests
         [Test]
         public void Carry_BoxIsInFrontOfTheBelly_InBothHands()
         {
-            var pose = _moves.Pose(BoxAct.Carry, 3f, Floor, Shoulder);
+            var pose = _moves.Pose(BoxAct.Carry, 3f, Floor, 0, Shoulder);
             AssertHeld(pose);
             Assert.Greater(pose.Box.position.z - _moves.Size.z * 0.5f, Belly, "karnın içine girmez");
             Assert.Less(Reach(pose), ArmToWrist * 1.2f, "kol yeter");
@@ -55,11 +55,11 @@ namespace MrWashee.Orders.Tests
         public void Box_NeverJumps_AndHandsStayOnIt(BoxAct act)
         {
             var seconds = _moves.SecondsOf(act);
-            var last = _moves.Pose(act, 0f, Floor, Shoulder).Box.position;
+            var last = _moves.Pose(act, 0f, Floor, 0, Shoulder).Box.position;
             const float step = 0.02f;
             for (var t = 0f; t <= seconds + step; t += step)
             {
-                var pose = _moves.Pose(act, t, Floor, Shoulder);
+                var pose = _moves.Pose(act, t, Floor, 0, Shoulder);
                 AssertHeld(pose);
                 Assert.Less(Vector3.Distance(last, pose.Box.position), 0.09f, "sıçramaz");
                 last = pose.Box.position;
@@ -78,7 +78,7 @@ namespace MrWashee.Orders.Tests
             var last = ground.rotation;
             for (var t = 0f; t <= _moves.SecondsOf(BoxAct.PickUp) + 0.02f; t += 0.02f)
             {
-                var pose = _moves.Pose(BoxAct.PickUp, t, ground, Shoulder);
+                var pose = _moves.Pose(BoxAct.PickUp, t, ground, BoxMoves.QuartersOf(ground.rotation), Shoulder);
                 AssertHeld(pose);
                 turned += Quaternion.Angle(last, pose.Box.rotation);
                 last = pose.Box.rotation;
@@ -88,10 +88,25 @@ namespace MrWashee.Orders.Tests
             Assert.AreEqual(0f, Mathf.DeltaAngle(0f, last.eulerAngles.y * 4f) / 4f, 0.1f, "kişiye göre düz");
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(-2)]
+        public void Carry_BoxStaysStillInTheHands_WhenTheCarrierTurns(int quarters)
+        {
+            var first = _moves.Pose(BoxAct.Carry, 0f, Floor, quarters, Shoulder);
+            for (var yaw = 0f; yaw < 360f; yaw += 30f)
+            {
+                // Kolinin alındığı yer, dönen kişiye göre döner; eldeki koli dönmez.
+                var pose = _moves.Pose(BoxAct.Carry, 1f, new Pose(Floor.position, Quaternion.Euler(0f, yaw, 0f)), quarters, Shoulder);
+                AssertHeld(pose);
+                Assert.Less(Quaternion.Angle(first.Box.rotation, pose.Box.rotation), 0.01f);
+            }
+        }
+
         [Test]
         public void PutDown_EndsOnTheFloor_WithinReach()
         {
-            var end = _moves.Pose(BoxAct.PutDown, _moves.SecondsOf(BoxAct.PutDown), Floor, Shoulder);
+            var end = _moves.Pose(BoxAct.PutDown, _moves.SecondsOf(BoxAct.PutDown), Floor, 0, Shoulder);
             Assert.That(Vector3.Distance(Floor.position, end.Box.position), Is.LessThan(1e-3f));
             Assert.Greater(end.Squat, 0.3f);
             Assert.Less(Reach(end), ArmToWrist * LongestStretch, "kol yere yetişir");
@@ -101,12 +116,12 @@ namespace MrWashee.Orders.Tests
         public void PickUp_BoxWaitsForTheHands_ThenComesUp()
         {
             var seconds = _moves.SecondsOf(BoxAct.PickUp);
-            var early = _moves.Pose(BoxAct.PickUp, seconds * 0.3f, Floor, Shoulder);
+            var early = _moves.Pose(BoxAct.PickUp, seconds * 0.3f, Floor, 0, Shoulder);
             Assert.That(Vector3.Distance(Floor.position, early.Box.position), Is.LessThan(1e-3f), "eller varmadan kalkmaz");
-            var grabbed = _moves.Pose(BoxAct.PickUp, seconds * 0.4f, Floor, Shoulder);
+            var grabbed = _moves.Pose(BoxAct.PickUp, seconds * 0.4f, Floor, 0, Shoulder);
             Assert.Less(Reach(grabbed), ArmToWrist * LongestStretch, "kaldırırken el kolide");
-            var end = _moves.Pose(BoxAct.PickUp, seconds, Floor, Shoulder);
-            var carry = _moves.Pose(BoxAct.Carry, 0f, Floor, Shoulder);
+            var end = _moves.Pose(BoxAct.PickUp, seconds, Floor, 0, Shoulder);
+            var carry = _moves.Pose(BoxAct.Carry, 0f, Floor, 0, Shoulder);
             Assert.That(Vector3.Distance(carry.Box.position, end.Box.position), Is.LessThan(1e-3f));
             Assert.AreEqual(0f, end.Squat, 1e-3f);
         }
@@ -117,7 +132,7 @@ namespace MrWashee.Orders.Tests
             var shelf = new Pose(new Vector3(0f, 1.1f, 0.6f), Quaternion.identity);
             for (var t = 0f; t < _moves.SecondsOf(BoxAct.PickUp); t += 0.05f)
             {
-                Assert.AreEqual(0f, _moves.Pose(BoxAct.PickUp, t, shelf, Shoulder).Squat, 1e-3f);
+                Assert.AreEqual(0f, _moves.Pose(BoxAct.PickUp, t, shelf, 0, Shoulder).Squat, 1e-3f);
             }
         }
     }
