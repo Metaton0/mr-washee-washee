@@ -243,16 +243,16 @@ namespace MrWashee.Entry.Tests
         }
 
         [Test]
-        public void OtherRole_CannotRoute()
+        public void OtherRole_CanRoute_NoRoleLock()
         {
             var flow = Flow("regular");
             FrontArrives(flow);
             var entry = Entry();
             entry.Tick(flow);
 
-            Assert.IsFalse(entry.TryRoute(flow, Brawler, CustomerDestination.Casino, Roles()));
-            Assert.IsEmpty(_routed);
-            Assert.IsTrue(entry.HasCustomer);
+            Assert.IsTrue(entry.TryRoute(flow, Brawler, CustomerDestination.Casino, Roles()), "Rol kilidi yok (docs/02).");
+            Assert.AreEqual(1, _routed.Count);
+            Assert.IsFalse(entry.HasCustomer);
         }
 
         [Test]

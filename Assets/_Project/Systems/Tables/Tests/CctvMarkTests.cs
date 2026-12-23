@@ -149,9 +149,9 @@ namespace MrWashee.Tables.Tests
         }
 
         [Test]
-        public void Unmarked_NonSpotterStillNotAllowed()
+        public void Unmarked_NonSpotterMayAccuse_ButNeedsOwnSighting()
         {
-            Assert.AreEqual(CheatAccusationResult.NotAllowed, _cheating.Accuse(Brawler, 1));
+            Assert.AreEqual(CheatAccusationResult.Denied, _cheating.Accuse(Brawler, 1), "Rol kilidi yok (docs/02); görmeden yakalanmaz.");
         }
 
         [Test]
@@ -165,7 +165,7 @@ namespace MrWashee.Tables.Tests
 
             Assert.IsFalse(_cheating.IsMarked(1));
             Assert.IsFalse(_marks.Last().Marked);
-            Assert.AreEqual(CheatAccusationResult.NotAllowed, _cheating.Accuse(Brawler, 1));
+            Assert.AreEqual(CheatAccusationResult.Denied, _cheating.Accuse(Brawler, 1));
         }
 
         [Test]
