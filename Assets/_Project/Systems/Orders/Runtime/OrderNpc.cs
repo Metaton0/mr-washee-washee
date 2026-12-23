@@ -1,4 +1,5 @@
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using MrWashee.Combat;
 using MrWashee.Shared;
 using UnityEngine;
@@ -11,9 +12,10 @@ namespace MrWashee.Orders
     /// tutulması <c>Combat</c>'ın bedenidir (aynı prefab'da <see cref="CombatBody"/>); kimliğini <see cref="INpcIdentity"/> verir.
     /// </summary>
     /// <remarks>
-    /// Kurye: sokaktan teslim noktasına yürür, paketi bırakır (<see cref="OrdersController.CourierArrived"/>), çıkışa döner.
-    /// Hırsız: pakete yürür, kapar (<see cref="OrdersController.TrySteal"/>), sokağın ucuna kaçar. Paketi taşırken yere serilirse paket düşer
+    /// Kurye: koliyi iki eliyle sokaktan teslim noktasına taşır, önüne bırakır (<see cref="OrdersController.CourierArrived"/>), çıkışa döner.
+    /// Hırsız: pakete yürür, eğilip kapar (<see cref="OrdersController.TrySteal"/>), sokağın ucuna kaçar. Paketi taşırken yere serilirse paket düşer
     /// (<see cref="OrdersController.ThiefDropped"/>); kalkınca elleri boş kaçar. Paketle uca ulaşırsa kayıp (<see cref="OrdersController.ThiefEscaped"/>).
+    /// Ellerini her makinede <see cref="OrderHands"/> oynatır.
     /// </remarks>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class OrderNpc : NetworkBehaviour, INpcIdentity
@@ -28,22 +30,37 @@ namespace MrWashee.Orders
         {
             Idle,
             ToTarget,
+
+            /// <summary>Paketin önünde: eğilip bırakıyor ya da kaldırıyor.</summary>
+            Handling,
             Carrying,
             Leaving
         }
+
+        /// <summary>Durduğu yer bundan az şaşarsa varmış sayılır (m).</summary>
+        private const float StandSlack = 0.05f;
 
         [SerializeField] private NpcRole _role;
         [SerializeField] private NavMeshAgent _agent;
         [SerializeField] private string _typeId = "courier";
 
+        // Eller için (OrderHands): koliyle ne yapıyor, koli yerde nerede.
+        private readonly SyncVar<Vector3> _boxSpot = new SyncVar<Vector3>(Vector3.zero);
+        private readonly SyncVar<Quaternion> _boxTurn = new SyncVar<Quaternion>(Quaternion.identity);
+        private readonly SyncVar<byte> _act = new SyncVar<byte>((byte)BoxAct.None);
+
         private OrdersController _controller;
         private OrdersConfig _config;
+        private OrderHands _hands;
         private CombatBody _body;
         private int _orderId;
         private Vector3 _target;
         private Vector3 _exit;
         private Phase _phase;
+        private bool _hasPackage;
         private float _elapsed;
+        private float _handled;
+        private float _pause;
         private float _despawnLeft = -1f;
 
         public int NpcId => ObjectId;
@@ -54,10 +71,17 @@ namespace MrWashee.Orders
 
         public int OrderId => _orderId;
 
-        public bool IsCarrying => _phase == Phase.Carrying;
+        /// <summary>Host: hırsız paketi kaptı mı.</summary>
+        public bool IsCarrying => _hasPackage;
 
-        /// <summary>Paketin taşındığı nokta (dünya).</summary>
-        public Vector3 CarryPoint => transform.position + Vector3.up * (_config != null ? _config.CarryHeight : 1f) + transform.forward * 0.35f;
+        /// <summary>Host: kuryenin paketi bırakacağı yer; bıraktıysa <c>null</c>.</summary>
+        public Vector3? DropSpot => _role == NpcRole.Courier && _phase != Phase.Leaving && _phase != Phase.Idle ? _target : (Vector3?)null;
+
+        /// <summary>Koliyle ne yapıyor (her makinede).</summary>
+        public BoxAct Act => (BoxAct)_act.Value;
+
+        /// <summary>Kolinin yerdeki ortası: bırakılacağı ya da alındığı yer (dünya).</summary>
+        public Pose BoxOnGround => new Pose(_boxSpot.Value, _boxTurn.Value);
 
         /// <summary>Host: doğduktan sonra görevi verir. <paramref name="target"/> kuryede teslim noktası, hırsızda paketin yeri.</summary>
         public void Setup(OrdersController controller, OrdersConfig config, int orderId, Vector3 target, Vector3 exit)
@@ -70,6 +94,8 @@ namespace MrWashee.Orders
             _phase = Phase.ToTarget;
             _elapsed = 0f;
             _body = GetComponent<CombatBody>();
+            _hands = GetComponent<OrderHands>();
+            _act.Value = (byte)Empty;
             _agent = _agent != null ? _agent : GetComponent<NavMeshAgent>();
             if (_agent != null && IsServerInitialized)
             {
@@ -77,7 +103,8 @@ namespace MrWashee.Orders
                 _agent.enabled = true;
                 _agent.Warp(transform.position);
                 _agent.speed = _role == NpcRole.Courier ? config.CourierSpeed : config.ThiefWalkSpeed;
-                Go(_target);
+                _agent.stoppingDistance = 0f;
+                Go(StandSpot);
             }
         }
 
@@ -100,12 +127,12 @@ namespace MrWashee.Orders
 
             _phase = Phase.Leaving;
             _elapsed = 0f;
+            _act.Value = (byte)BoxAct.None;
             if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
             {
-                _agent.speed = _config != null ? _config.ThiefRunSpeed : _agent.speed;
+                _agent.isStopped = false;
+                _agent.speed = _config == null ? _agent.speed : _role == NpcRole.Courier ? _config.CourierSpeed : _config.ThiefRunSpeed;
             }
-
-            Go(_exit);
         }
 
         private void Update()
@@ -129,10 +156,9 @@ namespace MrWashee.Orders
             var down = _body != null && (_body.IsDown || _body.State != CombatState.Standing);
             if (down)
             {
-                if (_phase == Phase.Carrying && _body.IsDown)
+                if (_body.IsDown)
                 {
-                    _controller.ThiefDropped(this);
-                    _phase = Phase.Leaving;
+                    Interrupt();
                 }
 
                 return;
@@ -147,40 +173,56 @@ namespace MrWashee.Orders
             switch (_phase)
             {
                 case Phase.ToTarget:
-                    if (_role == NpcRole.Thief)
+                    if (AtBox())
                     {
-                        Go(_target);
-                    }
-
-                    if (Arrived(_target))
-                    {
-                        Reach();
+                        Stop();
+                        if (TurnTo(_target))
+                        {
+                            BeginHandling();
+                        }
                     }
                     else if (_elapsed > _config.NpcGiveUpSeconds)
                     {
                         if (_role == NpcRole.Courier)
                         {
                             // Yolu yoksa olduğu yere bırakır: paket her durumda gelir.
-                            Reach();
+                            _target = OpenSpot();
+                            _elapsed = 0f;
                         }
                         else
                         {
                             Leave();
                         }
                     }
+                    else
+                    {
+                        _agent.isStopped = false;
+                        Go(StandSpot);
+                    }
 
+                    break;
+                case Phase.Handling:
+                    TickHandling();
                     break;
                 case Phase.Carrying:
                     Go(_exit);
                     if (Arrived(_exit))
                     {
                         _controller.ThiefEscaped(this);
+                        _hasPackage = false;
+                        _act.Value = (byte)BoxAct.None;
                         _phase = Phase.Idle;
                         _despawnLeft = _config.DespawnSeconds;
                     }
 
                     break;
                 case Phase.Leaving:
+                    _pause -= Time.deltaTime;
+                    if (_pause > 0f)
+                    {
+                        break; // Doğruluyor.
+                    }
+
                     Go(_exit);
                     if (Arrived(_exit) || _elapsed > _config.NpcGiveUpSeconds)
                     {
@@ -192,34 +234,129 @@ namespace MrWashee.Orders
             }
         }
 
-        private void Reach()
+        /// <summary>Paketi bırakmadan ya da kapmadan önce elindeki: kurye koliyle gelir.</summary>
+        private BoxAct Empty => _role == NpcRole.Courier ? BoxAct.Carry : BoxAct.None;
+
+        /// <summary>Paketin önünde duracağı yer.</summary>
+        private Vector3 StandSpot => _target + Flat(transform.position - _target).normalized * _config.BoxDistance;
+
+        /// <summary>Pakete uzanacağı yerde mi: tam önünde ya da yolun çıktığı en yakın yerde.</summary>
+        private bool AtBox()
         {
-            if (_role == NpcRole.Courier)
+            var gap = Flat(transform.position - _target).magnitude;
+            return gap <= _config.BoxDistance + StandSlack
+                || (gap <= _config.ReachDistance && !_agent.pathPending && _agent.remainingDistance <= StandSlack);
+        }
+
+        private void BeginHandling()
+        {
+            var courier = _role == NpcRole.Courier;
+            var spot = _target;
+            var turn = transform.rotation;
+            if (courier)
             {
-                _controller.CourierArrived(this);
+                spot.y = _hands.Floor + _hands.Moves.Size.y * 0.5f;
+            }
+            else if (!_controller.TryFindPackage(_orderId, out spot, out turn))
+            {
                 Leave();
                 return;
             }
 
-            if (_controller.TrySteal(this))
+            _boxSpot.Value = spot;
+            _boxTurn.Value = turn;
+            _act.Value = (byte)(courier ? BoxAct.PutDown : BoxAct.PickUp);
+            _handled = 0f;
+            _phase = Phase.Handling;
+        }
+
+        private void TickHandling()
+        {
+            _handled += Time.deltaTime;
+            if (_role == NpcRole.Thief && !_hasPackage && _handled >= _hands.Moves.GrabSeconds)
             {
-                _phase = Phase.Carrying;
-                _elapsed = 0f;
-                _agent.speed = _config.ThiefRunSpeed;
-                Go(_exit);
+                _hasPackage = _controller.TrySteal(this);
+                if (!_hasPackage)
+                {
+                    Leave(); // Eli varmadan biri aldı.
+                    return;
+                }
             }
-            else
+
+            if (_handled < _hands.Moves.SecondsOf(Act))
             {
+                return;
+            }
+
+            if (_role == NpcRole.Courier)
+            {
+                _controller.CourierArrived(this);
                 Leave();
+                _pause = _hands.Moves.RiseSeconds;
+                return;
+            }
+
+            _act.Value = (byte)BoxAct.Carry;
+            _phase = Phase.Carrying;
+            _elapsed = 0f;
+            _agent.isStopped = false;
+            _agent.speed = _config.ThiefRunSpeed;
+        }
+
+        /// <summary>Yere serildi: taşıdığı paket düşer; işi yarım kaldıysa kalkınca baştan yapar.</summary>
+        private void Interrupt()
+        {
+            if (_hasPackage)
+            {
+                _hasPackage = false;
+                _controller.ThiefDropped(this);
+                Leave();
+            }
+            else if (_phase == Phase.Handling)
+            {
+                _act.Value = (byte)Empty;
+                _phase = Phase.ToTarget;
             }
         }
 
-        private bool Arrived(Vector3 point)
+        private void Stop()
         {
-            var flat = transform.position - point;
-            flat.y = 0f;
-            return flat.magnitude <= _config.ReachDistance;
+            _agent.isStopped = true;
+            _agent.velocity = Vector3.zero;
         }
+
+        private bool TurnTo(Vector3 point)
+        {
+            var to = Flat(point - transform.position);
+            if (to.sqrMagnitude < 0.0001f)
+            {
+                return true;
+            }
+
+            var look = Quaternion.LookRotation(to);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, look, _config.TurnSpeed * Time.deltaTime);
+            return Quaternion.Angle(transform.rotation, look) < 1f;
+        }
+
+        /// <summary>Yanındaki ilk açık yer (önce önü): paket duvarın içine konmaz.</summary>
+        private Vector3 OpenSpot()
+        {
+            var ahead = transform.forward * _config.BoxDistance;
+            for (var turn = 0f; turn < 360f; turn += 45f)
+            {
+                var spot = transform.position + Quaternion.Euler(0f, turn, 0f) * ahead;
+                if (!_agent.Raycast(spot, out _))
+                {
+                    return spot;
+                }
+            }
+
+            return transform.position + ahead;
+        }
+
+        private bool Arrived(Vector3 point) => Flat(transform.position - point).magnitude <= _config.ReachDistance;
+
+        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         private void Go(Vector3 point)
         {

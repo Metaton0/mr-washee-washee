@@ -54,12 +54,16 @@ namespace MrWashee.Orders
         [Min(0.1f)][SerializeField] private float _thiefWalkSpeed = 2.4f;
         [Tooltip("Hırsızın paketle kaçış hızı (m/sn); koşan oyuncudan biraz yavaş olmalı.")]
         [Min(0.1f)][SerializeField] private float _thiefRunSpeed = 4.2f;
-        [Tooltip("Pakete bu kadar yaklaşınca kapar / bırakır (m).")]
+        [Tooltip("Paketi kendi ortasından bu kadar öne bırakır, oradan kaldırır (m).")]
+        [Min(0.1f)][SerializeField] private float _boxDistance = 0.6f;
+        [Tooltip("Yolu daha yakına çıkmıyorsa pakete en çok bu kadar uzaktan uzanır; sokağın ucuna da bu kadar yaklaşınca gitmiş sayılır (m).")]
         [Min(0.1f)][SerializeField] private float _reachDistance = 1.1f;
+        [Tooltip("Pakete dönme hızı (derece/sn).")]
+        [Min(1f)][SerializeField] private float _turnSpeed = 360f;
+        [Tooltip("Teslim noktasında paket varsa yenisi bu kadar ileriye bırakılır (m).")]
+        [Min(0.1f)][SerializeField] private float _dropSpacing = 0.9f;
         [Tooltip("NPC hedefe ulaşamazsa bu kadar sn sonra vazgeçer (kurye paketi olduğu yere bırakır).")]
         [Min(1f)][SerializeField] private float _npcGiveUpSeconds = 40f;
-        [Tooltip("Paket hırsızın göğsünde taşınırken yükseklik (m).")]
-        [Min(0f)][SerializeField] private float _carryHeight = 1.1f;
         [Tooltip("İşini bitiren NPC çıkışta bu kadar sn sonra silinir.")]
         [Min(0f)][SerializeField] private float _despawnSeconds = 1f;
 
@@ -67,9 +71,11 @@ namespace MrWashee.Orders
         public float CourierSpeed => _courierSpeed;
         public float ThiefWalkSpeed => _thiefWalkSpeed;
         public float ThiefRunSpeed => _thiefRunSpeed;
+        public float BoxDistance => _boxDistance;
         public float ReachDistance => _reachDistance;
+        public float TurnSpeed => _turnSpeed;
+        public float DropSpacing => _dropSpacing;
         public float NpcGiveUpSeconds => _npcGiveUpSeconds;
-        public float CarryHeight => _carryHeight;
         public float DespawnSeconds => _despawnSeconds;
 
         public OrderRules CreateRules() =>

@@ -704,6 +704,7 @@ GameObject:
   - component: {fileID: 2507373828233702505}
   - component: {fileID: 7541925471027704684}
   - component: {fileID: 4475356208341160669}
+  - component: {fileID: 1216167303019850222}
   m_Layer: 0
   m_Name: OrderThief
   m_TagString: Untagged
@@ -958,7 +959,7 @@ MonoBehaviour:
   - {fileID: 671820198095748393}
   - {fileID: 5001379925963906261}
   - {fileID: 7110744985573703048}
-  _groundOffset: 0
+  _groundOffset: 0.05
 --- !u!114 &4475356208341160669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -989,6 +990,31 @@ MonoBehaviour:
     _beatHeight: 0.05
     _beatSpeed: 1.6
     _nod: 4
+--- !u!114 &1216167303019850222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3665512601682825006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c43445206ca94cff8498704d29d3f6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Orders::MrWashee.Orders.OrderHands
+  _moves:
+    _size: {x: 0.6, y: 0.4, z: 0.45}
+    _carry: {x: 0, y: 1.02, z: 0.42}
+    _grip: {x: 0.17, y: 0.12}
+    _curl: 0.35
+    _putSeconds: 0.7
+    _pickSeconds: 0.7
+    _bendShare: 0.4
+    _riseSeconds: 0.3
+    _squat: 0.45
+    _lean: 42
+  _boxModel: {fileID: 0}
+  _pickUpSeconds: 0.5
 --- !u!1 &5262292677368706022
 GameObject:
   m_ObjectHideFlags: 0

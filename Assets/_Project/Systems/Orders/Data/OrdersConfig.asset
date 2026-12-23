@@ -38,7 +38,9 @@ MonoBehaviour:
   _courierSpeed: 2.2
   _thiefWalkSpeed: 2.4
   _thiefRunSpeed: 4.2
+  _boxDistance: 0.6
   _reachDistance: 1.1
+  _turnSpeed: 360
+  _dropSpacing: 0.9
   _npcGiveUpSeconds: 40
-  _carryHeight: 1.1
   _despawnSeconds: 1

@@ -3,6 +3,8 @@
     "rootNamespace": "MrWashee.Orders.Editor",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Characters",
+        "MrWashee.Venue.Editor",
         "MrWashee.Orders",
         "MrWashee.Player",
         "MrWashee.Venue",

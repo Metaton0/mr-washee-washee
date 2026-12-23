@@ -3,6 +3,7 @@ using FishNet.Object;
 using MrWashee.Player;
 using MrWashee.Shared;
 using MrWashee.Venue;
+using MrWashee.Venue.Editor;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Localization;
@@ -22,7 +23,8 @@ namespace MrWashee.Orders.Editor
     /// <list type="bullet">
     /// <item><c>Data/OrdersConfig.asset</c>; UI metinleri (<c>orders.*</c>) ve defter kalemleri (<c>category.order*</c>).</item>
     /// <item>Prefab'lar: kurye ve hırsız (<c>Gang/Prefabs/GangMember</c>'ın gövdesi: ragdoll + <c>CombatBody</c>; çeteci beyni yerine
-    /// <see cref="OrderNpc"/>), paket (<c>Player/Testing/GrabbableCube</c>'ın gövdesi + <see cref="OrderPackage"/>).</item>
+    /// <see cref="OrderNpc"/> ve <see cref="OrderHands"/>), paket (<c>Player/Testing/GrabbableCube</c>'ın gövdesi +
+    /// <see cref="OrderPackage"/>).</item>
     /// <item>Venue sahnesine <c>Orders_Terminal</c> (tezgahın üstünde bilgisayar: <see cref="OrdersController"/> + <see cref="OrderTerminal"/>,
     /// ekranı ve noktaları: sokakta doğma, depoda teslim, sokağın iki ucu).</item>
     /// </list>
@@ -117,6 +119,39 @@ namespace MrWashee.Orders.Editor
             Debug.Log("[OrdersSetup] Tamam: sipariş bilgisayarı, kurye, hırsız ve paket kuruldu.");
         }
 
+        /// <summary>Kurye ve hırsızın ellerini bağlar (#187); kurye, paketin kendi modelini taşır.</summary>
+        [MenuItem("MrWashee/Kurulum/Siparis Elleri")]
+        public static void BindHands()
+        {
+            foreach (var path in new[] { CourierPath, ThiefPath })
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    AddHands(root, path == CourierPath);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OrdersSetup] Tamam: kurye ve hırsızın elleri bağlandı.");
+        }
+
+        private static void AddHands(GameObject root, bool courier)
+        {
+            var hands = root.GetComponent<OrderHands>();
+            hands = hands != null ? hands : root.AddComponent<OrderHands>();
+            var so = new SerializedObject(hands);
+            so.FindProperty("_boxModel").objectReferenceValue = courier
+                ? AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.ModelPath("Dev_Package"))
+                : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---- Prefab'lar ----
 
         private static void EnsureFolder(string path)
@@ -169,6 +204,7 @@ namespace MrWashee.Orders.Editor
                 so.FindProperty("_agent").objectReferenceValue = root.GetComponent<NavMeshAgent>();
                 so.FindProperty("_typeId").stringValue = typeId;
                 so.ApplyModifiedPropertiesWithoutUndo();
+                AddHands(root, role == OrderNpc.NpcRole.Courier);
                 Paint(root, material);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
