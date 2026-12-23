@@ -1156,6 +1156,18 @@ MonoBehaviour:
       Fingers: {x: 0.75, y: 0.1, z: 0.6}
       Palm: {x: -0.2, y: 1, z: 0}
       Curl: 0.15
+    _sipGrab:
+      Wrist: {x: 0.09, y: 0.06, z: -0.06}
+      Fingers: {x: -0.35, y: 0.05, z: 0.93}
+      Palm: {x: -0.95, y: 0, z: -0.3}
+      Curl: 0.55
+    _sipMouth:
+      Wrist: {x: 0.1, y: -0.035, z: 0.14}
+      Fingers: {x: -0.5, y: 0.2, z: 0.84}
+      Palm: {x: -0.85, y: 0.1, z: -0.5}
+      Curl: 0.55
+    _sipNod: -12
+    _sipLean: 3
     _restLean: 9
     _thinkLean: 13
     _winLean: -7
@@ -1179,6 +1191,17 @@ MonoBehaviour:
   _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
   _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
   _plateSpot: {x: -0.17, y: 0, z: 0.42}
+  _sipTimes:
+    FirstDelay: 1.2
+    Gap: 6
+    Sip: 2.8
+    SipsPerGlass: 4
+  _glassModel: {fileID: 919132149155446097, guid: ec94ed66e2e6c1941812e2593bf0f430, type: 3}
+  _drinkModel: {fileID: 919132149155446097, guid: 9bb05375b41c819429b94a9ecff0aba3, type: 3}
+  _glassSpot: {x: 0.34, y: 0, z: 0.36}
+  _glassInHand: {x: 0, y: 0.055, z: 0.09}
+  _glassDrop: 0.06
+  _glassTilt: {x: 28, y: 72}
 --- !u!114 &5254513585124514331
 MonoBehaviour:
   m_ObjectHideFlags: 0

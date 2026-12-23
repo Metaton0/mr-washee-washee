@@ -66,6 +66,27 @@ namespace MrWashee.Customers
         [Tooltip("Tabağın yeri (x sağ, z öne; y masa üstünden, m).")]
         [SerializeField] private Vector3 _plateSpot = new Vector3(-0.17f, 0f, 0.42f);
 
+        [Header("İçki")]
+        [SerializeField] private SipTimes _sipTimes = new SipTimes { FirstDelay = 1.2f, Gap = 6f, Sip = 2.8f, SipsPerGlass = 4 };
+
+        [Tooltip("Bardak ve içindeki içki (Kurulum/Bar görünüşü bağlar).")]
+        [SerializeField] private GameObject _glassModel;
+        [SerializeField] private GameObject _drinkModel;
+
+        [Tooltip("Bardağın masadaki yeri (x sağ, z öne; y masa üstünden, m).")]
+        [SerializeField] private Vector3 _glassSpot = new Vector3(0.34f, 0f, 0.36f);
+
+        [Tooltip("Eldeki bardağın bileğe göre yeri: yana, avuca, parmak yönüne; sonra aşağı (m).")]
+        [SerializeField] private Vector3 _glassInHand = new Vector3(0f, 0.055f, 0.09f);
+        [SerializeField] private float _glassDrop = 0.06f;
+
+        [Tooltip("İçerken bardağın yatması: doluyken ve boşalırken (derece).")]
+        [SerializeField] private Vector2 _glassTilt = new Vector2(28f, 72f);
+
+        private SeatSips _sips;
+        private Transform _glass;
+        private Transform _drink;
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -145,6 +166,11 @@ namespace MrWashee.Customers
         {
             var playing = _panic == PanicAct.None;
             _chips.gameObject.SetActive(playing);
+            if (!playing && _glass != null)
+            {
+                _glass.gameObject.SetActive(false);
+            }
+
             if (_plate != null)
             {
                 _plate.SetActive(playing && _eats);
@@ -180,6 +206,49 @@ namespace MrWashee.Customers
             }
 
             return true;
+        }
+
+        /// <summary>Bugün aldığı içki sayısı (host'tan); artınca önüne dolu bardak gelir ve içmeye başlar.</summary>
+        public void SetDrinks(int count)
+        {
+            _sips = _sips ?? new SeatSips(_sipTimes);
+            _sips.SetServed(count);
+        }
+
+        private void PlaceGlass()
+        {
+            var has = _sips != null && _sips.HasGlass && _glassModel != null && _drinkModel != null;
+            if (_glass == null)
+            {
+                if (!has)
+                {
+                    return;
+                }
+
+                _glass = Model(_glassModel, "Glass");
+                _drink = Model(_drinkModel, "Drink");
+                _drink.SetParent(_glass, false);
+            }
+
+            _glass.gameObject.SetActive(has);
+            if (!has)
+            {
+                return;
+            }
+
+            var level = _sips.Level;
+            _drink.gameObject.SetActive(level > 0.02f);
+            _drink.localScale = new Vector3(1f, Mathf.Max(0.02f, level), 1f);
+            var spot = transform.TransformPoint(_glassSpot + Vector3.up * _top);
+            var point = spot;
+            var tilt = 0f;
+            if (_sips.IsSipping && _view != null && _view.TryGetHand(false, out var wrist, out var hand))
+            {
+                point = Vector3.Lerp(spot, wrist + hand * _glassInHand + Vector3.down * _glassDrop, SeatMoves.Gripped(_sips.Phase));
+                tilt = SeatMoves.Drinking(_sips.Phase) * Mathf.Lerp(_glassTilt.y, _glassTilt.x, level);
+            }
+
+            _glass.SetPositionAndRotation(point, transform.rotation * Quaternion.Euler(-tilt, 0f, 0f));
         }
 
         private void Awake()
@@ -375,14 +444,18 @@ namespace MrWashee.Customers
             var moment = _table.At(this, Time.timeAsDouble);
             Act = moment.Act;
             var holds = !_eats && moment.HasCards && moment.Act != SeatAct.Reveal && moment.Act != SeatAct.Win && moment.Act != SeatAct.Lose;
+            _sips?.Tick(Time.deltaTime, moment.Act == SeatAct.Rest || moment.Act == SeatAct.Watch);
             if (_view != null)
             {
-                _view.SetActing(_moves.Pose(moment, _top, _view.HeadLocal, !_eats));
-                _view.LookAt(GazePoint(moment));
+                var pose = _moves.Pose(moment, _top, _view.HeadLocal, !_eats);
+                var sipping = _sips != null && _sips.IsSipping && _glassModel != null;
+                _view.SetActing(sipping ? _moves.Sip(pose, _sips.Phase, _glassSpot + Vector3.up * _top, _view.HeadLocal) : pose);
+                _view.LookAt(sipping && SeatMoves.Drinking(_sips.Phase) > 0.1f ? null : GazePoint(moment));
             }
 
             PlaceCards(moment, holds);
             PlaceBet(moment);
+            PlaceGlass();
         }
 
         private Vector3? GazePoint(SeatMoment moment)

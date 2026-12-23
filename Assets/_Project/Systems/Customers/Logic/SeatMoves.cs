@@ -34,6 +34,14 @@ namespace MrWashee.Customers
         [Tooltip("Omuz silken el (y masa üstünden).")]
         [SerializeField] private HandPose _shrug = new HandPose(new Vector3(0.3f, 0.17f, 0.22f), new Vector3(0.75f, 0.1f, 0.6f), new Vector3(-0.2f, 1f, 0f), 0.15f);
 
+        [Tooltip("Bardağı kavrayan sağ el (bardağın tabanına göre) ve ağza götüren el (başa göre).")]
+        [SerializeField] private HandPose _sipGrab = new HandPose(new Vector3(0.09f, 0.06f, -0.06f), new Vector3(-0.35f, 0.05f, 0.93f), new Vector3(-0.95f, 0f, -0.3f), 0.55f);
+        [SerializeField] private HandPose _sipMouth = new HandPose(new Vector3(0.1f, -0.035f, 0.14f), new Vector3(-0.5f, 0.2f, 0.84f), new Vector3(-0.85f, 0.1f, -0.5f), 0.55f);
+
+        [Tooltip("İçerken başın geriye yatması ve gövdenin eğimi (derece).")]
+        [SerializeField] private float _sipNod = -12f;
+        [SerializeField] private float _sipLean = 3f;
+
         [Tooltip("Gövdenin eğilmesi (derece): boşta, düşünürken, sevinirken, üzülürken.")]
         [SerializeField] private float _restLean = 9f;
         [SerializeField] private float _thinkLean = 13f;
@@ -157,6 +165,35 @@ namespace MrWashee.Customers
                     break;
             }
         }
+
+        /// <summary>
+        /// Yudum: sağ el bardağa uzanır, ağza götürür, içer, bırakıp önceki hareketine döner. <paramref name="phase"/> 0-1;
+        /// içme bölümü <see cref="SeatSips.DrinkStart"/>-<see cref="SeatSips.DrinkEnd"/>.
+        /// </summary>
+        public SeatActing Sip(SeatActing pose, float phase, Vector3 glass, Vector3 head)
+        {
+            const float reachEnd = 0.2f, lowerEnd = 0.88f;
+            var grab = _sipGrab.Moved(glass);
+            var mouth = AtHead(_sipMouth, head);
+            pose.Right = phase < reachEnd ? HandPose.Lerp(pose.Right, grab, Smooth(phase, 0f, reachEnd))
+                : phase < SeatSips.DrinkEnd ? HandPose.Lerp(grab, mouth, Smooth(phase, reachEnd, SeatSips.DrinkStart))
+                : phase < lowerEnd ? HandPose.Lerp(mouth, grab, Smooth(phase, SeatSips.DrinkEnd, lowerEnd))
+                : HandPose.Lerp(grab, pose.Right, Smooth(phase, lowerEnd, 1f));
+            var drink = Drinking(phase);
+            pose.Nod = Mathf.Lerp(pose.Nod, _sipNod, drink);
+            pose.Lean = Mathf.Lerp(pose.Lean, _sipLean, drink);
+            pose.Turn *= 1f - drink;
+            return pose;
+        }
+
+        /// <summary>İçme ağırlığı (0-1): bardak bu kadar ağza yatar.</summary>
+        public static float Drinking(float phase) =>
+            Smooth(phase, SeatSips.DrinkStart - 0.06f, SeatSips.DrinkStart + 0.06f) * (1f - Smooth(phase, SeatSips.DrinkEnd - 0.05f, SeatSips.DrinkEnd + 0.05f));
+
+        /// <summary>Bardak elde mi (0 masada, 1 elde).</summary>
+        public static float Gripped(float phase) => Smooth(phase, 0.17f, 0.23f) * (1f - Smooth(phase, 0.85f, 0.9f));
+
+        private static float Smooth(float value, float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, value));
 
         private static HandPose OnTable(HandPose pose, float top) => pose.Moved(Vector3.up * top);
 

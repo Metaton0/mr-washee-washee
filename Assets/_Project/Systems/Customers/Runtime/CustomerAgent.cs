@@ -49,6 +49,7 @@ namespace MrWashee.Customers
         private readonly SyncVar<Vector3> _table = new SyncVar<Vector3>(Vector3.zero);
         private CustomerSeatPose _seatPose;
         private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<int> _drinks = new SyncVar<int>(0);
         private readonly SyncVar<byte> _panic = new SyncVar<byte>(0);
         private readonly SyncVar<bool> _peeking = new SyncVar<bool>(false);
         private CopSigns _signs;
@@ -83,6 +84,7 @@ namespace MrWashee.Customers
                 _seatPose = gameObject.AddComponent<CustomerSeatPose>();
             }
 
+            _drinks.OnChange += (_, next, __) => _seatPose.SetDrinks(next);
             _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _table.Value, Eats);
             _panic.OnChange += (_, next, __) => _seatPose.SetPanic((PanicAct)next);
             _copSigns.OnChange += (_, next, __) => ApplySigns(next);
@@ -179,6 +181,17 @@ namespace MrWashee.Customers
             _seatPose.SetPanic(act);
         }
 
+        /// <summary>Host: müşterinin bugün aldığı içki sayısı; önündeki bardağı ve yudumları herkeste <see cref="CustomerSeatPose"/> oynatır.</summary>
+        public void SetDrinks(int count)
+        {
+            if (IsServerInitialized)
+            {
+                _drinks.Value = count;
+            }
+
+            _seatPose.SetDrinks(count);
+        }
+
         /// <summary>Masada oturup oynuyor mu (herkeste, host'tan).</summary>
         public bool IsSeated => _seated.Value;
 
@@ -261,6 +274,7 @@ namespace MrWashee.Customers
             ApplyLook(_look.Value);
             ApplyColor(_color.Value);
             _seatPose.SetSeated(_seated.Value, _table.Value, Eats);
+            _seatPose.SetDrinks(_drinks.Value);
             _seatPose.SetPanic((PanicAct)_panic.Value);
             ShowLine(_lineKey.Value);
             ApplySigns(_copSigns.Value);
