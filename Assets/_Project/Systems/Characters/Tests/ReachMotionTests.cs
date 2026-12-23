@@ -19,6 +19,23 @@ namespace MrWashee.Characters.Tests
             Assert.AreEqual(0f, motion.Weight);
         }
 
+        [TestCase(1f / 60f)]
+        [TestCase(1f / 30f)]
+        [TestCase(1f / 18f)]
+        public void Reach_IsDrawnTouching_EvenAtLowFrameRates(float frame)
+        {
+            var motion = new ReachMotion();
+            motion.Begin(0.3f);
+            var most = 0f;
+            for (var i = 0; i < 40; i++)
+            {
+                motion.Tick(frame);
+                most = Mathf.Max(most, motion.Weight);
+            }
+
+            Assert.AreEqual(1f, most, 1e-3f);
+        }
+
         [Test]
         public void Lunge_CoversOnlyWhatTheArmCannot()
         {

@@ -1208,7 +1208,6 @@ MonoBehaviour:
   _grabber: {fileID: 3314664018886706687}
   _avatar: {fileID: 7722959469112346527}
   _feel: {fileID: 6824434453838816947}
-  _graphics: {fileID: 0}
 --- !u!114 &3167267718508029816
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -70,6 +70,8 @@ namespace MrWashee.Combat
         [SerializeField, Min(0f)] private float _shakeSeconds = 0.12f;
         [Tooltip("Güçlü yumrukta sarsıntı çarpanı.")]
         [SerializeField, Min(1f)] private float _chargedShakeMultiplier = 2f;
+        [Tooltip("Yere serilince / kalkınca kameranın inme ve kalkma süresi (sn).")]
+        [SerializeField, Min(0.01f)] private float _cameraFallSeconds = 0.25f;
 
         public float Reach => _reach;
         public float HitRadius => _hitRadius;
@@ -83,6 +85,7 @@ namespace MrWashee.Combat
         public float ShakeAmplitude => _shakeAmplitude;
         public float ShakeSeconds => _shakeSeconds;
         public float ChargedShakeMultiplier => _chargedShakeMultiplier;
+        public float CameraFallSeconds => _cameraFallSeconds;
         public float LaunchUpSpeed => _launchUpSpeed;
         public float RagdollMaxSpeed => _ragdollMaxSpeed;
         public float RagdollMaxPushOut => _ragdollMaxPushOut;

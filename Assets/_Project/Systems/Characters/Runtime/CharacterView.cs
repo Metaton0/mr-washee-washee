@@ -88,6 +88,10 @@ namespace MrWashee.Characters
         private SeatActing _handlingTarget;
         private SeatActing _handlingNow;
         private bool _crouching;
+        private bool _lying;
+        private float _lie;
+        private float _hips;
+        private Quaternion _visualRest = Quaternion.identity;
         private float _armLength;
         private bool _gesturing;
         private float _gesture;
@@ -200,6 +204,9 @@ namespace MrWashee.Characters
         /// <summary>Eğilme (parçaları olmayan karakterde: oyuncu).</summary>
         public void SetCrouching(bool crouching) => _crouching = crouching;
 
+        /// <summary>Sırtüstü yere serilir / kalkar (parçaları olmayan karakterde: oyuncu; NPC ragdoll olur).</summary>
+        public void SetLying(bool lying) => _lying = lying;
+
         /// <summary>Omzun kişiye göre yeri; model yoksa <c>false</c>.</summary>
         public bool TryGetShoulder(bool left, out Vector3 local)
         {
@@ -264,6 +271,7 @@ namespace MrWashee.Characters
             _look = look;
             _visual = Instantiate(look.Prefab, _anchor != null ? _anchor : transform, false);
             _visual.name = "Character";
+            _visualRest = _visual.transform.localRotation;
             _visual.SetTint(_tint);
             _visual.SetShadowsOnly(_shadowsOnly);
             foreach (var r in _greybox)
@@ -332,7 +340,6 @@ namespace MrWashee.Characters
             // Greybox parçaları olmayan karakter (yaşlı adam) yalnızca ayakta durur: bakar ve konuşur.
             var ragdoll = _pelvis != null && _limbBody != null && !_limbBody.isKinematic;
             _ragdollWeight = Mathf.MoveTowards(_ragdollWeight, ragdoll ? 1f : 0f, dt / (ragdoll ? RagdollBlendIn : _set.GetUpSeconds));
-            StepOut(ragdoll, dt);
             if (_pelvis != null)
             {
                 TrackPose(ragdoll, dt);
@@ -340,11 +347,15 @@ namespace MrWashee.Characters
             else
             {
                 var ease = LimbMath.Ease(_set.PoseEase, dt);
-                _drop = Mathf.Lerp(_drop, _crouching ? _set.CrouchDrop : 0f, ease);
-                _lean = Mathf.Lerp(_lean, _crouching ? _set.CrouchLean : 0f, ease);
+                var crouching = _crouching && !_lying;
+                _drop = Mathf.Lerp(_drop, crouching ? _set.CrouchDrop : 0f, ease);
+                _lean = Mathf.Lerp(_lean, crouching ? _set.CrouchLean : 0f, ease);
+                _lie = Mathf.MoveTowards(_lie, _lying ? 1f : 0f, dt / (_lying ? _set.FallSeconds : _set.GetUpSeconds));
             }
 
+            StepOut(ragdoll, dt);
             ApplyPose(dt);
+            ApplyLying();
             _gesture = Mathf.MoveTowards(_gesture, _gesturing && !ragdoll && _sit < 0.05f ? 1f : 0f, dt * _set.GestureEase);
             _handling = Mathf.MoveTowards(_handling, _handlingOn && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
             ApplyHands(dt);
@@ -360,8 +371,17 @@ namespace MrWashee.Characters
             _strike.Tick(dt);
             _touch.Tick(dt);
             var place = _visual.transform.parent.position - transform.up * _groundOffset;
+            if (_pelvis == null)
+            {
+                // Sırtüstü yatan kalçasının üstüne devrilir: kök, ayaktaki yerinin altında kalır.
+                var lie = Mathf.SmoothStep(0f, 1f, _lie);
+                var turn = Quaternion.AngleAxis(-90f * lie, transform.right);
+                place += transform.up * Mathf.Lerp(_hips, _set.LieHeight, lie) - turn * (transform.up * _hips);
+                _visual.transform.rotation = turn * _visual.transform.parent.rotation * _visualRest;
+            }
+
             _visual.transform.position = place;
-            if (ragdoll)
+            if (ragdoll || _lie > 0f)
             {
                 return;
             }
@@ -456,6 +476,21 @@ namespace MrWashee.Characters
                 _legR.Reach(footR, forward, 1f);
             }
 
+        }
+
+        /// <summary>Yerde kütük gibi durmaz: kollar yana açılır, bir diz kırılır.</summary>
+        private void ApplyLying()
+        {
+            if (_lie <= 0f)
+            {
+                return;
+            }
+
+            var weight = Mathf.SmoothStep(0f, 1f, _lie);
+            var up = transform.up;
+            _armL.Upper.rotation = Quaternion.AngleAxis(-_set.LieArms * weight, up) * _armL.Upper.rotation;
+            _armR.Upper.rotation = Quaternion.AngleAxis(_set.LieArms * weight, up) * _armR.Upper.rotation;
+            _legR.Reach(_legR.EndPosition - transform.forward * _set.LieKnee, up, weight);
         }
 
         /// <summary>Kollar, eller ve üst gövde: masada oyun, ayakta konuşma ya da bir şey taşıma.</summary>
@@ -672,6 +707,7 @@ namespace MrWashee.Characters
                 _visual.Animator.Update(0f);
             }
 
+            _hips = Vector3.Dot(_body.position - _visual.transform.position, transform.up);
             _visual.FollowWithBounds(_body);
             _abdomen = _visual.Bone("Abdomen");
             _head = _visual.Bone("Head");

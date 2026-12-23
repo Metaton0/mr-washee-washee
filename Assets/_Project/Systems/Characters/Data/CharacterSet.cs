@@ -101,7 +101,7 @@ namespace MrWashee.Characters
         [SerializeField, Min(1f)] private float _armStretch = 1.5f;
 
         [Tooltip("Uzayan kol da yetmeyince gövdenin vurulana / dokunulana en çok ne kadar atılacağı (m).")]
-        [SerializeField, Min(0f)] private float _strikeLunge = 0.9f;
+        [SerializeField, Min(0f)] private float _strikeLunge = 1.3f;
 
         [SerializeField, Min(0f)] private float _touchLunge = 0.3f;
 
@@ -113,6 +113,17 @@ namespace MrWashee.Characters
         [SerializeField, Min(0f)] private float _crouchDrop = 0.42f;
 
         [SerializeField] private float _crouchLean = 28f;
+
+        [Header("Yere serilme (oyuncu; NPC ragdoll olur)")]
+        [Tooltip("Sırtüstü düşme süresi (sn) ve yatarken kalçanın zeminden yüksekliği (m).")]
+        [SerializeField, Min(0.05f)] private float _fallSeconds = 0.25f;
+
+        [SerializeField, Min(0f)] private float _lieHeight = 0.13f;
+
+        [Tooltip("Yatarken kolların yana açılması (derece) ve bir ayağın kalçaya çekilmesi (m).")]
+        [SerializeField] private float _lieArms = 50f;
+
+        [SerializeField, Min(0f)] private float _lieKnee = 0.28f;
 
         [Header("Yemek")]
         [Tooltip("İki lokma arası (sn) ve lokmanın bu sürenin ne kadarı olduğu (0-1).")]
@@ -177,6 +188,14 @@ namespace MrWashee.Characters
         public float CrouchDrop => _crouchDrop;
 
         public float CrouchLean => _crouchLean;
+
+        public float FallSeconds => _fallSeconds;
+
+        public float LieHeight => _lieHeight;
+
+        public float LieArms => _lieArms;
+
+        public float LieKnee => _lieKnee;
 
         public float BitePeriod => _bitePeriod;
 

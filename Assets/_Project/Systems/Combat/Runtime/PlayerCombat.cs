@@ -26,9 +26,6 @@ namespace MrWashee.Combat
         [SerializeField] private PlayerAvatar _avatar;
         [SerializeField] private CombatFeel _feel;
 
-        [Tooltip("Yere düşünce yatırılacak görsel (Graphics). Boşsa yalnızca girdi kapanır.")]
-        [SerializeField] private Transform _graphics;
-
         /// <summary>Oyuncu yerde mi (#17 çeteci vuruşu: <see cref="PlayerKnockedDown"/>). Host yazar, herkes okur.</summary>
         private readonly SyncVar<bool> _knockedDown = new SyncVar<bool>(false);
 
@@ -36,7 +33,6 @@ namespace MrWashee.Combat
         private IDisposable _gotUpSubscription;
         private EventBus _subscribedBus;
         private CustomerDirector _director;
-        private Quaternion _graphicsRest;
 
         public bool IsKnockedDown => _knockedDown.Value;
 
@@ -47,10 +43,6 @@ namespace MrWashee.Combat
         private void Awake()
         {
             _knockedDown.OnChange += OnKnockedDownChanged;
-            if (_graphics != null)
-            {
-                _graphicsRest = _graphics.localRotation;
-            }
         }
 
         private void OnDestroy()
@@ -172,9 +164,9 @@ namespace MrWashee.Combat
                 _input.Blocked = next;
             }
 
-            if (_graphics != null)
+            if (_avatar != null && _avatar.Character != null)
             {
-                _graphics.localRotation = next ? _graphicsRest * Quaternion.Euler(-90f, 0f, 0f) : _graphicsRest;
+                _avatar.Character.SetLying(next);
             }
 
             if (_feel != null && IsOwner)
@@ -465,8 +457,6 @@ namespace MrWashee.Combat
             _avatar = avatar;
             _feel = feel;
         }
-
-        public void EditorSetGraphics(Transform graphics) => _graphics = graphics;
 #endif
     }
 }

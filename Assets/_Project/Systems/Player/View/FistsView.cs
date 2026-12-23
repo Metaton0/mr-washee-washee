@@ -243,7 +243,7 @@ namespace MrWashee.Player
             {
                 if (_touchPoint.HasValue)
                 {
-                    end = Toward(transform.InverseTransformPoint(_touchPoint.Value), shoulder, tip.z, 0f, _config.TouchReach, arm);
+                    end = Toward(transform.InverseTransformPoint(_touchPoint.Value), shoulder, tip.z, 0f, arm);
                     position = Vector3.Lerp(position, end.Wrist, reach);
                     stretch = Mathf.Lerp(stretch, end.Stretch, reach);
                     touch = reach;
@@ -272,13 +272,13 @@ namespace MrWashee.Player
             var tip = _config.Knuckles.z;
             if (_hitPoint.HasValue)
             {
-                return Toward(transform.InverseTransformPoint(_hitPoint.Value), shoulder, tip, _config.PunchStretch, _config.PunchReach, arm);
+                return Toward(transform.InverseTransformPoint(_hitPoint.Value), shoulder, tip, _config.PunchStretch, arm);
             }
 
             var rest = arm.Rest.position;
             var wrist = rest + new Vector3(-rest.x * _config.PunchInward, _config.PunchRise, _motion.LungeLength(settings));
             var ahead = wrist + (wrist - shoulder).normalized * (tip * (1f + _config.PunchStretch));
-            return Toward(ahead, shoulder, tip, _config.PunchStretch, _config.PunchReach, arm);
+            return Toward(ahead, shoulder, tip, _config.PunchStretch, arm);
         }
 
         /// <summary>İtmede elin en ileri yeri: iki avuç hedefin iki yanında.</summary>
@@ -289,11 +289,11 @@ namespace MrWashee.Player
             var target = _hitPoint.HasValue
                 ? transform.InverseTransformPoint(_hitPoint.Value) + spread
                 : new Vector3(spread.x, arm.Rest.position.y + _config.PunchRise, arm.Rest.position.z + _config.ShoveDistance + tip);
-            return Toward(target, shoulder, tip, 0f, _config.PunchReach, arm);
+            return Toward(target, shoulder, tip, 0f, arm);
         }
 
-        private ArmReach Toward(Vector3 target, Vector3 shoulder, float tip, float stretch, float farthest, Arm arm) =>
-            ArmReach.Toward(shoulder, target, tip, _config.ArmLength, stretch, Vector3.Distance(arm.Rest.position, shoulder), farthest);
+        private ArmReach Toward(Vector3 target, Vector3 shoulder, float tip, float stretch, Arm arm) =>
+            ArmReach.Toward(shoulder, target, tip, _config.ArmLength, stretch, Vector3.Distance(arm.Rest.position, shoulder), _config.HandReach);
 
         private static Vector3 Mirror(Vector3 offset, float side) => new Vector3(offset.x * side, offset.y, offset.z);
 

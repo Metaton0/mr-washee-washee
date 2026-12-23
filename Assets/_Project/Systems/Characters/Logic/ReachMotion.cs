@@ -5,13 +5,31 @@ namespace MrWashee.Characters
     /// <summary>Kısa bir el hareketi (yumruk, itme, dokunma): çıkar, değer, döner. Düz C#, test edilir.</summary>
     public sealed class ReachMotion
     {
+        /// <summary>El bu payda hedefe varır, bu paya kadar orada kalır: düşük kare hızında da değdiği kare çizilir.</summary>
+        private const float Arrives = 0.35f;
+        private const float Leaves = 0.55f;
+
         private float _elapsed = -1f;
         private float _seconds;
 
         public bool Active => _elapsed >= 0f;
 
         /// <summary>0 = el yerinde, 1 = hedefte.</summary>
-        public float Weight => Active ? Mathf.Sin(Mathf.Clamp01(_elapsed / _seconds) * Mathf.PI) : 0f;
+        public float Weight
+        {
+            get
+            {
+                if (!Active)
+                {
+                    return 0f;
+                }
+
+                var t = Mathf.Clamp01(_elapsed / _seconds);
+                return t < Arrives ? Mathf.SmoothStep(0f, 1f, t / Arrives)
+                    : t <= Leaves ? 1f
+                    : Mathf.SmoothStep(1f, 0f, (t - Leaves) / (1f - Leaves));
+            }
+        }
 
         public void Begin(float seconds)
         {

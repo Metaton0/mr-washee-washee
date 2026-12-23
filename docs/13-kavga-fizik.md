@@ -34,6 +34,8 @@ Her oyuncu dövüşebilir; **kavgacı** rolü bunda belirgin şekilde daha iyidi
 | Fırlat | Tutarken sol tık | Tutulanı bakılan yöne fırlatır. Kapıdan dışarı fırlatılan NPC **dışarı atılmış** sayılır. |
 | Eşyayla vur | Elde sopa/şişe varken sol tık | Yumruktan güçlü. Şişe ilk vuruşta kırılır. |
 
+> **Öneri (elde duruş, #186):** Eller tuttuğu, vurduğu ve bastığı şeye değer; öteki oyuncular da öyle görür. Büyük eşya iki elle yanlarından, ince eşya (şişe, sopa) sağ elle sapından, sersem kişi iki elle yakasından tutulur. Fırlatılan şey nişan alınan yere gider, fırlatılan kişi bütün bedeniyle uçar. Yere serilen oyuncu sırtüstü yatar ve elindeki öne savrulur. Sayılar `PlayerConfig` ve `CharacterSet`'te.
+
 ### Durumlar
 
 ```

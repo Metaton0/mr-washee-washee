@@ -163,12 +163,12 @@ namespace MrWashee.Player
             return HoldRules.Pull(_pulledFrom, pose, Time.time - _heldSince, hold.PullSeconds);
         }
 
-        /// <summary>Yerel oyuncu elindekini düşürür (yere serilince).</summary>
+        /// <summary>Yerel oyuncu yere serilince elindeki öne savrulur.</summary>
         public void DropHeld()
         {
             if (_held != null)
             {
-                Drop(Vector3.zero, false);
+                Drop(Quaternion.Euler(0f, _movement.Yaw, 0f) * Vector3.forward * Config.KnockedDropSpeed, true);
             }
         }
 

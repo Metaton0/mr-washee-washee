@@ -15,6 +15,8 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 | `Runtime/CharacterVisual.cs` | Model prefab'ının üstünde: animator, renk (yalnızca kıyafet), yalnızca gölge modu, kemik bulma. |
 | `Runtime/SpeechBubble.cs` | Konuşma metninin arkasındaki balon; metnin boyuna göre kurulur. Kurulum: `MrWashee/Kurulum/Konuşma Balonları`. |
 | `Logic/LimbMath.cs` | Kol/bacak uzanma, lokma döngüsü (düz C#). |
+| `Logic/CarryPoses.cs` | Eli bir nesnenin üstüne koyan pozlar: sap, kutu, itme, yumruk, dokunma (düz C#, #186). |
+| `Logic/ReachMotion.cs` | Kısa el hareketinin zamanı (çıkar, değer, döner) ve kol yetmeyince gövdenin atılması (düz C#, #186). |
 | `Editor/CharacterSetup.cs` | Kurulum: `MrWashee/Kurulum/Karakterler`. İçe aktarma, malzeme, animator, prefab'lar; Customer, GangMember, GangLeader, OldMan, OrderCourier, OrderThief ve Player prefab'larını giydirir. Tekrar çalıştırılabilir. |
 | `Art/Source~/character_build.py` | Blender üretimi (13 karakter + eller). Unity bu klasörü görmez. |
 
@@ -24,6 +26,11 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 - `view.Play(CharacterView.Actions.Hit)` bir kerelik hareket: `Hit`, `PunchL`, `PunchR`, `Interact`, `Wave`.
 - `view.LookAt(nokta)` baş ve göğüs o noktaya döner (sınır `CharacterSet._gazeLimit`); `null` = önüne bakar.
 - `view.SetTint(renk)` yalnızca kıyafeti boyar.
+- `view.SetHandling(poz, sol, sağ)` eller bir şeyde (taşıma, makinede çalışma); konuşma ve masa hareketinden önce gelir. `ClearHandling()` bırakır. Pozlar `CarryPoses`'tan: `Grip` (sap, kenar), `Box` (kutunun iki yanı), `Touch`, `Push`, `Punch`, `Point`.
+- `view.Strike(sol, sağ, hedef)` yumruk / itme, `view.Touch(nokta)` düğmeye basma: el hedefe değer. Kol yetmezse önce uzar (`_armStretch`), sonra gövde atılır (`_strikeLunge`, `_touchLunge`).
+- `view.SetCrouching(açık)` eğilme, `view.SetLying(açık)` sırtüstü yere serilme (parçaları olmayan karakterde: oyuncu; NPC ragdoll olur).
+- `view.ShowPelvisAt(poz)` taşınan kişi, fizikteki yeri yerine taşıyanın elinde çizilir; `null` = fizikteki yerinde.
+- Çizim sınırı gövde kemiğini izler (`CharacterVisual.FollowWithBounds`): savrulan ya da taşınan kişi, kökü ekranda olmasa da görünür.
 - Hız konum değişiminden bulunur, ağdan ek bilgi gitmez.
 
 ## Yeni karakter eklemek
@@ -38,4 +45,4 @@ Gövde, saç, kıyafet parçaları ve hareketler Quaternius (CC0); liste [ASSETS
 
 ## Testler
 
-`Tests/`: uzanma ve lokma hesabı; her görünüşün modeli, kemikleri, klipleri ve LOD'u; sıradan görünüş dağılımı; giydirilmiş prefab'lar.
+`Tests/`: uzanma ve lokma hesabı; ellerin nesneye değmesi (`CarryPosesTests`, `ReachMotionTests`); her görünüşün modeli, kemikleri, klipleri ve LOD'u; sıradan görünüş dağılımı; giydirilmiş prefab'lar.

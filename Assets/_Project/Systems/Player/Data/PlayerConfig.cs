@@ -81,9 +81,8 @@ namespace MrWashee.Player
         [SerializeField] private Vector3 _knuckles = new Vector3(0f, 0f, 0.24f);
         [Tooltip("Kolun boyu (m): el omuzdan daha uzağa giderse kol esner.")]
         [SerializeField, Min(0.1f)] private float _armLength = 0.62f;
-        [Tooltip("Yumruğun, itmenin ve E'de elin gözden en çok ne kadar öteye uzanacağı (m).")]
-        [SerializeField, Min(0.3f)] private float _punchReach = 1.5f;
-        [SerializeField, Min(0.3f)] private float _touchReach = 2.3f;
+        [Tooltip("Elin gözden en çok ne kadar öteye uzanacağı (m): vuruşun (CombatConfig: 2 + 0,25) ve E'nin (2,2) tuttuğu her hedefe yeter.")]
+        [SerializeField, Min(0.3f)] private float _handReach = 2.3f;
         [Tooltip("İtme (sağ tık): iki elin öne gitmesi (m), süresi (sn) ve ellerin arası (m).")]
         [SerializeField, Min(0f)] private float _shoveDistance = 0.3f;
         [SerializeField, Min(0.05f)] private float _shoveSeconds = 0.28f;
@@ -132,6 +131,8 @@ namespace MrWashee.Player
         [SerializeField, Range(0f, 1f)] private float _throwMinSpeedFraction = 0.35f;
         [Tooltip("Fırlatılan eşya elden çıkar ve bakılan çizgiyle bu uzaklıkta buluşur (m).")]
         [SerializeField, Min(1f)] private float _throwFocus = 6f;
+        [Tooltip("Yere serilen oyuncunun elindekinin öne savrulma hızı (m/sn).")]
+        [SerializeField, Min(0f)] private float _knockedDropSpeed = 2.5f;
         [Tooltip("Host'un affettiği fazla fırlatma hızı (oran).")]
         [SerializeField, Min(0f)] private float _hostThrowTolerance = 0.25f;
         [Tooltip("Bırakılan eşyanın sahipliği en erken bu süre sonra host'a döner (sn).")]
@@ -199,15 +200,15 @@ namespace MrWashee.Player
 
         public float ArmLength => _armLength;
 
-        public float PunchReach => _punchReach;
-
-        public float TouchReach => _touchReach;
+        public float HandReach => _handReach;
 
         public float ShoveDistance => _shoveDistance;
 
         public float ShoveSpread => _shoveSpread;
 
         public float ThrowFocus => _throwFocus;
+
+        public float KnockedDropSpeed => _knockedDropSpeed;
 
         /// <summary>Tutulan eşya elde nasıl durur.</summary>
         public HoldSettings Hold => _hold;
