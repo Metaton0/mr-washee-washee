@@ -115,6 +115,7 @@ namespace MrWashee.Combat
         /// Vuranı bilinen vuruş (docs/27): yere serdiyse <see cref="NpcKnockedDownBy"/> yayınlanır, vuran
         /// dışarı atma ve eşya kırma için "son dokunan" olarak tutulur.
         /// </summary>
+        [Server]
         public HitResult ServerHit(HitKind kind, float charge, RoleCombatSettings attacker, Vector3 direction, PlayerId? by)
         {
             if (by.HasValue)

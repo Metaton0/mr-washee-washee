@@ -19,6 +19,9 @@ namespace MrWashee.Props
     /// </remarks>
     public sealed class BreakableProp : NetworkBehaviour
     {
+        /// <summary>Host'un kendi gördüğü çarpışma: bildiren istemci yok.</summary>
+        private const int NoReporter = -1;
+
         private static readonly List<BreakableProp> Instances = new List<BreakableProp>();
         private static ImpactReportBudget _reportBudget;
 
@@ -129,7 +132,7 @@ namespace MrWashee.Props
 
             if (IsServerInitialized)
             {
-                Impact(speed, direction, Responsible(collision.rigidbody != null ? collision.rigidbody.gameObject : null, null));
+                Impact(speed, direction, collision.rigidbody != null ? collision.rigidbody.gameObject : null, NoReporter);
             }
             else if (SimulatedHere(_body))
             {
@@ -165,16 +168,15 @@ namespace MrWashee.Props
             }
 
             // Bildiren çarpan cismin sahibidir: tutan/fırlatan bilinmiyorsa kırılma bildirene yazılır.
-            var reporter = SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), sender.ClientId);
-            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction,
-                Responsible(impactor.gameObject, reporter));
+            Impact(ImpactReportRules.ClampSpeed(speed, _config.MaxReportedImpactSpeed), direction, impactor.gameObject, sender.ClientId);
         }
 
         /// <summary>
         /// Kırılmanın sorumlusu (docs/27): çarpan cismin, yoksa eşyanın kendisinin son tutan/fırlatan/vuran oyuncusu;
-        /// ikisi de yoksa <paramref name="fallback"/>.
+        /// ikisi de yoksa çarpmayı bildiren istemci. Oyuncu kimliği sahne taranarak bulunur
+        /// (<see cref="SessionDirectoryLookup.FindDirectory"/>); bu yüzden yalnızca eşya kırılınca çağrılır.
         /// </summary>
-        private PlayerId? Responsible(GameObject impactor, PlayerId? fallback)
+        private PlayerId? Responsible(GameObject impactor, int reporterClientId)
         {
             var window = _config != null ? _config.AttributionWindowSeconds : 0f;
             if (impactor != null && impactor != gameObject)
@@ -192,16 +194,19 @@ namespace MrWashee.Props
                 return mine;
             }
 
-            return fallback;
+            return reporterClientId == NoReporter
+                ? (PlayerId?)null
+                : SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), reporterClientId);
         }
 
-        private void Impact(float speed, Vector3 direction, PlayerId? by)
+        private void Impact(float speed, Vector3 direction, GameObject impactor, int reporterClientId)
         {
             if (_broken.Value || !Damage.RegisterImpact(speed, Time.time))
             {
                 return;
             }
 
+            var by = Responsible(impactor, reporterClientId);
             _hasBreaker = by.HasValue;
             _breaker = by ?? default;
             _broken.Value = true;
