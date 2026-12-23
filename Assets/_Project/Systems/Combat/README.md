@@ -54,3 +54,5 @@ Dinlenenler: `PlayerKnockedDown` / `PlayerGotUp` (#17 çete).
 - Yeni NPC tipi kavgaya girsin: kökte `CombatBody` + `Ragdoll`, pelviste `GrabbableBody` + `NetworkTransform`; müşteri değilse kökte `INpcIdentity` uygulayan bir bileşen.
 
 > **Öneri:** Ayarlar docs/13'teki hisse göre. Değiştirmek için `Data/CombatConfig.asset`.
+
+Geri dönen çeteci (#172): `CombatBody.AllowThrowOutAgain()` (host) gövdenin yeniden `ThrownOut` yayınlayabilmesini sağlar; `Gang` çağırır.

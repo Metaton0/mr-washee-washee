@@ -140,6 +140,8 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Kazanma | Tüm çeteciler sersemletilip dışarı atılır (90 sn içinde) |
 | Kaybetme | 90 sn dolar ya da tüm savaşan oyuncular yere düşer → 1.200 ₺ alıp giderler |
 
+> **Öneri (#172):** Tüm savaşan oyuncular aynı anda yere düşerse kavga ilk iki seferde bitmez, 3 sn sonra kalkıp sürdürürler; üçüncüde kaybedilir. Dışarı atılan çeteci bir kez geri döner, ikinci atılışta pes eder.
+
 Dövüşün kendisi (vuruş, sersemletme, savurma): [13-kavga-fizik.md](13-kavga-fizik.md). Burada yalnızca sonuç kuralları var.
 
 ## Geliştirmeler (`UpgradeDefinition`)

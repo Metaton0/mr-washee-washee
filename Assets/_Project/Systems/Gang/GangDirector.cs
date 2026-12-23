@@ -14,7 +14,8 @@ namespace MrWashee.Gang
     /// <see cref="Pay"/> → haraç kasadan alınır (<see cref="MoneyCategories.GangProtection"/>), <see cref="GangOutcome.Paid"/>.
     /// <see cref="Refuse"/> ya da bekleme süresi dolar → <see cref="GangFightStarted"/> + <see cref="BrawlHappened"/> (<see cref="BrawlScale.Major"/>).
     /// Kavgada tüm çeteciler dışarı atılırsa (<see cref="ThrownOut"/>, kimlik <c>gang_&lt;id&gt;</c>) kazanılır; süre dolar ya da
-    /// savaşan oyuncuların hepsi aynı anda yerdeyse kaybedilir, çete fazladan parayı alıp gider.
+    /// savaşan oyuncuların hepsi aynı anda yerdeyse (<see cref="GangSettings.StandUpChances"/> hakkı bittiyse) kaybedilir,
+    /// çete fazladan parayı alıp gider.
     /// Sonuç kayda yazılır; aynı karşılaşma bir daha gelmez.
     /// </remarks>
     public sealed class GangDirector : IDisposable
@@ -27,6 +28,7 @@ namespace MrWashee.Gang
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly Dictionary<string, GangOutcome> _outcomes = new Dictionary<string, GangOutcome>(StringComparer.Ordinal);
         private readonly HashSet<string> _thrownOut = new HashSet<string>();
+        private readonly Dictionary<string, int> _throwOuts = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<PlayerId> _fighters = new HashSet<PlayerId>();
         private readonly Dictionary<PlayerId, float> _downLeft = new Dictionary<PlayerId, float>();
         private readonly Dictionary<PlayerId, int> _hits = new Dictionary<PlayerId, int>();
@@ -34,6 +36,8 @@ namespace MrWashee.Gang
 
         private GangScale _scale;
         private float _timer;
+        private int _standUpsUsed;
+        private bool _allDown;
 
         /// <param name="players">Host: şu an oturumdaki oyuncular (kavgaya hepsi katılır).</param>
         /// <param name="scaleFor">Oyuncu sayısı → ölçek (docs/10). <c>null</c> ise ×1, 3 çeteci.</param>
@@ -71,7 +75,13 @@ namespace MrWashee.Gang
 
         public int ThrownOutCount => _thrownOut.Count;
 
-        /// <summary>Bu kavgada dışarı atıldı mı (<c>ThrownOut</c> kimliği, ör. <c>gang_12</c>).</summary>
+        /// <summary>Herkes yere düşse de kavganın süreceği kaç hak kaldı.</summary>
+        public int StandUpsLeft => Math.Max(0, _settings.StandUpChances - _standUpsUsed);
+
+        /// <summary>Bu çeteci bu kavgada kaç kez dışarı atıldı.</summary>
+        public int TimesThrownOut(string npcId) => npcId != null && _throwOuts.TryGetValue(npcId, out var n) ? n : 0;
+
+        /// <summary>Bu kavgada pes edene kadar dışarı atıldı mı (<c>ThrownOut</c> kimliği, ör. <c>gang_12</c>).</summary>
         public bool WasThrownOut(string npcId) => npcId != null && _thrownOut.Contains(npcId);
 
         /// <summary>Bitmiş karşılaşmalar ve sonuçları (kayıtta tutulur, ileride dallanma için).</summary>
@@ -246,6 +256,13 @@ namespace MrWashee.Gang
                 return;
             }
 
+            var times = TimesThrownOut(e.NpcId) + 1;
+            _throwOuts[e.NpcId] = times;
+            if (times < _settings.ThrowOutsToBeat)
+            {
+                return; // Hırslandı, geri dönecek.
+            }
+
             _thrownOut.Add(e.NpcId);
             if (_thrownOut.Count >= _scale.Members)
             {
@@ -280,9 +297,12 @@ namespace MrWashee.Gang
             Phase = GangPhase.Fighting;
             _timer = _settings.FightTimeLimitSeconds;
             _thrownOut.Clear();
+            _throwOuts.Clear();
             _fighters.Clear();
             _downLeft.Clear();
             _hits.Clear();
+            _standUpsUsed = 0;
+            _allDown = false;
             foreach (var player in _players())
             {
                 _fighters.Add(player);
@@ -306,6 +326,7 @@ namespace MrWashee.Gang
                 }
 
                 _downLeft.Remove(player);
+                _allDown = false;
                 _bus.Publish(new PlayerGotUp(player));
             }
         }
@@ -323,6 +344,18 @@ namespace MrWashee.Gang
                 {
                     return;
                 }
+            }
+
+            if (_allDown)
+            {
+                return; // Bu düşüş zaten sayıldı (ör. yerdekilerden biri oyundan çıktı).
+            }
+
+            if (StandUpsLeft > 0)
+            {
+                _allDown = true;
+                _standUpsUsed++;
+                return;
             }
 
             Resolve(GangOutcome.FightLost, LossTake);

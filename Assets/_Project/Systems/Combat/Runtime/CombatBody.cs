@@ -241,6 +241,9 @@ namespace MrWashee.Combat
             _ragdoll.SetActive(false);
         }
 
+        /// <summary>Host: bu gövde bir daha dışarı atılırsa yeniden <see cref="ThrownOut"/> yayınlansın (geri dönen çeteci).</summary>
+        public void AllowThrowOutAgain() => _thrownOut = false;
+
         private void CheckThrownOut()
         {
             if (_thrownOut || _ragdoll == null || Director() == null || !_director.TryGetDoor(out var door))

@@ -15,7 +15,9 @@ namespace MrWashee.Gang
             float decisionSeconds,
             float fightTimeLimitSeconds,
             float playerDownSeconds,
-            int hitsToKnockDownPlayer)
+            int hitsToKnockDownPlayer,
+            int standUpChances = 0,
+            int throwOutsToBeat = 1)
         {
             if (string.IsNullOrEmpty(encounterId))
             {
@@ -42,6 +44,8 @@ namespace MrWashee.Gang
             FightTimeLimitSeconds = Math.Max(0f, fightTimeLimitSeconds);
             PlayerDownSeconds = Math.Max(0.1f, playerDownSeconds);
             HitsToKnockDownPlayer = Math.Max(1, hitsToKnockDownPlayer);
+            StandUpChances = Math.Max(0, standUpChances);
+            ThrowOutsToBeat = Math.Max(1, throwOutsToBeat);
         }
 
         /// <summary>Sabit metin id (kayıtta bu durur), ör. <c>day3_harac</c>.</summary>
@@ -73,6 +77,12 @@ namespace MrWashee.Gang
 
         /// <summary>Bir oyuncu kaç çeteci vuruşunda yere düşer (öneri).</summary>
         public int HitsToKnockDownPlayer { get; }
+
+        /// <summary>Herkes aynı anda yere düşünce kavganın bitmeyip oyuncuların kalktığı sefer sayısı (öneri).</summary>
+        public int StandUpChances { get; }
+
+        /// <summary>Bir çeteci kaç kez dışarı atılınca pes eder (öneri; docs/13 "düşman tekrar tekrar geri geliyor").</summary>
+        public int ThrowOutsToBeat { get; }
     }
 
     /// <summary>Oyuncu sayısına göre çete ölçeği (docs/10 "Oyuncu sayısına göre ölçek": haraç tabanı ve çeteci sayısı).</summary>

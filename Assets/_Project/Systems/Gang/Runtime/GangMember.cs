@@ -34,6 +34,9 @@ namespace MrWashee.Gang
         private CombatBody _body;
         private float _cooldown;
         private float _retarget;
+        private float _windup;
+        private bool _swinging;
+        private int _comebacks;
         private PlayerId _target;
         private bool _hasTarget;
         private bool _punchLeft;
@@ -85,12 +88,26 @@ namespace MrWashee.Gang
 
             if (_body != null && _body.Incapacitated)
             {
+                _swinging = false; // Yumruğa başlamışken vurulursa vuruşu yarıda kalır.
+                // Sendelerken bekleme süresi işler: yavaş vuran oyuncu karşılık yer. Yere serilen baştan bekler.
+                _cooldown = _body.IsDown ? _config.AttackCooldownSeconds : _cooldown - Time.deltaTime;
                 return; // Sendeleme / yerde: Combat yönetir.
             }
 
-            if (!_exit.HasValue && _thrownExit.HasValue && _director.WasThrownOut(BrawlAreas.NpcKey(TypeId, NpcId)))
+            var key = BrawlAreas.NpcKey(TypeId, NpcId);
+            if (!_exit.HasValue && _thrownExit.HasValue && _director.WasThrownOut(key))
             {
                 _exit = _thrownExit;
+            }
+            else if (_director.TimesThrownOut(key) > _comebacks)
+            {
+                // Dışarı atıldı ama pes etmedi: kalktı, daha hızlı geri geliyor; yeniden atılabilir.
+                _comebacks++;
+                _agent.speed *= _config.ComebackSpeedMultiplier;
+                if (_body != null)
+                {
+                    _body.AllowThrowOutAgain();
+                }
             }
 
             if (_exit.HasValue)
@@ -113,6 +130,12 @@ namespace MrWashee.Gang
             }
 
             var dt = Time.deltaTime;
+            if (_swinging)
+            {
+                TickSwing(dt);
+                return;
+            }
+
             _cooldown -= dt;
             _retarget -= dt;
             if (_retarget <= 0f || !_hasTarget || _director.IsPlayerDown(_target))
@@ -124,6 +147,7 @@ namespace MrWashee.Gang
             if (!_hasTarget || !_movements.TryGetValue(_target, out var movement) || movement == null)
             {
                 _agent.isStopped = true;
+                _cooldown = _config.AttackCooldownSeconds; // Yerden kalkana hemen vurmasın.
                 return;
             }
 
@@ -146,9 +170,49 @@ namespace MrWashee.Gang
             if (_cooldown <= 0f)
             {
                 _cooldown = _config.AttackCooldownSeconds;
-                _director.HitPlayer(_target);
+                _swinging = true;
+                _windup = _config.WindupSeconds;
                 RpcSwing(_punchLeft = !_punchLeft);
-                movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
+            }
+        }
+
+        /// <summary>Yumruk yolda: süre dolunca hedef hâlâ menzildeyse iner, kaçtıysa ıskalar.</summary>
+        private void TickSwing(float dt)
+        {
+            _windup -= dt;
+            if (_windup > 0f)
+            {
+                return;
+            }
+
+            _swinging = false;
+            if (_director.IsPlayerDown(_target) || !_movements.TryGetValue(_target, out var movement) || movement == null)
+            {
+                return;
+            }
+
+            var toTarget = movement.transform.position - transform.position;
+            toTarget.y = 0f;
+            if (toTarget.magnitude > _config.AttackRange + _config.MissMargin)
+            {
+                return;
+            }
+
+            movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
+            if (_director.HitPlayer(_target))
+            {
+                RpcTaunt();
+            }
+        }
+
+        /// <summary>Herkeste: yere serdiği oyuncuya el sallar.</summary>
+        [ObserversRpc(RunLocally = true)]
+        private void RpcTaunt()
+        {
+            _view = _view != null ? _view : GetComponent<CharacterView>();
+            if (_view != null)
+            {
+                _view.Play(CharacterView.Actions.Wave);
             }
         }
 
