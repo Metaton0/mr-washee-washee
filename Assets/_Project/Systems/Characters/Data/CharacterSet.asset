@@ -107,6 +107,31 @@ MonoBehaviour:
   _gazeLimit: {x: 65, y: 20}
   _gazeEase: 5
   _tableHandDrift: 0.006
+  _handlingEase: 7
+  _handlingFollow: 20
+  _strikeSeconds: 0.3
+  _touchSeconds: 0.45
+  _armStretch: 1.5
+  _strikeLunge: 1.3
+  _touchLunge: 0.3
+  _pushSpread: 0.24
+  _cockedFist:
+    Wrist: {x: 0.09, y: -0.09, z: 0.02}
+    Fingers: {x: -0.15, y: 0.35, z: 0.9}
+    Palm: {x: -1, y: 0, z: 0}
+    Curl: 1
+  _guardFist:
+    Wrist: {x: 0.05, y: 0.02, z: 0.24}
+    Fingers: {x: 0.1, y: 0.85, z: 0.35}
+    Palm: {x: 1, y: 0, z: -0.2}
+    Curl: 1
+  _windUpLean: -7
+  _crouchDrop: 0.42
+  _crouchLean: 28
+  _fallSeconds: 0.25
+  _lieHeight: 0.13
+  _lieArms: 50
+  _lieKnee: 0.28
   _bitePeriod: 3.2
   _biteShare: 0.42
   _biteHand: {x: 0.1, y: -0.06, z: 0.24}

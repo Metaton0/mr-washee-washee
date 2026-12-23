@@ -784,6 +784,48 @@
       "kirilir": false,
       "parcaPrefab": "",
       "durum": "hazir"
+    },
+    {
+      "id": "polis_torbasi",
+      "ad": "Sarkık torba (polis işareti)",
+      "oda": "camasirhane",
+      "olcu": "0,32 × 0,57 × 0,11 m",
+      "etkilesim": "Yalnızca görünüş: sivil polis elinde taşır",
+      "gun": 4,
+      "prefab": "Systems/Customers/Prefabs/Customer.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "polis_camasiri",
+      "ad": "Katlı temiz çamaşır (polis işareti)",
+      "oda": "camasirhane",
+      "olcu": "0,35 × 0,16 × 0,27 m",
+      "etkilesim": "Yalnızca görünüş: sivil polis iki eliyle taşır, tezgaha koyar",
+      "gun": 4,
+      "prefab": "Systems/Customers/Prefabs/Customer.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "polis_botu",
+      "ad": "Siyah polis botu (polis işareti)",
+      "oda": "camasirhane",
+      "olcu": "0,15 × 0,31 × 0,30 m",
+      "etkilesim": "Yalnızca görünüş: sivil polisin ayağında",
+      "gun": 4,
+      "prefab": "Systems/Customers/Prefabs/Customer.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
     }
   ],
   "haric": [

@@ -65,7 +65,7 @@ namespace MrWashee.Venue
             new("Washer_Sky", "laundromat", new Vector3(5.6f, 0f, 6.5f), -90f, false),
             new("Dryer_Pink", "laundromat", new Vector3(5.6f, 0.92f, 6.5f), -90f, false),
             new("Counter", "laundromat", new Vector3(-2.5f, 0f, 2.5f), 90f, false),
-            new("WaitingChairs", "laundromat", new Vector3(-5.6f, 0f, 6f), 90f, false),
+            new("WaitingChairs", "laundromat", new Vector3(-5.6f, 0f, 6f), 270f, false),
             new("LaundrySacks", "depot", new Vector3(5.4f, 0f, 0.8f), 0f, false),
 
             // Çamaşırhane duvarları

@@ -6,6 +6,7 @@
         "UnityEditor.TestRunner",
         "MrWashee.Orders",
         "MrWashee.Shared",
+        "MrWashee.Characters",
         "MrWashee.Economy",
         "FishNet.Runtime",
         "MrWashee.Player",

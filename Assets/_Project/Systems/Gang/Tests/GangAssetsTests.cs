@@ -31,6 +31,15 @@ namespace MrWashee.Gang.Tests
             Assert.AreEqual(1, config.ScaleFor(1).Members);
         }
 
+        [Test]
+        public void Config_MachineIsWithinArmsReach()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<GangConfig>(ConfigPath);
+            Assert.That(config.MachineStand - config.MachineFront.x, Is.InRange(0.4f, 0.6f), "kol tam uzanır, çeteci makineye girmez");
+            var beside = new UnityEngine.Vector2(config.MachineStand, config.MachineSide).magnitude;
+            Assert.Greater(config.KnockRange, beside, "önü doluysa yanından da vurur");
+        }
+
         [TestCase("Dialogue", GangController.LineDemand)]
         [TestCase("Dialogue", GangController.LineFight)]
         [TestCase("Dialogue", GangController.LinePaid)]

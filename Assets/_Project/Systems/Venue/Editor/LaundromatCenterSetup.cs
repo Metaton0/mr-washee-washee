@@ -61,12 +61,12 @@ namespace MrWashee.Venue.Editor
             Debug.Log("[LaundromatCenterSetup] Tamam");
         }
 
-        /// <summary>Kedi düz çizgide yürür; adanın içinden geçmesin diye engel listesine yazılır.</summary>
+        /// <summary>Kedi düz çizgide yürür; adanın içinden geçmesin diye engel listesinin başına yazılır (ötekilere dokunmaz).</summary>
         private static void WriteCatObstacle()
         {
             var config = new SerializedObject(AssetDatabase.LoadAssetAtPath<CatConfig>(CatSetup.ConfigPath));
             var list = config.FindProperty("_obstacles");
-            list.arraySize = 1;
+            list.arraySize = Mathf.Max(1, list.arraySize);
             var item = list.GetArrayElementAtIndex(0);
             item.FindPropertyRelative("_position").vector3Value = IslandSpot;
             item.FindPropertyRelative("_radius").floatValue = CatDetourRadius;

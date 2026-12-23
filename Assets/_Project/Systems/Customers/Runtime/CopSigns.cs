@@ -4,11 +4,10 @@ using UnityEngine;
 namespace MrWashee.Customers
 {
     /// <summary>
-    /// Sivil polisin ele veren işaretlerinin görünüşü (docs/11 "İşaretler", greybox). <see cref="CustomerAgent"/> ekler,
-    /// işaret listesini ve "tezgah altına bakıyor" durumunu host'tan (<c>SyncVar</c>) verir; her makine kendi çizer.
-    /// Eşya işaretleri kutu, telsiz kısa bir cızırtı (yakındaki oyuncu duyar), tezgah altına bakmak öne eğilmedir.
-    /// Perdeye bakış ve replikler host'ta (<c>CustomerDirector</c>) döndürme ve konuşma balonuyla yapılır.
-    /// Öneri: görsel stil seçilince modelle değişir.
+    /// Sivil polisin ele veren işaretleri (docs/11 "İşaretler"). <see cref="CustomerAgent"/> ekler, işaret listesini ve
+    /// "tezgah altına bakıyor" durumunu host'tan (<c>SyncVar</c>) verir; her makine kendi oynatır. Burada telsizin kısa
+    /// cızırtısı (yakındaki oyuncu duyar) ve öne eğilme var; torba, katlı çamaşır ve botları <see cref="CustomerHands"/>
+    /// taşır. Perdeye bakış ve replikler host'ta (<c>CustomerDirector</c>) döndürme ve konuşma balonuyla yapılır.
     /// </summary>
     public sealed class CopSigns : MonoBehaviour
     {
@@ -29,15 +28,12 @@ namespace MrWashee.Customers
         [SerializeField, Min(0.05f)] private float _radioSeconds = 0.45f;
 
         [Tooltip("Tezgah altına bakarken öne eğilme (derece) ve iniş (m).")]
-        [SerializeField] private float _peekPitch = 35f;
+        [SerializeField] private float _peekPitch = 30f;
 
         [SerializeField, Min(0f)] private float _peekDrop = 0.3f;
 
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static AudioClip _staticClip;
 
-        private GameObject _props;
         private AudioSource _radio;
         private Transform _pelvis;
         private Vector3 _pelvisPos;
@@ -65,7 +61,7 @@ namespace MrWashee.Customers
             }
         }
 
-        /// <summary>İşaret listesi (virgülle ayrılmış id'ler). Boş = sıradan müşteri, hiçbir şey çizilmez.</summary>
+        /// <summary>İşaret listesi (virgülle ayrılmış id'ler). Boş = sıradan müşteri.</summary>
         public void SetSigns(string csv)
         {
             csv = csv ?? string.Empty;
@@ -75,38 +71,6 @@ namespace MrWashee.Customers
             }
 
             Signs = csv;
-            if (_props != null)
-            {
-                Destroy(_props);
-                _props = null;
-            }
-
-            if (csv.Length == 0)
-            {
-                return;
-            }
-
-            _props = new GameObject("CopSigns");
-            _props.transform.SetParent(transform, false);
-            if (Has(csv, PoliceBoots))
-            {
-                var black = new Color(0.05f, 0.05f, 0.06f);
-                Prop("BootL", new Vector3(-0.12f, 0.06f, 0.04f), new Vector3(0.15f, 0.12f, 0.3f), black);
-                Prop("BootR", new Vector3(0.12f, 0.06f, 0.04f), new Vector3(0.15f, 0.12f, 0.3f), black);
-            }
-
-            if (Has(csv, EmptyBag))
-            {
-                // Sarkık, içi boş torba: ince ve uzun.
-                Prop("EmptyBag", new Vector3(0.38f, 0.5f, 0f), new Vector3(0.28f, 0.42f, 0.05f), new Color(0.75f, 0.72f, 0.65f));
-            }
-
-            if (Has(csv, CleanLaundry))
-            {
-                // Ütülü, katlı çamaşır: düzgün beyaz yığın.
-                Prop("FoldedLaundry", new Vector3(0f, 1.0f, 0.32f), new Vector3(0.38f, 0.14f, 0.28f), new Color(0.97f, 0.97f, 0.97f));
-            }
-
             if (Has(csv, RadioStatic))
             {
                 _radio = gameObject.GetComponent<AudioSource>();
@@ -151,21 +115,6 @@ namespace MrWashee.Customers
             {
                 _radio.Play();
             }
-        }
-
-        private void Prop(string name, Vector3 position, Vector3 scale, Color color)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            Destroy(go.GetComponent<Collider>());
-            go.AddComponent<CustomerPropTint>();
-            go.transform.SetParent(_props.transform, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            var block = new MaterialPropertyBlock();
-            block.SetColor(BaseColorId, color);
-            block.SetColor(ColorId, color);
-            go.GetComponent<Renderer>().SetPropertyBlock(block);
         }
 
         /// <summary>Kısa telsiz cızırtısı: kodla üretilen gürültü (dış ses dosyası yok).</summary>

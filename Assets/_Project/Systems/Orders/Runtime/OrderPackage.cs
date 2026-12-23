@@ -8,7 +8,7 @@ namespace MrWashee.Orders
 {
     /// <summary>
     /// Kargo paketi (docs/26 §4): fiziksel kutu, <see cref="GrabbableBody"/> ile taşınır ve fırlatılır; E ile açılır.
-    /// Hırsız kaptığında kutu kinematik olur ve hırsızın önünde taşınır (host), düşünce yeniden tutulabilir.
+    /// Hırsız kaptığında kutu kinematik olur ve her makinede onun iki elinin arasında durur, düşünce yeniden tutulabilir.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class OrderPackage : NetworkBehaviour, IInteractable
@@ -17,10 +17,11 @@ namespace MrWashee.Orders
         [SerializeField] private string _promptKey = "orders.package.open";
 
         private readonly SyncVar<int> _orderId = new SyncVar<int>(0);
+        private readonly SyncVar<NetworkObject> _carrier = new SyncVar<NetworkObject>();
         private readonly SyncVar<bool> _carried = new SyncVar<bool>(false);
 
         private OrdersController _controller;
-        private OrderNpc _carrier;
+        private OrderHands _hands;
 
         public int OrderId => _orderId.Value;
 
@@ -63,7 +64,7 @@ namespace MrWashee.Orders
         [Server]
         public void AttachTo(OrderNpc carrier)
         {
-            _carrier = carrier;
+            _carrier.Value = carrier.NetworkObject;
             if (_grab != null && _grab.HolderClientId >= 0)
             {
                 _grab.ServerReclaim();
@@ -77,7 +78,7 @@ namespace MrWashee.Orders
         [Server]
         public void Detach()
         {
-            _carrier = null;
+            _carrier.Value = null;
             _carried.Value = false;
             Apply(false);
         }
@@ -91,19 +92,32 @@ namespace MrWashee.Orders
 
             if (_carried.Value)
             {
-                if (_carrier == null)
+                if (_carrier.Value == null)
                 {
                     Detach();
-                    return;
                 }
 
-                transform.SetPositionAndRotation(_carrier.CarryPoint, _carrier.transform.rotation);
                 return;
             }
 
             if (IsHeld)
             {
                 _controller.PackagePickedUp(this);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!_carried.Value || _carrier.Value == null)
+            {
+                _hands = null;
+                return;
+            }
+
+            _hands = _hands != null ? _hands : _carrier.Value.GetComponent<OrderHands>();
+            if (_hands != null && _hands.Holds)
+            {
+                transform.SetPositionAndRotation(_hands.Box.position, _hands.Box.rotation);
             }
         }
 

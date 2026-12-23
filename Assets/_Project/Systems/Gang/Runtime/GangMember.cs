@@ -12,13 +12,22 @@ namespace MrWashee.Gang
 {
     /// <summary>
     /// Bir çeteci (greybox). Host'ta kavga sırasında hedef seçer (<see cref="GangTargeting"/>: önce kavgacı, sonra en yakın),
-    /// NavMesh ile yürür, menzile girince vurur (<see cref="GangDirector.HitPlayer"/> + geri itme). Vurulması, sersemlemesi
+    /// NavMesh ile yürür, menzile girince vurur (<see cref="GangDirector.HitPlayer"/> + geri itme). Yumruğun zamanı ve değdiği
+    /// yer <see cref="GangSwing"/>'de: vuruş inerken eli oyuncuda ya da makinededir. Vurulması, sersemlemesi
     /// ve dışarı atılması <c>Combat</c>'ın bedenidir (aynı prefab'da <c>CombatBody</c>); kimliğini <see cref="INpcIdentity"/> verir.
-    /// Kavga dışında durur ya da çıkışa yürür.
+    /// Kavgadan önce sokaktan girip kapı içindeki yerinde bekler, bitince çıkışa yürür.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class GangMember : NetworkBehaviour, INpcIdentity
     {
+        /// <summary>Yerine bundan yakınsa varmış sayılır (m).</summary>
+        private const float StandSlack = 0.12f;
+
+        /// <summary>Bundan yavaşsa durmuş ya da önü kapalı sayılır (m/sn).</summary>
+        private const float StillSpeed = 0.15f;
+
+        private static readonly Collider[] Around = new Collider[16];
+
         [SerializeField] private NavMeshAgent _agent;
 
         private readonly List<GangTargetCandidate> _candidates = new List<GangTargetCandidate>();
@@ -26,16 +35,18 @@ namespace MrWashee.Gang
 
         private GangDirector _director;
         private GangWrecking _wrecking;
-        private Func<int, Vector3?> _machinePosition;
+        private Func<int, Pose?> _machinePose;
         private GangConfig _config;
         private Func<PlayerId, bool> _isBrawler;
+        private Pose? _post;
         private Vector3? _exit;
         private Vector3? _thrownExit;
         private CombatBody _body;
         private float _cooldown;
         private float _retarget;
-        private float _windup;
-        private bool _swinging;
+        private readonly GangSwing _swing = new GangSwing();
+        private bool _swingAtMachine;
+        private Pose _machine;
         private int _comebacks;
         private PlayerId _target;
         private bool _hasTarget;
@@ -67,11 +78,14 @@ namespace MrWashee.Gang
         }
 
         /// <summary>Host: kavgada makine devirme görevi (docs/11) ve makinenin yeri. İkisi de yoksa devirmez.</summary>
-        public void SetWrecking(GangWrecking wrecking, Func<int, Vector3?> machinePosition)
+        public void SetWrecking(GangWrecking wrecking, Func<int, Pose?> machinePose)
         {
             _wrecking = wrecking;
-            _machinePosition = machinePosition;
+            _machinePose = machinePose;
         }
+
+        /// <summary>Host: kavgadan önce beklediği yer.</summary>
+        public void SetPost(Pose post) => _post = post;
 
         /// <summary>Dışarı atılan çeteci kalkınca kavgaya dönmez, buraya yürür.</summary>
         public void SetThrownExit(Vector3 exit) => _thrownExit = exit;
@@ -88,7 +102,7 @@ namespace MrWashee.Gang
 
             if (_body != null && _body.Incapacitated)
             {
-                _swinging = false; // Yumruğa başlamışken vurulursa vuruşu yarıda kalır.
+                _swing.Cancel(); // Yumruğa başlamışken vurulursa vuruşu yarıda kalır.
                 // Sendelerken bekleme süresi işler: yavaş vuran oyuncu karşılık yer. Yere serilen baştan bekler.
                 _cooldown = _body.IsDown ? _config.AttackCooldownSeconds : _cooldown - Time.deltaTime;
                 return; // Sendeleme / yerde: Combat yönetir.
@@ -112,27 +126,29 @@ namespace MrWashee.Gang
 
             if (_exit.HasValue)
             {
+                _swing.Cancel();
                 _wrecking?.Release(WreckKey);
                 _agent.isStopped = false;
                 _agent.SetDestination(_exit.Value);
                 return;
             }
 
+            var dt = Time.deltaTime;
             if (_director.Phase != GangPhase.Fighting)
             {
-                _agent.isStopped = true;
+                _swing.Cancel();
+                WaitAtPost(dt);
                 return;
             }
 
-            if (TickWrecking())
-            {
-                return;
-            }
-
-            var dt = Time.deltaTime;
-            if (_swinging)
+            if (_swing.Active)
             {
                 TickSwing(dt);
+                return;
+            }
+
+            if (TickWrecking(dt))
+            {
                 return;
             }
 
@@ -162,43 +178,98 @@ namespace MrWashee.Gang
             }
 
             _agent.isStopped = true;
-            if (toTarget.sqrMagnitude > 0.0001f)
-            {
-                transform.rotation = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
-            }
-
+            TurnTo(targetPos, dt);
             if (_cooldown <= 0f)
             {
                 _cooldown = _config.AttackCooldownSeconds;
-                _swinging = true;
-                _windup = _config.WindupSeconds;
-                RpcSwing(_punchLeft = !_punchLeft);
+                BeginSwing(false);
             }
         }
 
-        /// <summary>Yumruk yolda: süre dolunca hedef hâlâ menzildeyse iner, kaçtıysa ıskalar.</summary>
+        private void WaitAtPost(float dt)
+        {
+            if (!_post.HasValue || Near(_post.Value.position, StandSlack))
+            {
+                _agent.isStopped = true;
+                transform.rotation = _post.HasValue
+                    ? Quaternion.RotateTowards(transform.rotation, _post.Value.rotation, _config.TurnSpeed * dt)
+                    : transform.rotation;
+                return;
+            }
+
+            _agent.isStopped = false;
+            _agent.SetDestination(_post.Value.position);
+        }
+
+        private bool Near(Vector3 point, float distance)
+        {
+            var gap = point - transform.position;
+            gap.y = 0f;
+            return gap.magnitude <= distance;
+        }
+
+        private void TurnTo(Vector3 point, float dt)
+        {
+            var to = point - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), _config.TurnSpeed * dt);
+            }
+        }
+
+        private void BeginSwing(bool atMachine)
+        {
+            _agent.isStopped = true;
+            _agent.velocity = Vector3.zero; // Vururken kaymaz.
+            _view = _view != null ? _view : GetComponent<CharacterView>();
+            var reach = _view != null ? _view.StrikeReachSeconds : 0f;
+            _swingAtMachine = atMachine;
+            _swing.Begin(_config.WindupSeconds, reach);
+            RpcWindUp(_punchLeft = !_punchLeft, _config.WindupSeconds);
+        }
+
+        /// <summary>
+        /// Yumruk yolda: hedefe döner; el tam vaktinde uzanır, süre dolunca hedef hâlâ menzildeyse vuruş iner, kaçtıysa ıskalar.
+        /// </summary>
         private void TickSwing(float dt)
         {
-            _windup -= dt;
-            if (_windup > 0f)
+            PlayerMovement movement = null;
+            var reachable = _swingAtMachine;
+            var point = _swingAtMachine ? MachinePoint : default;
+            if (!_swingAtMachine && !_director.IsPlayerDown(_target) && _movements.TryGetValue(_target, out movement) && movement != null)
+            {
+                var player = movement.transform.position;
+                point = GangSwing.OnPlayer(transform.position, player, _config.PunchPoint.x, _config.PunchPoint.y);
+                player.y = transform.position.y;
+                reachable = Vector3.Distance(player, transform.position) <= _config.AttackRange + _config.MissMargin;
+            }
+
+            if (reachable)
+            {
+                TurnTo(point, dt);
+            }
+
+            var step = _swing.Tick(dt);
+            if ((step & GangSwing.Step.Strike) != 0)
+            {
+                RpcStrike(_punchLeft, reachable, point);
+            }
+
+            if ((step & GangSwing.Step.Land) == 0 || !reachable)
             {
                 return;
             }
 
-            _swinging = false;
-            if (_director.IsPlayerDown(_target) || !_movements.TryGetValue(_target, out var movement) || movement == null)
+            if (_swingAtMachine)
             {
+                _wrecking?.Knock(WreckKey);
                 return;
             }
 
-            var toTarget = movement.transform.position - transform.position;
-            toTarget.y = 0f;
-            if (toTarget.magnitude > _config.AttackRange + _config.MissMargin)
-            {
-                return;
-            }
-
-            movement.ApplyKnockback(toTarget.normalized * _config.HitKnockbackSpeed);
+            var push = movement.transform.position - transform.position;
+            push.y = 0f;
+            movement.ApplyKnockback(push.normalized * _config.HitKnockbackSpeed);
             if (_director.HitPlayer(_target))
             {
                 RpcTaunt();
@@ -216,49 +287,90 @@ namespace MrWashee.Gang
             }
         }
 
-        /// <summary>Herkeste: yumruk animasyonu (yalnızca görünüş; vuruşu host zaten uyguladı).</summary>
+        /// <summary>Herkeste: yumruk kurulur (yalnızca görünüş).</summary>
         [ObserversRpc(RunLocally = true)]
-        private void RpcSwing(bool left)
+        private void RpcWindUp(bool left, float seconds)
         {
             _view = _view != null ? _view : GetComponent<CharacterView>();
             if (_view != null)
             {
-                _view.Play(left ? CharacterView.Actions.PunchL : CharacterView.Actions.PunchR);
+                _view.WindUp(left, seconds);
             }
         }
 
-        /// <summary>Devirme görevi bu çetecideyse makineye yürür, varınca devirir. Görevle meşgulse <c>true</c>.</summary>
-        private bool TickWrecking()
+        /// <summary>Herkeste: el hedefe uzanır (yalnızca görünüş; vuruşu host uygular). Hedef kaçtıysa boşa sallar.</summary>
+        [ObserversRpc(RunLocally = true)]
+        private void RpcStrike(bool left, bool reaches, Vector3 point)
         {
-            if (_wrecking == null || _machinePosition == null || !_wrecking.TryTakeJob(WreckKey, out var machine))
+            _view = _view != null ? _view : GetComponent<CharacterView>();
+            if (_view != null)
+            {
+                _view.Strike(left, !left, reaches ? point : (Vector3?)null);
+            }
+        }
+
+        private Vector3 MachinePoint => GangSwing.OnMachine(transform.position, _machine, _config.MachineFront, _config.MachinePunchHeight);
+
+        /// <summary>
+        /// Devirme görevi bu çetecideyse makinenin önüne, kolunun tam uzandığı yere yürür ve vurur; önünde müşteri varsa yanından.
+        /// Makine yumruk inince devrilir. Görevle meşgulse <c>true</c>.
+        /// </summary>
+        private bool TickWrecking(float dt)
+        {
+            if (_wrecking == null || _machinePose == null || !_wrecking.TryTakeJob(WreckKey, out var machine))
             {
                 return false;
             }
 
-            var spot = _machinePosition(machine);
-            if (!spot.HasValue)
+            var pose = _machinePose(machine);
+            if (!pose.HasValue)
             {
                 _wrecking.Release(WreckKey);
                 return false;
             }
 
-            var toMachine = spot.Value - transform.position;
-            toMachine.y = 0f;
-            if (toMachine.magnitude > _config.KnockRange)
+            _machine = pose.Value;
+            var stand = MachineStand();
+            var blocked = Near(_machine.position, _config.KnockRange) && _agent.velocity.magnitude < StillSpeed;
+            if (!Near(stand, StandSlack) && !blocked)
             {
                 _agent.isStopped = false;
-                _agent.SetDestination(spot.Value);
+                _agent.SetDestination(stand);
                 return true;
             }
 
-            _agent.isStopped = true;
-            if (toMachine.sqrMagnitude > 0.0001f)
+            TurnTo(MachinePoint, dt);
+            BeginSwing(true);
+            return true;
+        }
+
+        /// <summary>Makinenin tam önü; orada biri duruyorsa kendine yakın boş yanı.</summary>
+        private Vector3 MachineStand()
+        {
+            var front = GangSwing.BeforeMachine(_machine, _config.MachineStand);
+            if (IsFree(front))
             {
-                transform.rotation = Quaternion.LookRotation(toMachine.normalized, Vector3.up);
+                return front;
             }
 
-            _wrecking.Knock(WreckKey);
-            RpcSwing(false);
+            var near = (Quaternion.Inverse(_machine.rotation) * (transform.position - _machine.position)).x >= 0f ? 1f : -1f;
+            var beside = GangSwing.BeforeMachine(_machine, _config.MachineStand, near * _config.MachineSide);
+            var other = GangSwing.BeforeMachine(_machine, _config.MachineStand, -near * _config.MachineSide);
+            return IsFree(beside) || !IsFree(other) ? beside : other;
+        }
+
+        private bool IsFree(Vector3 spot)
+        {
+            var found = Physics.OverlapSphereNonAlloc(spot + Vector3.up * _config.MachinePunchHeight, _agent.radius, Around);
+            for (var i = 0; i < found; i++)
+            {
+                var body = Around[i].GetComponentInParent<CombatBody>();
+                if (body != null && body != _body)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 

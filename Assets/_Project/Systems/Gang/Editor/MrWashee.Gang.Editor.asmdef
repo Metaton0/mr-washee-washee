@@ -1,0 +1,20 @@
+{
+    "name": "MrWashee.Gang.Editor",
+    "rootNamespace": "MrWashee.Gang.Editor",
+    "references": [
+        "MrWashee.Gang",
+        "MrWashee.Characters.Editor",
+        "FishNet.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

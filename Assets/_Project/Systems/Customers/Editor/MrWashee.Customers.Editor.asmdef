@@ -4,6 +4,8 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.Customers",
+        "MrWashee.Characters",
+        "MrWashee.Venue.Editor",
         "Unity.Localization",
         "Unity.Localization.Editor"
     ],

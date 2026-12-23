@@ -813,6 +813,7 @@ GameObject:
   - component: {fileID: 5650915673244837624}
   - component: {fileID: 6504645837675735275}
   - component: {fileID: 5254513585124514331}
+  - component: {fileID: 5170751682557334827}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -1006,6 +1007,8 @@ MonoBehaviour:
   _tableHalfSize: {x: 0.8, y: 0.45}
   _sitGap: 0.28
   _scootSeconds: 0.4
+  _turnSpeed: 300
+  _settle: {x: 0.35, y: 0.5}
   _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
   _speechHeight: 2.25
   _speechSize: 2.2
@@ -1092,7 +1095,7 @@ MonoBehaviour:
   - {fileID: 6888179561396267020}
   - {fileID: 1526567355525824786}
   - {fileID: 1193500341820570363}
-  _groundOffset: 0
+  _groundOffset: 0.05
 --- !u!114 &6504645837675735275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1193,6 +1196,7 @@ MonoBehaviour:
   _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
   _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
   _plateSpot: {x: -0.17, y: 0, z: 0.42}
+  _propsDelay: 0.45
   _sipTimes:
     FirstDelay: 1.2
     Gap: 6
@@ -1234,6 +1238,70 @@ MonoBehaviour:
     _beatHeight: 0.05
     _beatSpeed: 1.6
     _nod: 4
+--- !u!114 &5170751682557334827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579722181482747160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1161bcb1c4784418297d2397a24af690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerHands
+  _moves:
+    _doorSeconds: 2.6
+    _panelSeconds: 2.8
+    _waitSeconds: 7
+    _door: {x: 0.12, y: 0.6}
+    _panel: {x: 0.17, y: 0.82}
+    _rest: {x: 0.17, y: 1.1}
+    _doorPush: 0.05
+    _presses: 3
+    _doorSquat: 0.3
+    _doorLean: 14
+    _panelLean: 9
+    _basketSpot: {x: 0, y: 0.66, z: 0.41}
+    _basketHandle: {x: 0.265, y: 0.37, z: 0}
+    _putSeconds: 0.9
+    _putLift: 0.06
+    _putLean: 14
+    _laundrySpot: {x: 0, y: 0.97, z: 0.32}
+    _laundryAside: {x: -0.09, y: 0.97, z: 0.32}
+    _laundryOnCounter: {x: -0.36, y: 1.06, z: 0.66}
+    _laundryOnFloor: {x: -0.42, y: 0, z: 0.05}
+    _laundryHand: 0.09
+    _laundryHeight: 0.16
+    _bagArm: {x: 0.09, y: 0.43, z: 0.03}
+    _bagOnArm: 0.07
+    _bagOnFloor: {x: 0.42, y: 0, z: 0.05}
+    _counterEdge: {x: 0.24, y: 1.06, z: 0.56}
+    _openCurl: 0.1
+    _handleCurl: 0.95
+  _moveSeconds: 0.4
+  _reach: 1.1
+  _basketModel: {fileID: 919132149155446097, guid: f43b82e854abbfd4e81c68f679a9f1e3, type: 3}
+  _laundryModel: {fileID: 919132149155446097, guid: 7cc939debefd846279955902589f75a5, type: 3}
+  _bagModel: {fileID: 919132149155446097, guid: f8ec5c48b776a4c07897819bab66d635, type: 3}
+  _bagHang: 0.57
+  _boots:
+  - Bone: Foot.L
+    Model: {fileID: 919132149155446097, guid: efadf52cdadb6403da79da97fa338234, type: 3}
+    Offset: {x: 0.0000011686924, y: -0.00011178818, z: 0.020904265}
+    Euler: {x: 270.30582, y: 0.004821236, z: -0.0016179796}
+  - Bone: Foot.R
+    Model: {fileID: 919132149155446097, guid: efadf52cdadb6403da79da97fa338234, type: 3}
+    Offset: {x: -0.0000011687165, y: -0.00011178818, z: 0.020904265}
+    Euler: {x: 270.30582, y: -0.0015857053, z: -0.0016175508}
+  - Bone: LowerLeg.L
+    Model: {fileID: 919132149155446097, guid: 2524e0e34e7bc4ea69237133905468cf, type: 3}
+    Offset: {x: -0.000027506212, y: 0.49037537, z: -0.002518409}
+    Euler: {x: 6.900251, y: 176.30583, z: 179.48323}
+  - Bone: LowerLeg.R
+    Model: {fileID: 919132149155446097, guid: 2524e0e34e7bc4ea69237133905468cf, type: 3}
+    Offset: {x: 0.00002211564, y: 0.4903744, z: -0.002526471}
+    Euler: {x: 6.9269586, y: 183.82039, z: 180.522}
 --- !u!1 &4898775118989318402
 GameObject:
   m_ObjectHideFlags: 0

@@ -31,6 +31,10 @@ namespace MrWashee.Customers
         [SerializeField, Min(0f)] private float _sitGap = 0.28f;
         [Tooltip("Masaya yanaşma / kalkıp geri çekilme süresi (sn).")]
         [SerializeField, Min(0.05f)] private float _scootSeconds = 0.4f;
+        [Tooltip("Yerine varınca tezgaha, makineye, masaya dönme hızı (derece/sn).")]
+        [SerializeField, Min(1f)] private float _turnSpeed = 300f;
+        [Tooltip("Dönmeye başlaması için hedefe kalan yol (m) ve hız (m/sn): yürürken yan yan kaymasın.")]
+        [SerializeField] private Vector2 _settle = new Vector2(0.35f, 0.5f);
         [Tooltip("Konuşma balonunun malzemesi (Characters > Karakterler kurulumu bağlar); boşsa yalnızca yazı.")]
         [SerializeField] private Material _speechBubble;
 
@@ -45,9 +49,14 @@ namespace MrWashee.Customers
         private CharacterView _view;
         private TextMeshPro _speech;
         private Camera _camera;
-        private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
+
+        // Sıra önemli: ağdan bildirim sırasıyla okunur. Yer, onu kullanan durumdan önce gelmeli.
         private readonly SyncVar<Vector3> _table = new SyncVar<Vector3>(Vector3.zero);
+        private readonly SyncVar<bool> _seated = new SyncVar<bool>(false);
+        private readonly SyncVar<Vector3> _standSpot = new SyncVar<Vector3>(Vector3.zero);
+        private readonly SyncVar<byte> _stand = new SyncVar<byte>(0);
         private CustomerSeatPose _seatPose;
+        private CustomerHands _hands;
         private readonly SyncVar<string> _copSigns = new SyncVar<string>(string.Empty);
         private readonly SyncVar<int> _drinks = new SyncVar<int>(0);
         private readonly SyncVar<byte> _panic = new SyncVar<byte>(0);
@@ -58,8 +67,14 @@ namespace MrWashee.Customers
         private Vector3 _destination;
         private float _speed = 1.4f;
         private bool _fallbackMove;
-        private Vector3 _scootOffset;
+        private Vector3? _facing;
+        private Vector3? _glance;
+        private Vector3 _sitSpot;
+        private Vector3 _sitFacing;
         private float _scoot;
+        private ISeatFurniture _chair;
+        private Pose _chairFrom;
+        private Transform _chairAnchor;
 
         /// <summary>Mantıktaki müşteri numarası (yalnızca host).</summary>
         public int CustomerId { get; private set; }
@@ -84,8 +99,15 @@ namespace MrWashee.Customers
                 _seatPose = gameObject.AddComponent<CustomerSeatPose>();
             }
 
+            _hands = GetComponent<CustomerHands>();
+            if (_hands == null)
+            {
+                _hands = gameObject.AddComponent<CustomerHands>();
+            }
+
             _drinks.OnChange += (_, next, __) => _seatPose.SetDrinks(next);
-            _seated.OnChange += (_, next, __) => _seatPose.SetSeated(next, _table.Value, Eats);
+            _seated.OnChange += (_, next, __) => ApplySeated(next);
+            _stand.OnChange += (_, next, __) => _hands.SetAct((StandAct)next, _standSpot.Value);
             _panic.OnChange += (_, next, __) => _seatPose.SetPanic((PanicAct)next);
             _copSigns.OnChange += (_, next, __) => ApplySigns(next);
             _peeking.OnChange += (_, next, __) => ApplyPeek(next);
@@ -134,10 +156,12 @@ namespace MrWashee.Customers
             }
 
             _signs.SetSigns(csv);
+            _hands.SetThings(CopSigns.Has(csv, CopSigns.CleanLaundry), CopSigns.Has(csv, CopSigns.EmptyBag), CopSigns.Has(csv, CopSigns.PoliceBoots));
         }
 
         private void ApplyPeek(bool peeking)
         {
+            _hands.SetPeeking(peeking);
             if (_signs != null)
             {
                 _signs.SetPeeking(peeking);
@@ -146,13 +170,44 @@ namespace MrWashee.Customers
 
         private bool Eats => _view != null && _view.Eats;
 
-        private ISeatFurniture _chair;
+        /// <summary>
+        /// Host: makinede çalışır ya da sepeti taşır / koyar; elleri herkeste <see cref="CustomerHands"/> oynatır.
+        /// </summary>
+        /// <param name="spot">Makinenin ön yüzünün zemindeki ortası ya da sepetin tezgahtaki yeri (dünya).</param>
+        public void SetStand(StandAct act, Vector3 spot = default)
+        {
+            if (_stand.Value == (byte)act)
+            {
+                return;
+            }
+
+            if (IsServerInitialized)
+            {
+                _standSpot.Value = spot;
+                _stand.Value = (byte)act;
+            }
+
+            _hands.SetAct(act, spot);
+        }
+
+        /// <summary>Ayaktayken yaptığı iş.</summary>
+        public StandAct Stand => (StandAct)_stand.Value;
+
+        /// <summary>Sepetin elden tezgaha geçme süresi (sn).</summary>
+        public float PutBasketSeconds
+        {
+            get
+            {
+                var hands = GetComponent<CustomerHands>();
+                return hands != null ? hands.PutSeconds : 0f;
+            }
+        }
 
         /// <summary>Yürürken itilen sandalye oturanın altına gelir; yakında boş sandalye yoksa olduğu gibi kalır.</summary>
         private void PullChair()
         {
             var chairs = new System.Collections.Generic.HashSet<ISeatFurniture>();
-            foreach (var hit in Physics.OverlapSphere(transform.position, _chairReach, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var hit in Physics.OverlapSphere(_sitSpot, _chairReach, ~0, QueryTriggerInteraction.Ignore))
             {
                 var chair = hit.GetComponentInParent<ISeatFurniture>();
                 if (chair != null)
@@ -161,8 +216,34 @@ namespace MrWashee.Customers
                 }
             }
 
-            _chair = SeatFurniture.Nearest(chairs, transform.position, _chairReach);
-            _chair?.PullUnder(transform);
+            _chair = SeatFurniture.Nearest(chairs, _sitSpot, _chairReach);
+            if (_chair == null)
+            {
+                return;
+            }
+
+            // Sandalye bir çapayı izler: oturanla birlikte masaya yumuşak yanaşır, oturan kalkınca onun uzaklaşmasını bekler.
+            if (_chairAnchor == null)
+            {
+                _chairAnchor = new GameObject("ChairAnchor").transform;
+                _chairAnchor.SetParent(transform, false);
+            }
+
+            var body = _chair as Component;
+            _chairFrom = body != null ? new Pose(body.transform.position, body.transform.rotation) : new Pose(_sitSpot, transform.rotation);
+            _chairAnchor.SetPositionAndRotation(_chairFrom.position, _chairFrom.rotation);
+            _chair.PullUnder(_chairAnchor);
+        }
+
+        private void LeaveChair()
+        {
+            _chair?.StandUp();
+            _chair = null;
+            if (_chairAnchor != null)
+            {
+                _chairAnchor.localPosition = Vector3.zero;
+                _chairAnchor.localRotation = Quaternion.identity;
+            }
         }
 
         /// <summary>Host: alarmda masadaki müşterinin tepkisi (#164). Görünüş herkeste <see cref="CustomerSeatPose"/>'tan.</summary>
@@ -196,32 +277,13 @@ namespace MrWashee.Customers
         public bool IsSeated => _seated.Value;
 
         /// <summary>
-        /// Host: koltuğa vardı ve oyunda (<paramref name="seated"/>) ya da kalktı. Otururken masaya (<paramref name="table"/>)
-        /// döner; oturma pozu ve oyun görünüşü herkeste <see cref="CustomerSeatPose"/>'tan.
+        /// Host: koltuğa vardı ve oyunda (<paramref name="seated"/>) ya da kalktı. Masanın kendi yanındaki kenarına, herkesle aynı
+        /// uzaklığa yanaşır ve masaya döner; oturma pozu ve oyun görünüşü herkeste <see cref="CustomerSeatPose"/>'tan.
         /// </summary>
-        public void SetSeated(bool seated, Vector3 table)
+        /// <param name="table">Masanın merkezi (dünya).</param>
+        /// <param name="seat">Koltuğun yeri; masanın hangi yanı olduğunu söyler.</param>
+        public void SetSeated(bool seated, Vector3 table, Vector3 seat)
         {
-            if (seated)
-            {
-                var look = table - transform.position;
-                look.y = 0f;
-                if (look.sqrMagnitude > 0.0001f)
-                {
-                    transform.rotation = Quaternion.LookRotation(look);
-                }
-
-                if (_agent.enabled && !_fallbackMove && _scoot <= 0f)
-                {
-                    var sit = SitDistance(look, _tableHalfSize, _sitGap);
-                    _scootOffset = look.normalized * Mathf.Max(0f, look.magnitude - sit);
-                }
-            }
-
-            if (_agent.enabled)
-            {
-                _agent.updateRotation = !seated;
-            }
-
             if (_seated.Value == seated)
             {
                 return;
@@ -231,26 +293,33 @@ namespace MrWashee.Customers
             {
                 if (seated)
                 {
+                    _sitSpot = _fallbackMove ? transform.position : CustomerSpots.SitSpot(seat, table, _tableHalfSize, _sitGap);
+                    _sitFacing = Flat(table - _sitSpot);
                     PullChair();
                 }
                 else
                 {
-                    _chair?.StandUp();
-                    _chair = null;
+                    LeaveChair();
                 }
 
                 _table.Value = table;
                 _seated.Value = seated;
             }
 
-            _seatPose.SetSeated(seated, table, Eats);
+            ApplySeated(seated);
         }
 
-        /// <summary>Oturanın masa merkezine uzaklığı: masanın o yandaki kenarı + boşluk.</summary>
-        public static float SitDistance(Vector3 toTable, Vector2 halfSize, float gap) =>
-            (Mathf.Abs(toTable.x) > Mathf.Abs(toTable.z) ? halfSize.x : halfSize.y) + gap;
+        private void ApplySeated(bool seated)
+        {
+            _seatPose.SetSeated(seated, _table.Value, Eats);
+            _hands.SetSeated(seated);
+        }
 
-        private void Update() => Scoot(Time.deltaTime);
+        private void Update()
+        {
+            Scoot(Time.deltaTime);
+            Turn(Time.deltaTime);
+        }
 
         /// <summary>
         /// Host: oturan masaya yanaşır. Koltuk NavMesh'te masadan uzaktır (masa engeldir); ajan yerinde kalır, gövde kayar.
@@ -264,8 +333,50 @@ namespace MrWashee.Customers
 
             _scoot = Mathf.MoveTowards(_scoot, _seated.Value ? 1f : 0f, deltaTime / _scootSeconds);
             _agent.updatePosition = _scoot <= 0f;
-            transform.position = _agent.nextPosition + _scootOffset * Mathf.SmoothStep(0f, 1f, _scoot)
-                + transform.forward * _seatPose.CrawlOffset;
+            var share = Mathf.SmoothStep(0f, 1f, _scoot);
+            var spot = new Vector3(_sitSpot.x, _agent.nextPosition.y, _sitSpot.z);
+            transform.position = Vector3.Lerp(_agent.nextPosition, spot, share) + transform.forward * _seatPose.CrawlOffset;
+            if (_chair != null)
+            {
+                _chairAnchor.SetPositionAndRotation(Vector3.Lerp(_chairFrom.position, spot, share),
+                    Quaternion.Slerp(_chairFrom.rotation, Quaternion.LookRotation(_sitFacing), share));
+            }
+        }
+
+        /// <summary>Host: bir süreliğine başka yöne bakar (polis perdeye); <c>null</c> = işine döner.</summary>
+        public void Glance(Vector3? direction) => _glance = direction;
+
+        /// <summary>
+        /// Host: yerine varıp yavaşlayınca işine (tezgah, öndeki kişi, makine, masa) yumuşak döner. NavMesh ajanı yalnızca yürüdüğü
+        /// yöne bakar; varınca son yürüyüş yönünde kalırdı.
+        /// </summary>
+        private void Turn(float deltaTime)
+        {
+            if (!IsServerInitialized || Suspended)
+            {
+                return;
+            }
+
+            var look = _seated.Value ? _sitFacing : IsSettled ? _glance ?? _facing : null;
+            if (_agent.enabled)
+            {
+                _agent.updateRotation = look == null;
+            }
+
+            if (look.HasValue)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Flat(look.Value)), _turnSpeed * deltaTime);
+            }
+        }
+
+        private bool IsSettled => _fallbackMove
+            ? FlatDistance(transform.position, _destination) < 0.01f
+            : _agent.isOnNavMesh && _agent.velocity.magnitude < _settle.y && HasArrived(_settle.x);
+
+        private static Vector3 Flat(Vector3 direction)
+        {
+            direction.y = 0f;
+            return direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
         }
 
         public override void OnStartClient()
@@ -273,7 +384,8 @@ namespace MrWashee.Customers
             base.OnStartClient();
             ApplyLook(_look.Value);
             ApplyColor(_color.Value);
-            _seatPose.SetSeated(_seated.Value, _table.Value, Eats);
+            ApplySeated(_seated.Value);
+            _hands.SetAct((StandAct)_stand.Value, _standSpot.Value);
             _seatPose.SetDrinks(_drinks.Value);
             _seatPose.SetPanic((PanicAct)_panic.Value);
             ShowLine(_lineKey.Value);
@@ -395,7 +507,7 @@ namespace MrWashee.Customers
         public void Suspend(bool keepAgent)
         {
             // Oturan müşteri vurulunca önce ayağa: ragdoll oturma pozundan değil kendi pozundan başlasın.
-            SetSeated(false, default);
+            SetSeated(false, default, default);
             Suspended = true;
             if (_agent.enabled && _agent.isOnNavMesh)
             {
@@ -441,12 +553,14 @@ namespace MrWashee.Customers
                 _agent.isStopped = false;
             }
 
-            MoveTo(destination);
+            MoveTo(destination, _facing);
         }
 
-        public void MoveTo(Vector3 destination)
+        /// <param name="facing">Varınca döneceği yön; <c>null</c> = yürüdüğü yönde kalır.</param>
+        public void MoveTo(Vector3 destination, Vector3? facing = null)
         {
             _destination = destination;
+            _facing = facing;
             if (!_fallbackMove && _agent.isOnNavMesh)
             {
                 _agent.SetDestination(destination);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -80,14 +81,18 @@ namespace MrWashee.Characters
         private bool _strikeLeft;
         private bool _strikeRight;
         private Vector3? _strikeTarget;
+        private bool _windUpLeft;
+        private float _windUpSeconds;
         private Vector3 _touchPoint;
         private bool _handlingOn;
         private bool _handlingLeft;
         private bool _handlingRight;
-        private float _handling;
+        private float _holdL;
+        private float _holdR;
         private SeatActing _handlingTarget;
         private SeatActing _handlingNow;
         private bool _crouching;
+        private float _squat;
         private bool _lying;
         private float _lie;
         private float _hips;
@@ -114,6 +119,21 @@ namespace MrWashee.Characters
 
         /// <summary>Oturuyor mu (0-1, yumuşatılmış).</summary>
         public float SitWeight => _sit;
+
+        /// <summary>Yerde mi (ragdoll ya da sırtüstü). Elindekiler düşer.</summary>
+        public bool IsDown { get; private set; }
+
+        /// <summary>Kökün zeminden yüksekliği (m).</summary>
+        public float GroundOffset => _groundOffset;
+
+        /// <summary>Bu karenin pozu bitti (IK ve ragdoll sonrası): elden sarkan, ayağa giyilen şeyler şimdi yerleşir.</summary>
+        public event Action Posed;
+
+        /// <summary><see cref="Strike"/> çağrıldıktan kaç sn sonra el hedefe değer.</summary>
+        public float StrikeReachSeconds => _set != null ? _set.StrikeSeconds * ReachMotion.Arrives : 0f;
+
+        /// <summary><see cref="Touch"/>'ta elin noktaya varma süresi (sn).</summary>
+        public float TouchReachSeconds => _set != null ? _set.TouchSeconds * ReachMotion.Arrives : 0f;
 
         /// <summary>Başın kişiye göre yeri (son kare); masadaki hareketler ona göre kurulur.</summary>
         public Vector3 HeadLocal { get; private set; } = new Vector3(0f, 1.1f, 0.05f);
@@ -151,9 +171,13 @@ namespace MrWashee.Characters
         /// </summary>
         public void SetHandling(SeatActing pose, bool left = true, bool right = true)
         {
-            if (_handling <= 0f)
+            // Boştaki el eski duruşundan değil, doğrudan yeni yerine gider.
+            _handlingNow.Left = _holdL <= 0f ? pose.Left : _handlingNow.Left;
+            _handlingNow.Right = _holdR <= 0f ? pose.Right : _handlingNow.Right;
+            if (_holdL <= 0f && _holdR <= 0f)
             {
-                _handlingNow = pose;
+                _handlingNow.Lean = pose.Lean;
+                _handlingNow.Nod = pose.Nod;
             }
 
             _handlingOn = true;
@@ -175,6 +199,7 @@ namespace MrWashee.Characters
                 return;
             }
 
+            EndWindUp();
             _strikeLeft = left;
             _strikeRight = right;
             _strikeTarget = target;
@@ -182,6 +207,42 @@ namespace MrWashee.Characters
             if (left != right)
             {
                 Play(left ? Actions.PunchL : Actions.PunchR);
+            }
+        }
+
+        /// <summary>
+        /// Yumruk kurar: vuracak el geri çekilir, öbürü yüzü korur. <see cref="Strike"/> gelince ya da süre dolunca biter
+        /// (vuruş yarıda kalırsa kollar havada kalmasın).
+        /// </summary>
+        public void WindUp(bool left, float seconds)
+        {
+            _windUpLeft = left;
+            _windUpSeconds = seconds;
+        }
+
+        private void TickWindUp(float dt)
+        {
+            if (_windUpSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (_windUpSeconds <= dt || !TryGetShoulder(false, out var shoulder))
+            {
+                EndWindUp();
+                return;
+            }
+
+            _windUpSeconds -= dt;
+            SetHandling(CarryPoses.WindUp(_windUpLeft, shoulder, _set.CockedFist, _set.GuardFist, _set.WindUpLean));
+        }
+
+        private void EndWindUp()
+        {
+            if (_windUpSeconds > 0f)
+            {
+                _windUpSeconds = 0f;
+                ClearHandling();
             }
         }
 
@@ -203,6 +264,12 @@ namespace MrWashee.Characters
 
         /// <summary>Eğilme (parçaları olmayan karakterde: oyuncu).</summary>
         public void SetCrouching(bool crouching) => _crouching = crouching;
+
+        /// <summary>
+        /// Çömelme: kalça bu kadar (m) iner, dizler kırılır, ayaklar yerinde kalır (yere koli bırakırken, makinenin kapağında).
+        /// Öne eğilme el duruşundan gelir (<see cref="SeatActing.Lean"/>).
+        /// </summary>
+        public void SetSquat(float drop) => _squat = Mathf.Max(0f, drop);
 
         /// <summary>Sırtüstü yere serilir / kalkar (parçaları olmayan karakterde: oyuncu; NPC ragdoll olur).</summary>
         public void SetLying(bool lying) => _lying = lying;
@@ -339,6 +406,7 @@ namespace MrWashee.Characters
 
             // Greybox parçaları olmayan karakter (yaşlı adam) yalnızca ayakta durur: bakar ve konuşur.
             var ragdoll = _pelvis != null && _limbBody != null && !_limbBody.isKinematic;
+            IsDown = ragdoll || _lying;
             _ragdollWeight = Mathf.MoveTowards(_ragdollWeight, ragdoll ? 1f : 0f, dt / (ragdoll ? RagdollBlendIn : _set.GetUpSeconds));
             if (_pelvis != null)
             {
@@ -348,21 +416,24 @@ namespace MrWashee.Characters
             {
                 var ease = LimbMath.Ease(_set.PoseEase, dt);
                 var crouching = _crouching && !_lying;
-                _drop = Mathf.Lerp(_drop, crouching ? _set.CrouchDrop : 0f, ease);
+                _drop = Mathf.Lerp(_drop, crouching ? _set.CrouchDrop : _squat, ease);
                 _lean = Mathf.Lerp(_lean, crouching ? _set.CrouchLean : 0f, ease);
                 _lie = Mathf.MoveTowards(_lie, _lying ? 1f : 0f, dt / (_lying ? _set.FallSeconds : _set.GetUpSeconds));
             }
 
+            TickWindUp(dt);
             StepOut(ragdoll, dt);
             ApplyPose(dt);
             ApplyLying();
             _gesture = Mathf.MoveTowards(_gesture, _gesturing && !ragdoll && _sit < 0.05f ? 1f : 0f, dt * _set.GestureEase);
-            _handling = Mathf.MoveTowards(_handling, _handlingOn && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
+            _holdL = Mathf.MoveTowards(_holdL, _handlingOn && _handlingLeft && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
+            _holdR = Mathf.MoveTowards(_holdR, _handlingOn && _handlingRight && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
             ApplyHands(dt);
             ApplyReach();
             ApplyGaze(ragdoll, dt);
             HeadLocal = transform.InverseTransformPoint(_head.position);
             ApplyRagdoll(ragdoll);
+            Posed?.Invoke();
         }
 
         /// <summary>Model zemine basar; vururken kol yetmiyorsa hedefe atılıp döner.</summary>
@@ -405,7 +476,7 @@ namespace MrWashee.Characters
             var step = transform.position - _lastPosition;
             _lastPosition = transform.position;
             step.y = 0f;
-            var speed = step.magnitude / dt;
+            var speed = step.magnitude / dt * (1f - _sit); // Sandalyesine kayan yürümez.
             _speed = Mathf.Lerp(_speed, speed > MaxSpeed ? 0f : speed, LimbMath.Ease(_set.SpeedEase, dt));
             var animator = _visual.Animator;
             if (animator == null)
@@ -430,7 +501,7 @@ namespace MrWashee.Characters
             var reach = 0f;
             if (!ragdoll)
             {
-                drop = Mathf.Max(0f, _pelvisRest.y - _pelvis.localPosition.y);
+                drop = Mathf.Max(0f, _pelvisRest.y - _pelvis.localPosition.y) + _squat;
                 lean = LimbMath.Signed(_pelvis.localEulerAngles.x);
                 sit = _thigh != null ? Mathf.Clamp01(Quaternion.Angle(_thighRest, _thigh.localRotation) / 85f) : 0f;
                 reach = _arm != null && Quaternion.Angle(_armRest, _arm.localRotation) > 20f ? 1f : 0f;
@@ -497,7 +568,9 @@ namespace MrWashee.Characters
         private void ApplyHands(float dt)
         {
             var weight = Mathf.Max(_reach, Mathf.SmoothStep(0f, 1f, _gesture));
-            var hold = Mathf.SmoothStep(0f, 1f, _handling);
+            var holdL = Mathf.SmoothStep(0f, 1f, _holdL);
+            var holdR = Mathf.SmoothStep(0f, 1f, _holdR);
+            var hold = Mathf.Max(holdL, holdR);
             if (weight < 0.01f && hold < 0.01f)
             {
                 return;
@@ -518,8 +591,8 @@ namespace MrWashee.Characters
             _abdomen.rotation = Quaternion.AngleAxis(lean, right) * _abdomen.rotation;
             _head.rotation = Quaternion.AngleAxis(pose.Turn * weight, transform.up)
                 * Quaternion.AngleAxis(nod * weight + _handlingNow.Nod * hold, right) * _head.rotation;
-            PlaceArm(_armL, _handL, -1f, pose.Left, weight, _handlingNow.Left, _handlingLeft ? hold : 0f);
-            PlaceArm(_armR, _handR, 1f, pose.Right, weight, _handlingNow.Right, _handlingRight ? hold : 0f);
+            PlaceArm(_armL, _handL, -1f, pose.Left, weight, _handlingNow.Left, holdL);
+            PlaceArm(_armR, _handR, 1f, pose.Right, weight, _handlingNow.Right, holdR);
         }
 
         /// <summary>Masada oyun ya da konuşma: yumuşatılmış duruş, ellerin gezinmesi, yemek.</summary>

@@ -27,6 +27,11 @@ namespace MrWashee.Customers
         [Tooltip("Sıradaki iki müşteri arası (m). Sıra tezgahtan müşteri yönünün tersine uzar.")]
         [SerializeField, Min(0.3f)] private float _queueSpacing = 0.8f;
 
+        [Tooltip("Sıra bu kadar kişide bir yanında geri kıvrılır (düz uzarsa makinelere girer) ve satırlar arası (m).")]
+        [SerializeField, Min(1)] private int _queueRow = 6;
+
+        [SerializeField, Min(0.3f)] private float _queueRowGap = 0.85f;
+
         [Tooltip("Kapı kendi işlerken (çamaşırhaneci yok / kapı sistemi yok) tezgahtaki müşteri kaç sn sonra geçer.")]
         [SerializeField, Min(0f)] private float _selfServeDelaySeconds = 3f;
 
@@ -43,8 +48,11 @@ namespace MrWashee.Customers
             new Vector3(-1.3f, 0f, 0f), new Vector3(1.3f, 0f, 0f), new Vector3(0f, 0f, -1.3f), new Vector3(0f, 0f, 1.3f),
         };
 
-        [Tooltip("Makine önünde durma mesafesi (m).")]
-        [SerializeField, Min(0f)] private float _machineStandOff = 0.9f;
+        [Tooltip("Makinenin merkezine göre: müşterinin durduğu yer ve makinenin ön yüzü (m). Aradaki fark kol mesafesidir.")]
+        [SerializeField, Min(0f)] private float _machineStandOff = 0.84f;
+
+        [SerializeField, Min(0f)] private float _machineFrontOffset = 0.4f;
+
         [Tooltip("Israrcı perde geçidinin bu kadar önünde (çamaşırhane tarafında) oyalanır (m).")]
         [SerializeField, Min(0f)] private float _curtainStandOff = 1f;
 
@@ -55,8 +63,11 @@ namespace MrWashee.Customers
         [SerializeField, Min(0.05f)] private float _arriveDistance = 0.35f;
 
         [Header("Sepetli NPC (docs/11; öneri)")]
-        [Tooltip("Sepetli, tezgahın sağında bu kadar yanda durur (m); sıraya girmez.")]
-        [SerializeField] private float _carrierSideOffset = 0.9f;
+        [Tooltip("Sepetli, tezgahın sağında (eksi: solunda) bu kadar yanda durur (m); sıraya girmez.")]
+        [SerializeField] private float _carrierSideOffset = -1.1f;
+
+        [Tooltip("Sepeti koyduğu yer: durduğu yerden öne, zeminden yukarı (m).")]
+        [SerializeField] private Vector2 _carrierBasketReach = new Vector2(0.7f, 1.11f);
 
         [Tooltip("Sepeti bıraktıktan sonra tezgahta bekleme (sn).")]
         [SerializeField, Min(0f)] private float _carrierWaitSeconds = 3f;
@@ -149,6 +160,10 @@ namespace MrWashee.Customers
 
         public float QueueSpacing => _queueSpacing;
 
+        public int QueueRow => _queueRow;
+
+        public float QueueRowGap => _queueRowGap;
+
         public float SelfServeDelaySeconds => _selfServeDelaySeconds;
 
         public int MachineSlots => _machineSlots;
@@ -159,11 +174,15 @@ namespace MrWashee.Customers
 
         public float MachineStandOff => _machineStandOff;
 
+        public float MachineFrontOffset => _machineFrontOffset;
+
         public float StreetDistance => _streetDistance;
 
         public float ArriveDistance => _arriveDistance;
 
         public float CarrierSideOffset => _carrierSideOffset;
+
+        public Vector2 CarrierBasketReach => _carrierBasketReach;
 
         public float CarrierWaitSeconds => _carrierWaitSeconds;
 

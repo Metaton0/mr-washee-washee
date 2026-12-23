@@ -128,11 +128,44 @@ namespace MrWashee.Orders
             if (_courierPrefab == null || _streetSpawn == null || _dropPoint == null)
             {
                 // Kurye kurulmadıysa paket doğrudan depoya gelir.
-                SpawnPackage(order.Id, _dropPoint != null ? _dropPoint.position : transform.position);
+                var spot = _dropPoint != null ? _dropPoint.position : transform.position;
+                SpawnPackage(order.Id, new Pose(spot + Vector3.up * 0.3f, Quaternion.identity));
                 return;
             }
 
-            SpawnNpc(_courierPrefab, order.Id, _dropPoint.position, _streetSpawn.position);
+            SpawnNpc(_courierPrefab, order.Id, FreeDropSpot(), _streetSpawn.position);
+        }
+
+        /// <summary>Teslim noktasında paket varsa (ya da gelmekteyse) onun ilerisi.</summary>
+        private Vector3 FreeDropSpot()
+        {
+            var taken = new List<Vector3>();
+            foreach (var package in _packages.Values)
+            {
+                if (package != null && !package.IsHeld && !package.IsCarried)
+                {
+                    taken.Add(package.transform.position);
+                }
+            }
+
+            foreach (var npc in _npcs)
+            {
+                if (npc != null && npc.DropSpot.HasValue)
+                {
+                    taken.Add(npc.DropSpot.Value);
+                }
+            }
+
+            return DropSpots.Free(_dropPoint.position, _dropPoint.forward * _config.DropSpacing, taken);
+        }
+
+        /// <summary>Host: yerdeki paketin yeri; yoksa ya da bir elde ise <c>false</c>.</summary>
+        public bool TryFindPackage(int orderId, out Vector3 position, out Quaternion rotation)
+        {
+            var found = _packages.TryGetValue(orderId, out var package) && package != null && !package.IsHeld && !package.IsCarried;
+            position = found ? package.transform.position : default;
+            rotation = found ? package.transform.rotation : Quaternion.identity;
+            return found;
         }
 
         private void OnThiefDue(Order order)
@@ -146,7 +179,7 @@ namespace MrWashee.Orders
             SpawnNpc(_thiefPrefab, order.Id, package.transform.position, EscapePoint(order.Id));
         }
 
-        /// <summary>Host: kurye teslim noktasına vardı.</summary>
+        /// <summary>Host: kurye koliyi yere koydu; elindeki görüntünün yerinde gerçek paket doğar.</summary>
         public void CourierArrived(OrderNpc courier)
         {
             if (Book == null || courier == null)
@@ -154,10 +187,9 @@ namespace MrWashee.Orders
                 return;
             }
 
-            var spot = _dropPoint != null ? _dropPoint.position : courier.transform.position;
             if (Book.Deliver(courier.OrderId, Time.time))
             {
-                SpawnPackage(courier.OrderId, spot);
+                SpawnPackage(courier.OrderId, courier.BoxOnGround);
             }
         }
 
@@ -256,14 +288,14 @@ namespace MrWashee.Orders
             _npcs.Add(npc);
         }
 
-        private void SpawnPackage(int orderId, Vector3 position)
+        private void SpawnPackage(int orderId, Pose spot)
         {
             if (_packagePrefab == null)
             {
                 return;
             }
 
-            var package = Instantiate(_packagePrefab, position + Vector3.up * 0.3f, Quaternion.identity);
+            var package = Instantiate(_packagePrefab, spot.position, spot.rotation);
             Spawn(package.gameObject);
             package.Setup(this, orderId);
             _packages[orderId] = package;

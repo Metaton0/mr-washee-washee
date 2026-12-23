@@ -8,13 +8,16 @@ namespace MrWashee.Venue
 {
     /// <summary>
     /// Mekan kedisi (#145, docs/30): <see cref="CatBrain"/>'i host'ta yürütür, durumu tamponlu <c>ObserversRpc</c> ile yollar;
-    /// istemci yürüyüşü aynı <see cref="CatBrain.Step"/> ile kendisi oynatır, host ara ara yerini düzeltir. E ile sevilir
+    /// istemci aynı yolu aynı <see cref="CatBody"/> ile kendisi yürür, host ara ara ne kadar yürüdüğünü söyler. E ile sevilir
     /// (<see cref="CatPetted"/>). Polis (müşteri türü <c>cop</c>) içerideyken dolabın önünde oturur. Rafta yakındaki ağ fizik
     /// nesnelerini (ör. şişe) hafifçe iter; kırılıp kırılmayacağına o nesnenin sistemi (Props) karar verir. Kediye vurulamaz.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class CatController : NetworkBehaviour, IInteractable
     {
+        /// <summary>Animatördeki zıplama durumu; klibin anını <see cref="CatBody"/> verir.</summary>
+        public const string JumpState = "Jumping";
+
         [SerializeField] private CatConfig _config;
 
         [Tooltip("Görünüş (poz için ölçeklenir/eğilir).")]
@@ -32,12 +35,18 @@ namespace MrWashee.Venue
         private readonly HashSet<int> _copsInside = new HashSet<int>();
         private EventBus _bus;
         private float _syncTimer;
-        private Vector3 _target;
+        private CatBody _body;
         private float _poseTime;
         private CatState _shownState = (CatState)byte.MaxValue;
 
         /// <summary>Host: kedinin aklı; istemcide null.</summary>
         public CatBrain Brain { get; private set; }
+
+        /// <summary>Host'ta aklın bedeni, istemcide kendi yürüttüğü.</summary>
+        private CatBody Body => Brain != null ? Brain.Body
+            : _body = _body ?? (_config != null && _config.Spots.Count > 0
+                ? new CatBody(_config.CreateRules(), _config.Spots, _config.Obstacles, _config.Door)
+                : null);
 
         public CatState State { get; private set; }
 
@@ -58,10 +67,10 @@ namespace MrWashee.Venue
                 return;
             }
 
-            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot, _config.Obstacles);
+            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot, _config.Obstacles, _config.Door);
             Brain.Changed += OnChanged;
             Brain.Knocked += OnKnocked;
-            transform.position = Brain.Position;
+            Show(Brain.Body);
             if (bus != null)
             {
                 _subscriptions.Add(bus.Subscribe<CustomerArrived>(e => OnCop(e.TypeId, e.CustomerId, true)));
@@ -111,10 +120,9 @@ namespace MrWashee.Venue
         private void OnChanged()
         {
             State = Brain.State;
-            _target = Brain.Target;
             if (IsServerInitialized)
             {
-                RpcState((byte)Brain.State, Brain.Position, Brain.Target);
+                RpcState((byte)Brain.State, Brain.Position, Brain.Body.Yaw, Brain.SpotIndex);
             }
         }
 
@@ -152,43 +160,50 @@ namespace MrWashee.Venue
             if (Brain != null)
             {
                 Brain.Tick(dt);
-                Move(Brain.Position);
                 _syncTimer -= dt;
-                if (_syncTimer <= 0f && IsServerInitialized)
+                if (_syncTimer <= 0f && Brain.Body.Walking && IsServerInitialized)
                 {
                     _syncTimer = _config.SyncInterval;
-                    RpcPosition(Brain.Position);
+                    RpcWalked(Brain.Body.Walked);
                 }
             }
-            else if (State == CatState.Walking && _config != null)
+            else
             {
-                Move(CatBrain.Step(transform.position, _target, _config.WalkSpeed, _config.HopDistance, dt, _config.Obstacles));
+                _body?.Tick(dt); // Host'un durumu gelince kurulur.
             }
 
-            Pose(dt);
-        }
-
-        private void Move(Vector3 next)
-        {
-            var delta = next - transform.position;
-            delta.y = 0f;
-            if (delta.sqrMagnitude > 0.000001f)
+            var body = Brain != null ? Brain.Body : _body;
+            if (body != null)
             {
-                transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+                Show(body);
             }
 
-            transform.position = next;
+            Pose(dt, body);
         }
+
+        private void Show(CatBody body) => transform.SetPositionAndRotation(body.Position, Quaternion.Euler(-body.Pitch, body.Yaw, 0f));
 
         /// <summary>Greybox poz: uyurken kıvrılır, nöbette dik oturur, rafta öne eğilir, sevilince hafif sallanır.</summary>
-        private void Pose(float dt)
+        private void Pose(float dt, CatBody body)
         {
             if (_animator != null)
             {
-                if (_shownState != State)
+                if (body != null && body.Hopping && _animator.isActiveAndEnabled)
                 {
-                    _shownState = State;
-                    _animator.CrossFadeInFixedTime(State.ToString(), _poseBlend);
+                    // Klibin anı zıplamadan gelir: çömelirken başı, havadayken ortası, konarken yere bastığı an.
+                    var clip = _config.JumpClip;
+                    _animator.Play(JumpState, 0, body.InAir ? Mathf.Lerp(clip.x, clip.y, body.Air) : clip.x * body.Crouch);
+                    _shownState = (CatState)byte.MaxValue;
+                }
+                else
+                {
+                    // İstemci host'tan önce varabilir: durum gelene kadar olduğu yerde adım atmaz.
+                    var shown = State == CatState.Walking && body != null && !body.Walking ? CatState.Idle : State;
+                    if (_shownState != shown)
+                    {
+                        _shownState = shown;
+                        _animator.CrossFadeInFixedTime(shown.ToString(), _poseBlend);
+                    }
                 }
 
                 return;
@@ -223,30 +238,28 @@ namespace MrWashee.Venue
         }
 
         [ObserversRpc(BufferLast = true, RunLocally = false)]
-        private void RpcState(byte state, Vector3 position, Vector3 target)
+        private void RpcState(byte state, Vector3 position, float yaw, int spot)
         {
-            if (Brain != null)
+            if (Brain != null || Body == null || spot < 0 || spot >= _config.Spots.Count)
             {
                 return;
             }
 
             State = (CatState)state;
-            _target = target;
-            transform.position = position;
+            Body.Place(position, yaw, spot);
+            if (State == CatState.Walking)
+            {
+                Body.WalkTo(spot);
+            }
         }
 
         [ObserversRpc(RunLocally = false)]
-        private void RpcPosition(Vector3 position)
+        private void RpcWalked(float seconds)
         {
-            if (Brain != null)
+            if (Brain == null)
             {
-                return;
+                _body?.Follow(seconds);
             }
-
-            // Küçük kaymaları yumuşak düzelt, büyükse atla.
-            transform.position = Vector3.Distance(transform.position, position) > 1f
-                ? position
-                : Vector3.Lerp(transform.position, position, 0.5f);
         }
 
         private void Unbind()

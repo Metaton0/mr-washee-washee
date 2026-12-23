@@ -2390,6 +2390,116 @@ def alarm_shirt():
     return "Alarm_Shirt", [o, heart(0, -0.013, 0.03, 0.05, white)]
 
 
+bag_canvas = M(
+    "Kit_BagCanvas",
+    (0.76, 0.70, 0.58),
+    rough=0.95,
+    kind="fabric",
+    scale=24,
+    color2=(0.66, 0.60, 0.48),
+)
+boot_black = M("Kit_BootBlack", (0.045, 0.045, 0.052), rough=0.32)
+
+
+def loft(name, rings, m, caps=True):
+    """Aynı sayıda noktadan oluşan halkaları birleştiren yumuşak gövde."""
+    n = len(rings[0])
+    vs = [v for ring in rings for v in ring]
+    fs = [(k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j) for k in range(len(rings) - 1) for j in range(n)]
+    if caps:
+        fs.append(tuple(range(n - 1, -1, -1)))
+        fs.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], fs)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    o = mw._finish(o, m, 0.0)
+    for f in o.data.polygons:
+        f.use_smooth = len(f.vertices) == 4
+    return o
+
+
+@asset
+def cop_laundry():
+    # Sivil polisin getirdiği çamaşır: zaten ütülü ve katlı. En üstte yakası dik bir gömlek. Köken altı, ortası.
+    p = folded(0, 0, 0, 0.33, 0.25, (cloth_w, sky), 41)
+    z = 0.10
+    p.append(B("shirt", (0, 0, z + 0.02), (0.29, 0.23, 0.045), cloth_w, bevel=0.016))
+    p.append(B("placket", (0, 0.0, z + 0.0435), (0.026, 0.20, 0.004), white, bevel=0.001))
+    for k in range(3):
+        p.append(mw.cyl("button", (0, 0.045 - k * 0.055, z + 0.0465), 0.006, 0.004, ink, verts=10))
+    for s_ in (-1, 1):
+        p.append(B("collar", (s_ * 0.034, 0.088, z + 0.05), (0.062, 0.040, 0.016), white, bevel=0.005, rot=(0, 0, s_ * 28)))
+    return "Cop_Laundry", p
+
+
+@asset
+def cop_bag():
+    # Sivil polisin torbası: içinde tek bir gömlek var, torba sarkık. Köken sapın tepesi (elin tuttuğu yer).
+    n = 28
+    rings = []
+    # (derinlik, yarı en, yarı kalınlık, sarkma): ağzı açık, altı boş olduğu için çökmüş
+    for z, w, d, sag in ((-0.16, 0.135, 0.040, 0.0), (-0.20, 0.140, 0.034, 0.004), (-0.28, 0.143, 0.022, 0.008), (-0.37, 0.150, 0.019, 0.012),
+                         (-0.45, 0.158, 0.030, 0.018), (-0.51, 0.150, 0.036, 0.024), (-0.54, 0.120, 0.024, 0.030)):
+        ring = []
+        for j in range(n):
+            t = 2 * math.pi * j / n
+            c, s_ = math.cos(t), math.sin(t)
+            wrinkle = 0.006 * math.sin(5 * t + z * 40)
+            ring.append((w * math.copysign(abs(c) ** 0.7, c), (d + wrinkle) * s_, z - sag * abs(c) ** 2))
+        rings.append(ring)
+    p = [loft("sack", rings, bag_canvas)]
+    p.append(B("mouth", (0, 0, -0.158), (0.23, 0.052, 0.006), dark, bevel=0.002))
+    for y in (-0.034, 0.034):
+        p.append(pipe("handle", [(-0.075, y, -0.19), (-0.066, y * 0.8, -0.09), (-0.035, y * 0.25, -0.012), (0.035, y * 0.25, -0.012), (0.066, y * 0.8, -0.09), (0.075, y, -0.19)], 0.0085, bag_canvas, res=2))
+    # Ağzından sarkan gömlek kolu
+    p.append(outline("sleeve", [(0.03, -0.15), (0.115, -0.15), (0.128, -0.31), (0.052, -0.30)], -0.050, 0.014, sky, bevel=0.006))
+    p.append(B("cuff", (0.090, -0.051, -0.300), (0.084, 0.022, 0.030), white, bevel=0.005, rot=(0, 5, 0)))
+    return "Cop_Bag", p
+
+
+def _boot_ring(z, front, back, half, n=24):
+    """Ayak hizasında yatay kesit: burnu -Y'de."""
+    mid, reach = (back - front) / 2, (back + front) / 2
+    out = []
+    for j in range(n):
+        t = 2 * math.pi * j / n
+        c, s_ = math.cos(t), math.sin(t)
+        out.append((half * math.copysign(abs(c) ** 0.75, c), mid + reach * math.copysign(abs(s_) ** 0.85, s_), z))
+    return out
+
+
+@asset
+def cop_boot():
+    # Polis botunun ayağı. Köken yerde, bileğin altında; burnu -Y. İçinde karakterin ayakkabısı durur.
+    upper = [_boot_ring(z, f, b, h) for z, f, b, h in ((0.022, 0.222, 0.060, 0.064), (0.050, 0.224, 0.062, 0.066), (0.078, 0.200, 0.062, 0.064),
+                                                        (0.100, 0.150, 0.062, 0.062), (0.122, 0.108, 0.064, 0.062), (0.150, 0.092, 0.068, 0.064))]
+    p = [loft("upper", upper, boot_black)]
+    sole = [_boot_ring(z, f, b, h) for z, f, b, h in ((0.0, 0.226, 0.064, 0.066), (0.006, 0.232, 0.069, 0.071), (0.024, 0.232, 0.069, 0.071), (0.028, 0.228, 0.066, 0.068))]
+    p.append(loft("sole", sole, rubber))
+    for k in range(4):
+        y, z = -0.150 + k * 0.018, 0.100 + k * 0.0125
+        p.append(B("lace", (0, y, z), (0.070, 0.007, 0.007), rubber, bevel=0.0025, rot=(-38, 0, 0)))
+    return "Cop_Boot", p
+
+
+@asset
+def cop_boot_shaft():
+    # Polis botunun koncu: baldırla döner. Köken yerde, bileğin altında; önü -Y.
+    rings = [_boot_ring(z, f, b, h) for z, f, b, h in ((0.105, 0.084, 0.060, 0.058), (0.130, 0.090, 0.067, 0.064), (0.190, 0.092, 0.072, 0.066),
+                                                        (0.240, 0.094, 0.076, 0.069), (0.246, 0.098, 0.080, 0.073), (0.262, 0.098, 0.080, 0.073), (0.268, 0.094, 0.076, 0.069))]
+    p = [loft("shaft", rings, boot_black)]
+    for k in range(5):
+        p.append(B("lace", (0, -0.094 - 0.001 * k, 0.138 + k * 0.022), (0.066, 0.007, 0.007), rubber, bevel=0.0025))
+    return "Cop_BootShaft", p
+
+
 @asset
 def audio_turntable():
     # Gazinonun pikabı: ceviz kasa, pirinç borulu hoparlör, plak hafif yamuk. Köken tezgah üstünde, taban ortası.

@@ -12,16 +12,25 @@ namespace MrWashee.Customers
     {
         private readonly Pose _counter;
         private readonly float _queueSpacing;
+        private readonly int _queueRow;
+        private readonly float _queueRowGap;
         private readonly List<Vector3> _machines = new List<Vector3>();
+        private readonly List<Vector3> _machineFacings = new List<Vector3>();
+        private readonly List<Vector3> _machineFronts = new List<Vector3>();
         private readonly List<Vector3> _seats = new List<Vector3>();
         private readonly List<Vector3> _seatTables = new List<Vector3>();
 
         /// <param name="counter">Tezgahın müşteri tarafı (<c>CounterCustomer</c>); ileri yönü işçiye bakar.</param>
         /// <param name="door">Giriş kapısı (<c>EntranceDoor</c>); ileri yönü içeri bakar.</param>
-        public CustomerSpots(Pose counter, float queueSpacing, Pose door, float streetDistance)
+        /// <param name="queueRow">Sıra bu kadar kişide bir geri kıvrılır.</param>
+        /// <param name="queueRowGap">Kıvrılan sıranın öndekine uzaklığı (m), tezgahın sağına doğru.</param>
+        public CustomerSpots(Pose counter, float queueSpacing, Pose door, float streetDistance, int queueRow = int.MaxValue,
+            float queueRowGap = 0f)
         {
             _counter = counter;
             _queueSpacing = Math.Max(0.1f, queueSpacing);
+            _queueRow = Math.Max(1, queueRow);
+            _queueRowGap = queueRowGap;
             Street = door.position - Flat(door.forward) * streetDistance;
         }
 
@@ -38,7 +47,8 @@ namespace MrWashee.Customers
         /// <summary>Perde geçidi; ısrarcı <paramref name="standOff"/> m önünde (çamaşırhane tarafında) durur.</summary>
         public void SetCurtain(Pose passage, float standOff)
         {
-            Curtain = passage.position - Flat(passage.forward) * standOff;
+            _curtainFacing = Flat(passage.forward);
+            Curtain = passage.position - _curtainFacing * standOff;
             _hasCurtain = true;
         }
 
@@ -49,9 +59,22 @@ namespace MrWashee.Customers
         public Func<int, Vector3> InspectionPoint { get; set; }
 
         private bool _hasCurtain;
+        private Vector3 _curtainFacing;
 
-        /// <summary>Makine yeri (<c>MachineSlot_N</c>); müşteri ön yüzünde <paramref name="standOff"/> m durur.</summary>
-        public void AddMachine(Pose slot, float standOff) => _machines.Add(slot.position + Flat(slot.forward) * standOff);
+        /// <summary>
+        /// Makine yeri (<c>MachineSlot_N</c>); müşteri merkezinden <paramref name="standOff"/> m önde durur, elleri merkezden
+        /// <paramref name="frontOffset"/> m öndeki yüzünde çalışır.
+        /// </summary>
+        public void AddMachine(Pose slot, float standOff, float frontOffset = 0f)
+        {
+            var front = Flat(slot.forward);
+            _machines.Add(slot.position + front * standOff);
+            _machineFacings.Add(-front);
+            _machineFronts.Add(slot.position + front * frontOffset);
+        }
+
+        /// <summary>Makinenin ön yüzünün zemindeki ortası.</summary>
+        public Vector3 MachineFront(int index) => Pick(_machineFronts, index);
 
         /// <summary>Masa (<c>TableSlot_N</c>) ve çevresindeki koltuklar.</summary>
         public void AddTable(Vector3 table, IReadOnlyList<Vector3> seatOffsets)
@@ -70,6 +93,16 @@ namespace MrWashee.Customers
 
         /// <summary>Tezgahın yanı (sıranın başının <paramref name="offset"/> m sağı): sepetli sıraya girmeden burada durur.</summary>
         public Vector3 CounterSide(float offset) => _counter.position + Flat(_counter.right) * offset;
+
+        /// <summary>Tezgahta duranın baktığı yön (tezgaha).</summary>
+        public Vector3 CounterFacing => Flat(_counter.forward);
+
+        /// <summary>
+        /// Tezgahın yanında duranın önündeki tezgah üstü: <paramref name="reach"/>.y zeminden yukarı, .x öne (m).
+        /// </summary>
+        public Vector3 CounterTop(float sideOffset, Vector2 reach) =>
+            CounterSide(sideOffset) + CounterFacing * reach.x + Vector3.up * reach.y;
+
         /// <summary>Koltuğun ait olduğu masanın merkezi (müşteri oturunca ona döner). Koltuk yoksa <c>false</c>.</summary>
         public bool TryGetSeatTable(int seatIndex, out Vector3 table)
         {
@@ -78,8 +111,58 @@ namespace MrWashee.Customers
             return ok;
         }
 
-        /// <summary>Sıranın <paramref name="index"/>. yeri: 0 tezgah, arkası tezgahın ters yönünde uzar.</summary>
-        public Vector3 QueueSlot(int index) => _counter.position - Flat(_counter.forward) * (_queueSpacing * Math.Max(0, index));
+        /// <summary>
+        /// Oturanın yeri: masanın koltuk tarafındaki kenarından <paramref name="gap"/> m uzakta, kenarın ortasında. Herkes masaya
+        /// aynı uzaklıkta oturur.
+        /// </summary>
+        /// <param name="halfSize">Masanın yarı boyu (x, z; m).</param>
+        public static Vector3 SitSpot(Vector3 seat, Vector3 table, Vector2 halfSize, float gap)
+        {
+            var side = seat - table;
+            return Mathf.Abs(side.x) > Mathf.Abs(side.z)
+                ? table + Vector3.right * (Mathf.Sign(side.x) * (halfSize.x + gap))
+                : table + Vector3.forward * (Mathf.Sign(side.z) * (halfSize.y + gap));
+        }
+
+        /// <summary>
+        /// Sıranın <paramref name="index"/>. yeri: 0 tezgah, arkası tezgahın ters yönünde uzar. Satır dolunca yanında geri kıvrılır
+        /// (kimse bir adımdan fazla yürümez). Kıvrılan satırlar tezgaha kadar gelmez: orada sepetli ve izin bekleyen polis durur.
+        /// </summary>
+        public Vector3 QueueSlot(int index)
+        {
+            var row = 0;
+            var column = Math.Max(0, index);
+            if (column >= _queueRow)
+            {
+                var length = Math.Max(1, _queueRow - 1);
+                var step = (column - _queueRow) % length;
+                row = 1 + (column - _queueRow) / length;
+                column = row % 2 == 1 ? _queueRow - 1 - step : _queueRow - length + step;
+            }
+
+            return _counter.position - Flat(_counter.forward) * (_queueSpacing * column) + Flat(_counter.right) * (_queueRowGap * row);
+        }
+
+        /// <summary>
+        /// Hedefe varanın bakacağı yön: tezgah, sırada önündeki kişi, makine ya da perde. <c>null</c>: belirli bir yön yok (masada
+        /// oturan masaya, teftişteki polis incelediği yere ayrıca döner).
+        /// </summary>
+        public Vector3? FacingOf(CustomerTarget target)
+        {
+            switch (target.Kind)
+            {
+                case CustomerTargetKind.QueueSlot:
+                    return target.Index <= 0 ? Flat(_counter.forward) : (QueueSlot(target.Index - 1) - QueueSlot(target.Index)).normalized;
+                case CustomerTargetKind.CounterSide:
+                    return Flat(_counter.forward);
+                case CustomerTargetKind.Machine:
+                    return target.Index >= 0 && target.Index < _machineFacings.Count ? _machineFacings[target.Index] : (Vector3?)null;
+                case CustomerTargetKind.Curtain:
+                    return _hasCurtain ? _curtainFacing : Flat(_counter.forward);
+                default:
+                    return null;
+            }
+        }
 
         public Vector3 PositionOf(CustomerTarget target)
         {

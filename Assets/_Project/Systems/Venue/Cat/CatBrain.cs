@@ -6,23 +6,19 @@ using Random = System.Random;
 namespace MrWashee.Venue
 {
     /// <summary>
-    /// Mekan kedisinin aklı (#145, docs/30). Düz C#, yalnızca host çalıştırır. Bir noktaya yürür, varınca türüne göre bekler:
-    /// zeminde oyalanır, makine üstünde uyur, rafta eşya iter (<see cref="Knocked"/>). Polis içerideyken gazino dolabının önüne
-    /// gidip oturur. Sevilince bir süre mırlar (bekleme süresiyle).
+    /// Mekan kedisinin aklı (#145, docs/30). Düz C#, yalnızca host çalıştırır. Bir noktaya gider (<see cref="CatBody"/>), varınca
+    /// türüne göre bekler: zeminde oyalanır, makine üstünde uyur, rafta eşya iter (<see cref="Knocked"/>). Polis içerideyken
+    /// gazino dolabının önüne gidip oturur. Sevilince bir süre mırlar (bekleme süresiyle).
     /// </summary>
     public sealed class CatBrain
     {
-        /// <summary>Hesap payı (m): engelin tam kenarındaki kedi engellenmiş sayılmasın.</summary>
-        private const float EdgeTolerance = 0.001f;
-
         private readonly CatRules _rules;
         private readonly IReadOnlyList<CatSpot> _spots;
         private readonly Random _random;
-        private readonly IReadOnlyList<CatObstacle> _obstacles;
         private float _petCooldown;
 
         public CatBrain(CatRules rules, IReadOnlyList<CatSpot> spots, Random random, int startSpot = 0,
-            IReadOnlyList<CatObstacle> obstacles = null)
+            IReadOnlyList<CatObstacle> obstacles = null, CatDoor door = default)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _spots = spots ?? throw new ArgumentNullException(nameof(spots));
@@ -32,9 +28,9 @@ namespace MrWashee.Venue
             }
 
             _random = random ?? new Random(0);
-            _obstacles = obstacles;
             SpotIndex = Mathf.Clamp(startSpot, 0, _spots.Count - 1);
-            Position = _spots[SpotIndex].Position;
+            Body = new CatBody(_rules, _spots, obstacles, door);
+            Body.Place(Target, _spots[SpotIndex].Yaw, SpotIndex);
             State = CatState.Idle;
             Timer = Between(_rules.IdleMin, _rules.IdleMax);
         }
@@ -44,7 +40,10 @@ namespace MrWashee.Venue
         /// <summary>Bulunduğu ya da yürüdüğü nokta.</summary>
         public int SpotIndex { get; private set; }
 
-        public Vector3 Position { get; private set; }
+        /// <summary>Yeri, yönü ve yolu.</summary>
+        public CatBody Body { get; }
+
+        public Vector3 Position => Body.Position;
 
         /// <summary>Bekleme durumlarında kalan süre.</summary>
         public float Timer { get; private set; }
@@ -67,21 +66,19 @@ namespace MrWashee.Venue
             }
 
             CopInside = inside;
-            if (inside && State != CatState.Guarding && !(State == CatState.Walking && _spots[SpotIndex].Kind == CatSpotKind.Guard))
-            {
-                ChooseNext();
-            }
+            GoGuard();
         }
 
-        /// <summary>Oyuncu sevdi. Bekleme süresindeyse olmaz (false).</summary>
+        /// <summary>Oyuncu sevdi. Bekleme süresindeyse ya da kedi zıplarken olmaz (false).</summary>
         public bool Pet()
         {
-            if (_petCooldown > 0f)
+            if (_petCooldown > 0f || Body.InAir)
             {
                 return false;
             }
 
             _petCooldown = _rules.PetCooldown;
+            Body.Stop();
             SetState(CatState.Purring, _rules.PetDuration);
             return true;
         }
@@ -94,11 +91,16 @@ namespace MrWashee.Venue
             }
 
             _petCooldown = Math.Max(0f, _petCooldown - deltaTime);
+            Body.Tick(deltaTime);
+            if (GoGuard())
+            {
+                return;
+            }
+
             switch (State)
             {
                 case CatState.Walking:
-                    Position = Step(Position, Target, _rules.WalkSpeed, _rules.HopDistance, deltaTime, _obstacles);
-                    if (Position == Target)
+                    if (!Body.Walking)
                     {
                         Arrive();
                     }
@@ -122,79 +124,16 @@ namespace MrWashee.Venue
             }
         }
 
-        /// <summary>
-        /// Bir adım yürür: yatayda sabit hızla gider, hedefe <paramref name="hopDistance"/>'tan yakınken yüksekliği değişir (zıplama).
-        /// Yolundaki engelin çevresinden dolaşır. İstemci aynı fonksiyonla kedinin yerini kendisi yürütür.
-        /// </summary>
-        public static Vector3 Step(Vector3 from, Vector3 to, float speed, float hopDistance, float deltaTime,
-            IReadOnlyList<CatObstacle> obstacles = null)
+        /// <summary>Polis içerideyken yaptığını bırakıp dolabın önüne gider; havadaysa önce konar.</summary>
+        private bool GoGuard()
         {
-            var flatFrom = new Vector2(from.x, from.z);
-            var flatTo = new Vector2(to.x, to.z);
-            var next = StepAround(flatFrom, flatTo, speed * deltaTime, obstacles);
-            var left = Vector2.Distance(next, flatTo);
-            float y;
-            if (left <= 0.0001f)
-            {
-                return to;
-            }
-
-            if (hopDistance > 0f && left < hopDistance)
-            {
-                y = Mathf.Lerp(to.y, from.y, left / hopDistance);
-            }
-            else
-            {
-                y = from.y;
-            }
-
-            return new Vector3(next.x, y, next.y);
-        }
-
-        /// <summary>Düz gider; hedefle arasındaki en yakın engelde teğete, engelin kenarında kenar boyunca yürür.</summary>
-        private static Vector2 StepAround(Vector2 from, Vector2 to, float distance, IReadOnlyList<CatObstacle> obstacles)
-        {
-            var nearest = float.MaxValue;
-            var center = Vector2.zero;
-            var radius = 0f;
-            for (var i = 0; obstacles != null && i < obstacles.Count; i++)
-            {
-                var c = new Vector2(obstacles[i].Position.x, obstacles[i].Position.z);
-                var gap = Vector2.Distance(from, c);
-                if (gap < nearest && Blocks(from, to, c, obstacles[i].Radius))
-                {
-                    nearest = gap;
-                    center = c;
-                    radius = obstacles[i].Radius;
-                }
-            }
-
-            if (nearest >= float.MaxValue || nearest <= EdgeTolerance)
-            {
-                return Vector2.MoveTowards(from, to, distance);
-            }
-
-            var toCenter = (center - from) / nearest;
-            var toTarget = to - from;
-            var side = (toCenter.x * toTarget.y) - (toCenter.y * toTarget.x) >= 0f ? 1f : -1f;
-            var angle = side * Mathf.Asin(Mathf.Min(1f, radius / nearest));
-            var cos = Mathf.Cos(angle);
-            var sin = Mathf.Sin(angle);
-            var next = from + (new Vector2((toCenter.x * cos) - (toCenter.y * sin), (toCenter.x * sin) + (toCenter.y * cos)) * distance);
-            var away = next - center;
-            return away.magnitude < radius ? center + (away.normalized * radius) : next;
-        }
-
-        private static bool Blocks(Vector2 from, Vector2 to, Vector2 center, float radius)
-        {
-            if (Vector2.Distance(to, center) <= radius)
+            if (!CopInside || Body.InAir || _spots[SpotIndex].Kind == CatSpotKind.Guard || !TryPick(CatSpotKind.Guard, out var guard))
             {
                 return false;
             }
 
-            var path = to - from;
-            var t = path.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(center - from, path) / path.sqrMagnitude) : 0f;
-            return Vector2.Distance(from + (path * t), center) < radius - EdgeTolerance;
+            WalkTo(guard);
+            return true;
         }
 
         private void Arrive()
@@ -278,7 +217,8 @@ namespace MrWashee.Venue
         private void WalkTo(int index)
         {
             SpotIndex = index;
-            if (Position == Target)
+            Body.WalkTo(index);
+            if (!Body.Walking)
             {
                 Changed?.Invoke();
                 Arrive();

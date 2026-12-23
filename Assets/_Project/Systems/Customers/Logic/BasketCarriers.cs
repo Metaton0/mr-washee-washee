@@ -21,6 +21,9 @@ namespace MrWashee.Customers
             ToCounter = 0,
             AtCounter = 1,
             Leaving = 2,
+
+            /// <summary>Sepeti tezgaha koyuyor.</summary>
+            PuttingDown = 3,
         }
 
         public sealed class Carrier
@@ -35,12 +38,14 @@ namespace MrWashee.Customers
         }
 
         private readonly float _waitSeconds;
+        private readonly float _putDownSeconds;
         private readonly List<Carrier> _carriers = new List<Carrier>();
         private int _nextId;
 
         /// <param name="waitSeconds">Sepeti bıraktıktan sonra tezgahta durma süresi (sn).</param>
         /// <param name="firstId">Sepetlilerin müşteri numaraları buradan başlar (akıştaki müşterilerle çakışmasın).</param>
-        public BasketCarriers(float waitSeconds, int firstId)
+        /// <param name="putDownSeconds">Sepeti tezgaha koyma süresi (sn); 0 = varır varmaz bırakır.</param>
+        public BasketCarriers(float waitSeconds, int firstId, float putDownSeconds = 0f)
         {
             if (waitSeconds < 0f)
             {
@@ -48,6 +53,7 @@ namespace MrWashee.Customers
             }
 
             _waitSeconds = waitSeconds;
+            _putDownSeconds = Math.Max(0f, putDownSeconds);
             _nextId = firstId;
         }
 
@@ -56,7 +62,10 @@ namespace MrWashee.Customers
         /// <summary>Yeni sepetli doğdu: sokağa koy, tezgahın yanına yürüt.</summary>
         public event Action<Carrier> Spawned;
 
-        /// <summary>Sepetli tezgaha vardı: sepet bırakılır (<c>BasketCarrierArrived</c>), cümle söylenir.</summary>
+        /// <summary>Sepetli tezgaha vardı, sepeti koymaya başladı.</summary>
+        public event Action<Carrier> PuttingDown;
+
+        /// <summary>Sepet tezgahta: bırakılır (<c>BasketCarrierArrived</c>), cümle söylenir.</summary>
         public event Action<Carrier> HandedOver;
 
         /// <summary>Sepetli çıkışa yürüyor.</summary>
@@ -92,14 +101,36 @@ namespace MrWashee.Customers
             switch (carrier.Phase)
             {
                 case Phase.ToCounter:
-                    carrier.Phase = Phase.AtCounter;
-                    carrier.Timer = _waitSeconds;
-                    HandedOver?.Invoke(carrier);
+                    carrier.Phase = Phase.PuttingDown;
+                    carrier.Timer = _putDownSeconds;
+                    PuttingDown?.Invoke(carrier);
+                    if (_putDownSeconds <= 0f)
+                    {
+                        HandOver(carrier);
+                    }
+
                     break;
                 case Phase.Leaving:
                     Remove(carrier);
                     break;
             }
+        }
+
+        /// <summary>Sepeti koyarken vuruldu: kalkınca tezgaha yeniden gelir.</summary>
+        public void Interrupt(int id)
+        {
+            var carrier = _carriers.Find(c => c.Id == id);
+            if (carrier != null && carrier.Phase == Phase.PuttingDown)
+            {
+                carrier.Phase = Phase.ToCounter;
+            }
+        }
+
+        private void HandOver(Carrier carrier)
+        {
+            carrier.Phase = Phase.AtCounter;
+            carrier.Timer = _waitSeconds;
+            HandedOver?.Invoke(carrier);
         }
 
         public void Tick(float deltaSeconds)
@@ -111,13 +142,22 @@ namespace MrWashee.Customers
 
             foreach (var carrier in _carriers.ToArray())
             {
-                if (carrier.Phase != Phase.AtCounter)
+                if (carrier.Phase != Phase.AtCounter && carrier.Phase != Phase.PuttingDown)
                 {
                     continue;
                 }
 
                 carrier.Timer -= deltaSeconds;
-                if (carrier.Timer <= 0f)
+                if (carrier.Timer > 0f)
+                {
+                    continue;
+                }
+
+                if (carrier.Phase == Phase.PuttingDown)
+                {
+                    HandOver(carrier);
+                }
+                else
                 {
                     carrier.Phase = Phase.Leaving;
                     Leaving?.Invoke(carrier);

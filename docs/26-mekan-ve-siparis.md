@@ -123,6 +123,8 @@
 > **Öneri (uygulanan hali, #142 / PR #149):**
 > - Katalog: içki kasası 120 ₺, deterjan 60 ₺, çip takımı 150 ₺, tabure 80 ₺ (yerleşebilir). Aynı anda en fazla 3 açık sipariş.
 > - Kurye paketi depo kapısının önüne bırakır. 40 sn içinde yolu bulamazsa paketi olduğu yere bırakır.
+> - Orada bekleyen paket varsa yenisini yanına bırakır (#187).
+> - Kurye dövülüp yere serilirse koli düştüğü yerde kalır; kalkınca gidip alır ve teslimata devam eder. Koliye ulaşamazsa paket orada kalır (#187).
 > - Hırsız zarı paket başına bir kez atılır (45 sn sonra, %40).
 > - Gün sonunda bekleyen paketler açılmış sayılır. Kaçmakta olan hırsızın paketi kaybolur.
 > - Tezgah bilgisayarını herkes kullanabilir.

@@ -397,13 +397,14 @@ namespace MrWashee.Customers
             var door = laundromat.Find(VenueAnchors.EntranceDoor);
             _door = ToPose(door);
             var counter = laundromat.Find(VenueAnchors.CounterCustomer);
-            _spots = new CustomerSpots(ToPose(counter), _config.QueueSpacing, ToPose(door), _config.StreetDistance);
+            _spots = new CustomerSpots(ToPose(counter), _config.QueueSpacing, ToPose(door), _config.StreetDistance,
+                _config.QueueRow, _config.QueueRowGap);
             for (var i = 1; i <= _config.MachineSlots; i++)
             {
                 var slot = laundromat.Find(VenueAnchors.Numbered(VenueAnchors.MachineSlotPrefix, i));
                 if (slot != null)
                 {
-                    _spots.AddMachine(ToPose(slot), _config.MachineStandOff);
+                    _spots.AddMachine(ToPose(slot), _config.MachineStandOff, _config.MachineFrontOffset);
                 }
             }
 
@@ -456,8 +457,10 @@ namespace MrWashee.Customers
             _flow.Despawned += DespawnAgent;
             CreateTour();
 
-            _carriers = new BasketCarriers(_config.CarrierWaitSeconds, CarrierFirstId);
+            _carriers = new BasketCarriers(_config.CarrierWaitSeconds, CarrierFirstId,
+                _config.CustomerPrefab != null ? _config.CustomerPrefab.PutBasketSeconds : 0f);
             _carriers.Spawned += SpawnCarrier;
+            _carriers.PuttingDown += PutBasket;
             _carriers.HandedOver += HandOverBasket;
             _carriers.Leaving += c => MoveCarrier(c.Id, _spots.Street);
             _carriers.Gone += DespawnCarrier;
@@ -563,6 +566,7 @@ namespace MrWashee.Customers
                 var standing = customer.AtTarget &&
                                (customer.State == CustomerState.InQueue || customer.State == CustomerState.AtDestination);
 
+                Vector3? glance = null;
                 if (CopSigns.Has(signs, CopSigns.CurtainGlance) && standing)
                 {
                     cop.GlanceTimer += deltaTime;
@@ -576,12 +580,11 @@ namespace MrWashee.Customers
                     {
                         var look = _curtain.position - agent.transform.position;
                         look.y = 0f;
-                        if (look.sqrMagnitude > 0.01f && look.sqrMagnitude < 2500f)
-                        {
-                            agent.transform.rotation = Quaternion.LookRotation(look);
-                        }
+                        glance = look.sqrMagnitude > 0.01f && look.sqrMagnitude < 2500f ? look : (Vector3?)null;
                     }
                 }
+
+                agent.Glance(glance); // Bakış bitince işine (tezgaha, makineye) geri döner.
 
                 var peek = false;
                 if (CopSigns.Has(signs, CopSigns.CounterPeek) && atCounter)
@@ -698,17 +701,36 @@ namespace MrWashee.Customers
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);
             _carrierAgents[carrier.Id] = agent;
-            agent.MoveTo(_spots.CounterSide(_config.CarrierSideOffset));
+            agent.SetStand(StandAct.CarryBasket);
+            agent.MoveTo(_spots.CounterSide(_config.CarrierSideOffset), _spots.CounterFacing);
+        }
+
+        private void PutBasket(BasketCarriers.Carrier carrier)
+        {
+            if (_carrierAgents.TryGetValue(carrier.Id, out var agent) && agent != null)
+            {
+                agent.SetStand(StandAct.PutBasket, _spots.CounterTop(_config.CarrierSideOffset, _config.CarrierBasketReach));
+            }
         }
 
         private void HandOverBasket(BasketCarriers.Carrier carrier)
         {
-            if (_carrierAgents.TryGetValue(carrier.Id, out var agent) && agent != null)
+            var taken = false;
+            using (_bus.Subscribe<BasketDelivered>(_ => taken = true))
             {
-                agent.Say(_config.CarrierLineKey);
+                _bus.Publish(new BasketCarrierArrived(carrier.Day));
             }
 
-            _bus.Publish(new BasketCarrierArrived(carrier.Day));
+            if (!_carrierAgents.TryGetValue(carrier.Id, out var agent) || agent == null)
+            {
+                return;
+            }
+
+            agent.Say(_config.CarrierLineKey);
+            if (taken)
+            {
+                agent.SetStand(StandAct.None); // Tezgahta artık gerçek sepet (Baskets) duruyor.
+            }
         }
 
         private void MoveCarrier(int id, Vector3 destination)
@@ -717,6 +739,10 @@ namespace MrWashee.Customers
             {
                 agent.Say(string.Empty);
                 agent.MoveTo(destination);
+                if (agent.Stand == StandAct.PutBasket)
+                {
+                    agent.SetStand(StandAct.CarryBasket); // Sepeti alan sistem yok: geri götürür, tezgahtan yok olmaz.
+                }
             }
         }
 
@@ -742,9 +768,20 @@ namespace MrWashee.Customers
                     continue;
                 }
 
-                if (agent.Suspended || carrier.Phase == BasketCarriers.Phase.AtCounter)
+                if (agent.Suspended)
+                {
+                    _carriers.Interrupt(carrier.Id);
+                    continue;
+                }
+
+                if (carrier.Phase == BasketCarriers.Phase.AtCounter || carrier.Phase == BasketCarriers.Phase.PuttingDown)
                 {
                     continue;
+                }
+
+                if (carrier.Phase == BasketCarriers.Phase.ToCounter)
+                {
+                    agent.SetStand(StandAct.CarryBasket);
                 }
 
                 agent.StepFallback(deltaTime);
@@ -772,7 +809,7 @@ namespace MrWashee.Customers
                 if (!_sentTargets.TryGetValue(customer.Id, out var sent) || !sent.Equals(customer.Target))
                 {
                     _sentTargets[customer.Id] = customer.Target;
-                    agent.MoveTo(_spots.PositionOf(customer.Target));
+                    agent.MoveTo(_spots.PositionOf(customer.Target), _spots.FacingOf(customer.Target));
                 }
 
                 agent.StepFallback(deltaTime);
@@ -789,7 +826,7 @@ namespace MrWashee.Customers
                 }
             }
 
-            // Masada oyun: koltuğa varan müşteri oturur, masaya döner, oynar (görünüş; kalkınca ayağa).
+            // Yerine varan: koltukta oturur ve oynar, makinede çalışır (görünüş; kalkınca, ayrılınca biter).
             foreach (var customer in _flow.Customers)
             {
                 if (!_agents.TryGetValue(customer.Id, out var agent) || agent == null)
@@ -797,16 +834,18 @@ namespace MrWashee.Customers
                     continue;
                 }
 
-                var seated = !agent.Suspended && customer.AtTarget && customer.State == CustomerState.AtDestination &&
-                             customer.Target.Kind == CustomerTargetKind.Seat;
-                if (seated && _spots.TryGetSeatTable(customer.Target.Index, out var table))
+                var busy = !agent.Suspended && customer.AtTarget && customer.State == CustomerState.AtDestination;
+                if (busy && customer.Target.Kind == CustomerTargetKind.Seat && _spots.TryGetSeatTable(customer.Target.Index, out var table))
                 {
-                    agent.SetSeated(true, table);
+                    agent.SetSeated(true, table, _spots.PositionOf(customer.Target));
                 }
                 else
                 {
-                    agent.SetSeated(false, default);
+                    agent.SetSeated(false, default, default);
                 }
+
+                var working = busy && customer.Target.Kind == CustomerTargetKind.Machine;
+                agent.SetStand(working ? StandAct.Machine : StandAct.None, working ? _spots.MachineFront(customer.Target.Index) : default);
             }
         }
 

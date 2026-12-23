@@ -6,12 +6,14 @@ using MrWashee.Economy;
 using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
+using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace MrWashee.Gang
 {
     /// <summary>
-    /// Çeteyi sahneye bağlar. Host'ta <see cref="GangDirector"/>'ı kurar; çete gelince lideri ve para zarfını tezgaha,
-    /// çetecileri kapıya doğurur (ağ nesneleri), cümleleri balona yazar, karşılaşma bitince çeteyi çıkarıp kaldırır. Karar vermez.
+    /// Çeteyi sahneye bağlar. Host'ta <see cref="GangDirector"/>'ı kurar; çete gelince lideri ve çetecileri sokakta doğurur
+    /// (ağ nesneleri): lider tezgaha, çeteciler kapı içine yürür. Lider varınca söze başlar, para zarfı tezgaha konur. Cümleleri
+    /// balona yazar, karşılaşma bitince çeteyi çıkarıp kaldırır. Karar vermez.
     /// </summary>
     public sealed class GangController : MonoBehaviour
     {
@@ -22,7 +24,7 @@ namespace MrWashee.Gang
         public const string LineBeaten = "gang.leader.beaten";
 
         [SerializeField] private GangConfig _config;
-        [Tooltip("Lider: GangChoiceTarget (Refuse, \"Defol\") + balon.")]
+        [Tooltip("Lider: GangChoiceTarget (Refuse, \"Defol\") + GangLeader + balon.")]
         [SerializeField] private GangChoiceTarget _leaderPrefab;
         [Tooltip("Tezgaha konan para zarfı: GangChoiceTarget (Pay, \"Öde\").")]
         [SerializeField] private GangChoiceTarget _payPrefab;
@@ -32,9 +34,9 @@ namespace MrWashee.Gang
         [SerializeField] private Transform _leaderSpot;
         [Tooltip("Zarfın durduğu yer (tezgah üstü).")]
         [SerializeField] private Transform _paySpot;
-        [Tooltip("Çetecilerin doğduğu yerler (kapı içi). Az ise sırayla tekrar kullanılır.")]
+        [Tooltip("Çetecilerin beklediği yerler (kapı içi). Az ise sırayla tekrar kullanılır.")]
         [SerializeField] private Transform[] _memberSpots = new Transform[0];
-        [Tooltip("Çetenin çıkıp gittiği yer (kapı dışı).")]
+        [Tooltip("Çetenin geldiği ve çıkıp gittiği yer (kapı dışı).")]
         [SerializeField] private Transform _exitSpot;
 
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
@@ -44,8 +46,12 @@ namespace MrWashee.Gang
         private NetworkManager _manager;
         private GangChoiceTarget _leader;
         private GangChoiceTarget _pay;
+        private GangLeader _leaderBody;
         private IRoleService _roles;
+        private int _demand;
         private float _despawnLeft = -1f;
+        private float _walkLeft = -1f;
+        private float _takeLeft = -1f;
 
         /// <summary>Host'ta çete mantığı; istemcide null.</summary>
         public GangDirector Director { get; private set; }
@@ -94,8 +100,30 @@ namespace MrWashee.Gang
 
         private void Update()
         {
-            Director?.Tick(Time.deltaTime);
+            if (_walkLeft < 0f)
+            {
+                Director?.Tick(Time.deltaTime); // Karar süresi lider söze başlayınca işler.
+            }
+
             Wrecking?.Tick(Time.deltaTime);
+            if (_walkLeft >= 0f)
+            {
+                _walkLeft -= Time.deltaTime;
+                if (_walkLeft < 0f || _leaderBody == null || _leaderBody.AtCounter)
+                {
+                    Demand();
+                }
+            }
+
+            if (_takeLeft >= 0f)
+            {
+                _takeLeft -= Time.deltaTime;
+                if (_takeLeft < 0f)
+                {
+                    RemoveEnvelope();
+                }
+            }
+
             if (_despawnLeft >= 0f)
             {
                 _despawnLeft -= Time.deltaTime;
@@ -139,8 +167,11 @@ namespace MrWashee.Gang
             return _players;
         }
 
-        /// <summary>Makinenin yeri: sahnedeki <c>MachineSlot_N</c> (makine sırası N-1). Bulunamazsa <c>null</c>.</summary>
-        private Vector3? MachinePosition(int machineIndex)
+        /// <summary>
+        /// Makinenin yeri: <c>MachineSlot_N</c> (makine sırası N-1). Mekan alt sahnelerdedir, o yüzden yüklü bütün sahnelere
+        /// bakılır. Bulunamazsa <c>null</c>.
+        /// </summary>
+        private Pose? MachinePose(int machineIndex)
         {
             if (_machineSlots.Count == 0)
             {
@@ -148,8 +179,8 @@ namespace MrWashee.Gang
             }
 
             return machineIndex >= 0 && machineIndex < _machineSlots.Count && _machineSlots[machineIndex] != null
-                ? _machineSlots[machineIndex].position
-                : (Vector3?)null;
+                ? new Pose(_machineSlots[machineIndex].position, _machineSlots[machineIndex].rotation)
+                : (Pose?)null;
         }
 
         private void FindMachineSlots()
@@ -162,15 +193,24 @@ namespace MrWashee.Gang
             }
 
             var byNumber = new SortedDictionary<int, Transform>();
-            foreach (var root in gameObject.scene.GetRootGameObjects())
+            for (var s = 0; s < UnitySceneManager.sceneCount; s++)
             {
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                var scene = UnitySceneManager.GetSceneAt(s);
+                if (!scene.isLoaded)
                 {
-                    if (t.name.StartsWith(prefix, StringComparison.Ordinal)
-                        && int.TryParse(t.name.Substring(prefix.Length), out var number) && number >= 1
-                        && !byNumber.ContainsKey(number))
+                    continue;
+                }
+
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (var t in root.GetComponentsInChildren<Transform>(true))
                     {
-                        byNumber[number] = t;
+                        if (t.name.StartsWith(prefix, StringComparison.Ordinal)
+                            && int.TryParse(t.name.Substring(prefix.Length), out var number) && number >= 1
+                            && !byNumber.ContainsKey(number))
+                        {
+                            byNumber[number] = t;
+                        }
                     }
                 }
             }
@@ -194,17 +234,22 @@ namespace MrWashee.Gang
         private void OnArrived(GangArrived e)
         {
             DespawnAll();
-            _leader = SpawnChoice(_leaderPrefab, _leaderSpot);
-            _pay = SpawnChoice(_payPrefab, _paySpot != null ? _paySpot : _leaderSpot);
-            _leader?.SetLine(LineDemand, e.Demand);
+            _demand = e.Demand;
+            var leaderSpot = PoseOf(_leaderSpot);
+            _leader = SpawnChoice(_leaderPrefab, Entrance(0, leaderSpot));
+            _leaderBody = _leader != null ? _leader.GetComponent<GangLeader>() : null;
+            _leaderBody?.WalkTo(leaderSpot);
+            _walkLeft = _config.LeaderWalkSeconds;
 
             for (var i = 0; i < e.MemberCount && _memberPrefab != null; i++)
             {
-                var spot = _memberSpots.Length > 0 ? _memberSpots[i % _memberSpots.Length] : transform;
-                var member = Instantiate(_memberPrefab, spot.position, spot.rotation);
+                var post = PoseOf(_memberSpots.Length > 0 ? _memberSpots[i % _memberSpots.Length] : null);
+                var at = Entrance(i + 1, post);
+                var member = Instantiate(_memberPrefab, at.position, at.rotation);
                 Spawn(member.gameObject);
                 member.Setup(Director, _config, IsBrawler);
-                member.SetWrecking(Wrecking, MachinePosition);
+                member.SetPost(post);
+                member.SetWrecking(Wrecking, MachinePose);
                 if (_exitSpot != null)
                 {
                     member.SetThrownExit(_exitSpot.position);
@@ -214,10 +259,36 @@ namespace MrWashee.Gang
             }
         }
 
-        private void OnFightStarted()
+        /// <summary>Sokaktaki yeri: lider ortada, çeteciler iki yanında; gideceği yere bakar.</summary>
+        private Pose Entrance(int index, Pose post)
         {
-            _leader?.SetOpen(false);
-            _leader?.SetLine(LineFight, Director != null ? Director.LossTake : 0);
+            var side = (index + 1) / 2 * (index % 2 == 0 ? 1f : -1f);
+            var door = PoseOf(_exitSpot);
+            var at = door.position + door.rotation * Vector3.right * (side * _config.EntranceGap);
+            var way = post.position - at;
+            way.y = 0f;
+            return new Pose(at, way.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(way) : post.rotation);
+        }
+
+        private Pose PoseOf(Transform spot)
+        {
+            spot = spot != null ? spot : transform;
+            return new Pose(spot.position, spot.rotation);
+        }
+
+        /// <summary>Lider tezgahta: haracı söyler, zarf tezgaha konur, seçim açılır.</summary>
+        private void Demand()
+        {
+            _walkLeft = -1f;
+            _pay = SpawnChoice(_payPrefab, PoseOf(_paySpot != null ? _paySpot : _leaderSpot));
+            _pay?.SetOpen(true);
+            _leader?.SetOpen(true);
+            _leader?.SetLine(LineDemand, _demand);
+        }
+
+        private void RemoveEnvelope()
+        {
+            _takeLeft = -1f;
             if (_pay != null)
             {
                 Despawn(_pay.gameObject);
@@ -225,14 +296,29 @@ namespace MrWashee.Gang
             }
         }
 
+        private void OnFightStarted()
+        {
+            _walkLeft = -1f;
+            _leader?.SetOpen(false);
+            _leader?.SetLine(LineFight, Director != null ? Director.LossTake : 0);
+            RemoveEnvelope();
+        }
+
         private void OnResolved(GangResolved e)
         {
+            _walkLeft = -1f;
             _leader?.SetOpen(false);
             _pay?.SetOpen(false);
             var line = e.Outcome == GangOutcome.Paid ? LinePaid : e.Outcome == GangOutcome.FightLost ? LineTook : LineBeaten;
             _leader?.SetLine(line, e.AmountTaken);
 
-            var exit = _exitSpot != null ? _exitSpot.position : transform.position;
+            var exit = PoseOf(_exitSpot).position;
+            if (_leaderBody != null)
+            {
+                _leaderBody.Leave(exit, _pay != null ? _pay.transform.position : (Vector3?)null);
+                _takeLeft = _leaderBody.TakeReachSeconds;
+            }
+
             foreach (var member in _members)
             {
                 if (member != null)
@@ -244,18 +330,16 @@ namespace MrWashee.Gang
             _despawnLeft = _config.LeaveSeconds;
         }
 
-        private GangChoiceTarget SpawnChoice(GangChoiceTarget prefab, Transform spot)
+        private GangChoiceTarget SpawnChoice(GangChoiceTarget prefab, Pose at)
         {
             if (prefab == null)
             {
                 return null;
             }
 
-            spot = spot != null ? spot : transform;
-            var target = Instantiate(prefab, spot.position, spot.rotation);
+            var target = Instantiate(prefab, at.position, at.rotation);
             target.Setup(Choose);
             Spawn(target.gameObject);
-            target.SetOpen(true);
             return target;
         }
 
@@ -293,7 +377,7 @@ namespace MrWashee.Gang
 
         private void DespawnAll()
         {
-            _despawnLeft = -1f;
+            _despawnLeft = _walkLeft = _takeLeft = -1f;
             for (var i = _spawned.Count - 1; i >= 0; i--)
             {
                 Despawn(_spawned[i]);
@@ -302,6 +386,7 @@ namespace MrWashee.Gang
             _spawned.Clear();
             _members.Clear();
             _leader = null;
+            _leaderBody = null;
             _pay = null;
         }
     }

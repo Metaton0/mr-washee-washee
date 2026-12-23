@@ -41,6 +41,10 @@ namespace MrWashee.Orders.Tests
             Assert.IsNotNull(prefab.GetComponent<Combat.CombatBody>());
             Assert.AreEqual(role, prefab.GetComponent<OrderNpc>().Role);
             Assert.IsInstanceOf<INpcIdentity>(prefab.GetComponent<OrderNpc>());
+            var hands = prefab.GetComponent<OrderHands>();
+            Assert.IsNotNull(hands, "elleri bağlı değil: MrWashee/Kurulum/Siparis Elleri");
+            var box = new SerializedObject(hands).FindProperty("_boxModel").objectReferenceValue as GameObject;
+            Assert.AreEqual(role == OrderNpc.NpcRole.Courier, box != null, "koli modeli yalnızca kuryede");
             foreach (var behaviour in prefab.GetComponents<MonoBehaviour>())
             {
                 Assert.IsNotNull(behaviour, "eksik script");
@@ -57,6 +61,19 @@ namespace MrWashee.Orders.Tests
             Assert.IsNotNull(prefab.GetComponent<NetworkObject>());
             Assert.IsNotNull(prefab.GetComponent<Player.GrabbableBody>());
             Assert.IsInstanceOf<IInteractable>(prefab.GetComponent<OrderPackage>());
+        }
+
+        /// <summary>Eller kolinin gerçek boyuna göre durur; kurye bırakınca yerine aynı boyda paket doğar (#187).</summary>
+        [TestCase("OrderCourier")]
+        [TestCase("OrderThief")]
+        public void HandsKnowTheRealPackageSize(string name)
+        {
+            var package = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/OrderPackage.prefab");
+            var hands = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/" + name + ".prefab").GetComponent<OrderHands>();
+            var collider = package.GetComponent<BoxCollider>();
+            var real = Vector3.Scale(collider.size, package.transform.localScale);
+
+            Assert.That(Vector3.Distance(real, hands.Moves.Size), Is.LessThan(0.01f), $"paket {real}, eller {hands.Moves.Size}");
         }
 
         [Test]

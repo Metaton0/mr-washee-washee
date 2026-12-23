@@ -50,6 +50,36 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void PutDownTime_BasketIsHandedOver_OnlyAfterItIsOnTheCounter()
+        {
+            _carriers = new BasketCarriers(3f, 1000, 0.9f);
+            _carriers.PuttingDown += c => _log.Add("put " + c.Id);
+            _carriers.HandedOver += c => _log.Add("hand " + c.Id);
+            _carriers.OnDayEvent(5, BasketCarriers.EventId);
+            _carriers.ReportArrived(1000);
+            _carriers.Tick(0.8f);
+            CollectionAssert.AreEqual(new[] { "put 1000" }, _log);
+            _carriers.Tick(0.2f);
+            CollectionAssert.AreEqual(new[] { "put 1000", "hand 1000" }, _log);
+            Assert.AreEqual(BasketCarriers.Phase.AtCounter, _carriers.Carriers[0].Phase);
+        }
+
+        [Test]
+        public void HitWhilePuttingDown_ComesBackToTheCounter()
+        {
+            _carriers = new BasketCarriers(3f, 1000, 0.9f);
+            _carriers.HandedOver += c => _log.Add("hand " + c.Id);
+            _carriers.OnDayEvent(5, BasketCarriers.EventId);
+            _carriers.ReportArrived(1000);
+            _carriers.Interrupt(1000);
+            _carriers.Tick(5f);
+            Assert.IsEmpty(_log);
+            _carriers.ReportArrived(1000);
+            _carriers.Tick(1f);
+            CollectionAssert.AreEqual(new[] { "hand 1000" }, _log);
+        }
+
+        [Test]
         public void EndDay_RemovesAll_AndIdsKeepGrowing()
         {
             _carriers.OnDayEvent(5, BasketCarriers.EventId);

@@ -121,13 +121,5 @@ namespace MrWashee.Customers.Tests
                 }
             }
         }
-
-        [Test]
-        public void SitDistance_UsesTheNearTableEdge()
-        {
-            var half = new Vector2(0.8f, 0.45f);
-            Assert.AreEqual(1.08f, CustomerAgent.SitDistance(new Vector3(1.3f, 0f, 0f), half, 0.28f), 1e-4f);
-            Assert.AreEqual(0.73f, CustomerAgent.SitDistance(new Vector3(0f, 0f, -1.3f), half, 0.28f), 1e-4f);
-        }
     }
 }

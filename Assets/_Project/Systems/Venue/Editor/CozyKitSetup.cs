@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -646,6 +647,68 @@ namespace MrWashee.Venue.Editor
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Yalnızca yerleştirilmiş eşyaların yerini ve yönünü ayardan yazar; odayı yeniden kurmaz (mesh, malzeme ve ışığa dokunmaz).
+        /// </summary>
+        [MenuItem("MrWashee/Kurulum/Cozy Kit Yerleri")]
+        public static void RunPlacements()
+        {
+            var config = LoadConfig();
+            foreach (var room in config.Rooms.Select(r => r.Prefab).Distinct().ToList())
+            {
+                var path = RoomPrefabPath(room);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if (MovePlacements(root, room, config))
+                    {
+                        PrefabUtility.SaveAsPrefabAsset(root, path);
+                        Debug.Log("[CozyKitSetup] Yerler güncellendi: " + path);
+                    }
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+        }
+
+        private static bool MovePlacements(GameObject root, KitRoom room, CozyKitConfig config)
+        {
+            var moved = false;
+            foreach (var anchor in config.Rooms.Where(a => a.Prefab == room))
+            {
+                var kitRoot = root.transform.Find(RoomKitPath(anchor));
+                if (kitRoot == null)
+                {
+                    continue;
+                }
+
+                // Aynı modelden birden çok varsa sırayla eşleşir (Place aynı sırayla koyar).
+                var free = kitRoot.Cast<Transform>().ToList();
+                foreach (var p in config.Placements.Where(p => p.Room == anchor.Id))
+                {
+                    var item = free.Find(t => t.name == p.Model);
+                    if (item == null)
+                    {
+                        Debug.LogWarning($"[CozyKitSetup] Yerleştirilmemiş eşya: {anchor.Id}/{p.Model} (Cozy Kit kurulumunu çalıştır)");
+                        continue;
+                    }
+
+                    free.Remove(item);
+                    var rotation = Quaternion.Euler(0f, p.Yaw, 0f);
+                    if (Vector3.Distance(item.localPosition, p.Position) > 0.001f || Quaternion.Angle(item.localRotation, rotation) > 0.1f)
+                    {
+                        item.localPosition = p.Position;
+                        item.localRotation = rotation;
+                        moved = true;
+                    }
+                }
+            }
+
+            return moved;
         }
 
         /// <summary>Odanın dekor kökünün adı (<c>CozyKit_&lt;id&gt;</c>).</summary>
