@@ -100,7 +100,11 @@ namespace MrWashee.Gang
 
         private void Update()
         {
-            Director?.Tick(Time.deltaTime);
+            if (_walkLeft < 0f)
+            {
+                Director?.Tick(Time.deltaTime); // Karar süresi lider söze başlayınca işler.
+            }
+
             Wrecking?.Tick(Time.deltaTime);
             if (_walkLeft >= 0f)
             {
