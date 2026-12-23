@@ -9,7 +9,10 @@ using UnityEngine.SceneManagement;
 
 namespace MrWashee.Venue.Tests
 {
-    /// <summary>Kedinin yerleri ve yolları gerçek sahnede (#187): eşyanın üstünde durur; içinde, havada ya da duvarda değildir.</summary>
+    /// <summary>
+    /// Kedinin yerleri ve yolları gerçek sahnede (#187): eşyanın üstünde durur; içinde, havada ya da duvarda değildir. Çamaşırhanenin
+    /// ara duvarı (#155) dururken de, yıkılınca da.
+    /// </summary>
     public sealed class CatSpotsTests
     {
         private const int Layer = 31;
@@ -23,6 +26,7 @@ namespace MrWashee.Venue.Tests
 
         private readonly List<Scene> _scenes = new List<Scene>();
         private readonly List<GameObject> _furniture = new List<GameObject>();
+        private readonly List<GameObject> _wall = new List<GameObject>();
         private CatConfig _config;
 
         [OneTimeSetUp]
@@ -56,6 +60,10 @@ namespace MrWashee.Venue.Tests
                 copy.transform.localScale = renderer.transform.lossyScale;
                 copy.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
                 _furniture.Add(copy);
+                if (IsPartOf(renderer.transform, VenueRooms.WallObjectName(VenueRooms.LaundromatLeft)))
+                {
+                    _wall.Add(copy);
+                }
             }
 
             Physics.SyncTransforms();
@@ -66,8 +74,25 @@ namespace MrWashee.Venue.Tests
         {
             _furniture.ForEach(Object.DestroyImmediate);
             _furniture.Clear();
+            _wall.Clear();
             _scenes.ForEach(scene => EditorSceneManager.CloseScene(scene, true));
             _scenes.Clear();
+        }
+
+        [TearDown]
+        public void PutTheWallBack() => ShowWall(true);
+
+        [Test]
+        public void SpotsBehindTheWall_NameTheirRoom()
+        {
+            var closed = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(VenueLayoutSetup.ConfigPath).LaundromatLeftArea();
+            foreach (var spot in _config.Spots)
+            {
+                var inside = closed.Contains(new Vector2(spot.Position.x, spot.Position.z)) || closed.Contains(new Vector2(spot.Foot.x, spot.Foot.z));
+                Assert.AreEqual(inside ? VenueRooms.LaundromatLeft : "", spot.Room ?? "", spot.Kind + " " + spot.Position);
+            }
+
+            Assert.IsTrue(string.IsNullOrEmpty(_config.Spots[_config.StartSpot].Room), "kedi açık yerde başlar");
         }
 
         [Test]
@@ -89,12 +114,17 @@ namespace MrWashee.Venue.Tests
             }
         }
 
-        [Test]
-        public void EveryRoute_PassesThroughNothing()
+        /// <summary>Duvar dururken yalnızca açık yerler arasında gezer; yıkılınca hepsine gider.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void EveryRoute_PassesThroughNothing(bool wall)
         {
-            for (var from = 0; from < _config.Spots.Count; from++)
+            Assert.IsNotEmpty(_wall, "ara duvar yok: MrWashee/Kurulum/Venue Kucuk Baslangic");
+            ShowWall(wall);
+            var spots = Enumerable.Range(0, _config.Spots.Count).Where(i => !wall || string.IsNullOrEmpty(_config.Spots[i].Room)).ToList();
+            foreach (var from in spots)
             {
-                for (var to = 0; to < _config.Spots.Count; to++)
+                foreach (var to in spots)
                 {
                     if (from != to)
                     {
@@ -102,6 +132,25 @@ namespace MrWashee.Venue.Tests
                     }
                 }
             }
+        }
+
+        private void ShowWall(bool show)
+        {
+            _wall.ForEach(piece => piece.SetActive(show));
+            Physics.SyncTransforms();
+        }
+
+        private static bool IsPartOf(Transform t, string name)
+        {
+            for (; t != null; t = t.parent)
+            {
+                if (t.name == name)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void AssertFreeRoute(int from, int to)

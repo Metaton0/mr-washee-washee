@@ -80,7 +80,9 @@ Tasarım: [docs/26 §3](../../../../docs/26-mekan-ve-siparis.md), sayılar [docs
   - Bedeli 1.500 ₺ temiz para (`renovation` kalemi); 6. gün sonundan itibaren açılabilir, böylece demo 1-5. günler etkilenmez.
   - +10 şüphe: `SuspicionIncident(Renovation)`.
   - Kalıcıdır; kayıtta oda id'si (`room.casino_ext`) durur.
-  - Odalar sırayla açılır (`PreviousRoomFirst`): önce gazinonun arka bölümü (`room.casino_back`, 600 ₺, 2. gün sonu; küçük başlangıç #155), sonra gazino genişletme (`room.casino_ext`).
+  - Odalar sırayla açılır (`PreviousRoomFirst`): önce gazinonun arka bölümü (`room.casino_back`, 600 ₺, 2. gün sonu), sonra çamaşırhanenin sol bölümü (`room.laundromat_left`, 900 ₺, 4. gün sonu; ikisi de küçük başlangıç #155), en son gazino genişletme (`room.casino_ext`).
+  - Eşya yalnızca gazinoya konur; çamaşırhanenin sol bölümünün yerleşim alanı boştur.
+  - Hangi odanın açık olduğu her makinede `VenueRoomState`'e (Venue) yazılır; mekandakiler (ör. kedi) oradan okur.
   - Arka bölüm kapalıyken yerleşim alanı gazinonun yalnızca açık kısmıdır (ön bölüm + bar koridoru, `BuildConfig.CreateBaseAreas`).
   - 3. masa ve CCTV geliştirmeleri arka bölümde durur: `UpgradeDefinition._requiresRoom = room.casino_back`; oda açılmadan `UpgradeBuyResult.RoomRequired` döner, para alınmaz. Kayıttan devamda oda sorulmaz.
 - **Yürüme yüzeyi:** oda açılınca ve yerleşim değişince host müşteri NavMesh'ini yeniden kurar (`Shared.INavigationRebuild`, Customers uygular). Yerleşen eşyanın kutusu engel olur.
@@ -91,7 +93,7 @@ Tasarım: [docs/26 §3](../../../../docs/26-mekan-ve-siparis.md), sayılar [docs
 | `Build/CellRect.cs`, `Build/BuildSpecs.cs` | Grid dikdörtgeni, eşya/oda tanımı, yerleşim, kurallar, sonuç kodları (`BuildResult`, `RoomResult`). |
 | `Build/VenueBuild.cs` | Build mantığı (yalnızca host). |
 | `Build/VenueSaveable.cs` | `state.venue` kaydı. |
-| `Data/BuildConfig.cs` + `.asset` | Grid 0,5 m, satış %50, eşyalar (tabure 80 ₺), odalar (gazino genişletme 1.500 ₺ / 6. gün), boş kalacak yollar, hayalet renkleri. Alan ölçüsü Venue'nun `VenueLayoutConfig`'inden. |
+| `Data/BuildConfig.cs` + `.asset` | Grid 0,5 m, satış %50, eşyalar (tabure 80 ₺), odalar (sırasıyla 600 ₺ / 2. gün, 900 ₺ / 4. gün, 1.500 ₺ / 6. gün), boş kalacak yollar, hayalet renkleri. Alan ölçüsü Venue'nun `VenueLayoutConfig`'inden. |
 | `Data/BuildGhost.mat`, `Data/BuildStool.mat` | Saydam hayalet, tabure (greybox). |
 | `Runtime/BuildController.cs` | Oturum bağı (`Bind(bus, treasury, isHost, navigation)`). Durumu herkese tamponlu `ObserversRpc` ile yollar; yerleşimleri ve açılan odayı sahnede kurar; hayaleti yayar. |
 | `Runtime/BuildItemVisual.cs` | Yerleşmiş eşyanın kutusu. |

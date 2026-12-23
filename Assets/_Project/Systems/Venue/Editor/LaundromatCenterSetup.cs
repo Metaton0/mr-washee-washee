@@ -23,8 +23,8 @@ namespace MrWashee.Venue.Editor
 
         private static readonly Vector3 IslandSpot = new Vector3(0f, 0f, 6f);
 
-        // Vantilatörün (x 0, z 4,5) ve floresanların (x 0) iki yanı.
-        private static readonly Vector3[] AirerSpots = { new Vector3(-3f, 3.2f, 5.9f), new Vector3(3f, 3.2f, 5.9f) };
+        // Vantilatörün (x 0, z 4,5) ve floresanların (x 0) iki yanı. Soldaki ara duvarın (#155) arkasında, bekleme köşesinin üstünde.
+        private static readonly Vector3[] AirerSpots = { new Vector3(-4.35f, 3.2f, 5.9f), new Vector3(3f, 3.2f, 5.9f) };
 
         [MenuItem("MrWashee/Kurulum/Çamaşırhane ortası")]
         public static void Run()
@@ -59,6 +59,19 @@ namespace MrWashee.Venue.Editor
 
             WriteCatObstacle();
             Debug.Log("[LaundromatCenterSetup] Tamam");
+        }
+
+        /// <summary>Kurulu askıları yerine çeker (<see cref="AirerSpots"/>); öbür dekora dokunmaz.</summary>
+        public static void PlaceAirers(Transform root)
+        {
+            var next = 0;
+            foreach (Transform item in root.Find(LookName))
+            {
+                if (item.name == AirerName && next < AirerSpots.Length)
+                {
+                    item.position = AirerSpots[next++];
+                }
+            }
         }
 
         /// <summary>Kedi düz çizgide yürür; adanın içinden geçmesin diye engel listesinin başına yazılır (ötekilere dokunmaz).</summary>

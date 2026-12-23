@@ -37,6 +37,10 @@ namespace MrWashee.Venue.Editor
         public const string MuffleName = "Audio_CurtainMuffle";
         public const string DepotName = "Depot";
 
+        /// <summary>Köşeli ara duvarın enine ve boyuna parçası (duvarın adına eklenir).</summary>
+        public const string AcrossSuffix = "_Across";
+        public const string AlongSuffix = "_Along";
+
         private const string Materials = "Assets/_Project/Systems/Venue/Materials/";
 
         /// <summary>Kabuktaki mobilya: yeniden kurulmaz, yalnızca taşınır.</summary>
@@ -279,6 +283,46 @@ namespace MrWashee.Venue.Editor
             Wall(shell, "Wall_Front", -t / 2f, -w - t, w + t, h, t, wall,
                 new Opening(-window, 2f, 0.5f, 2f), new Opening(0f, 1.4f, 0f, c.DoorHeight), new Opening(window, 2f, 0.5f, 2f));
             Wall(shell, "Wall_Back", d + t / 2f, -w - t, w + t, h, t, wall, new Opening(l.PassageX, c.DepotDoorWidth, 0f, c.DoorHeight));
+            BuildLaundromatLeft(shell, c);
+        }
+
+        /// <summary>
+        /// Küçük başlangıç (#155, docs/26 §1): çamaşırhanenin arka-sol bölümünü (bekleme köşesi) L biçimli ara duvarla kapatır.
+        /// Tezgahın arkası ve iki ucundan geçiş açık kalır. Tekrar çalıştırılabilir: yalnızca kendi iki nesnesini yeniden kurar.
+        /// </summary>
+        public static Transform BuildLaundromatLeft(Transform shell, VenueLayoutConfig c)
+        {
+            var l = c.CreateLayout();
+            var area = c.LaundromatLeftArea();
+            return BuildCornerWall(shell, VenueRooms.LaundromatLeft, c, -l.HalfWidth, area.xMax + c.WallThickness,
+                c.LaundromatLeftWallX(), c.LaundromatLeftWallZ(), l.LaundromatDepth);
+        }
+
+        /// <summary>
+        /// Köşeli ara duvar: enine parça <paramref name="x0"/>-<paramref name="x1"/> arasında, boyuna parça <paramref name="alongX"/>'te arka
+        /// duvara kadar. Köşe enine parçanındır; boyuna parça onun arkasından başlar (üst üste binen yüzler titremesin). Duvar
+        /// <see cref="VenueRooms.WallObjectName"/>, oda kökü <see cref="VenueRooms.RoomObjectName"/> (boş, kapalı); ikisini de build modu
+        /// (Upgrades) oda açılınca çevirir.
+        /// </summary>
+        private static Transform BuildCornerWall(Transform shell, string room, VenueLayoutConfig c, float x0, float x1, float alongX,
+            float acrossZ, float endZ)
+        {
+            var name = VenueRooms.WallObjectName(room);
+            var old = shell.Find(name);
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            var parent = new GameObject(name).transform;
+            parent.SetParent(shell, false);
+            var h = c.CeilingHeight;
+            var t = c.WallThickness;
+            var from = acrossZ + t / 2f;
+            Box(parent, name + AcrossSuffix, new Vector3((x0 + x1) / 2f, h / 2f, acrossZ), new Vector3(x1 - x0, h, t), Mat("Greybox_Wall"));
+            Box(parent, name + AlongSuffix, new Vector3(alongX, h / 2f, (from + endZ) / 2f), new Vector3(t, h, endZ - from), Mat("Greybox_Wall"));
+            Child(shell.parent, VenueRooms.RoomObjectName(room)).gameObject.SetActive(false);
+            return parent;
         }
 
         private static void BuildDepot(Transform depot, VenueLayout l, VenueLayoutConfig c)
@@ -360,55 +404,14 @@ namespace MrWashee.Venue.Editor
         }
 
         /// <summary>
-        /// Küçük başlangıç (#155, docs/26 §1): gazinonun arka-sağ bölümünü L biçimli ara duvarla kapatır. Duvar
-        /// <see cref="VenueRooms.WallObjectName"/>, oda kökü <see cref="VenueRooms.RoomObjectName"/> (boş, kapalı); ikisini de build
-        /// modu (Upgrades) oda açılınca çevirir. Tekrar çalıştırılabilir: yalnızca kendi iki nesnesini yeniden kurar.
+        /// Küçük başlangıç (#155, docs/26 §1): gazinonun arka-sağ bölümünü L biçimli ara duvarla kapatır. Tekrar çalıştırılabilir:
+        /// yalnızca kendi iki nesnesini yeniden kurar.
         /// </summary>
         private static void BuildCasinoBack(Transform shell, VenueLayoutConfig c)
         {
             var l = c.CreateLayout();
-            var room = VenueRooms.CasinoBack;
-            var h = c.CeilingHeight;
-            var t = c.WallThickness;
-            var wz = c.CasinoBackWallZ();
-            var wx = c.CasinoBackWallX();
-            var w = l.HalfWidth;
-            var z1 = l.CasinoEndZ;
-            var wall = Mat("Greybox_Wall");
-
-            var old = shell.Find(VenueRooms.WallObjectName(room));
-            if (old != null)
-            {
-                Object.DestroyImmediate(old.gameObject);
-            }
-
-            var parent = new GameObject(VenueRooms.WallObjectName(room)).transform;
-            parent.SetParent(shell, false);
-            var name = VenueRooms.WallObjectName(room);
-            Box(parent, name + "_Across", new Vector3((wx - t / 2f + w) / 2f, h / 2f, wz), new Vector3(w - wx + t / 2f, h, t), wall);
-            Box(parent, name + "_Along", new Vector3(wx, h / 2f, (wz + z1) / 2f), new Vector3(t, h, z1 - wz), wall);
-
-            var roomRoot = Child(shell.parent, VenueRooms.RoomObjectName(room));
-            roomRoot.gameObject.SetActive(false);
-        }
-
-        /// <summary>
-        /// Yalnızca küçük başlangıç ara duvarını (#155) kurar; kabuğun geri kalanına ve Cozy eşyalarına dokunmaz.
-        /// Sonra <c>Cozy Stil</c> kurulumu malzemeyi ve ışığı yeniler.
-        /// </summary>
-        [MenuItem("MrWashee/Kurulum/Venue Kucuk Baslangic")]
-        public static void RunSmallStart()
-        {
-            var config = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath);
-            if (config == null || !config.LegacyMigrated)
-            {
-                Debug.LogError("[VenueLayoutSetup] Önce MrWashee/Kurulum/Venue Buyut çalışmalı.");
-                return;
-            }
-
-            EditPrefab(BackRoomPath, root => BuildCasinoBack(Child(root.transform, "Shell"), config));
-            AssetDatabase.SaveAssets();
-            Debug.Log("[VenueLayoutSetup] Küçük başlangıç duvarı tamam.");
+            var x = c.CasinoBackWallX();
+            BuildCornerWall(shell, VenueRooms.CasinoBack, c, x - c.WallThickness / 2f, l.HalfWidth, x, c.CasinoBackWallZ(), l.CasinoEndZ);
         }
 
         private static void EnsureDepotLight(Transform lights, VenueLayout l, VenueLayoutConfig c)

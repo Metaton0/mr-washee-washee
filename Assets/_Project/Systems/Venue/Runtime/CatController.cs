@@ -67,7 +67,8 @@ namespace MrWashee.Venue
                 return;
             }
 
-            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot, _config.Obstacles, _config.Door);
+            Brain = new CatBrain(_config.CreateRules(), _config.Spots, random, _config.StartSpot, _config.Obstacles, _config.Door,
+                VenueRoomState.IsOpen);
             Brain.Changed += OnChanged;
             Brain.Knocked += OnKnocked;
             Show(Brain.Body);

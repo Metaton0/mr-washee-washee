@@ -8,7 +8,8 @@
         "MrWashee.Economy",
         "MrWashee.Upgrades",
         "MrWashee.Venue",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "Unity.Localization"
     ],
     "includePlatforms": [
         "Editor"

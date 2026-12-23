@@ -26,6 +26,7 @@ namespace MrWashee.Venue.Editor
         public const string PeelTexturePath = TierFolder + "/Tier_Peel.png";
         public const string PeelMaterialPath = TierFolder + "/Tier_Peel.mat";
         public const string BreakableBackWall = "Shell/Wall_Breakable_casino_back";
+        public const string BreakableLeftWall = "Shell/Wall_Breakable_laundromat_left";
         public const string TierPrefix = "Tier_";
         public const string LaundromatPrefab = "Assets/_Project/Systems/Venue/Prefabs/Laundromat.prefab";
         public const string BackRoomPrefab = "Assets/_Project/Systems/Venue/Prefabs/BackRoom.prefab";
@@ -106,6 +107,7 @@ namespace MrWashee.Venue.Editor
                 Patch(grimeRoot, peel, new Vector3(-3.4f, 2.3f, 9.985f), Vector3.back, 1.2f, 90f);
                 // Yamalar sonradan eklendi: onlar da yalnızca köhnede görünsün.
                 Tag(grimeRoot.gameObject, VenueTierState.Surface(LaundromatRoom), 1, 1);
+                AddLeftWallWear(root.transform, grime, peel);
                 AddLightVolumes(root.transform, LaundromatRoom, new Bounds(new Vector3(0f, 1.6f, 5f), new Vector3(12f, 3.2f, 10f)));
             });
 
@@ -289,6 +291,52 @@ namespace MrWashee.Venue.Editor
                     Tag(t.gameObject, VenueTierState.Surface(casinoSide ? CasinoRoom : room), 2, 3);
                 }
             }
+        }
+
+        /// <summary>
+        /// Çamaşırhanenin ara duvarı (#155) sonradan kurulunca seviyelerini de alır: lambri 2'den, dökülen sıva yalnızca köhnede.
+        /// Odanın geri kalanına dokunmaz.
+        /// </summary>
+        public static void ApplyLeftWall(Transform root)
+        {
+            var wall = root.Find(BreakableLeftWall);
+            TagWainscots(wall, LaundromatRoom);
+            AddLeftWallWear(root, AssetDatabase.LoadAssetAtPath<Material>(GrimeMaterialPath), AssetDatabase.LoadAssetAtPath<Material>(PeelMaterialPath));
+        }
+
+        /// <summary>Ara duvarın odaya bakan iki yüzünde dökülen sıva ve rutubet; duvarın çocuğudur, onunla gider.</summary>
+        private static void AddLeftWallWear(Transform root, Material grime, Material peel)
+        {
+            var wall = root.Find(BreakableLeftWall);
+            if (wall == null)
+            {
+                Debug.LogWarning($"[VenueTierSetup] Ara duvar yok: {BreakableLeftWall}");
+                return;
+            }
+
+            var onWall = NewChild(wall, TierPrefix + "Grime_laundromat_left");
+            onWall.SetPositionAndRotation(root.position, root.rotation);
+            var across = CozyKitSetup.BoxBounds(wall.Find(wall.name + VenueLayoutSetup.AcrossSuffix));
+            var along = CozyKitSetup.BoxBounds(wall.Find(wall.name + VenueLayoutSetup.AlongSuffix));
+            var front = across.min.z - 0.015f;
+            Patch(onWall, peel, new Vector3(across.min.x + 1.3f, 2.2f, front), Vector3.back, 1.3f, 40f);
+            Patch(onWall, grime, new Vector3(across.max.x - 1f, 0.55f, front - 0.004f), Vector3.back, 1.7f, 0f);
+            var side = along.max.x + 0.015f;
+            Patch(onWall, peel, new Vector3(side, 2.2f, along.min.z + 1.1f), Vector3.right, 1.6f, 15f);
+            Patch(onWall, peel, new Vector3(side, 1.5f, along.max.z - 1f), Vector3.right, 1.1f, 230f);
+            Patch(onWall, grime, new Vector3(side + 0.004f, 0.6f, along.center.z), Vector3.right, 2.2f, 0f);
+            // Duvar pişmemişse yamalar da onunla aynı yerden ışık alır.
+            var anchor = wall.Find(SmallStartSetup.ProbeAnchorName);
+            if (anchor != null)
+            {
+                foreach (var patch in onWall.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    UnityEngine.Object.DestroyImmediate(patch.probeAnchor.gameObject);
+                    patch.probeAnchor = anchor;
+                }
+            }
+
+            Tag(onWall.gameObject, VenueTierState.Surface(LaundromatRoom), 1, 1);
         }
 
         /// <summary>

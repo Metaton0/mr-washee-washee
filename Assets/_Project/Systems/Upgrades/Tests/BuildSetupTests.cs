@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Localization.Tables;
 using UnityEngine.SceneManagement;
 
 namespace MrWashee.Upgrades.Tests
@@ -21,12 +22,17 @@ namespace MrWashee.Upgrades.Tests
             Assert.IsNotNull(config, "BuildConfig yok: MrWashee/Kurulum/Build Modu");
             Assert.AreEqual(0.5f, config.CellSize, 1e-5f);
             Assert.AreEqual(0.5f, config.SellRefundRatio, 1e-5f);
-            // Odalar sırayla açılır: önce gazinonun arka bölümü (küçük başlangıç, #155), sonra genişletme (#143).
+            // Odalar sırayla açılır: önce gazinonun arka bölümü, sonra çamaşırhanenin sol bölümü (küçük başlangıç, #155), en son
+            // genişletme (#143).
             var back = config.RoomEntries[0];
             Assert.AreEqual(VenueRooms.CasinoBack, back.id);
             Assert.AreEqual(600, back.price);
             Assert.AreEqual(2, back.unlockDay);
-            var room = config.RoomEntries[1];
+            var left = config.RoomEntries[1];
+            Assert.AreEqual(VenueRooms.LaundromatLeft, left.id);
+            Assert.AreEqual(900, left.price);
+            Assert.AreEqual(4, left.unlockDay);
+            var room = config.RoomEntries[2];
             Assert.AreEqual(VenueRooms.CasinoExtension, room.id);
             Assert.AreEqual(1500, room.price);
             Assert.AreEqual(6, room.unlockDay, "demo 1-5. günler etkilenmesin");
@@ -90,7 +96,7 @@ namespace MrWashee.Upgrades.Tests
 
             var open = config.CreateBaseAreas();
             var back = config.CreateRooms()[0].Area;
-            var extension = config.CreateRooms()[1].Area;
+            var extension = config.CreateRooms()[2].Area;
 
             Assert.AreEqual(2, open.Count, "küçük başlangıç: gazinonun ön bölümü ve bar koridoru (#155)");
             Assert.AreEqual(new CellRect(13, 28, 24, 50), extension);
@@ -101,6 +107,25 @@ namespace MrWashee.Upgrades.Tests
             }
 
             Assert.IsFalse(back.Overlaps(extension));
+            Assert.AreEqual(default(CellRect), config.CreateRooms()[1].Area, "eşya yalnızca gazinoya konur; çamaşırhanenin alanı boş");
+        }
+
+        [Test]
+        public void EveryRoom_HasItsNameInBothLanguages()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<BuildConfig>(ConfigPath);
+            foreach (var code in new[] { "tr", "en" })
+            {
+                var table = AssetDatabase.LoadAssetAtPath<StringTable>(
+                    $"Assets/_Project/Shared/Localization/Data/Tables/UI_{code}.asset");
+                Assert.IsNotNull(table, code);
+                foreach (var room in config.RoomEntries)
+                {
+                    var entry = table.GetEntry("build." + room.id);
+                    Assert.IsNotNull(entry, $"build.{room.id} ({code}): MrWashee/Kurulum/Build Modu");
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(entry.Value), room.id);
+                }
+            }
         }
 
         [Test]
@@ -135,6 +160,28 @@ namespace MrWashee.Upgrades.Tests
             finally
             {
                 EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        /// <summary>Satılan her odanın mekanda yıkılacak duvarı ve kapalı kökü vardır; yoksa para gider, bir şey açılmaz.</summary>
+        [Test]
+        public void EveryRoomForSale_HasItsWallAndRoot()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<BuildConfig>(ConfigPath);
+            var prefabs = new[] { "BackRoom", "Laundromat" };
+            foreach (var room in config.RoomEntries)
+            {
+                var walls = 0;
+                var roots = 0;
+                foreach (var name in prefabs)
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Systems/Venue/Prefabs/{name}.prefab").transform;
+                    walls += Find(prefab, VenueRooms.WallObjectName(room.id)) != null ? 1 : 0;
+                    roots += Find(prefab, VenueRooms.RoomObjectName(room.id)) != null ? 1 : 0;
+                }
+
+                Assert.AreEqual(1, walls, room.id + " duvarı");
+                Assert.AreEqual(1, roots, room.id + " kökü");
             }
         }
 

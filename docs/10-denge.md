@@ -278,7 +278,7 @@ Rol kilidi yok ([docs/02](02-roller.md), karar Ferhat 2026-12-19): her oyuncu he
 | Grid hücresi | 0,5 m | `BuildConfig.cellSize` |
 | Satışta geri gelen | alış fiyatının %50'si (temiz) | `BuildConfig.sellRefundRatio` |
 | Gazinonun arka bölümü (küçük başlangıçtan büyüme, [26](26-mekan-ve-siparis.md#1-mekan-ölçüsü)) | 600 ₺ temiz, 2. gün sonu açılır | `BuildConfig` oda: `price`, `unlockDay` |
-| Çamaşırhane sol şeridi (henüz yok) | 900 ₺ temiz, 4. gün sonu | aynı |
+| Çamaşırhanenin sol bölümü (küçük başlangıçtan büyüme, [26](26-mekan-ve-siparis.md#1-mekan-ölçüsü)) | 900 ₺ temiz, 4. gün sonu açılır | aynı |
 | Gazino genişletme (duvar yıkma) | 1.500 ₺ temiz, 6. gün sonu açılır | `RoomDefinition.price`, `unlockDay` |
 | VIP oda | 3.000 ₺ temiz, 10. gün sonu | aynı |
 | İkinci depo | 800 ₺ temiz, 8. gün sonu | aynı |

@@ -47,17 +47,22 @@ Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -execute
 - Arkadaki 6 × 11 m oda `Room_casino_ext` olarak `BackRoom` prefab'ında baştan kapalı durur; zemini, tavanı, duvarları ve ışığı vardır.
 - Duvarı build modu yıkar (Upgrades `BuildController`): duvarı kapatır, odayı açar.
 - Adlar ve oda id'si (`room.casino_ext`): `Layout/VenueRooms.cs`.
-
-### Küçük başlangıç: gazinonun kapalı arka bölümü (#155)
-
-- Mekan küçük başlar (karar Efe, docs/26 §1). Gazinonun arka-sağ bölümü (3. masa ve CCTV yeri) L biçimli ara duvarla kapalıdır: `Wall_Breakable_casino_back` (`_Across` ve `_Along` iki parça), oda kökü `Room_casino_back` (boş, kapalı). Oda id'si `room.casino_back`.
-- Baştan açık: gazinonun ön bölümü (masa 1 ve 2, yazar kasa, dolap) ve bara giden sol koridor (bar hep açık).
-- Ölçüler `VenueLayoutConfig`'te: `_casinoBackStart` (ara duvarın gazino başından uzaklığı, 5,4 m), `_casinoBackCorridor` (bar koridoru, 3,6 m). Alanlar: `CasinoBackArea()`, `CasinoOpenAreas()`.
-- Odayı build modu (Upgrades) açar; açılış sırası ve fiyatı `BuildConfig`'te (önce arka bölüm, sonra genişletme).
-- Kurulum: `MrWashee/Kurulum/Venue Kucuk Baslangic` (yalnızca ara duvar, kabuğun geri kalanına dokunmaz), sonra `Cozy Stil` (malzeme + pişirme). Tam kurulum (`Venue Buyut`) ara duvarı da kurar.
-- Çamaşırhanenin sol şeridi henüz kapanmıyor: bekleme köşesi ve deneme eşyaları orada (docs/26 §1 notu).
 - Ölçüler `VenueLayoutConfig`'te: `ExtensionWidth`, `BreakableStart`, `BreakableLength`. Alanları Upgrades'e `CasinoArea()`, `ExtensionArea()` ve `BreakableRange()` verir.
 - Yalnızca bu kısmı yeniden kurmak için: `MrWashee/Kurulum/Venue Genisletme Odasi`, ya da `-executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.RunExtension`. BackRoom kabuğunu ve müşteri NavMesh sınırını yeniler; diğer prefab'lara dokunmaz.
+
+### Küçük başlangıç: kapalı başlayan iki bölüm (#155)
+
+Mekan küçük başlar (karar Efe, docs/26 §1). İki bölüm L biçimli ara duvarla kapalıdır. Duvar `Wall_Breakable_<oda>` (`_Across` ve `_Along` iki parça), oda kökü `Room_<oda>` (boş, kapalı).
+
+| Oda id'si | Neresi | Baştan açık kalan | Ölçü (`VenueLayoutConfig`) |
+| --------- | ------ | ----------------- | -------------------------- |
+| `room.casino_back` | Gazinonun arka-sağı: 3. masa ve CCTV yeri | Ön bölüm (masa 1 ve 2, yazar kasa, dolap) ve bara giden sol koridor | `_casinoBackStart` 5,4 m, `_casinoBackCorridor` 3,6 m; `CasinoBackArea()`, `CasinoOpenAreas()` |
+| `room.laundromat_left` | Çamaşırhanenin sol arkası: bekleme köşesi (sandalyeler, su sebili, şişe rafı) | Tezgahın arkası (iki ucundan girilir), makineler, bekleme adası | `_laundromatLeftStart` 4,85 m, `_laundromatLeftWidth` 3,4 m; `LaundromatLeftArea()` |
+
+- Odayı build modu (Upgrades) açar; sırası ve fiyatı `BuildConfig`'te. Açık odalar her makinede `Layout/VenueRoomState.cs`'te durur; oyun yokken hepsi kapalıdır.
+- Kapalı bölüme kullanılan bir şey (yer işareti, ağ nesnesi) konmaz: `VenueSmallStartTests` denetler. Oyuncunun geçtiği aralıklar da orada gerçek kapsül ölçüsüyle denenir.
+- **Kurulum:** `Editor/SmallStartSetup.cs`, menü `MrWashee/Kurulum/Venue Kucuk Baslangic` (kapalıyken `-executeMethod MrWashee.Venue.Editor.SmallStartSetup.Run`). Çamaşırhanenin duvarını kurar, öbür duvarlar gibi kaplar (`CozyKitSetup.DressWall`), eşyaları `CozyKitConfig`'teki yerlerine alır. Işık pişirmez: duvar ışığını tek bir probdan alır (`Cozy_ProbeAnchor`).
+- Tam kurulum (`Venue Buyut`, sonra `Cozy Stil`) iki duvarı da kurar ve pişirir. Ardından bu menü en son bir kez daha çalıştırılır: çamaşırhanenin duvarını yeniden problu yapar (`VenueSmallStartTests` öyle bekler).
 
 ## Yer işaretleri (diğer sistemler için)
 
@@ -79,7 +84,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 ## Deneme küpleri (GEÇİCİ)
 
-`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 2 `GrabbableCube` (tut/fırlat). Çamaşırhanenin sol arka köşesinde, bankın önünde (x −3,6; z 5,4-7,0): oyuncu doğma noktalarına yakın, müşteri ve oyuncu yolunun dışında. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
+`Venue` sahnesinde `TestProps` altında Player sisteminin deneme prefab'ları: 2 `GrabbableCube` (tut/fırlat). Tezgahın arkasında, ara duvarın önünde (x −5,6 ve −5; z 4,4): oyuncu doğma noktalarına yakın, müşteri yolunun dışında, baştan açık bölümde. Sahne `NetworkObject`'leri olarak hem lobiden "Oyunu başlat" ile hem "Mekanı gez"de ağda doğar.
 
 > **Öneri:** Geçicidir; gerçek etkileşimli eşyalar ve kırılabilen mobilyalar (#16/#35) gelince `TestProps` kaldırılır.
 
@@ -153,7 +158,7 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 
 - **Mantık:** `Cat/CatBrain.cs` (düz C#, durum makinesi: Idle, Walking, Sleeping, Knocking, Guarding, Purring), `Cat/CatSpot.cs`, `Cat/CatRules.cs`.
 - **Beden (#187):** `Cat/CatBody.cs` (düz C#): zeminde yürür, engelin çevresinden dolaşır, öbür odaya `Cat/CatDoor.cs` geçidinden gider. Yüksekteki durağa dibinden (`CatSpot` ayak noktası) çömelip zıplar, inerken önce dibine atlar. Dönmeden yan ya da geri yürümez. İstemci aynı hesabı kendi yapar, host'a yetişir.
-- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet; dibi ve bakacağı yön), engeller, geçit, hız, zıplama, süreler, ağırlıklar, itme yarıçapı/kuvveti, model ölçeği, ağ senkron aralığı.
+- **Ayar:** `Data/CatConfig.asset`: duraklar (zemin, uyku, raf, nöbet; dibi, bakacağı yön ve varsa odası: duvarı yıkılmamış odadaki durağa gitmez, #155), engeller, geçit, hız, zıplama, süreler, ağırlıklar, itme yarıçapı/kuvveti, model ölçeği, ağ senkron aralığı.
 - **Bağlantı:** `Runtime/CatController.cs` (NetworkBehaviour, `IInteractable`). Akıl yalnızca host'ta çalışır; durum ve konum `ObserversRpc(BufferLast)` ile gider. `VenueSession` bağlar.
 - **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, `Art/Cat` modeli ve `Cat.controller`: her `CatState` bir animasyon, #159), `Cozy_CatFur` malzemesi, UI metni `venue.cat.pet`.
 
@@ -163,7 +168,7 @@ Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); di
 
 ## Testler
 
-`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CatBodyTests`: zeminde yürüme, zıplama yayı, kapıdan geçme, engelden dolaşma, geç kalan istemci. `CatSpotsTests`: gerçek mekanda her durak bir şeyin üstünde, dibi boş, hiçbir yol eşyanın içinden geçmiyor. `LaundromatCenterTests`: orta dekor kurulu, duraklar ve ana yollar boş, askılar baş üstünde. `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
+`Tests/` (EditMode): yer işaretleri var ve boş, sahnelerde doğru prefab örneği var, `Venue`'de `PlayerSpawner` var ve `PreviewWalker` yok, eksik script yok, alt sahneler build'de, kapı, depo kapısı ve dolaptan geçilebiliyor, yürüyücü hesapları. `CatBrainTests`: kedi aklı (yürüme, uyku, eşya itme, polis nöbeti, sevme bekleme süresi, tohum belirliliği). `CatBodyTests`: zeminde yürüme, zıplama yayı, kapıdan geçme, engelden dolaşma, geç kalan istemci. `CatSpotsTests`: gerçek mekanda her durak bir şeyin üstünde, dibi boş, hiçbir yol eşyanın içinden geçmiyor (ara duvar dururken de, yıkılınca da). `VenueSmallStartTests`: iki kapalı bölüm ve duvarları kurulu, kullanılan hiçbir şey kapalı kalmıyor, oyuncu tezgahın ve adanın çevresinden geçiyor, duvarın köşesi kaplı. `VenueRoomStateTests`: açık oda listesi. `LaundromatCenterTests`: orta dekor kurulu, duraklar ve ana yollar boş, askılar baş üstünde. `CozyKitSetupTests`: her yerleşimin modeli ve tanımlı odası var, oda çapasında doğru sayıda eşya, oda taşınınca dekor da gidiyor, gizlenen parçalar collider'ını koruyor, tezgah yüzeyi oyun tezgahı yüksekliğinde, Kit malzemeleri Blender listesine uyuyor, dokular tekrarlı ve normal/parlaklık haritalı, derz mat ve çukur, lambri var, desenler belirli ve kenarları uyuyor. `CozyStyleSetupTests`: palet/kural tutarlılığı, prefab'larda Greybox kalmadı, ışık sahnesi kurulu, tavan genişliği, sahnede bağlı kedi. `VenueGeometryTests`: oda sınırları, eski düzen taşıması, dolap mantığı, kurulan depo ve sahnedeki ağlı dolap.
 
 ## Eşya seviyeleri (#156, docs/26 §6)
 

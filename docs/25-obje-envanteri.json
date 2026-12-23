@@ -520,6 +520,20 @@
       "durum": "hazir"
     },
     {
+      "id": "breakable_wall_laundromat_left",
+      "ad": "Yıkılabilir ara duvar (çamaşırhanenin sol bölümü)",
+      "oda": "camasirhane",
+      "olcu": "3,5 + 5,1 m L biçimli, 3,2 m yüksek",
+      "etkilesim": "Build modunda host 'Duvarı yık' der (900 ₺ temiz, 4. gün sonundan itibaren, gazinonun arka bölümünden sonra, +10 şüphe): kalıcı kaybolur, bekleme köşesi açılır. Laundromat prefab'ında Wall_Breakable_laundromat_left",
+      "gun": 4,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "casino_extension",
       "ad": "Gazino genişletme odası",
       "oda": "gazino",

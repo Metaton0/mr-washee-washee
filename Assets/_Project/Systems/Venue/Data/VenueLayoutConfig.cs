@@ -38,6 +38,12 @@ namespace MrWashee.Venue
         [Tooltip("Bara giden sol koridorun genişliği (m); bar hep açık kalır.")]
         [Min(1f)][SerializeField] private float _casinoBackCorridor = 3.6f;
 
+        [Header("Küçük başlangıç: çamaşırhanenin kapalı sol bölümü (docs/26 §1, #155)")]
+        [Tooltip("Ara duvarın ön duvardan uzaklığı (m). Önü (tezgahın arkası) baştan açık; tezgahın arka ucundan geçilecek kadar uzak olmalı.")]
+        [Min(1f)][SerializeField] private float _laundromatLeftStart = 4.85f;
+        [Tooltip("Kapalı bölümün sol duvardan genişliği (m).")]
+        [Min(1f)][SerializeField] private float _laundromatLeftWidth = 3.4f;
+
         [Header("Dolap (gizli geçit)")]
         [Tooltip("Açıkken dolabın dönme açısı (derece).")]
         [Range(10f, 180f)][SerializeField] private float _cabinetOpenAngle = 90f;
@@ -123,6 +129,24 @@ namespace MrWashee.Venue
         {
             var l = CreateLayout();
             return Mathf.Clamp(-l.HalfWidth + _casinoBackCorridor, -l.HalfWidth + 1f, l.HalfWidth - 1f);
+        }
+
+        /// <summary>Çamaşırhanenin kapalı başlayan sol bölümü (L duvarın içi, duvar kalınlığı hariç); <c>Rect.y</c> = z.</summary>
+        public Rect LaundromatLeftArea()
+        {
+            var l = CreateLayout();
+            return Rect.MinMaxRect(-l.HalfWidth, LaundromatLeftWallZ() + _wallThickness / 2f,
+                LaundromatLeftWallX() - _wallThickness / 2f, l.LaundromatDepth);
+        }
+
+        /// <summary>Çamaşırhanedeki ara duvarın enine parçasının z'si (orta çizgi).</summary>
+        public float LaundromatLeftWallZ() => Mathf.Clamp(_laundromatLeftStart, 1f, CreateLayout().LaundromatDepth - 1f);
+
+        /// <summary>Çamaşırhanedeki ara duvarın boyuna parçasının x'i (orta çizgi).</summary>
+        public float LaundromatLeftWallX()
+        {
+            var l = CreateLayout();
+            return Mathf.Clamp(-l.HalfWidth + _laundromatLeftWidth, -l.HalfWidth + 1f, l.HalfWidth - 1f);
         }
 
         /// <summary>Gazinonun sağ duvarındaki yıkılabilir parçanın z aralığı.</summary>

@@ -27,10 +27,11 @@
 >
 > | Adım | Ne açılır | Nasıl |
 > |---|---|---|
-> | Gün 1 | Çamaşırhane, depo, gazinonun ön bölümü (masa 1 ve 2, yazar kasa) ve bara giden sol koridor | — |
+> | Gün 1 | Çamaşırhane (sol arka bölümü hariç), depo, gazinonun ön bölümü (masa 1 ve 2, yazar kasa) ve bara giden sol koridor | — |
 > | 1. büyütme (2. gün sonundan) | Gazinonun arka-sağ bölümü (`room.casino_back`): 3. masa ve CCTV yeri | L biçimli ara duvar yıkılır |
-> | 2. büyütme (6. gün sonundan) | Gazino genişletme (`room.casino_ext`, +6 × 11 m) | sağ duvar yıkılır |
-> | Sonra | Çamaşırhane sol şeridi, ikinci depo, VIP oda | aynı |
+> | 2. büyütme (4. gün sonundan) | Çamaşırhanenin sol arka bölümü (`room.laundromat_left`): bekleme köşesi | L biçimli ara duvar yıkılır |
+> | 3. büyütme (6. gün sonundan) | Gazino genişletme (`room.casino_ext`, +6 × 11 m) | sağ duvar yıkılır |
+> | Sonra | İkinci depo, VIP oda | aynı |
 >
 > - Her adım build modunda (gün sonu) temiz parayla alınır; duvar yıkma kuralı (§3) aynen geçerlidir. Fiyatlar [10](10-denge.md#mekan-ve-build-modu-venueexpansionconfig-buildconfig)'da.
 > - Kapalı kısımlar arsada hazır durur, yalnızca duvarla ayrılır; açılınca kayıtta oda id'si tutulur.
@@ -38,7 +39,7 @@
 > - Bar baştan açıktır (barmen ve içki servisi ilk günden çalışır).
 > - Gazino küçükken bile dolap → gazino geçidi aynı yerde kalır.
 >
-> **Uygulanan hali (#155):** ara duvar gazino başından 5,4 m sonra, bar koridoru 3,6 m (`VenueLayoutConfig`). Çamaşırhane sol şeridi henüz kapanmıyor: bekleme köşesi ve deneme eşyaları orada, taşınınca açılır. Eski kayıtlarda arka bölüm açık sayılır (`saveVersion` 4).
+> **Uygulanan hali (#155):** gazinoda ara duvar gazino başından 5,4 m sonra, bar koridoru 3,6 m. Çamaşırhanede ara duvar ön duvardan 4,85 m sonra, kapalı bölüm 3,4 m genişliğinde; tezgahın arkasına iki ucundan da girilir (`VenueLayoutConfig`). Eski kayıtlarda iki bölüm de açık sayılır (`saveVersion` 4 ve 6).
 - Yer işaretleri (`VenueAnchors`) adlarını korur; yalnızca konumları değişir. Diğer sistemler etkilenmez.
 
 ## 2. Depo ve gizli geçit

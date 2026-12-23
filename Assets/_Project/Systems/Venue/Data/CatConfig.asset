@@ -17,53 +17,64 @@ MonoBehaviour:
     _kind: 0
     _foot: {x: -1.5, y: 0, z: 5.5}
     _yaw: 0
+    _room: 
   - _position: {x: 1.5, y: 0, z: 7.5}
     _kind: 0
     _foot: {x: 1.5, y: 0, z: 7.5}
     _yaw: 0
+    _room: 
   - _position: {x: 0.4, y: 0, z: 8.7}
     _kind: 0
     _foot: {x: 0.4, y: 0, z: 8.7}
     _yaw: 0
+    _room: 
   - _position: {x: -4, y: 0, z: 8.5}
     _kind: 0
     _foot: {x: -4, y: 0, z: 8.5}
     _yaw: 0
+    _room: room.laundromat_left
   - _position: {x: 2.6, y: 0, z: 5.2}
     _kind: 0
     _foot: {x: 2.6, y: 0, z: 5.2}
     _yaw: 0
+    _room: 
   - _position: {x: 5.6, y: 1.82, z: 2.6}
     _kind: 1
     _foot: {x: 4.75, y: 0, z: 3}
     _yaw: 270
+    _room: 
   - _position: {x: 5.6, y: 1.82, z: 5.4}
     _kind: 1
     _foot: {x: 4.75, y: 0, z: 5}
     _yaw: 270
+    _room: 
   - _position: {x: -5.57, y: 0.46, z: 6.52}
     _kind: 1
     _foot: {x: -5, y: 0, z: 6.85}
     _yaw: 180
+    _room: room.laundromat_left
   - _position: {x: -2.66, y: 1.115, z: 3.77}
     _kind: 2
     _foot: {x: -1.35, y: 0, z: 3.77}
     _yaw: 90
+    _room: 
   - _position: {x: -5.71, y: 1.945, z: 11.12}
     _kind: 2
     _foot: {x: -4.95, y: 0, z: 11.12}
     _yaw: 90
+    _room: 
   - _position: {x: 2.35, y: 0, z: 13.1}
     _kind: 3
     _foot: {x: 2.35, y: 0, z: 13.1}
     _yaw: 180
+    _room: 
   _startSpot: 0
   _obstacles:
   - _position: {x: 0, y: 0, z: 6}
     _radius: 1.05
   - _position: {x: -1.5, y: 0, z: 8.3}
     _radius: 0.9
-  - _position: {x: -1.9, y: 0, z: 4.2}
+  - _position: {x: -0.1, y: 0, z: 9.7}
     _radius: 0.5
   - _position: {x: 2, y: 0, z: 9.4}
     _radius: 0.45

@@ -405,6 +405,7 @@ namespace MrWashee.Upgrades
             }
 
             var missing = false;
+            var opened = new List<string>();
             foreach (var room in _config.RoomEntries)
             {
                 if (room == null || string.IsNullOrEmpty(room.id))
@@ -421,6 +422,11 @@ namespace MrWashee.Upgrades
                     continue;
                 }
 
+                if (open)
+                {
+                    opened.Add(room.id);
+                }
+
                 if (roomObject.activeSelf != open || wall.activeSelf == open)
                 {
                     roomObject.SetActive(open);
@@ -429,6 +435,7 @@ namespace MrWashee.Upgrades
                 }
             }
 
+            VenueRoomState.Set(opened);
             _roomsDirty = missing;
         }
 
@@ -531,6 +538,7 @@ namespace MrWashee.Upgrades
             Tiers = null;
             Saveable = null;
             VenueTierState.Reset();
+            VenueRoomState.Reset();
         }
 
         private void OnDestroy() => Unbind();

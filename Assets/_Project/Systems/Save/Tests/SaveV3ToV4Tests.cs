@@ -67,7 +67,8 @@ namespace MrWashee.Save.Tests
             var result = SaveSerializer.Read(File.ReadAllText(path), SaveBuild.Full);
 
             Assert.AreEqual(SaveReadStatus.Ok, result.Status, result.Error);
-            Assert.AreEqual(0, ((JArray)result.File.State["venue"]["rooms"]).Count, "v4 kaydına migration dokunmaz");
+            CollectionAssert.AreEqual(new[] { SaveV5ToV6.LaundromatLeftRoom }, result.File.State["venue"]["rooms"].ToObject<string[]>(),
+                "gazinonun arka bölümü kapalı kalır; yalnızca v5 → v6'nın odası eklenir");
         }
     }
 }

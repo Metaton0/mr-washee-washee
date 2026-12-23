@@ -15,10 +15,12 @@ namespace MrWashee.Venue
         private readonly CatRules _rules;
         private readonly IReadOnlyList<CatSpot> _spots;
         private readonly Random _random;
+        private readonly Func<string, bool> _isRoomOpen;
         private float _petCooldown;
 
+        /// <param name="isRoomOpen">Noktanın odası açık mı (duvarı yıkıldı mı)? Verilmezse hepsi açık sayılır.</param>
         public CatBrain(CatRules rules, IReadOnlyList<CatSpot> spots, Random random, int startSpot = 0,
-            IReadOnlyList<CatObstacle> obstacles = null, CatDoor door = default)
+            IReadOnlyList<CatObstacle> obstacles = null, CatDoor door = default, Func<string, bool> isRoomOpen = null)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _spots = spots ?? throw new ArgumentNullException(nameof(spots));
@@ -28,6 +30,7 @@ namespace MrWashee.Venue
             }
 
             _random = random ?? new Random(0);
+            _isRoomOpen = isRoomOpen;
             SpotIndex = Mathf.Clamp(startSpot, 0, _spots.Count - 1);
             Body = new CatBody(_rules, _spots, obstacles, door);
             Body.Place(Target, _spots[SpotIndex].Yaw, SpotIndex);
@@ -193,13 +196,15 @@ namespace MrWashee.Venue
             SetState(CatState.Idle, Between(_rules.IdleMin, _rules.IdleMax));
         }
 
-        /// <summary>Bu türden, şu an bulunduğu nokta dışında rastgele bir nokta (tek nokta varsa o).</summary>
+        private bool IsReachable(CatSpot spot) => string.IsNullOrEmpty(spot.Room) || _isRoomOpen == null || _isRoomOpen(spot.Room);
+
+        /// <summary>Bu türden, açık bir odada, şu an bulunduğu nokta dışında rastgele bir nokta (tek nokta varsa o).</summary>
         private bool TryPick(CatSpotKind kind, out int index)
         {
             var candidates = new List<int>();
             for (var i = 0; i < _spots.Count; i++)
             {
-                if (_spots[i].Kind == kind && i != SpotIndex)
+                if (_spots[i].Kind == kind && i != SpotIndex && IsReachable(_spots[i]))
                 {
                     candidates.Add(i);
                 }
