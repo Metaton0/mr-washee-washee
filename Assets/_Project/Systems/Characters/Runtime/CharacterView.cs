@@ -476,7 +476,7 @@ namespace MrWashee.Characters
             var step = transform.position - _lastPosition;
             _lastPosition = transform.position;
             step.y = 0f;
-            var speed = step.magnitude / dt;
+            var speed = step.magnitude / dt * (1f - _sit); // Sandalyesine kayan yürümez.
             _speed = Mathf.Lerp(_speed, speed > MaxSpeed ? 0f : speed, LimbMath.Ease(_set.SpeedEase, dt));
             var animator = _visual.Animator;
             if (animator == null)
