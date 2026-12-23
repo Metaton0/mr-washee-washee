@@ -14,6 +14,9 @@ GameObject:
   - component: {fileID: 566067972706002461}
   - component: {fileID: 1307684606535379009}
   - component: {fileID: 4920554982808886821}
+  - component: {fileID: 4844054095665683270}
+  - component: {fileID: 8020092084709395086}
+  - component: {fileID: 3529750286461172637}
   m_Layer: 0
   m_Name: GangLeader
   m_TagString: Untagged
@@ -153,6 +156,7 @@ MonoBehaviour:
   _anchor: {fileID: 0}
   _greybox:
   - {fileID: 5411410803263812742}
+  _groundOffset: 0.05
 --- !u!114 &4920554982808886821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,6 +187,96 @@ MonoBehaviour:
     _beatHeight: 0.05
     _beatSpeed: 1.6
     _nod: 4
+--- !u!195 &4844054095665683270
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404308155788089590}
+  m_Enabled: 0
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 1.4
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 360
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.8
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
+--- !u!114 &8020092084709395086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404308155788089590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2836e36774ca1c4bbbee976e17b649c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Component.Transforming.NetworkTransform
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7918646585380565823}
+  _networkObjectCache: {fileID: 0}
+  _componentConfiguration: 0
+  _synchronizeParent: 0
+  _packing:
+    Position: 1
+    Rotation: 1
+    Scale: 0
+  _useScaledTime: 1
+  _interpolation: 2
+  _extrapolation: 2
+  _enableTeleport: 0
+  _teleportThreshold: 1
+  _clientAuthoritative: 0
+  _sendToOwner: 1
+  _useLevelOfDetail: 0
+  _interval: 1
+  _synchronizePosition: 1
+  _positionSensitivity: 0.001
+  _positionSnapping:
+    X: 0
+    Y: 0
+    Z: 0
+  _synchronizeRotation: 1
+  _rotationSnapping:
+    X: 0
+    Y: 0
+    Z: 0
+  _synchronizeScale: 0
+  _scaleSensitivity: 0.001
+  _scaleSnapping:
+    X: 0
+    Y: 0
+    Z: 0
+--- !u!114 &3529750286461172637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404308155788089590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d629976f2e00458990b9b667a00d82a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Gang::MrWashee.Gang.GangLeader
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 7918646585380565823}
+  _networkObjectCache: {fileID: 0}
+  _agent: {fileID: 4844054095665683270}
+  _palm: {x: -0.21, y: 1.115, z: 0.42}
+  _curl: 0.1
+  _lean: 6
+  _turnSpeed: 360
+  _takeSeconds: 0.5
 --- !u!1 &4327564101772206183
 GameObject:
   m_ObjectHideFlags: 0
@@ -386,6 +480,7 @@ MonoBehaviour:
   _fullSizeDistance: 3.2
   _minScale: 0.22
   _popSeconds: 0.22
+  _anchorLines: 2
 --- !u!1 &8806117195823189720
 GameObject:
   m_ObjectHideFlags: 0

@@ -71,6 +71,8 @@ namespace MrWashee.Gang.Tests
             var straight = GangSwing.OnMachine(new Vector3(4.6f, 0.05f, 2.5f), machine, front, 1.2f);
             Assert.That(Vector3.Distance(new Vector3(5.2f, 1.2f, 2.5f), straight), Is.LessThan(1e-3f));
 
+            Assert.That(Vector3.Distance(new Vector3(4.65f, 0f, 2.5f), GangSwing.BeforeMachine(machine, 0.95f)), Is.LessThan(1e-3f), "önünde durur");
+            Assert.That(Vector3.Distance(new Vector3(4.65f, 0f, 3.1f), GangSwing.BeforeMachine(machine, 0.95f, 0.6f)), Is.LessThan(1e-3f), "önü doluysa yanında");
             var aside = GangSwing.OnMachine(new Vector3(4.7f, 0.05f, 3.2f), machine, front, 1.2f);
             Assert.That(Vector3.Distance(new Vector3(5.2f, 1.2f, 2.75f), aside), Is.LessThan(1e-3f), "yandan gelen kenarına vurur");
         }

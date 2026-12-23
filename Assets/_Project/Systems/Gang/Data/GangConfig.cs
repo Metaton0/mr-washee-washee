@@ -81,6 +81,12 @@ namespace MrWashee.Gang
         [Tooltip("Karşılaşma bitince çetenin mekandan çıkıp kaybolma süresi (sn).")]
         [Min(0f)] [SerializeField] private float _leaveSeconds = 6f;
 
+        [Tooltip("Lider kapıdan tezgaha bu sürede varamazsa (yolu kapalı) sözünü olduğu yerden söyler (sn).")]
+        [Min(0f)] [SerializeField] private float _leaderWalkSeconds = 10f;
+
+        [Tooltip("Çete sokakta yan yana bu arayla doğar (m).")]
+        [Min(0f)] [SerializeField] private float _entranceGap = 0.8f;
+
         [Header("Makine devirme (öneri, docs/11)")]
         [Tooltip("Kavga başladıktan kaç sn sonra bir çeteci ilk makineyi devirmeye gider.")]
         [Min(0f)] [SerializeField] private float _firstKnockDelaySeconds = 12f;
@@ -94,8 +100,14 @@ namespace MrWashee.Gang
         [Tooltip("Görevi alan çeteci bu sürede makineye varamazsa vazgeçer (sn).")]
         [Min(1f)] [SerializeField] private float _knockJobTimeoutSeconds = 15f;
 
-        [Tooltip("Çetecinin makineye vurduğu mesafe (m, makine yerinin merkezine): kolunun ön yüze yettiği yer.")]
-        [Min(0.1f)] [SerializeField] private float _knockRange = 1.1f;
+        [Tooltip("Çetecinin makineye vurmak için durduğu yer: önünde, kolunun tam uzandığı uzaklık (m, makinenin merkezine).")]
+        [Min(0.1f)] [SerializeField] private float _machineStand = 0.95f;
+
+        [Tooltip("Makinenin önünde müşteri duruyorsa bu kadar yanından vurur (m).")]
+        [Min(0f)] [SerializeField] private float _machineSide = 0.6f;
+
+        [Tooltip("Yolu kapanırsa makineye en fazla bu uzaklıktan vurur (m, merkeze).")]
+        [Min(0.1f)] [SerializeField] private float _knockRange = 1.25f;
 
         [Tooltip("Makinenin ön yüzünün merkeze uzaklığı ve yarı eni (m); yumruğun yüksekliği (m).")]
         [SerializeField] private Vector2 _machineFront = new Vector2(0.4f, 0.25f);
@@ -106,6 +118,10 @@ namespace MrWashee.Gang
         [SerializeField] private string _machineSlotPrefix = "MachineSlot_";
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float MachineStand => _machineStand;
+
+        public float MachineSide => _machineSide;
 
         public float KnockRange => _knockRange;
 
@@ -119,6 +135,10 @@ namespace MrWashee.Gang
             new GangWreckSettings(_firstKnockDelaySeconds, _knockIntervalSeconds, _maxKnocksPerFight, _knockJobTimeoutSeconds);
 
         public float LeaveSeconds => _leaveSeconds;
+
+        public float LeaderWalkSeconds => _leaderWalkSeconds;
+
+        public float EntranceGap => _entranceGap;
 
         public float AttackRange => _attackRange;
 

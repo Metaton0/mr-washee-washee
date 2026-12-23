@@ -386,7 +386,7 @@ namespace MrWashee.Characters.Editor
         [MenuItem("MrWashee/Kurulum/NPC Ayakları Yere")]
         public static void Ground()
         {
-            foreach (var prefab in new[] { "Customers/Prefabs/Customer.prefab", "Gang/Prefabs/GangMember.prefab", "Orders/Prefabs/OrderCourier.prefab", "Orders/Prefabs/OrderThief.prefab" })
+            foreach (var prefab in new[] { "Customers/Prefabs/Customer.prefab", "Gang/Prefabs/GangMember.prefab", "Gang/Prefabs/GangLeader.prefab", "Orders/Prefabs/OrderCourier.prefab", "Orders/Prefabs/OrderThief.prefab" })
             {
                 var root = PrefabUtility.LoadPrefabContents(Systems + prefab);
                 try

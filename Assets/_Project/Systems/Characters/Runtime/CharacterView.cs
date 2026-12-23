@@ -132,6 +132,9 @@ namespace MrWashee.Characters
         /// <summary><see cref="Strike"/> çağrıldıktan kaç sn sonra el hedefe değer.</summary>
         public float StrikeReachSeconds => _set != null ? _set.StrikeSeconds * ReachMotion.Arrives : 0f;
 
+        /// <summary><see cref="Touch"/>'ta elin noktaya varma süresi (sn).</summary>
+        public float TouchReachSeconds => _set != null ? _set.TouchSeconds * ReachMotion.Arrives : 0f;
+
         /// <summary>Başın kişiye göre yeri (son kare); masadaki hareketler ona göre kurulur.</summary>
         public Vector3 HeadLocal { get; private set; } = new Vector3(0f, 1.1f, 0.05f);
 

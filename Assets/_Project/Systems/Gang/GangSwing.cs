@@ -75,6 +75,12 @@ namespace MrWashee.Gang
             return player + back * depth + Vector3.up * height;
         }
 
+        /// <summary>Makinenin önünde, kolun tam uzandığı yer: çeteci oraya yürür, oradan vurur.</summary>
+        /// <param name="distance">Makinenin merkezine uzaklık (m).</param>
+        /// <param name="side">Yana kayma (m, makinenin sağına artı): tam önünde biri duruyorsa.</param>
+        public static Vector3 BeforeMachine(Pose machine, float distance, float side = 0f) =>
+            machine.position + machine.rotation * new Vector3(side, 0f, distance);
+
         /// <summary>Yumruğun makinede değeceği yer: ön yüzün vurana en yakın noktası.</summary>
         /// <param name="machine">Makinenin yeri; önü (z) odaya bakar.</param>
         /// <param name="front">Ön yüzün merkeze uzaklığı ve yüzün yarı eni (m).</param>

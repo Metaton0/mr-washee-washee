@@ -15,11 +15,19 @@ namespace MrWashee.Gang
     /// NavMesh ile yürür, menzile girince vurur (<see cref="GangDirector.HitPlayer"/> + geri itme). Yumruğun zamanı ve değdiği
     /// yer <see cref="GangSwing"/>'de: vuruş inerken eli oyuncuda ya da makinededir. Vurulması, sersemlemesi
     /// ve dışarı atılması <c>Combat</c>'ın bedenidir (aynı prefab'da <c>CombatBody</c>); kimliğini <see cref="INpcIdentity"/> verir.
-    /// Kavga dışında durur ya da çıkışa yürür.
+    /// Kavgadan önce sokaktan girip kapı içindeki yerinde bekler, bitince çıkışa yürür.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class GangMember : NetworkBehaviour, INpcIdentity
     {
+        /// <summary>Yerine bundan yakınsa varmış sayılır (m).</summary>
+        private const float StandSlack = 0.12f;
+
+        /// <summary>Bundan yavaşsa durmuş ya da önü kapalı sayılır (m/sn).</summary>
+        private const float StillSpeed = 0.15f;
+
+        private static readonly Collider[] Around = new Collider[16];
+
         [SerializeField] private NavMeshAgent _agent;
 
         private readonly List<GangTargetCandidate> _candidates = new List<GangTargetCandidate>();
@@ -30,6 +38,7 @@ namespace MrWashee.Gang
         private Func<int, Pose?> _machinePose;
         private GangConfig _config;
         private Func<PlayerId, bool> _isBrawler;
+        private Pose? _post;
         private Vector3? _exit;
         private Vector3? _thrownExit;
         private CombatBody _body;
@@ -74,6 +83,9 @@ namespace MrWashee.Gang
             _wrecking = wrecking;
             _machinePose = machinePose;
         }
+
+        /// <summary>Host: kavgadan önce beklediği yer.</summary>
+        public void SetPost(Pose post) => _post = post;
 
         /// <summary>Dışarı atılan çeteci kalkınca kavgaya dönmez, buraya yürür.</summary>
         public void SetThrownExit(Vector3 exit) => _thrownExit = exit;
@@ -121,14 +133,14 @@ namespace MrWashee.Gang
                 return;
             }
 
+            var dt = Time.deltaTime;
             if (_director.Phase != GangPhase.Fighting)
             {
                 _swing.Cancel();
-                _agent.isStopped = true;
+                WaitAtPost(dt);
                 return;
             }
 
-            var dt = Time.deltaTime;
             if (_swing.Active)
             {
                 TickSwing(dt);
@@ -174,6 +186,28 @@ namespace MrWashee.Gang
             }
         }
 
+        private void WaitAtPost(float dt)
+        {
+            if (!_post.HasValue || Near(_post.Value.position, StandSlack))
+            {
+                _agent.isStopped = true;
+                transform.rotation = _post.HasValue
+                    ? Quaternion.RotateTowards(transform.rotation, _post.Value.rotation, _config.TurnSpeed * dt)
+                    : transform.rotation;
+                return;
+            }
+
+            _agent.isStopped = false;
+            _agent.SetDestination(_post.Value.position);
+        }
+
+        private bool Near(Vector3 point, float distance)
+        {
+            var gap = point - transform.position;
+            gap.y = 0f;
+            return gap.magnitude <= distance;
+        }
+
         private void TurnTo(Vector3 point, float dt)
         {
             var to = point - transform.position;
@@ -186,6 +220,8 @@ namespace MrWashee.Gang
 
         private void BeginSwing(bool atMachine)
         {
+            _agent.isStopped = true;
+            _agent.velocity = Vector3.zero; // Vururken kaymaz.
             _view = _view != null ? _view : GetComponent<CharacterView>();
             var reach = _view != null ? _view.StrikeReachSeconds : 0f;
             _swingAtMachine = atMachine;
@@ -276,8 +312,8 @@ namespace MrWashee.Gang
         private Vector3 MachinePoint => GangSwing.OnMachine(transform.position, _machine, _config.MachineFront, _config.MachinePunchHeight);
 
         /// <summary>
-        /// Devirme görevi bu çetecideyse makineye, elinin uzanacağı yere yürür ve vurur; makine yumruk inince devrilir.
-        /// Görevle meşgulse <c>true</c>.
+        /// Devirme görevi bu çetecideyse makinenin önüne, kolunun tam uzandığı yere yürür ve vurur; önünde müşteri varsa yanından.
+        /// Makine yumruk inince devrilir. Görevle meşgulse <c>true</c>.
         /// </summary>
         private bool TickWrecking(float dt)
         {
@@ -294,18 +330,47 @@ namespace MrWashee.Gang
             }
 
             _machine = pose.Value;
-            var toMachine = _machine.position - transform.position;
-            toMachine.y = 0f;
-            if (toMachine.magnitude > _config.KnockRange)
+            var stand = MachineStand();
+            var blocked = Near(_machine.position, _config.KnockRange) && _agent.velocity.magnitude < StillSpeed;
+            if (!Near(stand, StandSlack) && !blocked)
             {
                 _agent.isStopped = false;
-                _agent.SetDestination(_machine.position);
+                _agent.SetDestination(stand);
                 return true;
             }
 
-            _agent.isStopped = true;
             TurnTo(MachinePoint, dt);
             BeginSwing(true);
+            return true;
+        }
+
+        /// <summary>Makinenin tam önü; orada biri duruyorsa kendine yakın boş yanı.</summary>
+        private Vector3 MachineStand()
+        {
+            var front = GangSwing.BeforeMachine(_machine, _config.MachineStand);
+            if (IsFree(front))
+            {
+                return front;
+            }
+
+            var near = (Quaternion.Inverse(_machine.rotation) * (transform.position - _machine.position)).x >= 0f ? 1f : -1f;
+            var beside = GangSwing.BeforeMachine(_machine, _config.MachineStand, near * _config.MachineSide);
+            var other = GangSwing.BeforeMachine(_machine, _config.MachineStand, -near * _config.MachineSide);
+            return IsFree(beside) || !IsFree(other) ? beside : other;
+        }
+
+        private bool IsFree(Vector3 spot)
+        {
+            var found = Physics.OverlapSphereNonAlloc(spot + Vector3.up * _config.MachinePunchHeight, _agent.radius, Around);
+            for (var i = 0; i < found; i++)
+            {
+                var body = Around[i].GetComponentInParent<CombatBody>();
+                if (body != null && body != _body)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 

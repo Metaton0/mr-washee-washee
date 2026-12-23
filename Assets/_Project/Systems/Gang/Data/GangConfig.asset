@@ -35,11 +35,15 @@ MonoBehaviour:
   _comebackSpeedMultiplier: 1.35
   _retargetSeconds: 0.5
   _leaveSeconds: 6
+  _leaderWalkSeconds: 10
+  _entranceGap: 0.8
   _firstKnockDelaySeconds: 12
   _knockIntervalSeconds: 25
   _maxKnocksPerFight: 2
   _knockJobTimeoutSeconds: 15
-  _knockRange: 1.1
+  _machineStand: 0.95
+  _machineSide: 0.6
+  _knockRange: 1.25
   _machineFront: {x: 0.4, y: 0.25}
   _machinePunchHeight: 1.15
   _machineSlotPrefix: MachineSlot_
