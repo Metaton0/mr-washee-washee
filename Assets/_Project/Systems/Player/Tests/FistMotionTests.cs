@@ -65,6 +65,47 @@ namespace MrWashee.Player.Tests
         }
 
         [Test]
+        public void StopOnContact_WaitsAtTheFarthestPoint()
+        {
+            var fists = new FistMotion();
+            fists.BeginCharge();
+            fists.Release(Settings);
+            fists.StopOnContact(0.06f);
+            fists.Tick(Settings, 0.05f);
+            Assert.Less(fists.Extension(true, Settings), 0.9f, "değmeden durmaz");
+            fists.Tick(Settings, 0.05f);
+            Assert.AreEqual(1f, fists.Extension(true, Settings), 1e-3f);
+            fists.Tick(Settings, 0.03f);
+            fists.Tick(Settings, 0.03f);
+            Assert.AreEqual(1f, fists.Extension(true, Settings), 1e-3f, "değince bekler");
+            fists.Tick(Settings, 0.05f);
+            Assert.Less(fists.Extension(true, Settings), 0.9f, "sonra döner");
+        }
+
+        [Test]
+        public void StopCharge_KeepsTheChargeOfTheTap()
+        {
+            var fists = new FistMotion();
+            fists.BeginCharge();
+            fists.StopCharge();
+            fists.Tick(Settings, 0.4f);
+            Assert.AreEqual(0f, fists.Release(Settings), 1e-5f);
+        }
+
+        [Test]
+        public void Shove_MovesBothHands_ThenReturns()
+        {
+            var fists = new FistMotion();
+            fists.BeginShove();
+            fists.Tick(Settings, Settings.ShoveDuration * 0.5f);
+            Assert.AreEqual(1f, fists.Extension(true, Settings), 1e-3f);
+            Assert.AreEqual(1f, fists.Extension(false, Settings), 1e-3f);
+            fists.Tick(Settings, Settings.ShoveDuration * 0.6f);
+            Assert.IsFalse(fists.IsShoving);
+            Assert.AreEqual(0f, fists.Extension(true, Settings));
+        }
+
+        [Test]
         public void Release_WithoutCharge_ReturnsMinusOne()
         {
             Assert.AreEqual(-1f, new FistMotion().Release(Settings));

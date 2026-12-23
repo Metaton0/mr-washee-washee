@@ -5,7 +5,6 @@ namespace MrWashee.Player
     {
         public GrabSettings(
             float grabRange,
-            float holdDistance,
             float breakDistance,
             float maxMass,
             float throwSpeed,
@@ -17,7 +16,6 @@ namespace MrWashee.Player
             float restSpeed)
         {
             GrabRange = grabRange;
-            HoldDistance = holdDistance;
             BreakDistance = breakDistance;
             MaxMass = maxMass;
             ThrowSpeed = throwSpeed;
@@ -31,9 +29,7 @@ namespace MrWashee.Player
 
         /// <summary>Eşyayı tutabilmek için gözden en fazla uzaklık (m).</summary>
         public float GrabRange { get; }
-        /// <summary>Tutulan eşyanın gözün önünde durduğu uzaklık (m).</summary>
-        public float HoldDistance { get; }
-        /// <summary>Eşya tutma noktasından bu kadar uzaklaşırsa (duvara takıldı vb.) bırakılır (m).</summary>
+        /// <summary>Eşya elde duracağı yerden bu kadar uzaklaşırsa (duvara takıldı vb.) bırakılır (m).</summary>
         public float BreakDistance { get; }
         /// <summary>Tutulabilecek en ağır eşya (kg).</summary>
         public float MaxMass { get; }

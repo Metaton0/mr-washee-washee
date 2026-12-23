@@ -32,6 +32,10 @@ namespace MrWashee.Characters
             return root + direction * along + side.normalized * height;
         }
 
+        /// <summary>Kol hedefe yetmiyorsa ne kadar esner (1 = kendi boyu, en çok <paramref name="longest"/>).</summary>
+        public static float Stretch(float distance, float length, float longest) =>
+            length <= 0f ? 1f : Mathf.Clamp(distance / length, 1f, Mathf.Max(1f, longest));
+
         /// <summary>Kare hızından bağımsız yaklaşma oranı (0-1).</summary>
         public static float Ease(float speed, float deltaTime) => 1f - Mathf.Exp(-Mathf.Max(0f, speed) * Mathf.Max(0f, deltaTime));
 

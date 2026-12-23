@@ -37,6 +37,9 @@ namespace MrWashee.Characters
         [Tooltip("Model gelince gizlenen greybox parçalar.")]
         [SerializeField] private Renderer[] _greybox = new Renderer[0];
 
+        [Tooltip("Modelin aşağı kayması (m): nesnenin kökü zeminden biraz yukarıda durur, ayaklar yere bassın.")]
+        [SerializeField, Min(0f)] private float _groundOffset;
+
         private readonly List<Link> _links = new List<Link>();
         private CharacterVisual _visual;
         private CharacterSet.Look _look;
@@ -63,6 +66,7 @@ namespace MrWashee.Characters
         private Limb _legR;
         private Vector3 _bodyHeld;
         private Vector3 _bodyFromPelvis;
+        private Pose? _pelvisShown;
         private float _ragdollWeight;
         private float _drop;
         private float _lean;
@@ -71,6 +75,20 @@ namespace MrWashee.Characters
         private Hand _handL;
         private Hand _handR;
         private bool _acting;
+        private readonly ReachMotion _strike = new ReachMotion();
+        private readonly ReachMotion _touch = new ReachMotion();
+        private bool _strikeLeft;
+        private bool _strikeRight;
+        private Vector3? _strikeTarget;
+        private Vector3 _touchPoint;
+        private bool _handlingOn;
+        private bool _handlingLeft;
+        private bool _handlingRight;
+        private float _handling;
+        private SeatActing _handlingTarget;
+        private SeatActing _handlingNow;
+        private bool _crouching;
+        private float _armLength;
         private bool _gesturing;
         private float _gesture;
         private SeatActing _actingTarget;
@@ -124,6 +142,72 @@ namespace MrWashee.Characters
             _gesturing = gesture.HasValue;
         }
 
+        /// <summary>
+        /// Eller bir şeyde: taşıma, itme, makinede çalışma. Konuşma ve masa hareketinden önce gelir; tutmayan kol animasyonda kalır.
+        /// </summary>
+        public void SetHandling(SeatActing pose, bool left = true, bool right = true)
+        {
+            if (_handling <= 0f)
+            {
+                _handlingNow = pose;
+            }
+
+            _handlingOn = true;
+            _handlingTarget = pose;
+            _handlingLeft = left;
+            _handlingRight = right;
+        }
+
+        /// <summary>Eller bırakır.</summary>
+        public void ClearHandling() => _handlingOn = false;
+
+        /// <summary>
+        /// Yumruk (tek el) ya da itme (iki el): el hedefe değer, kol yetmezse gövde atılır. Hedef yoksa önüne (<c>null</c>).
+        /// </summary>
+        public void Strike(bool left, bool right, Vector3? target)
+        {
+            if (_set == null)
+            {
+                return;
+            }
+
+            _strikeLeft = left;
+            _strikeRight = right;
+            _strikeTarget = target;
+            _strike.Begin(_set.StrikeSeconds);
+            if (left != right)
+            {
+                Play(left ? Actions.PunchL : Actions.PunchR);
+            }
+        }
+
+        /// <summary>Sağ el bir noktaya (düğme, kapak) uzanıp döner.</summary>
+        public void Touch(Vector3 point)
+        {
+            if (_set != null)
+            {
+                _touchPoint = point;
+                _touch.Begin(_set.TouchSeconds);
+            }
+        }
+
+        /// <summary>
+        /// Yerdeki kişi taşınırken pelvisin bu karede görüneceği yer: beden fizikteki pozuyla, ama taşıyanın elinde çizilir.
+        /// <c>null</c> = fizikteki yerinde.
+        /// </summary>
+        public void ShowPelvisAt(Pose? pelvis) => _pelvisShown = pelvis;
+
+        /// <summary>Eğilme (parçaları olmayan karakterde: oyuncu).</summary>
+        public void SetCrouching(bool crouching) => _crouching = crouching;
+
+        /// <summary>Omzun kişiye göre yeri; model yoksa <c>false</c>.</summary>
+        public bool TryGetShoulder(bool left, out Vector3 local)
+        {
+            var arm = left ? _armL : _armR;
+            local = arm != null ? transform.InverseTransformPoint(arm.Upper.position) : default;
+            return arm != null;
+        }
+
         /// <summary>Bakılan nokta (dünya); <c>null</c> = önüne.</summary>
         public void LookAt(Vector3? point) => _lookAt = point;
 
@@ -144,6 +228,9 @@ namespace MrWashee.Characters
             _anchor = anchor;
             _greybox = greybox ?? new Renderer[0];
         }
+
+        /// <summary>Kurulum scripti bağlar: kökün zeminden yüksekliği.</summary>
+        public void SetGroundOffset(float offset) => _groundOffset = offset;
 
         private void Awake()
         {
@@ -245,17 +332,52 @@ namespace MrWashee.Characters
             // Greybox parçaları olmayan karakter (yaşlı adam) yalnızca ayakta durur: bakar ve konuşur.
             var ragdoll = _pelvis != null && _limbBody != null && !_limbBody.isKinematic;
             _ragdollWeight = Mathf.MoveTowards(_ragdollWeight, ragdoll ? 1f : 0f, dt / (ragdoll ? RagdollBlendIn : _set.GetUpSeconds));
+            StepOut(ragdoll, dt);
             if (_pelvis != null)
             {
                 TrackPose(ragdoll, dt);
-                ApplyPose(dt);
+            }
+            else
+            {
+                var ease = LimbMath.Ease(_set.PoseEase, dt);
+                _drop = Mathf.Lerp(_drop, _crouching ? _set.CrouchDrop : 0f, ease);
+                _lean = Mathf.Lerp(_lean, _crouching ? _set.CrouchLean : 0f, ease);
             }
 
+            ApplyPose(dt);
             _gesture = Mathf.MoveTowards(_gesture, _gesturing && !ragdoll && _sit < 0.05f ? 1f : 0f, dt * _set.GestureEase);
+            _handling = Mathf.MoveTowards(_handling, _handlingOn && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
             ApplyHands(dt);
+            ApplyReach();
             ApplyGaze(ragdoll, dt);
             HeadLocal = transform.InverseTransformPoint(_head.position);
             ApplyRagdoll(ragdoll);
+        }
+
+        /// <summary>Model zemine basar; vururken kol yetmiyorsa hedefe atılıp döner.</summary>
+        private void StepOut(bool ragdoll, float dt)
+        {
+            _strike.Tick(dt);
+            _touch.Tick(dt);
+            var place = _visual.transform.parent.position - transform.up * _groundOffset;
+            _visual.transform.position = place;
+            if (ragdoll)
+            {
+                return;
+            }
+
+            var arm = _armLength * _set.ArmStretch;
+            if (_strike.Active && _strikeTarget.HasValue)
+            {
+                var shoulder = (_armL.Upper.position + _armR.Upper.position) * 0.5f;
+                place += ReachMotion.Lunge(shoulder, _strikeTarget.Value, arm + CarryPoses.Knuckles, _set.StrikeLunge) * _strike.Weight;
+            }
+            else if (_touch.Active)
+            {
+                place += ReachMotion.Lunge(_armR.Upper.position, _touchPoint, arm + CarryPoses.Fingertips, _set.TouchLunge) * _touch.Weight;
+            }
+
+            _visual.transform.position = place;
         }
 
         private void TrackSpeed(float dt)
@@ -336,17 +458,38 @@ namespace MrWashee.Characters
 
         }
 
-        /// <summary>Kollar, eller ve üst gövde: masada oyun ya da ayakta konuşma.</summary>
+        /// <summary>Kollar, eller ve üst gövde: masada oyun, ayakta konuşma ya da bir şey taşıma.</summary>
         private void ApplyHands(float dt)
         {
             var weight = Mathf.Max(_reach, Mathf.SmoothStep(0f, 1f, _gesture));
-            if (weight < 0.01f)
+            var hold = Mathf.SmoothStep(0f, 1f, _handling);
+            if (weight < 0.01f && hold < 0.01f)
             {
                 return;
             }
 
+            var pose = default(SeatActing);
+            var nod = 0f;
+            var lean = 0f;
+            if (weight >= 0.01f)
+            {
+                pose = Act(dt, out nod);
+                lean = (pose.Lean + Mathf.Sin((Time.time + _phase) * _set.BreathSpeed) * _set.BreathDegrees) * weight;
+            }
+
+            _handlingNow = SeatActing.Lerp(_handlingNow, _handlingTarget, LimbMath.Ease(_set.HandlingFollow, dt));
+            lean += _handlingNow.Lean * hold;
             var right = transform.right;
-            var forward = transform.forward;
+            _abdomen.rotation = Quaternion.AngleAxis(lean, right) * _abdomen.rotation;
+            _head.rotation = Quaternion.AngleAxis(pose.Turn * weight, transform.up)
+                * Quaternion.AngleAxis(nod * weight + _handlingNow.Nod * hold, right) * _head.rotation;
+            PlaceArm(_armL, _handL, -1f, pose.Left, weight, _handlingNow.Left, _handlingLeft ? hold : 0f);
+            PlaceArm(_armR, _handR, 1f, pose.Right, weight, _handlingNow.Right, _handlingRight ? hold : 0f);
+        }
+
+        /// <summary>Masada oyun ya da konuşma: yumuşatılmış duruş, ellerin gezinmesi, yemek.</summary>
+        private SeatActing Act(float dt, out float nod)
+        {
             var time = Time.time + _phase;
             if (!_acting && _gesture <= 0f)
             {
@@ -355,12 +498,10 @@ namespace MrWashee.Characters
 
             _actingNow = SeatActing.Lerp(_actingNow, _actingTarget, LimbMath.Ease(_set.ActingEase, dt));
             var pose = _actingNow;
-            var breath = Mathf.Sin(time * _set.BreathSpeed) * _set.BreathDegrees;
-            _abdomen.rotation = Quaternion.AngleAxis((pose.Lean + breath) * weight, right) * _abdomen.rotation;
             var drift = _set.TableHandDrift;
             pose.Left.Wrist += new Vector3(Mathf.Sin(time * 0.7f + 2f), 0f, Mathf.Cos(time * 1.1f)) * drift;
             pose.Right.Wrist += new Vector3(Mathf.Sin(time * 0.9f), 0f, Mathf.Sin(time * 1.3f)) * drift;
-            var nod = pose.Nod;
+            nod = pose.Nod;
             if (_look.Eats && _reach > 0.01f)
             {
                 var bite = LimbMath.Bite(time, _set.BitePeriod, _set.BiteShare);
@@ -374,12 +515,61 @@ namespace MrWashee.Characters
                 nod += Mathf.Sin(time * _set.ChewSpeed) * _set.ChewDegrees * (1f - bite) + bite * 8f;
             }
 
-            _head.rotation = Quaternion.AngleAxis(pose.Turn * weight, transform.up) * Quaternion.AngleAxis(nod * weight, right) * _head.rotation;
-            var down = -transform.up;
-            _armL.Reach(transform.TransformPoint(pose.Left.Wrist), down - right * 0.6f - forward * 0.3f, weight);
-            _armR.Reach(transform.TransformPoint(pose.Right.Wrist), down + right * 0.6f - forward * 0.3f, weight);
-            _handL?.Apply(transform, pose.Left, weight);
-            _handR?.Apply(transform, pose.Right, weight);
+            return pose;
+        }
+
+        /// <summary>Bir kolu duruşuna götürür; taşınan şey konuşma / masa duruşunun üstüne gelir.</summary>
+        private void PlaceArm(Limb arm, Hand hand, float side, HandPose act, float actWeight, HandPose hold, float holdWeight)
+        {
+            var weight = 1f - (1f - actWeight) * (1f - holdWeight);
+            if (weight < 0.01f)
+            {
+                return;
+            }
+
+            var pose = holdWeight < 0.01f ? act : actWeight < 0.01f ? hold : HandPose.Lerp(act, hold, holdWeight);
+            PlaceArm(arm, hand, side, pose, weight, Mathf.Lerp(1f, _set.ArmStretch, holdWeight));
+        }
+
+        private void PlaceArm(Limb arm, Hand hand, float side, HandPose pose, float weight, float longest)
+        {
+            var elbow = -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f;
+            arm.Reach(transform.TransformPoint(pose.Wrist), elbow, weight, longest);
+            hand?.Apply(transform, pose, weight);
+        }
+
+        /// <summary>Kısa hareketler: yumruk, itme, dokunma. El hedefe değer.</summary>
+        private void ApplyReach()
+        {
+            if (_strike.Active)
+            {
+                var target = _strikeTarget.HasValue
+                    ? transform.InverseTransformPoint(_strikeTarget.Value)
+                    : transform.InverseTransformPoint(_head.position) + new Vector3(0f, -0.2f, _armLength + CarryPoses.Knuckles);
+                Strike(true, target);
+                Strike(false, target);
+            }
+
+            if (_touch.Active)
+            {
+                TryGetShoulder(false, out var shoulder);
+                PlaceArm(_armR, _handR, 1f, CarryPoses.Point(transform.InverseTransformPoint(_touchPoint), shoulder), _touch.Weight, _set.ArmStretch);
+            }
+        }
+
+        private void Strike(bool left, Vector3 target)
+        {
+            if (left ? !_strikeLeft : !_strikeRight)
+            {
+                return;
+            }
+
+            var side = left ? -1f : 1f;
+            TryGetShoulder(left, out var shoulder);
+            var pose = _strikeLeft && _strikeRight
+                ? CarryPoses.Push(target + Vector3.right * (side * _set.PushSpread * 0.5f), shoulder)
+                : CarryPoses.Punch(target, shoulder, !left);
+            PlaceArm(left ? _armL : _armR, left ? _handL : _handR, side, pose, _strike.Weight, _set.ArmStretch);
         }
 
         /// <summary>Baş, bakılan noktaya sınırlı döner.</summary>
@@ -407,9 +597,12 @@ namespace MrWashee.Characters
                 return;
             }
 
+            var turn = Quaternion.identity;
             if (ragdoll)
             {
-                _bodyHeld = _pelvis.position + _pelvis.rotation * _bodyFromPelvis;
+                var pelvis = _pelvisShown ?? new Pose(_pelvis.position, _pelvis.rotation);
+                turn = pelvis.rotation * Quaternion.Inverse(_pelvis.rotation);
+                _bodyHeld = pelvis.position + pelvis.rotation * _bodyFromPelvis;
             }
 
             _body.position = Vector3.Lerp(_body.position, _bodyHeld, _ragdollWeight);
@@ -422,7 +615,7 @@ namespace MrWashee.Characters
 
                 if (ragdoll)
                 {
-                    link.Held = link.Proxy.rotation * link.FromProxy;
+                    link.Held = turn * link.Proxy.rotation * link.FromProxy;
                 }
 
                 link.Bone.rotation = Quaternion.Slerp(link.Bone.rotation, link.Held, _ragdollWeight);
@@ -479,10 +672,12 @@ namespace MrWashee.Characters
                 _visual.Animator.Update(0f);
             }
 
+            _visual.FollowWithBounds(_body);
             _abdomen = _visual.Bone("Abdomen");
             _head = _visual.Bone("Head");
             _armL = new Limb(_visual, "UpperArm.L", "LowerArm.L", "Wrist.L", false, 12f);
             _armR = new Limb(_visual, "UpperArm.R", "LowerArm.R", "Wrist.R", false, 12f);
+            _armLength = _armR.Length;
             _legL = new Limb(_visual, "UpperLeg.L", "LowerLeg.L", "Foot.L", true, -14f);
             _legR = new Limb(_visual, "UpperLeg.R", "LowerLeg.R", "Foot.R", true, -14f);
             AddLink(_body, "Pelvis");
@@ -580,7 +775,9 @@ namespace MrWashee.Characters
                 _endRotation = Quaternion.Inverse(Lower.rotation) * End.rotation;
             }
 
-            public Vector3 EndPosition => Lower.position + Lower.rotation * _endOffset;
+            public Vector3 EndPosition => _detachedEnd ? Lower.position + Lower.rotation * _endOffset : End.position;
+
+            public float Length => Vector3.Distance(Upper.position, Lower.position) + Vector3.Distance(Lower.position, EndPosition);
 
             /// <summary>Üst parçayı döndürür, alt parça eski yönünde kalır (diz kırılır).</summary>
             public void Swing(float degrees, Vector3 axis)
@@ -600,13 +797,23 @@ namespace MrWashee.Characters
                 }
             }
 
-            /// <summary>Eli / ayağı hedefe uzatır.</summary>
-            public void Reach(Vector3 target, Vector3 pole, float weight)
+            /// <summary>Eli / ayağı hedefe uzatır; yetmezse kol en çok <paramref name="longest"/> kat esner.</summary>
+            public void Reach(Vector3 target, Vector3 pole, float weight, float longest = 1f)
             {
                 var end = EndPosition;
                 var upperLength = Vector3.Distance(Upper.position, Lower.position);
                 var lowerLength = Vector3.Distance(Lower.position, end);
                 target = Vector3.Lerp(end, target, weight);
+                var stretch = LimbMath.Stretch(Vector3.Distance(Upper.position, target), upperLength + lowerLength, longest);
+                if (stretch > 1f && !_detachedEnd)
+                {
+                    var forearm = End.position - Lower.position;
+                    Lower.position = Upper.position + (Lower.position - Upper.position) * stretch;
+                    End.position = Lower.position + forearm * stretch;
+                    upperLength *= stretch;
+                    lowerLength *= stretch;
+                }
+
                 var joint = LimbMath.SolveJoint(Upper.position, target, upperLength, lowerLength, pole, out var reached);
                 Upper.rotation = Quaternion.FromToRotation(Lower.position - Upper.position, joint - Upper.position) * Upper.rotation;
                 Lower.rotation = Quaternion.FromToRotation(EndPosition - Lower.position, reached - Lower.position) * Lower.rotation;

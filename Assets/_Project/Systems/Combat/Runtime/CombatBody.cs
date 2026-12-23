@@ -59,12 +59,25 @@ namespace MrWashee.Combat
             {
                 _grab.PhysicsEnabled = false;
                 _grab.GrabEnabled = false;
+                _grab.LetGo += OnLetGo;
             }
         }
 
         private void OnDestroy()
         {
             _state.OnChange -= OnStateChanged;
+            if (_grab != null)
+            {
+                _grab.LetGo -= OnLetGo;
+            }
+        }
+
+        private void OnLetGo(Vector3 velocity)
+        {
+            if (_ragdoll != null)
+            {
+                _ragdoll.LetGo(velocity);
+            }
         }
 
         public override void OnStartNetwork()
@@ -192,6 +205,11 @@ namespace MrWashee.Combat
 
         private void Update()
         {
+            if (_ragdoll != null && _grab != null)
+            {
+                _ragdoll.HoldUp(_grab.IsHeld, _grab.IsHeldLocally);
+            }
+
             if (!IsServerInitialized || _config == null)
             {
                 return;

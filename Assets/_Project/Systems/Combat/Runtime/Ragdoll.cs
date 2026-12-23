@@ -16,8 +16,15 @@ namespace MrWashee.Combat
         [Tooltip("Ayaktayken kullanılan tek kapsül (NavMesh ajanı ve oyuncu çarpışması). Ragdoll'da kapanır.")]
         [SerializeField] private Collider _standingCollider;
 
+        [Tooltip("Yakasından kaldırılınca göğsün dikleşme hızı (1/sn).")]
+        [SerializeField, Min(1f)] private float _straightenSpeed = 12f;
+
         private readonly List<Pose> _localPoses = new List<Pose>();
+        private Rigidbody _chest;
+        private Pose _chestRest;
         private bool _active;
+        private bool _heldUp;
+        private bool _carriedHere;
 
         public Rigidbody Pelvis => _pelvis;
 
@@ -38,6 +45,11 @@ namespace MrWashee.Combat
                 _localPoses.Add(new Pose(body.transform.localPosition, body.transform.localRotation));
                 body.interpolation = RigidbodyInterpolation.None;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                if (body != _pelvis && body.name == "Chest")
+                {
+                    _chest = body;
+                    _chestRest = _localPoses[_localPoses.Count - 1];
+                }
             }
 
             if (_standingCollider != null)
@@ -63,12 +75,12 @@ namespace MrWashee.Combat
 
             // Ara değerleme yalnızca simüle edilen parçada: kinematik parçada açık kalırsa transform'u eski fizik
             // pozuna geri yazar, ayaktaki NPC yürürken pelvis geride kalır.
-            SetInterpolation(_pelvis);
+            SetInterpolation(_pelvis, _carriedHere);
             foreach (var limb in _limbs)
             {
                 if (limb != null)
                 {
-                    SetInterpolation(limb);
+                    SetInterpolation(limb, false);
                 }
             }
 
@@ -104,6 +116,35 @@ namespace MrWashee.Combat
             if (!active)
             {
                 RestorePose();
+            }
+        }
+
+        /// <summary>
+        /// Yakasından tutulurken gövde dik ve katı durur; baş, kollar ve bacaklar sarkar (her makinede). Tutan makinede
+        /// (<paramref name="carriedHere"/>) pelvis fizik adımlarıyla taşınır, arası yumuşatılır.
+        /// </summary>
+        public void HoldUp(bool held, bool carriedHere)
+        {
+            held &= _active;
+            _carriedHere = held && carriedHere;
+            if (_chest == null)
+            {
+                return;
+            }
+
+            if (_heldUp != held)
+            {
+                _heldUp = held;
+                ResetVelocity(_chest);
+                _chest.isKinematic = held || !_active;
+            }
+
+            if (held)
+            {
+                var ease = 1f - Mathf.Exp(-_straightenSpeed * Time.deltaTime);
+                var chest = _chest.transform;
+                chest.localPosition = Vector3.Lerp(chest.localPosition, _chestRest.position, ease);
+                chest.localRotation = Quaternion.Slerp(chest.localRotation, _chestRest.rotation, ease);
             }
         }
 
@@ -148,21 +189,33 @@ namespace MrWashee.Combat
         }
 
         /// <summary>Simüle edilen (kinematik olmayan) tüm parçalara aynı hızı verir: bütün beden birlikte uçar.</summary>
-        public void Launch(Vector3 velocity)
+        public void Launch(Vector3 velocity) => Launch(velocity, 4f);
+
+        /// <summary>Elden bırakıldı ya da fırlatıldı: göğüs çözülür; fırlatmada bütün beden birlikte uçar.</summary>
+        public void LetGo(Vector3 velocity)
+        {
+            HoldUp(false, false);
+            if (velocity.sqrMagnitude > 0f)
+            {
+                Launch(velocity, 0f);
+            }
+        }
+
+        private void Launch(Vector3 velocity, float spin)
         {
             foreach (var body in AllBodies())
             {
                 if (!body.isKinematic)
                 {
                     body.linearVelocity = velocity;
-                    body.angularVelocity = Random.insideUnitSphere * 4f;
+                    body.angularVelocity = Random.insideUnitSphere * spin;
                 }
             }
         }
 
-        private static void SetInterpolation(Rigidbody body)
+        private static void SetInterpolation(Rigidbody body, bool movedByPhysics)
         {
-            var wanted = body.isKinematic ? RigidbodyInterpolation.None : RigidbodyInterpolation.Interpolate;
+            var wanted = body.isKinematic && !movedByPhysics ? RigidbodyInterpolation.None : RigidbodyInterpolation.Interpolate;
             if (body.interpolation != wanted)
             {
                 body.interpolation = wanted;

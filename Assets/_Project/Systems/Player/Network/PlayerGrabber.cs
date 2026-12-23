@@ -11,6 +11,7 @@ namespace MrWashee.Player
     /// host mesafeyi, kütleyi ve başkasının tutmadığını doğrular, sahipliği verir; reddederse istemci bırakır.
     /// Fırlatmada sahip hızı yerelde uygular, host'a bildirir.
     /// </summary>
+    [DefaultExecutionOrder(-20)] // Eşya önce yerini alır; kollar, görünüşler ve ekrandaki eller ona göre yerleşir.
     public sealed class PlayerGrabber : NetworkBehaviour
     {
         [SerializeField] private PlayerMovement _movement;
@@ -18,7 +19,13 @@ namespace MrWashee.Player
         [Tooltip("Işının çıktığı kamera. Boşsa gözden, bakış yönüne atılır.")]
         [SerializeField] private Transform _view;
 
+        private readonly MeleeSwing _swing = new MeleeSwing();
         private GrabbableBody _held;
+        private Pose _pulledFrom;
+        private float _heldSince;
+        private Vector3 _eye;
+        private Vector3 _eyeVelocity;
+        private float _eyeTime;
         private int _interactFrame = -1;
         private int _punchFrame = -1;
 
@@ -26,6 +33,9 @@ namespace MrWashee.Player
         public bool IsHolding => _held != null;
 
         public GrabbableBody Held => _held;
+
+        /// <summary>Elde sopa / şişe sallama (yalnızca görünüş); <c>Combat</c> vuruşu kabul edince başlatır.</summary>
+        public MeleeSwing Swing => _swing;
 
         /// <summary>Yerel oyuncunun baktığı, tutabileceği eşya (HUD ipucu için); yoksa null.</summary>
         public GrabbableBody Target { get; private set; }
@@ -47,6 +57,9 @@ namespace MrWashee.Player
         private Vector3 Eye => _view != null ? _view.position : _movement.EyePosition;
 
         private Vector3 Look => _view != null ? _view.forward : _movement.LookDirection;
+
+        /// <summary>Eller vuruş sarsıntısında kamerayla oynamaz: kameranın taşındığı baş noktası.</summary>
+        private Vector3 HandsEye => _view != null && _view.parent != null ? _view.parent.position : _movement.EyePosition;
 
         private void Update()
         {
@@ -83,8 +96,7 @@ namespace MrWashee.Player
                 return;
             }
 
-            var holdPoint = GrabRules.HoldPoint(Eye, Look, settings.HoldDistance);
-            if (GrabRules.ShouldDrop(Vector3.Distance(_held.Position, holdPoint), settings.BreakDistance))
+            if (GrabRules.ShouldDrop(Vector3.Distance(_held.Position, HeldPose(HandsEye).position), settings.BreakDistance))
             {
                 Drop(Vector3.zero, false);
                 return;
@@ -108,7 +120,8 @@ namespace MrWashee.Player
                 // Sahiplik henüz gelmediyse fiziği bu makine simüle edemez; fırlatma o ana kadar beklemeye alınmaz, yok sayılır.
                 if (_held.IsOwner)
                 {
-                    Drop(ThrowMath.ThrowVelocity(Look, _held.Mass, settings), true);
+                    var from = _held.Position + _held.transform.rotation * _held.Shape.Bounds.center;
+                    Drop(ThrowMath.ThrowVelocity(ThrowMath.Aim(from, Eye, Look, Config.ThrowFocus), _held.WholeMass, settings), true);
                 }
             }
         }
@@ -117,7 +130,45 @@ namespace MrWashee.Player
         {
             if (IsOwner && _held != null)
             {
-                _held.MoveHeld(GrabRules.HoldPoint(Eye, Look, Config.Grab.HoldDistance));
+                // Göz son çizilen karede kaldı; fizik adımının anına ilerletilir ki yürürken eşya elde titremesin.
+                _held.MoveHeld(HeldPose(_eye + _eyeVelocity * Mathf.Max(0f, Time.fixedTime - _eyeTime)));
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            var eye = HandsEye;
+            var elapsed = Time.time - _eyeTime;
+            _eyeVelocity = elapsed > 0f && elapsed < 0.1f ? (eye - _eye) / elapsed : Vector3.zero;
+            _eye = eye;
+            _eyeTime = Time.time;
+            _swing.Tick(Time.deltaTime, Config.Swing);
+            if (_held != null)
+            {
+                _held.ShowHeld(HeldPose(eye));
+            }
+        }
+
+        /// <summary>Tutulan eşyanın eldeki yeri: eller nerede tutuyorsa orada, oyuncuyla birlikte döner.</summary>
+        private Pose HeldPose(Vector3 eye)
+        {
+            var hold = Config.Hold;
+            var swing = _swing.IsSwinging ? _swing.Offset(Config.Swing) : (Pose?)null;
+            var pose = HoldRules.ItemPose(_held.Shape, eye, _movement.Yaw, _movement.Pitch, hold, swing);
+            return HoldRules.Pull(_pulledFrom, pose, Time.time - _heldSince, hold.PullSeconds);
+        }
+
+        /// <summary>Yerel oyuncu elindekini düşürür (yere serilince).</summary>
+        public void DropHeld()
+        {
+            if (_held != null)
+            {
+                Drop(Vector3.zero, false);
             }
         }
 
@@ -178,6 +229,15 @@ namespace MrWashee.Player
             }
 
             _held = body;
+            if (body != null)
+            {
+                _pulledFrom = new Pose(body.transform.position, body.transform.rotation);
+                _heldSince = Time.time;
+                _eye = HandsEye;
+                _eyeTime = Time.time;
+                _eyeVelocity = Vector3.zero;
+            }
+
             HeldChanged?.Invoke(body);
         }
 

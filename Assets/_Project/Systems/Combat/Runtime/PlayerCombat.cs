@@ -181,6 +181,11 @@ namespace MrWashee.Combat
             {
                 _feel.SetDowned(next);
             }
+
+            if (next && _grabber != null && IsOwner)
+            {
+                _grabber.DropHeld();
+            }
         }
 
         private void OnPunchReleased(float charge01)
@@ -211,7 +216,8 @@ namespace MrWashee.Combat
             }
 
             _lastLocalAttack = Time.time;
-            var target = FindTarget(item != null ? item.transform : null);
+            var target = FindTarget(item != null ? item.transform : null, out var point);
+            ShowAttack(kind, target != null ? point : (Vector3?)null, role.CooldownSeconds);
             if (target == null)
             {
                 return;
@@ -225,8 +231,54 @@ namespace MrWashee.Combat
             RequestHit(target, kind, heldSeconds, item);
         }
 
-        /// <summary>Bakılan yöndeki en yakın vurulabilir hedef (NPC ya da başka oyuncu). Kendini ve elindekini atlar.</summary>
-        private NetworkObject FindTarget(Transform ignore)
+        // ---- Görünüş: eller hedefe uzanır, öteki oyuncular da görür ----
+
+        private void ShowAttack(HitKind kind, Vector3? point, float cooldown)
+        {
+            var left = kind != HitKind.Item && (kind == HitKind.Push || (_fists != null && !_fists.Motion.RightActive));
+            var right = kind != HitKind.Item && (kind == HitKind.Push || !left);
+            if (_fists != null)
+            {
+                _fists.RestUntil(Time.time + cooldown);
+                if (kind == HitKind.Punch)
+                {
+                    _fists.AimPunch(point);
+                }
+                else if (kind == HitKind.Push)
+                {
+                    _fists.Shove(point);
+                }
+            }
+
+            if (kind == HitKind.Item)
+            {
+                // Sallanan eşyayı ağ taşır; öteki oyuncularda kol eşyayı izler.
+                _grabber.Swing.Begin();
+                return;
+            }
+
+            ShowStrike(left, right, point ?? Vector3.zero, point.HasValue);
+            SendStrike(left, right, point ?? Vector3.zero, point.HasValue);
+        }
+
+        [ServerRpc]
+        private void SendStrike(bool left, bool right, Vector3 point, bool aimed) => RpcStrike(left, right, point, aimed);
+
+        [ObserversRpc(ExcludeOwner = true)]
+        private void RpcStrike(bool left, bool right, Vector3 point, bool aimed) => ShowStrike(left, right, point, aimed);
+
+        private void ShowStrike(bool left, bool right, Vector3 point, bool aimed)
+        {
+            if (_avatar != null && _avatar.Character != null)
+            {
+                _avatar.Character.Strike(left, right, aimed ? point : (Vector3?)null);
+            }
+        }
+
+        /// <summary>
+        /// Bakılan yöndeki en yakın vurulabilir hedef (NPC ya da başka oyuncu) ve vurulacak yeri. Kendini ve elindekini atlar.
+        /// </summary>
+        private NetworkObject FindTarget(Transform ignore, out Vector3 point)
         {
             var eye = _movement.EyePosition;
             var look = _movement.LookDirection;
@@ -234,6 +286,7 @@ namespace MrWashee.Combat
             var count = Physics.SphereCastNonAlloc(eye, _config.HitRadius, look, Hits, _config.Reach, layers, QueryTriggerInteraction.Ignore);
             NetworkObject best = null;
             var bestDistance = float.MaxValue;
+            point = eye + look * _config.Reach;
             for (var i = 0; i < count; i++)
             {
                 var hit = Hits[i];
@@ -258,6 +311,8 @@ namespace MrWashee.Combat
 
                 bestDistance = hit.distance;
                 best = nob;
+                // Küre hedefin içinde başladıysa (dip dibe) çarpma noktası yoktur.
+                point = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(eye + look * _config.HitRadius);
             }
 
             return best;

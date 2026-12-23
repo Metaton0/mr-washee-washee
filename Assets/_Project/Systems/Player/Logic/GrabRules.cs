@@ -1,8 +1,6 @@
-using UnityEngine;
-
 namespace MrWashee.Player
 {
-    /// <summary>Tutma kuralları: tutulabilir mi, nerede durur, ne zaman düşer, sahiplik ne zaman host'a döner. Düz C#, test edilir.</summary>
+    /// <summary>Tutma kuralları: tutulabilir mi, ne zaman düşer, sahiplik ne zaman host'a döner. Düz C#, test edilir.</summary>
     public static class GrabRules
     {
         /// <summary>Eşya tutulabilir mi? Başkası tutuyorsa ya da çok ağırsa hayır.</summary>
@@ -11,17 +9,10 @@ namespace MrWashee.Player
             return !heldByOther && mass > 0f && mass <= maxMass;
         }
 
-        /// <summary>Tutulan eşyanın durması gereken nokta: gözün önünde, bakış yönünde.</summary>
-        public static Vector3 HoldPoint(Vector3 eye, Vector3 lookDirection, float holdDistance)
+        /// <summary>Eşya elde duracağı yerden (<see cref="HoldRules.ItemPose"/>) çok uzaklaştıysa (bir şeye takıldı) elden düşer.</summary>
+        public static bool ShouldDrop(float distanceFromHands, float breakDistance)
         {
-            var direction = lookDirection.sqrMagnitude > 0f ? lookDirection.normalized : Vector3.forward;
-            return eye + direction * Mathf.Max(0f, holdDistance);
-        }
-
-        /// <summary>Eşya tutma noktasından çok uzaklaştıysa (bir şeye takıldı) elden düşer.</summary>
-        public static bool ShouldDrop(float distanceFromHoldPoint, float breakDistance)
-        {
-            return distanceFromHoldPoint > breakDistance;
+            return distanceFromHands > breakDistance;
         }
 
         /// <summary>

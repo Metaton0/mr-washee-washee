@@ -241,6 +241,9 @@ MonoBehaviour:
   _body: {fileID: 4883591100912446956}
   _config: {fileID: 11400000, guid: 2f8f3e036f358a2409015e242d4e3f97, type: 2}
   _isMeleeWeapon: 1
+  _holdStyle: 1
+  _gripPoint: {x: 0, y: 0, z: 0.3}
+  _tip: {x: 0, y: 0, z: -1}
 --- !u!114 &5579381558094597529
 MonoBehaviour:
   m_ObjectHideFlags: 0

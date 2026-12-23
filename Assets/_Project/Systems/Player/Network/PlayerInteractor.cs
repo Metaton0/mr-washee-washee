@@ -21,6 +21,7 @@ namespace MrWashee.Player
         [SerializeField] private PlayerGrabber _grabber;
 
         private NetworkObject _focusedObject;
+        private Vector3 _focusPoint;
 
         /// <summary>Yerel oyuncunun baktığı etkileşimli nesne; yoksa null.</summary>
         public IInteractable Focused { get; private set; }
@@ -43,7 +44,8 @@ namespace MrWashee.Player
             var grabberUsesInteract = _grabber != null && (_grabber.IsHolding || _grabber.HandledInteractThisFrame);
             if (_input.InteractPressedThisFrame && _focusedObject != null && !grabberUsesInteract)
             {
-                RequestInteract(_focusedObject);
+                ShowTouch(_focusPoint);
+                RequestInteract(_focusedObject, _focusPoint);
             }
         }
 
@@ -56,6 +58,7 @@ namespace MrWashee.Player
                 && TryGetInteractable(hit.collider, out var nob, out var interactable)
                 && interactable.CanInteract(_avatar.Id))
             {
+                _focusPoint = hit.point;
                 SetFocus(nob, interactable);
                 return;
             }
@@ -83,8 +86,9 @@ namespace MrWashee.Player
             return nob != null && nob.TryGetComponent(out interactable);
         }
 
+        /// <param name="lookPoint">Bakılan nokta: yalnızca karakterin elinin gideceği yer, kurala karışmaz.</param>
         [ServerRpc]
-        private void RequestInteract(NetworkObject target)
+        private void RequestInteract(NetworkObject target, Vector3 lookPoint)
         {
             if (target == null || !target.IsSpawned || !target.TryGetComponent<IInteractable>(out var interactable))
             {
@@ -100,7 +104,20 @@ namespace MrWashee.Player
             var actor = _avatar.Id;
             if (interactable.CanInteract(actor))
             {
+                RpcTouch(InteractionReach.IsWithinReach(_movement.EyePosition, lookPoint, Config.InteractRange, Config.HostReachTolerance) ? lookPoint : closest);
                 interactable.Interact(actor);
+            }
+        }
+
+        /// <summary>Öteki oyuncular karakterin elini kullanılan nesneye uzattığını görür (yalnızca görünüş).</summary>
+        [ObserversRpc(ExcludeOwner = true)]
+        private void RpcTouch(Vector3 point) => ShowTouch(point);
+
+        private void ShowTouch(Vector3 point)
+        {
+            if (_avatar.Character != null)
+            {
+                _avatar.Character.Touch(point);
             }
         }
 

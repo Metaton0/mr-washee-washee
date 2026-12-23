@@ -59,6 +59,29 @@ namespace MrWashee.Characters
             }
         }
 
+        /// <summary>
+        /// Çizim sınırı bu kemiği izler. Yoksa yere serilip savrulan kişi, kökünün durduğu yer ekranda olmadığı için
+        /// görünmez olur.
+        /// </summary>
+        public void FollowWithBounds(Transform body)
+        {
+            if (_renderer == null || body == null)
+            {
+                return;
+            }
+
+            var world = _renderer.bounds;
+            var local = new Bounds(body.InverseTransformPoint(world.center), Vector3.zero);
+            for (var i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1);
+                local.Encapsulate(body.InverseTransformPoint(world.center + Vector3.Scale(world.extents, corner)));
+            }
+
+            _renderer.rootBone = body;
+            _renderer.localBounds = local;
+        }
+
         /// <summary>Kemik (adıyla); yoksa <c>null</c>.</summary>
         public Transform Bone(string boneName)
         {

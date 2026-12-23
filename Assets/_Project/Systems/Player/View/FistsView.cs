@@ -6,8 +6,11 @@ namespace MrWashee.Player
     /// <summary>
     /// Ekrandaki iki büyük yumruk (docs/13: "yumruklar ekranda büyük, vuruşta öne atılır").
     /// Yalnızca yerel oyuncuda açıktır ve yalnızca görseldir: vuruşun sonucunu <c>Combat</c> (#16) belirler,
-    /// <see cref="PunchReleased"/>'i dinler. Hareket kuralları <see cref="FistMotion"/>'da.
+    /// <see cref="PunchReleased"/>'i dinler. Eller neye değiyorsa oraya gider (#186): tutulan eşyanın tutma yerine
+    /// (<see cref="HoldRules"/>), yumruk ve itme hedefe, E'de bakılan noktaya (<see cref="ArmReach"/>). Hareket kuralları
+    /// <see cref="FistMotion"/>'da.
     /// </summary>
+    [DefaultExecutionOrder(100)] // Kamera ve tutulan eşya bu karedeki yerini aldıktan sonra.
     public sealed class FistsView : MonoBehaviour
     {
         [SerializeField] private PlayerConfig _config;
@@ -23,15 +26,15 @@ namespace MrWashee.Player
 
         private readonly FistMotion _motion = new FistMotion();
         private readonly FistGuard _guard = new FistGuard();
-        private bool _reachShown;
-        private Vector3 _rightRest;
-        private Vector3 _leftRest;
-        private Quaternion _rightRotation;
-        private Quaternion _leftRotation;
+        private Arm _right;
+        private Arm _left;
+        private Vector3? _hitPoint;
+        private Vector3? _touchPoint;
         private Vector3 _lastPosition;
         private float _walked;
         private float _swayWeight;
-        private bool _holdingShown;
+        private float _readyAt;
+        private bool _released;
 
         /// <summary>Yumruk atıldı (yerel). Değer dolum oranı, 0-1 (1 = tam dolu güçlü yumruk).</summary>
         public event Action<float> PunchReleased;
@@ -41,62 +44,45 @@ namespace MrWashee.Player
         /// <summary>Sağ elde küçük bir eşya (içki) var: el açık ve önde durur.</summary>
         public bool CarriesItem { get; set; }
 
-        private bool _itemShown;
-        private float _frozenFor;
-
-        /// <summary>Vuruş anı donması (hit-stop, docs/13: 50-70 ms): yumruklar kısa süre olduğu yerde kalır.</summary>
+        /// <summary>Vuruş anı donması (hit-stop, docs/13: 50-70 ms): el değdiği yerde kısa süre kalır.</summary>
         public void Freeze(float seconds)
         {
-            _frozenFor = Mathf.Max(_frozenFor, seconds);
+            _motion.StopOnContact(seconds);
+            if (_grabber != null)
+            {
+                _grabber.Swing.StopOnContact(seconds);
+            }
+        }
+
+        /// <summary>Bu saatten önce yeni yumruk atılmaz (vuruş bekleme süresi, <c>Combat</c>): erken basılan tuş o anı bekler.</summary>
+        public void RestUntil(float time) => _readyAt = time;
+
+        /// <summary>Atılan yumruğun değeceği yer (dünya); <c>null</c> = boşa.</summary>
+        public void AimPunch(Vector3? point) => _hitPoint = point;
+
+        /// <summary>İtme: iki el öne gider; hedef varsa ona değer.</summary>
+        public void Shove(Vector3? point)
+        {
+            _hitPoint = point;
+            _guard.Raise(_config.GuardSeconds);
+            _motion.BeginShove();
         }
 
         private void Awake()
         {
-            _rightRest = _rightFist != null ? _rightFist.localPosition : Vector3.zero;
-            _leftRest = _leftFist != null ? _leftFist.localPosition : Vector3.zero;
-            _rightRotation = _rightFist != null ? _rightFist.localRotation : Quaternion.identity;
-            _leftRotation = _leftFist != null ? _leftFist.localRotation : Quaternion.identity;
+            _right = new Arm(_rightFist, true, Model(_fistModels, 0), Model(_gripModels, 0));
+            _left = new Arm(_leftFist, false, Model(_fistModels, 1), Model(_gripModels, 1));
             _lastPosition = transform.position;
-            ShowHolding(false);
         }
+
+        private static GameObject Model(GameObject[] models, int index) => index < models.Length ? models[index] : null;
 
         private void Update()
         {
             var settings = _config.Fists;
-
             if (_input != null && _input.IsReading)
             {
-                var grabberUsesPunch = _grabber != null && (_grabber.IsHolding || _grabber.HandledPunchThisFrame);
-                if (_input.PunchPressedThisFrame && !grabberUsesPunch)
-                {
-                    _motion.BeginCharge();
-                    _guard.Raise(_config.GuardSeconds);
-                }
-
-                if (_input.PushPressedThisFrame)
-                {
-                    _guard.Raise(_config.GuardSeconds);
-                }
-
-                if (_input.InteractPressedThisFrame)
-                {
-                    _guard.BeginReach();
-                }
-
-                if (_input.PunchReleasedThisFrame)
-                {
-                    var charge = _motion.Release(settings);
-                    if (charge >= 0f)
-                    {
-                        PunchReleased?.Invoke(charge);
-                    }
-                }
-            }
-
-            if (_frozenFor > 0f)
-            {
-                _frozenFor -= Time.deltaTime;
-                return;
+                ReadInput(settings);
             }
 
             _motion.Tick(settings, Time.deltaTime);
@@ -107,37 +93,64 @@ namespace MrWashee.Player
             }
 
             _guard.Tick(Time.deltaTime, _config.GuardRaiseSeconds, _config.GuardLowerSeconds, _config.ReachSeconds);
-            if (holding != _holdingShown || _guard.IsReaching != _reachShown || CarriesItem != _itemShown)
+        }
+
+        private void ReadInput(in FistSettings settings)
+        {
+            var grabberUsesPunch = _grabber != null && (_grabber.IsHolding || _grabber.HandledPunchThisFrame);
+            if (_input.PunchPressedThisFrame && !grabberUsesPunch)
             {
-                ShowHolding(holding);
+                _released = false;
+                _motion.BeginCharge();
+                _guard.Raise(_config.GuardSeconds);
             }
 
-            Place(_rightFist, _rightRest, _rightRotation, true, settings);
-            Place(_leftFist, _leftRest, _leftRotation, false, settings);
+            if (_input.PushPressedThisFrame)
+            {
+                _guard.Raise(_config.GuardSeconds);
+            }
+
+            if (_input.InteractPressedThisFrame && (_grabber == null || !_grabber.HandledInteractThisFrame))
+            {
+                _touchPoint = LookedAt();
+                _guard.BeginReach();
+            }
+
+            if (_input.PunchReleasedThisFrame && _motion.IsCharging)
+            {
+                _released = true;
+                _motion.StopCharge();
+            }
+
+            if (_released && Time.time >= _readyAt)
+            {
+                _released = false;
+                _hitPoint = null;
+                var charge = _motion.Release(settings);
+                if (charge >= 0f)
+                {
+                    PunchReleased?.Invoke(charge);
+                }
+            }
+        }
+
+        /// <summary>E'ye basınca elin değeceği yer: bakılan nokta; erişimde bir şey yoksa <c>null</c>.</summary>
+        private Vector3? LookedAt()
+        {
+            var self = _grabber != null ? _grabber.transform : transform.root;
+            return PlayerRaycast.TryHit(transform.position, transform.forward, _config.InteractRange, _config.InteractLayers,
+                QueryTriggerInteraction.Collide, self, out var hit)
+                ? hit.point
+                : (Vector3?)null;
+        }
+
+        private void LateUpdate()
+        {
+            var settings = _config.Fists;
+            var held = _grabber != null ? _grabber.Held : null;
+            Place(_right, held, settings);
+            Place(_left, held, settings);
             TrackWalk();
-        }
-
-        /// <summary>Boş elde yumruk, eşya taşırken tutan el.</summary>
-        private void ShowHolding(bool holding)
-        {
-            _holdingShown = holding;
-            _reachShown = _guard.IsReaching;
-            _itemShown = CarriesItem;
-            for (var i = 0; i < _fistModels.Length; i++)
-            {
-                // Sıra: sağ, sol. E'ye basınca yalnızca sağ el açılır.
-                var open = holding || ((_reachShown || _itemShown) && i == 0);
-                Show(_fistModels, i, !open);
-                Show(_gripModels, i, open);
-            }
-        }
-
-        private static void Show(GameObject[] models, int index, bool shown)
-        {
-            if (index < models.Length && models[index] != null)
-            {
-                models[index].SetActive(shown);
-            }
         }
 
         private void TrackWalk()
@@ -159,36 +172,179 @@ namespace MrWashee.Player
             return new Vector3(Mathf.Cos(phase) * sway * 0.5f, -Mathf.Abs(Mathf.Sin(phase)) * sway + breath, Mathf.Sin(phase) * sway);
         }
 
-        private void Place(Transform fist, Vector3 rest, Quaternion rotation, bool right, in FistSettings settings)
+        private void Place(Arm arm, GrabbableBody held, in FistSettings settings)
         {
-            if (fist == null)
+            if (arm.Fist == null)
             {
                 return;
             }
 
-            var side = right ? 1f : -1f;
-            var forward = _motion.ForwardOffset(right, settings);
-            var lunge = settings.LungeDistance > 0f ? Mathf.Clamp01(forward / settings.LungeDistance) : 0f;
-            var guard = Mathf.SmoothStep(0f, 1f, _guard.Weight);
-            var reach = right ? _guard.Reach : 0f;
-            var low = right && CarriesItem ? 0f : (1f - guard) * (1f - reach);
-            var position = rest + Sway(right) + Mirror(_config.HandLowOffset, side) * low + Mirror(_config.ReachOffset, side) * reach;
-            // Yumruk düz değil, ekranın ortasına doğru kıvrılarak gider.
-            position += new Vector3(-rest.x * _config.PunchInward * lunge, _config.PunchRise * lunge, forward);
-            if (_motion.IsCharging && right == _motion.RightActive)
-            {
-                var shake = _motion.Charge01 * _config.ChargeShake;
-                position += new Vector3(Mathf.Sin(Time.time * 71f), Mathf.Sin(Time.time * 59f), 0f) * shake;
-            }
-
-            fist.localPosition = position;
-            // Kol omuzdan (ekranın alt köşesinden) uzanır.
-            var shoulder = new Vector3(rest.x * 1.3f, rest.y - 0.15f, 0f);
-            var aim = Quaternion.FromToRotation(rest - shoulder, position - shoulder);
-            fist.localRotation = Quaternion.Slerp(Quaternion.identity, aim, lunge) * rotation * Quaternion.Euler(_config.HandLowTilt * low, 0f, _config.PunchRoll * side * lunge);
-            fist.localScale = new Vector3(1f, 1f, 1f + _config.PunchStretch * lunge);
+            var free = FreeHand(arm, settings, out var stretch);
+            var grips = GripHand(arm, held);
+            arm.Hold = Mathf.MoveTowards(arm.Hold, grips ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, _config.Hold.PullSeconds));
+            var weight = Mathf.SmoothStep(0f, 1f, arm.Hold);
+            arm.Fist.localPosition = Vector3.Lerp(free.position, arm.Grip.position, weight);
+            arm.Fist.localRotation = Quaternion.Slerp(free.rotation, arm.Grip.rotation, weight);
+            arm.Fist.localScale = new Vector3(1f, 1f, Mathf.Lerp(stretch, 1f, weight));
+            var reaching = arm.Right && (_guard.IsReaching || CarriesItem);
+            arm.Show(grips || reaching || _motion.IsShoving);
         }
 
+        /// <summary>Bu el tutulan eşyayı tutuyorsa bileğin yeri: avuç, eşyanın çizilen yerindeki tutma noktasında.</summary>
+        private bool GripHand(Arm arm, GrabbableBody held)
+        {
+            if (held == null || !HoldRules.TryGetGrip(held.Shape, arm.Right, _config.Hold, out var grip))
+            {
+                return false;
+            }
+
+            var world = grip.At(held.ShownPose);
+            var local = new HandGrip(transform.InverseTransformPoint(world.Point), transform.InverseTransformDirection(world.Thumb));
+            arm.Grip = HoldRules.Wrist(local, arm.Right, Mirror(_config.Shoulder, arm.Side), _config.Palm);
+            return true;
+        }
+
+        /// <summary>Boş el: gard, yürüme, yumruk, itme, E'de uzanma.</summary>
+        private Pose FreeHand(Arm arm, in FistSettings settings, out float stretch)
+        {
+            var side = arm.Side;
+            var rest = arm.Rest;
+            var shoulder = Mirror(_config.Shoulder, side);
+            var out01 = _motion.Extension(arm.Right, settings);
+            var guard = Mathf.SmoothStep(0f, 1f, _guard.Weight);
+            var reach = arm.Right ? _guard.Reach : 0f;
+            var low = arm.Right && CarriesItem ? 0f : (1f - guard) * (1f - reach);
+            var position = rest.position + Sway(arm.Right) + Mirror(_config.HandLowOffset, side) * low;
+            if (_motion.IsCharging)
+            {
+                position += Vector3.forward * _motion.ForwardOffset(arm.Right, settings);
+                if (arm.Right == _motion.RightActive)
+                {
+                    var shake = _motion.Charge01 * _config.ChargeShake;
+                    position += new Vector3(Mathf.Sin(Time.time * 71f), Mathf.Sin(Time.time * 59f), 0f) * shake;
+                }
+            }
+
+            stretch = 1f;
+            var turn = 0f;
+            var end = default(ArmReach);
+            var tip = _motion.IsShoving || reach > 0f ? _config.Fingertips : _config.Knuckles;
+            var touch = 0f;
+            if (out01 > 0f)
+            {
+                end = _motion.IsShoving ? ShoveEnd(arm, shoulder) : PunchEnd(arm, shoulder, settings);
+                position = Vector3.Lerp(position, end.Wrist, out01);
+                stretch = Mathf.Lerp(1f, end.Stretch, out01);
+                turn = _motion.IsShoving ? 0f : out01;
+                touch = out01;
+            }
+
+            if (reach > 0f)
+            {
+                if (_touchPoint.HasValue)
+                {
+                    end = Toward(transform.InverseTransformPoint(_touchPoint.Value), shoulder, tip.z, 0f, _config.TouchReach, arm);
+                    position = Vector3.Lerp(position, end.Wrist, reach);
+                    stretch = Mathf.Lerp(stretch, end.Stretch, reach);
+                    touch = reach;
+                }
+                else
+                {
+                    position += Mirror(_config.ReachOffset, side) * reach;
+                }
+            }
+
+            // Kol omuzdan (ekranın alt köşesinden) uzanır.
+            var aim = Quaternion.FromToRotation(rest.position - shoulder, position - shoulder);
+            var rotation = Quaternion.Slerp(Quaternion.identity, aim, Mathf.Max(out01, reach)) * rest.rotation
+                * Quaternion.Euler(_config.HandLowTilt * low, 0f, _config.PunchRoll * side * turn);
+            if (touch > 0f)
+            {
+                position += (end.WristFor(shoulder, rotation, Mirror(tip, side)) - end.Wrist) * touch;
+            }
+
+            return new Pose(position, rotation);
+        }
+
+        /// <summary>Yumruğun en ileri yeri: hedef varsa ona değer; yoksa ekranın ortasına kıvrılarak öne.</summary>
+        private ArmReach PunchEnd(Arm arm, Vector3 shoulder, in FistSettings settings)
+        {
+            var tip = _config.Knuckles.z;
+            if (_hitPoint.HasValue)
+            {
+                return Toward(transform.InverseTransformPoint(_hitPoint.Value), shoulder, tip, _config.PunchStretch, _config.PunchReach, arm);
+            }
+
+            var rest = arm.Rest.position;
+            var wrist = rest + new Vector3(-rest.x * _config.PunchInward, _config.PunchRise, _motion.LungeLength(settings));
+            var ahead = wrist + (wrist - shoulder).normalized * (tip * (1f + _config.PunchStretch));
+            return Toward(ahead, shoulder, tip, _config.PunchStretch, _config.PunchReach, arm);
+        }
+
+        /// <summary>İtmede elin en ileri yeri: iki avuç hedefin iki yanında.</summary>
+        private ArmReach ShoveEnd(Arm arm, Vector3 shoulder)
+        {
+            var tip = _config.Fingertips.z;
+            var spread = Vector3.right * (arm.Side * _config.ShoveSpread * 0.5f);
+            var target = _hitPoint.HasValue
+                ? transform.InverseTransformPoint(_hitPoint.Value) + spread
+                : new Vector3(spread.x, arm.Rest.position.y + _config.PunchRise, arm.Rest.position.z + _config.ShoveDistance + tip);
+            return Toward(target, shoulder, tip, 0f, _config.PunchReach, arm);
+        }
+
+        private ArmReach Toward(Vector3 target, Vector3 shoulder, float tip, float stretch, float farthest, Arm arm) =>
+            ArmReach.Toward(shoulder, target, tip, _config.ArmLength, stretch, Vector3.Distance(arm.Rest.position, shoulder), farthest);
+
         private static Vector3 Mirror(Vector3 offset, float side) => new Vector3(offset.x * side, offset.y, offset.z);
+
+        /// <summary>Ekrandaki bir el: dinlenme yeri, tuttuğu yer ve iki modeli (yumruk, tutan el).</summary>
+        private sealed class Arm
+        {
+            public readonly Transform Fist;
+            public readonly bool Right;
+            public readonly Pose Rest;
+            private readonly GameObject _closed;
+            private readonly GameObject _open;
+            private bool? _shownOpen;
+
+            /// <summary>Tutma payı: 0 = boş, 1 = eşyada.</summary>
+            public float Hold;
+
+            /// <summary>Eşyadaki bileğin (son) yeri; bırakınca el oradan döner.</summary>
+            public Pose Grip;
+
+            public Arm(Transform fist, bool right, GameObject closed, GameObject open)
+            {
+                Fist = fist;
+                Right = right;
+                Rest = fist != null ? new Pose(fist.localPosition, fist.localRotation) : Pose.identity;
+                Grip = Rest;
+                _closed = closed;
+                _open = open;
+                Show(false);
+            }
+
+            public float Side => Right ? 1f : -1f;
+
+            /// <summary>Boş elde yumruk; tutan, iten, uzanan elde açık model.</summary>
+            public void Show(bool open)
+            {
+                if (_shownOpen == open)
+                {
+                    return;
+                }
+
+                _shownOpen = open;
+                if (_closed != null)
+                {
+                    _closed.SetActive(!open);
+                }
+
+                if (_open != null)
+                {
+                    _open.SetActive(open);
+                }
+            }
+        }
     }
 }

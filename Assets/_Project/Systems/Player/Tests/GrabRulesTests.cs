@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using UnityEngine;
 
 namespace MrWashee.Player.Tests
 {
@@ -7,7 +6,7 @@ namespace MrWashee.Player.Tests
     {
         private static GrabSettings Settings(float minTime = 0.5f, float returnTime = 4f, float restSpeed = 0.2f)
         {
-            return new GrabSettings(2.2f, 1.2f, 1.5f, 40f, 12f, 5f, 0.35f, 0.25f, minTime, returnTime, restSpeed);
+            return new GrabSettings(2.2f, 1.5f, 40f, 12f, 5f, 0.35f, 0.25f, minTime, returnTime, restSpeed);
         }
 
         [Test]
@@ -33,20 +32,6 @@ namespace MrWashee.Player.Tests
         public void CanGrab_NoMass_False()
         {
             Assert.IsFalse(GrabRules.CanGrab(0f, 40f, false));
-        }
-
-        [Test]
-        public void HoldPoint_InFrontOfEyeAlongLook()
-        {
-            var point = GrabRules.HoldPoint(new Vector3(0f, 1.65f, 0f), new Vector3(0f, 0f, 5f), 1.2f);
-            Assert.That(Vector3.Distance(point, new Vector3(0f, 1.65f, 1.2f)), Is.LessThan(1e-5f));
-        }
-
-        [Test]
-        public void HoldPoint_ZeroLook_FallsBackToForward()
-        {
-            var point = GrabRules.HoldPoint(Vector3.zero, Vector3.zero, 1f);
-            Assert.That(Vector3.Distance(point, Vector3.forward), Is.LessThan(1e-5f));
         }
 
         [Test]

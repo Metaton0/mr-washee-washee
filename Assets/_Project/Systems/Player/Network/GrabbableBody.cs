@@ -1,6 +1,7 @@
 using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using UnityEngine;
 
@@ -27,6 +28,17 @@ namespace MrWashee.Player
         [Tooltip("Elde vurulacak eşya (sopa, şişe): tutarken sol tık fırlatmaz, vurur (docs/13). Vuruşu Combat yapar.")]
         [SerializeField] private bool _isMeleeWeapon;
 
+        [Header("Elde duruş (Kurulum/Eller doldurur)")]
+        [Tooltip("Nasıl tutulur. Auto: ince eşya tek elle, gerisi iki elle.")]
+        [SerializeField] private HoldStyle _holdStyle = HoldStyle.Auto;
+        [Tooltip("Tek elde sapın, yakada boynun yeri (nesneye göre, m).")]
+        [SerializeField] private Vector3 _gripPoint;
+        [Tooltip("Tek elde tutulan eşyanın elden yukarı çıkan ucu (nesneye göre yön).")]
+        [SerializeField] private Vector3 _tip = Vector3.up;
+
+        /// <summary>Şu an tutulanlar (her makinede): öteki oyuncuların kolları eşyaya gider.</summary>
+        private static readonly System.Collections.Generic.List<GrabbableBody> Held = new System.Collections.Generic.List<GrabbableBody>();
+
         /// <summary>Tutan oyuncunun bağlantı numarası; -1 = kimse tutmuyor. Yalnızca host değiştirir.</summary>
         private readonly SyncVar<int> _holderClientId = new SyncVar<int>(-1);
 
@@ -38,12 +50,44 @@ namespace MrWashee.Player
         private readonly System.Collections.Generic.List<Collider[]> _ignoredPlayers = new System.Collections.Generic.List<Collider[]>();
         private float _holderReleasedAt = -1f;
         private PlayerTouch _lastHolder;
+        private HoldShape? _shape;
+        private RigidbodyInterpolation _interpolation;
+        private Pose _step;
+        private Pose? _shown;
+        private CharacterView _person;
+        private float _wholeMass;
+
+        /// <summary>Tutan makinede eşya elden çıktı (bırakma: hız sıfır, fırlatma: hızıyla); gövdeye bağlı parçalar da uçsun.</summary>
+        public event System.Action<Vector3> LetGo;
 
         public float Mass => _body != null ? _body.mass : 0f;
+
+        /// <summary>Bağlı parçalarıyla (ragdoll'da kollar, bacaklar) birlikte kütle: fırlatma hızı buna göre.</summary>
+        public float WholeMass => _wholeMass;
+
+        /// <summary>Eşyanın bu karede çizildiği yer: eller buraya değer.</summary>
+        public Pose ShownPose => _shown ?? new Pose(transform.position, transform.rotation);
         public Vector3 Position => _body != null ? _body.position : transform.position;
         public int HolderClientId => _holderClientId.Value;
 
         public bool IsMeleeWeapon => _isMeleeWeapon;
+
+        /// <summary>Elde nasıl durur: biçimi ve tutma yeri (<see cref="HoldRules"/>).</summary>
+        public HoldShape Shape => (_shape ??= HoldRules.Resolve(_holdStyle, LocalBounds(), _gripPoint, _tip, _config != null ? _config.Hold.OneHandSize : 0f));
+
+        /// <summary>Bu oyuncunun tuttuğu eşya (her makinede); yoksa <c>null</c>.</summary>
+        public static GrabbableBody HeldBy(int clientId)
+        {
+            foreach (var body in Held)
+            {
+                if (body != null && body.HolderClientId == clientId)
+                {
+                    return body;
+                }
+            }
+
+            return null;
+        }
 
         private bool _grabEnabled = true;
         private bool _physicsEnabled = true;
@@ -76,7 +120,11 @@ namespace MrWashee.Player
         /// <summary>Başka biri (verilen bağlantı dışında) tutuyor mu?</summary>
         public bool IsHeldByOther(int clientId) => _holderClientId.Value >= 0 && _holderClientId.Value != clientId;
 
-        private bool IsHeld => _heldLocally || (_holderClientId.Value >= 0 && !_releasePending);
+        /// <summary>Bu makinedeki oyuncunun elinde.</summary>
+        public bool IsHeldLocally => _heldLocally;
+
+        /// <summary>Birinin elinde mi (her makinede)? Tutan makine bırakınca host'un cevabını beklemez.</summary>
+        public bool IsHeld => _heldLocally || (_holderClientId.Value >= 0 && !_releasePending);
 
         private void Awake()
         {
@@ -85,15 +133,61 @@ namespace MrWashee.Player
                 _body = GetComponent<Rigidbody>();
             }
 
+            _interpolation = _body.interpolation;
             _colliders = GetComponentsInChildren<Collider>();
+            _person = _holdStyle == HoldStyle.Collar ? GetComponentInParent<CharacterView>() : null;
+            foreach (var part in GetComponentsInChildren<Rigidbody>())
+            {
+                _wholeMass += part.mass;
+            }
+
             _holderClientId.OnChange += OnHolderChanged;
         }
 
         private void OnDestroy()
         {
             _holderClientId.OnChange -= OnHolderChanged;
+            Held.Remove(this);
             RestoreAllPlayers();
         }
+
+        /// <summary>Çarpışma kutusu, nesnenin kendi yerine ve dönüşüne göre (ölçek hesaba katılmış).</summary>
+        private Bounds LocalBounds()
+        {
+            var inverse = Quaternion.Inverse(transform.rotation);
+            var bounds = new Bounds();
+            var any = false;
+            foreach (var c in _colliders)
+            {
+                if (c == null || c.isTrigger || !c.enabled || !c.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                var box = c is BoxCollider cube ? new Bounds(cube.center, cube.size)
+                    : c is MeshCollider mesh && mesh.sharedMesh != null ? mesh.sharedMesh.bounds
+                    : new Bounds(c.transform.InverseTransformPoint(c.bounds.center), Divide(c.bounds.size, c.transform.lossyScale));
+                for (var i = 0; i < 8; i++)
+                {
+                    var corner = box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    var local = inverse * (c.transform.TransformPoint(corner) - transform.position);
+                    if (any)
+                    {
+                        bounds.Encapsulate(local);
+                    }
+                    else
+                    {
+                        bounds = new Bounds(local, Vector3.zero);
+                        any = true;
+                    }
+                }
+            }
+
+            return bounds;
+        }
+
+        private static Vector3 Divide(Vector3 size, Vector3 scale) => new Vector3(
+            size.x / Mathf.Max(0.0001f, Mathf.Abs(scale.x)), size.y / Mathf.Max(0.0001f, Mathf.Abs(scale.y)), size.z / Mathf.Max(0.0001f, Mathf.Abs(scale.z)));
 
         public override void OnStartNetwork()
         {
@@ -122,6 +216,12 @@ namespace MrWashee.Player
 
         private void OnHolderChanged(int previous, int next, bool asServer)
         {
+            Held.Remove(this);
+            if (next >= 0)
+            {
+                Held.Add(this);
+            }
+
             if (next < 0)
             {
                 _releasePending = false;
@@ -151,6 +251,11 @@ namespace MrWashee.Player
             }
 
             _body.isKinematic = !IsController || IsHeld || !_physicsEnabled;
+            if (_holdStyle != HoldStyle.Collar)
+            {
+                // Kinematik gövdeyi ağ ya da el taşır; ara değerleme onu eski fizik yerine geri çekerdi (NPC'de Ragdoll ayarlar).
+                _body.interpolation = _body.isKinematic ? RigidbodyInterpolation.None : _interpolation;
+            }
         }
 
         // ---- Tutan oyuncunun kendi makinesi ----
@@ -161,15 +266,59 @@ namespace MrWashee.Player
             IgnoreHolder(holder);
             _heldLocally = true;
             _releasePending = false;
+            _step = new Pose(transform.position, transform.rotation);
             ApplyAuthority();
         }
 
-        /// <summary>Tutulan eşyayı el noktasına taşır (FixedUpdate'te).</summary>
-        public void MoveHeld(Vector3 target)
+        /// <summary>
+        /// Tutulan eşyayı eldeki yerine taşır (FixedUpdate'te): önceki adımdaki yerinden süpürülür, çarptığını iter.
+        /// </summary>
+        public void MoveHeld(Pose target)
         {
-            if (_body != null && _heldLocally)
+            if (_body == null || !_heldLocally)
             {
-                _body.MovePosition(target);
+                return;
+            }
+
+            if (_holdStyle != HoldStyle.Collar)
+            {
+                // Çizim için araya giren ShowHeld yerini fiziğe geçir, sonra adımın başına dön.
+                Physics.SyncTransforms();
+                _body.position = _step.position;
+                _body.rotation = _step.rotation;
+            }
+
+            _body.MovePosition(target.position);
+            _body.MoveRotation(target.rotation);
+            _step = target;
+        }
+
+        /// <summary>
+        /// Eşyayı bu karede çizilecek yere koyar (LateUpdate'te): kamerayla aynı anda gider, elde titremez. Yakasından
+        /// tutulan kişide yalnızca görünüş kayar: ona bağlı kollar ve bacaklar fizikte serbest sallanır.
+        /// </summary>
+        public void ShowHeld(Pose pose)
+        {
+            if (!_heldLocally)
+            {
+                return;
+            }
+
+            if (_holdStyle != HoldStyle.Collar)
+            {
+                transform.SetPositionAndRotation(pose.position, pose.rotation);
+                return;
+            }
+
+            ShowPerson(pose);
+        }
+
+        private void ShowPerson(Pose? pose)
+        {
+            _shown = pose;
+            if (_person != null)
+            {
+                _person.ShowPelvisAt(pose);
             }
         }
 
@@ -178,13 +327,16 @@ namespace MrWashee.Player
         {
             _heldLocally = false;
             _releasePending = _holderClientId.Value >= 0;
+            ShowPerson(null);
             BeginHolderRestore();
             ApplyAuthority();
 
             if (_body != null && !_body.isKinematic)
             {
+                Physics.SyncTransforms();
                 _body.linearVelocity = velocity;
                 _body.angularVelocity = Vector3.zero;
+                LetGo?.Invoke(velocity);
             }
         }
 
@@ -406,5 +558,15 @@ namespace MrWashee.Player
                 RemoveOwnership();
             }
         }
+
+#if UNITY_EDITOR
+        /// <summary>Kurulum scripti bağlar (Kurulum/Eller).</summary>
+        public void EditorSetHold(HoldStyle style, Vector3 gripPoint, Vector3 tip)
+        {
+            _holdStyle = style;
+            _gripPoint = gripPoint;
+            _tip = tip;
+        }
+#endif
     }
 }
