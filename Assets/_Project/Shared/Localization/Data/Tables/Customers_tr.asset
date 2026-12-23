@@ -159,6 +159,42 @@ MonoBehaviour:
     m_Localized: "Kartlar ya\u011Fland\u0131ysa kusura bakmay\u0131n."
     m_Metadata:
       m_Items: []
+  - m_Id: 3052747410698240
+    m_Localized: "Arkada ne var? Bir bakaca\u011F\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498880
+    m_Localized: "Dur bakal\u0131m, bu ne?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747557498881
+    m_Localized: "Bunu not al\u0131yorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693184
+    m_Localized: "\xC7ama\u015F\u0131rhanede bunun ne i\u015Fi var?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693185
+    m_Localized: "Hm. \xC7ama\u015F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693186
+    m_Localized: "Yine \xE7ama\u015F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693187
+    m_Localized: "G\xFCzel katlam\u0131\u015Fs\u0131n\u0131z."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693188
+    m_Localized: "\u015Eey\u2026 Kusura bakmay\u0131n, kolay gelsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052747561693189
+    m_Localized: "Bu i\u015F burada bitmedi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

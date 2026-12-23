@@ -16,7 +16,8 @@ namespace MrWashee.Suspicion
             int scriptedSigns,
             IReadOnlyList<int> copsPerLevel,
             float passwordChanceWhenHot,
-            int firstDay)
+            int firstDay,
+            IReadOnlyList<float> inspectChancePerLevel = null)
         {
             DisguiseIds = disguiseIds ?? throw new ArgumentNullException(nameof(disguiseIds));
             SignIds = signIds ?? throw new ArgumentNullException(nameof(signIds));
@@ -32,6 +33,7 @@ namespace MrWashee.Suspicion
             ScriptedSigns = Clamp(scriptedSigns, 1, ValidSignsPerRun);
             PasswordChanceWhenHot = float.IsNaN(passwordChanceWhenHot) ? 0f : Math.Max(0f, Math.Min(1f, passwordChanceWhenHot));
             FirstDay = Math.Max(1, firstDay);
+            _inspectChance = inspectChancePerLevel;
         }
 
         public IReadOnlyList<string> DisguiseIds { get; }
@@ -58,6 +60,12 @@ namespace MrWashee.Suspicion
 
         /// <summary>Polisin gelebileceği ilk gün; o gün ilk ziyaret senaryoludur (docs/11: 4. gün).</summary>
         public int FirstDay { get; }
+
+        private readonly IReadOnlyList<float> _inspectChance;
+
+        /// <summary>Günün ilk polisinin arkaya bakmak isteme olasılığı (#164, öneri). Ayar yoksa 0.</summary>
+        public float InspectChance(SuspicionLevel level) =>
+            _inspectChance != null && (int)level < _inspectChance.Count ? Math.Max(0f, Math.Min(1f, _inspectChance[(int)level])) : 0f;
 
         private static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
     }
@@ -140,7 +148,10 @@ namespace MrWashee.Suspicion
                 var disguise = roster.DisguiseIds.Count > 0 ? roster.DisguiseIds[random.Next(roster.DisguiseIds.Count)] : string.Empty;
                 var signs = Pick(roster.ValidSignIds, scripted ? rules.ScriptedSigns : rules.SignsPerCop, random);
                 var knowsPassword = !scripted && hot && random.NextDouble() < rules.PasswordChanceWhenHot;
-                visits.Add(new CopVisit(disguise, signs, knowsPassword, scripted));
+                // Zar her ziyarette atılır ki sıradaki polisin görünüşü ayara göre kaymasın.
+                var roll = random.NextDouble();
+                var inspects = i == 0 && (scripted ? rules.InspectChance(SuspicionLevel.Full) > 0f : roll < rules.InspectChance(level));
+                visits.Add(new CopVisit(disguise, signs, knowsPassword, scripted, inspects));
             }
 
             return visits;

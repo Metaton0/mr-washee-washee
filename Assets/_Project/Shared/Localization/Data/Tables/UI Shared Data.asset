@@ -867,6 +867,22 @@ MonoBehaviour:
     m_Key: tier.status.notowned
     m_Metadata:
       m_Items: []
+  - m_Id: 3052749935669248
+    m_Key: alarm.prompt.ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493312
+    m_Key: alarm.prompt.table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493313
+    m_Key: alarm.prompt.bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052750212493314
+    m_Key: alarm.prompt.money
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

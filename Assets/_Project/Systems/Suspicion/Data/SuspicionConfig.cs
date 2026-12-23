@@ -53,6 +53,17 @@ namespace MrWashee.Suspicion
         [Tooltip("Sivil polis normal müşteri gibi ağırlanıp çamaşırı yıkandı.")]
         [Min(0f)][SerializeField] private float _copServedAsCustomer = 3f;
 
+        [Header("Arkaya bakan polis (#164, öneri)")]
+        [Tooltip("Açıkta gördüğü her şey için artış.")]
+        [Min(0f)][SerializeField] private float _inspectionExposed = 4f;
+
+        [Tooltip("Hiçbir şey bulamayınca azalma.")]
+        [Min(0f)][SerializeField] private float _inspectionClean = 8f;
+
+        [Tooltip("Şüphe durumuna göre (Sakin, Göz var, Takip, Sıcak, Dolu) günün ilk polisinin arkaya bakmak isteme olasılığı. " +
+                 "İlk polis gününün senaryolu ziyareti her zaman ister.")]
+        [SerializeField] private float[] _copInspectChance = { 0f, 0.35f, 0.6f, 0.8f, 1f };
+
         [Tooltip("Normal çamaşır müşterisi hizmet aldı.")]
         [Min(0f)][SerializeField] private float _laundryCustomerServed = 0.5f;
 
@@ -118,7 +129,7 @@ namespace MrWashee.Suspicion
         /// <summary>Sivil polis kuralları; ilk polis günü barın açıldığı gün.</summary>
         public CopRules CreateCopRules() =>
             new CopRules(_copDisguiseIds, _copSignIds, _copDisguisesPerRun, _copValidSignsPerRun, _copSignsPerCop,
-                _copScriptedSigns, _copsPerLevel, _copPasswordChanceWhenHot, _revealDay);
+                _copScriptedSigns, _copsPerLevel, _copPasswordChanceWhenHot, _revealDay, _copInspectChance);
 
         public SuspicionRules CreateRules()
         {
@@ -133,6 +144,8 @@ namespace MrWashee.Suspicion
             deltas[(int)SuspicionIncidentKind.CopServedAsCustomer] = -_copServedAsCustomer;
             deltas[(int)SuspicionIncidentKind.LaundryCustomerServed] = -_laundryCustomerServed;
             deltas[(int)SuspicionIncidentKind.Renovation] = _renovation;
+            deltas[(int)SuspicionIncidentKind.InspectionExposed] = _inspectionExposed;
+            deltas[(int)SuspicionIncidentKind.InspectionClean] = -_inspectionClean;
 
             return new SuspicionRules(
                 _revealDay,

@@ -121,3 +121,8 @@ Oturan müşteri koltuk noktasından masa kenarına sokulur (`CustomerAgent._sit
 
 > **Öneri:** Kart, fiş ve oburun tabağı modeldir (`Venue/Editor/DeviceSetup` bağlar); altına konan tabure, sandalye yoksa çıkan greybox kutudur. Koltuklar masa merkezinden 1,3 m (`CustomerFlowConfig`), sahnedeki tabureler ise 0,85 m'de; bu yüzden müşteri kendi greybox taburesine oturur.
 
+## Alarm: arkaya bakan polis ve tepkiler (öneri, #164)
+
+- `Logic/InspectionTour.cs`: polisin turu (tezgahta sorma, bekleme, duraklar, çıkış). Durakları `IInspectionSite` verir (`Alarm` uygular), `CustomerDirector.UseInspection` bağlar.
+- `Logic/PanicMoves.cs`: masadakilerin duruşları (donan, masanın altına giren, tişört katlayan). Hangisi olacağı müşteri numarasından çıkar, `CustomerAgent` ağdan yayınlar.
+- `CustomerFlow.CasinoPaused`: alarm sürerken masada geçen süre sayılmaz. `LowerCasinoMood`: boşuna basılan zilin bedeli.

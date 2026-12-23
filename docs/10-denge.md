@@ -97,6 +97,7 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Biri dışarı atıldı (sokakta olay) | +2 |
 | Haksız hile suçlaması (masum müşteri) | +2 |
 | Tuzak sepetteki işaretli para aklandı | +10 |
+| **Öneri (#164):** arkaya bakan polis açıkta bir şey gördü | +4 (her şey için ayrı) |
 
 ### Azaltanlar
 
@@ -105,6 +106,7 @@ Gerilim: makine aklamaya ayrıldıkça çamaşır müşterisi bekler (mutluluk d
 | Her gece (gün başında) | −5 |
 | Sivil polis normal müşteri gibi ağırlanıp çamaşırı yıkandı | −3 |
 | Normal çamaşır müşterisi hizmet aldı | −0,5 (günde en fazla −6) |
+| **Öneri (#164):** arkaya bakan polis hiçbir şey bulamadı ([Alarm](04-sistemler.md#alarm)) | −8 |
 
 Çamaşırhaneyi düzgün işletmek paravanı güçlendirir; çamaşırhaneci rolü buradan değer kazanır.
 

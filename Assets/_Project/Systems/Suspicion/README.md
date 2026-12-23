@@ -111,3 +111,8 @@ Venue'ye `Suspicion_Hud` (sağ üstte greybox kırmızı bar + "Şüphe" başlı
 
 - Küçük kavga (`BrawlScale.Small`) docs/10 tablosunda yok, şüphe değiştirmiyor. Gerekirse docs/07'ye soru.
 - Baskından sonra kayda ne olacağı açık ([docs/07](../../../../docs/07-acik-sorular.md)): şimdilik son kayıt kalır; o kayıttan devam edilirse rüşvet yine ödenemez ve baskın tekrar olur.
+
+## Arkaya bakan polis (öneri, #164)
+
+- `CopPlanner`: günün ilk polisi `CopVisit.Inspects` olabilir; şansı şüphe durumuna göre (`SuspicionConfig._copInspectChance`). 4. günün senaryolu polisi hep bakar.
+- Yeni olay türleri: `InspectionExposed` (+4, açıkta kalan her şey için), `InspectionClean` (−8). `Alarm` yayınlar.

@@ -15,6 +15,20 @@ namespace MrWashee.Suspicion.Tests
             new CopRules(Disguises, Signs, 3, 5, 2, 3, new[] { 0, 1, 2, 3, 3 }, passwordChance, TestRules.RevealDay);
 
         [Test]
+        public void Inspects_ScriptedAlways_OthersByLevel_OnlyFirstOfDay()
+        {
+            var rules = new CopRules(Disguises, Signs, 3, 5, 2, 3, new[] { 0, 1, 2, 3, 3 }, 0f, TestRules.RevealDay, new[] { 0f, 0f, 0f, 1f, 1f });
+            var roster = CopRoster.Create(rules, new RunSeed(5));
+            var day = TestRules.RevealDay;
+            Assert.IsTrue(CopPlanner.Plan(rules, roster, day, SuspicionLevel.Calm, 1f, new System.Random(1))[0].Inspects, "Öğreten ilk ziyaret.");
+            Assert.IsFalse(CopPlanner.Plan(rules, roster, day + 1, SuspicionLevel.Watched, 1f, new System.Random(1))[0].Inspects);
+            var hot = CopPlanner.Plan(rules, roster, day + 1, SuspicionLevel.Hot, 1f, new System.Random(1));
+            Assert.IsTrue(hot[0].Inspects);
+            Assert.IsFalse(hot[1].Inspects);
+            Assert.IsFalse(CopPlanner.Plan(Rules(), roster, day, SuspicionLevel.Calm, 1f, new System.Random(1))[0].Inspects, "Ayar yoksa eski davranış.");
+        }
+
+        [Test]
         public void CountFor_BeforeRevealDay_None()
         {
             Assert.AreEqual(0, CopPlanner.CountFor(Rules(), 3, SuspicionLevel.Full, 1f));

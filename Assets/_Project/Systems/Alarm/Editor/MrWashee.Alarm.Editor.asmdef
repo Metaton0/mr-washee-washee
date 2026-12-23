@@ -1,0 +1,26 @@
+{
+    "name": "MrWashee.Alarm.Editor",
+    "rootNamespace": "MrWashee.Alarm.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Alarm",
+        "MrWashee.Venue",
+        "MrWashee.Venue.Editor",
+        "MrWashee.Customers",
+        "FishNet.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

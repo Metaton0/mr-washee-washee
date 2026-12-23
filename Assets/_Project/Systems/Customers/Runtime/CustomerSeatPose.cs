@@ -37,6 +37,12 @@ namespace MrWashee.Customers
 
         [SerializeField] private SeatMoves _moves = new SeatMoves();
 
+        [Header("Alarm (#164)")]
+        [SerializeField] private PanicMoves _panicMoves = new PanicMoves();
+
+        [Tooltip("Çamaşır katlıyormuş gibi yapanın elindeki tişört (Alarm kurulumu bağlar).")]
+        [SerializeField] private GameObject _shirtModel;
+
         [Tooltip("Açılan kartların ve çip yığınının yeri (x sağ, z öne; y masa üstünden, m).")]
         [SerializeField] private Vector3 _cardSpot = new Vector3(-0.14f, 0.005f, 0.46f);
         [SerializeField] private Vector3 _chipSpot = new Vector3(0.23f, 0f, 0.44f);
@@ -98,6 +104,80 @@ namespace MrWashee.Customers
         private static void ResetTables() => Tables.Clear();
 
         public bool IsSeated => _seated;
+
+        private PanicAct _panic;
+        private float _crawl;
+        private Transform _shirt;
+
+        /// <summary>Masanın altına girerken gövdenin öne kayması (m); host konuma ekler.</summary>
+        public float CrawlOffset => Mathf.SmoothStep(0f, 1f, _crawl) * _panicMoves.CrawlForward;
+
+        /// <summary>Alarm tepkisi; <see cref="PanicAct.None"/> oyuna döndürür.</summary>
+        public void SetPanic(PanicAct act)
+        {
+            _panic = act;
+            if (_shirt != null)
+            {
+                _shirt.gameObject.SetActive(act == PanicAct.Fold);
+            }
+        }
+
+        private void TickCrawl()
+        {
+            var want = _seated && _panic == PanicAct.Hide ? 1f : 0f;
+            if (Mathf.Approximately(_crawl, want))
+            {
+                return;
+            }
+
+            _crawl = Mathf.MoveTowards(_crawl, want, Time.deltaTime / _panicMoves.CrawlSeconds);
+            if (_found && _seated)
+            {
+                _pelvis.localPosition = _pelvisPos + Vector3.down * Mathf.Lerp(_pelvisDrop, _panicMoves.CrawlDrop, Mathf.SmoothStep(0f, 1f, _crawl));
+            }
+        }
+
+        /// <returns>Alarm varken masadaki oyun yerine bu çizilir.</returns>
+        private bool PlayPanic()
+        {
+            var playing = _panic == PanicAct.None;
+            _chips.gameObject.SetActive(playing);
+            if (_plate != null)
+            {
+                _plate.SetActive(playing && _eats);
+            }
+
+            if (playing)
+            {
+                return false;
+            }
+
+            _cardA.gameObject.SetActive(false);
+            _cardB.gameObject.SetActive(false);
+            _bet.gameObject.SetActive(false);
+            if (_view != null)
+            {
+                _view.SetActing(_panicMoves.Pose(_panic, _top, _view.HeadLocal, Time.time));
+                _view.LookAt(null);
+            }
+
+            if (_panic == PanicAct.Fold && _shirtModel != null)
+            {
+                if (_shirt == null)
+                {
+                    _shirt = Model(_shirtModel, "Shirt");
+                }
+
+                _shirt.gameObject.SetActive(true);
+                var fold = _panicMoves.FoldPhase(Time.time);
+                _shirt.localPosition = _panicMoves.FoldPoint(_top, Time.time);
+                // Açıkken göğüs hizasında dik durur, katlanınca masaya yatar.
+                _shirt.localRotation = Quaternion.Euler(Mathf.Lerp(20f, 80f, fold), 180f, 0f);
+                _shirt.localScale = new Vector3(Mathf.Lerp(1f, 0.45f, fold), Mathf.Lerp(1f, 0.6f, fold), Mathf.Lerp(1f, 2.2f, fold));
+            }
+
+            return true;
+        }
 
         private void Awake()
         {
@@ -272,6 +352,7 @@ namespace MrWashee.Customers
 
         private void LateUpdate()
         {
+            TickCrawl();
             if (!_seated || _props == null || _table == null)
             {
                 return;
@@ -281,6 +362,11 @@ namespace MrWashee.Customers
             {
                 _nextStoolCheck = Time.time + 1f;
                 _stool.gameObject.SetActive(!ChairUnder()); // Sandalye ağdan sonradan gelebilir.
+            }
+
+            if (PlayPanic())
+            {
+                return;
             }
 
             var moment = _table.At(this, Time.timeAsDouble);

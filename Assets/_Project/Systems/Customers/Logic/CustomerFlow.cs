@@ -346,6 +346,51 @@ namespace MrWashee.Customers
             SetTarget(customer, new CustomerTarget(CustomerTargetKind.Curtain, 0));
         }
 
+        /// <summary>Alarm (#164): gazinoda oyun durdu; masadaki müşterinin süresi ve mutluluğu işlemez.</summary>
+        public bool CasinoPaused { get; set; }
+
+        /// <summary>Alarm (#164): masada oturan herkesin mutluluğu düşer (boşuna basılan zil).</summary>
+        public void LowerCasinoMood(float amount)
+        {
+            foreach (var customer in _customers)
+            {
+                if (AtTable(customer))
+                {
+                    customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
+                }
+            }
+        }
+
+        private static bool AtTable(Customer customer) =>
+            customer.State == CustomerState.AtDestination && customer.Target.Kind == CustomerTargetKind.Seat;
+
+        public Customer Get(int customerId) => Find(customerId);
+
+        /// <summary>Müşteri sıradan ya da makineden ayrılır, tezgahın yanında bekler (<see cref="InspectionTour"/>).</summary>
+        internal void BeginInspection(Customer customer)
+        {
+            RemoveFromQueue(customer);
+            ReleaseSlot(customer);
+            customer.State = CustomerState.Inspecting;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.CounterSide, 0));
+        }
+
+        internal void SendInspector(Customer customer, CustomerTarget target)
+        {
+            if (customer.State == CustomerState.Inspecting)
+            {
+                SetTarget(customer, target);
+            }
+        }
+
+        internal void EndInspection(Customer customer)
+        {
+            if (customer.State == CustomerState.Inspecting)
+            {
+                Leave(customer, CustomerLeaveReason.Inspected);
+            }
+        }
+
         /// <summary>Kavga: sersem müşteri kapıdan dışarı atıldı. Sokağa yürüyüp gider.</summary>
         public bool ThrowOut(int customerId) => ForceLeave(customerId, CustomerLeaveReason.ThrownOut);
 
@@ -417,6 +462,11 @@ namespace MrWashee.Customers
 
                     break;
                 case CustomerState.AtDestination:
+                    if (CasinoPaused && AtTable(customer))
+                    {
+                        break;
+                    }
+
                     customer.Timer -= deltaTime;
                     if (customer.Type.TableMoodLossPer10s > 0f)
                     {
