@@ -660,6 +660,34 @@
       "durum": "hazir"
     },
     {
+      "id": "camasirhane_bekleme_adasi",
+      "ad": "Bekleme adası (yuvarlak minder, çamaşır taşan tambur, nöbetçi ördek)",
+      "oda": "camasirhane",
+      "olcu": "1,7 m çap × 1,55 m, kilim 2,7 m",
+      "etkilesim": "Yok; dekor (oturulmaz)",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "camasirhane_tavan_askisi",
+      "ad": "Tavan çamaşır askısı (2 adet)",
+      "oda": "camasirhane",
+      "olcu": "1,9 × 0,6 m, tavandan 1,04 m sarkar",
+      "etkilesim": "Yok; dekor",
+      "gun": 1,
+      "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "gazino_tek_kollu",
       "ad": "Tek kollu makine (çamaşır makinesinden bozma, 2 adet)",
       "oda": "gazino",
