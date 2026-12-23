@@ -909,6 +909,30 @@ MonoBehaviour:
     m_Localized: "Host'un onay\u0131 bekleniyor\nE \xB7 Zili \xE7al"
     m_Metadata:
       m_Items: []
+  - m_Id: 3095816780705792
+    m_Localized: Tut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003904
+    m_Localized: "B\u0131rak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003905
+    m_Localized: "F\u0131rlat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003906
+    m_Localized: Vur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003907
+    m_Localized: Kullan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003908
+    m_Localized: "Sol t\u0131k"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -45,6 +45,12 @@ namespace MrWashee.Player
         /// <summary>İtme (sağ tık, docs/13).</summary>
         public bool PushPressedThisFrame => Active && HasFocus && _push != null && _push.WasPressedThisFrame();
 
+        /// <summary>E tuşunun (Interact) bağlı olduğu kontrol; HUD ipucu tuş adını buradan yazar (docs/21).</summary>
+        public InputAction InteractAction => _interact;
+
+        /// <summary>Sol tıkın (Punch: vur / fırlat) bağlı olduğu kontrol.</summary>
+        public InputAction PunchAction => _punch;
+
         /// <summary>Okumayı başlatır. Yalnızca yerel oyuncunun örneği çağırır.</summary>
         public void Begin()
         {

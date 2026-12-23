@@ -750,6 +750,7 @@
     "Systems/Networking/Prefabs/LocalNetworkRoot.prefab",
     "Systems/Networking/Prefabs/NetworkRoot.prefab",
     "Systems/Roles/Prefabs/RoleService.prefab",
+    "Systems/UI/Prefabs/PlayerHud.prefab",
     "Systems/Session/Prefabs/VenueSession.prefab",
     "Systems/Venue/Prefabs/BackRoom.prefab",
     "Systems/Venue/Prefabs/Bar.prefab",

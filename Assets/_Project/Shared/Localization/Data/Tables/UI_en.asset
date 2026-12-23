@@ -902,6 +902,30 @@ MonoBehaviour:
     m_Localized: "Waiting for the host's approval\nE \xB7 Ring again"
     m_Metadata:
       m_Items: []
+  - m_Id: 3095816780705792
+    m_Localized: Grab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003904
+    m_Localized: Drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003905
+    m_Localized: Throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003906
+    m_Localized: Swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003907
+    m_Localized: Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3095817003003908
+    m_Localized: Left click
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
