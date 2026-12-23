@@ -18,6 +18,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7ae0945ad221c0641b15ca213cf6fd49, type: 2}
   _customerPrefab: {fileID: 3775462991163006796, guid: 2abb89e31e0d20a4fab234b75c2f3501, type: 3}
   _queueSpacing: 0.8
+  _queueRow: 6
+  _queueRowGap: 0.85
   _selfServeDelaySeconds: 3
   _machineSlots: 4
   _tables: 2
@@ -26,11 +28,13 @@ MonoBehaviour:
   - {x: 1.3, y: 0, z: 0}
   - {x: 0, y: 0, z: -1.3}
   - {x: 0, y: 0, z: 1.3}
-  _machineStandOff: 0.9
+  _machineStandOff: 0.84
+  _machineFrontOffset: 0.38
   _curtainStandOff: 1
   _streetDistance: 3
   _arriveDistance: 0.35
-  _carrierSideOffset: 0.9
+  _carrierSideOffset: -1.1
+  _carrierBasketReach: {x: 0.7, y: 1.11}
   _carrierWaitSeconds: 3
   _carrierColor: {r: 0.55, g: 0.35, b: 0.75, a: 1}
   _carrierWalkSpeed: 1.3

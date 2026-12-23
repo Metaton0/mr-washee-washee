@@ -6,7 +6,7 @@ namespace MrWashee.Characters
     public sealed class ReachMotion
     {
         /// <summary>El bu payda hedefe varır, bu paya kadar orada kalır: düşük kare hızında da değdiği kare çizilir.</summary>
-        private const float Arrives = 0.35f;
+        public const float Arrives = 0.35f;
         private const float Leaves = 0.55f;
 
         private float _elapsed = -1f;
