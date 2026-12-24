@@ -4,7 +4,7 @@ Son güncelleme: 2026-12-24. Test bilgisayarı: i7-13700HX, RTX 4080 Laptop (12 
 
 ## Otomatik testler
 
-Bütün EditMode testleri: 1.840 testten 1.839'u geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
+Bütün EditMode testleri: 1.844 testten 1.843'ü geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
 
 ## Oyunda yapılan testler
 

@@ -402,6 +402,14 @@ namespace MrWashee.Combat
                 return;
             }
 
+            // Dolum süresini istemci söyler: son kabul edilen vuruştan beri geçenden uzun olamaz.
+            heldSeconds = CombatRules.ClampHeld(heldSeconds, Time.time - _lastServerAttack, _config.HostCooldownTolerance);
+            var isPerson = target.TryGetComponent<CombatBody>(out _) || target.TryGetComponent<PlayerMovement>(out _);
+            if (!isPerson && !CanHitProp(target, item))
+            {
+                return;
+            }
+
             _lastServerAttack = Time.time;
 
             // Eşyayla vuruş: eşya gerçekten bu oyuncunun elinde mi?
@@ -438,6 +446,24 @@ namespace MrWashee.Combat
                     StartCoroutine(DespawnBroken(item.NetworkObject));
                 }
             }
+        }
+
+        /// <summary>Host: hedef gerçekten vurulabilir bir eşya mı ve oyuncu onu görüyor mu? (İstemcinin seçimine güvenilmez.)</summary>
+        private bool CanHitProp(NetworkObject target, GrabbableBody item)
+        {
+            var ignore = item != null ? item.transform : null;
+            var eye = _movement.EyePosition;
+            var layers = _movement.Config.InteractLayers;
+            foreach (var c in target.GetComponentsInChildren<Collider>())
+            {
+                if (c.enabled && !c.isTrigger && Target(c, out _) == target
+                    && (!IsBlocked(eye, ClosestPoint(c, eye), ignore, layers) || !IsBlocked(eye, c.bounds.center, ignore, layers)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Host: eşyaya vuruş. Kırılmazsa ve serbestse bakılan yöne savrulur; ses herkese gider.</summary>

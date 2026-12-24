@@ -40,5 +40,12 @@ namespace MrWashee.Combat
         /// <summary>Host'un yumruk hızı denetimi: bekleme süresinin biraz altı affedilir (gecikme toleransı).</summary>
         public static bool CooldownPassed(float secondsSinceLastHit, float cooldownSeconds, float tolerance) =>
             secondsSinceLastHit >= cooldownSeconds * Mathf.Clamp01(1f - tolerance);
+
+        /// <summary>
+        /// Host: istemcinin bildirdiği dolum süresi (sn), son vuruştan beri geçen süreyle sınırlı (gecikme payı <paramref name="tolerance"/>).
+        /// Geçersiz değer (negatif, NaN) 0 sayılır.
+        /// </summary>
+        public static float ClampHeld(float heldSeconds, float secondsSinceLastHit, float tolerance) =>
+            heldSeconds > 0f ? Mathf.Min(heldSeconds, Mathf.Max(0f, secondsSinceLastHit) * (1f + Mathf.Max(0f, tolerance))) : 0f;
     }
 }
