@@ -19,7 +19,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 - [x] 5. Su sebili
 - [x] 6. Tezgah radyosu
-- [ ] 7. Tezgah bilgisayarı
+- [x] 7. Tezgah bilgisayarı
 - [ ] 8. Tezgah düğmeleri
 - [ ] 9. Katlama masası ve bohça
 - [ ] 10. Çamaşır sepetleri
