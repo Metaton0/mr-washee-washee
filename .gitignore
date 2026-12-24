@@ -70,3 +70,7 @@ desktop.ini
 
 # CI: workflow LFS önbellek anahtarı için üretir (game-ci builder kirli dalı reddeder)
 .lfs-assets-id
+
+# Python önbelleği (Blender betikleri)
+__pycache__/
+__pycache__.meta

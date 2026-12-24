@@ -8,7 +8,11 @@ Yayıncı dostu (streamer-friendly) tasarlanıyor; hedef kitle öncelikle Türki
 
 ## Durum
 
-**Teknik hazırlık.** Demo için oyun döngüsü netleşti. Motor Unity, bağlantı Steam P2P (1-5 oyuncu), ağ kütüphanesi FishNet (fizik ağırlıklı oyun). Diğer teknik konular öneri aşamasında.
+**Demo oynanabiliyor.** 1-5. günler baştan sona, tek oyuncuyla ya da birlikte oynanır. Motor Unity 6 (URP), ağ kütüphanesi FishNet; Steam P2P bağlantısı (1-5 oyuncu) planlanan yol ([docs/09](docs/09-ag.md)).
+
+- Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
+- Projeyi devralmak, çalıştırmak, model üretmek: [docs/uretim/HANDOVER.md](docs/uretim/HANDOVER.md)
+- Test ve performans sonuçları: [docs/uretim/QA_REPORT.md](docs/uretim/QA_REPORT.md)
 
 ## Dokümanlar
 
