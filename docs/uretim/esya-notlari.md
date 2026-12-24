@@ -76,3 +76,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 2 | `Counter_Old`, `Counter_Plain`, `Counter` | Köhne: levha gövde, sıyrılmış laminat, metal bant, kopuk köşe; düzgün: mavi üç kapaklı dolap, masif tabla; Cozy: torna sütunlu meşe panolar, krem tabla, mercan süpürgelik. Çiçek ve sepet eklenmedi (tezgah ortası düğmelere ayrılı) | 6450 > 4417, 3812 > 4256, 4484 > 6153 |
 | 3 | `WaitingChairs` | Kıvrık dudaklı tek parça kabuk, sarı/pembe/nane, mavi kiriş, ters V krom ayak; dört koltuk ve sırt yönü aynı | 7656 > 9577 |
 | 4 | `RetroTV` | Ahşap kasa, krem ön panel, üç metal düğme, kubbeli V anten, mavi duvar konsolu; ekran ayrı yuva | 1128 > 3166 |
+| 5 | `WaterCooler` | Boğumlu mavi damacana, içerlek musluk gözü, kırmızı/mavi musluk, ızgaralı tepsi, yan bardaklık, pirinç ayak | 2552 > 6034 |

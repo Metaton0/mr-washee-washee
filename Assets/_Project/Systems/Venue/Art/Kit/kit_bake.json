@@ -1,6 +1,70 @@
 {
  "dokular": [
   {
+   "ad": "Audio_Radio",
+   "maske": "Audio_Radio",
+   "boy": 1024,
+   "modeller": [
+    "Audio_Radio"
+   ]
+  },
+  {
+   "ad": "BoxStack",
+   "maske": "BoxStack",
+   "boy": 1024,
+   "modeller": [
+    "BoxStack"
+   ]
+  },
+  {
+   "ad": "Bunting",
+   "maske": "Bunting",
+   "boy": 1024,
+   "modeller": [
+    "Bunting"
+   ]
+  },
+  {
+   "ad": "CeilingAirer",
+   "maske": "CeilingAirer",
+   "boy": 2048,
+   "modeller": [
+    "CeilingAirer"
+   ]
+  },
+  {
+   "ad": "CeilingFan",
+   "maske": "CeilingFan",
+   "boy": 1024,
+   "modeller": [
+    "CeilingFan"
+   ]
+  },
+  {
+   "ad": "ClothBundle",
+   "maske": "ClothBundle",
+   "boy": 1024,
+   "modeller": [
+    "ClothBundle"
+   ]
+  },
+  {
+   "ad": "Clothesline",
+   "maske": "Clothesline",
+   "boy": 2048,
+   "modeller": [
+    "Clothesline"
+   ]
+  },
+  {
+   "ad": "Corkboard",
+   "maske": "Corkboard",
+   "boy": 1024,
+   "modeller": [
+    "Corkboard"
+   ]
+  },
+  {
    "ad": "Counter",
    "maske": "Counter",
    "boy": 2048,
@@ -22,6 +86,54 @@
    "boy": 2048,
    "modeller": [
     "Counter_Plain"
+   ]
+  },
+  {
+   "ad": "Dev_Basket",
+   "maske": "Dev_Basket",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Basket"
+   ]
+  },
+  {
+   "ad": "Dev_DayButton",
+   "maske": "Dev_DayButton",
+   "boy": 512,
+   "modeller": [
+    "Dev_DayButton"
+   ]
+  },
+  {
+   "ad": "Dev_Money",
+   "maske": "Dev_Money",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Money"
+   ]
+  },
+  {
+   "ad": "Dev_RouteButton",
+   "maske": "Dev_RouteButton",
+   "boy": 512,
+   "modeller": [
+    "Dev_RouteButton"
+   ]
+  },
+  {
+   "ad": "Dev_Terminal",
+   "maske": "Dev_Terminal",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Terminal"
+   ]
+  },
+  {
+   "ad": "Doormat",
+   "maske": "Doormat",
+   "boy": 1024,
+   "modeller": [
+    "Doormat"
    ]
   },
   {
@@ -73,6 +185,126 @@
    ]
   },
   {
+   "ad": "FluorescentLight",
+   "maske": "FluorescentLight",
+   "boy": 1024,
+   "modeller": [
+    "FluorescentLight"
+   ]
+  },
+  {
+   "ad": "FoldingTable",
+   "maske": "FoldingTable",
+   "boy": 1024,
+   "modeller": [
+    "FoldingTable"
+   ]
+  },
+  {
+   "ad": "HangingPlant",
+   "maske": "HangingPlant",
+   "boy": 1024,
+   "modeller": [
+    "HangingPlant"
+   ]
+  },
+  {
+   "ad": "HookRail",
+   "maske": "HookRail",
+   "boy": 1024,
+   "modeller": [
+    "HookRail"
+   ]
+  },
+  {
+   "ad": "LaundryBasket_Butter",
+   "maske": "LaundryBasket_Butter",
+   "boy": 1024,
+   "modeller": [
+    "LaundryBasket_Butter"
+   ]
+  },
+  {
+   "ad": "LaundryBasket_Mint",
+   "maske": "LaundryBasket_Mint",
+   "boy": 1024,
+   "modeller": [
+    "LaundryBasket_Mint"
+   ]
+  },
+  {
+   "ad": "LaundrySacks",
+   "maske": "LaundrySacks",
+   "boy": 1024,
+   "modeller": [
+    "LaundrySacks"
+   ]
+  },
+  {
+   "ad": "LeakBucket",
+   "maske": "LeakBucket",
+   "boy": 1024,
+   "modeller": [
+    "LeakBucket"
+   ]
+  },
+  {
+   "ad": "LostBox",
+   "maske": "LostBox",
+   "boy": 1024,
+   "modeller": [
+    "LostBox"
+   ]
+  },
+  {
+   "ad": "OpenSign",
+   "maske": "OpenSign",
+   "boy": 1024,
+   "modeller": [
+    "OpenSign"
+   ]
+  },
+  {
+   "ad": "PalmPlant",
+   "maske": "PalmPlant",
+   "boy": 2048,
+   "modeller": [
+    "PalmPlant"
+   ]
+  },
+  {
+   "ad": "PendantLamp",
+   "maske": "PendantLamp",
+   "boy": 1024,
+   "modeller": [
+    "PendantLamp"
+   ]
+  },
+  {
+   "ad": "PosterSun",
+   "maske": "PosterSun",
+   "boy": 1024,
+   "modeller": [
+    "PosterSun"
+   ]
+  },
+  {
+   "ad": "PottedPlant",
+   "maske": "PottedPlant",
+   "boy": 2048,
+   "modeller": [
+    "PottedPlant"
+   ]
+  },
+  {
+   "ad": "PriceBoard",
+   "maske": "PriceBoard",
+   "boy": 1024,
+   "modeller": [
+    "PriceBoard"
+   ]
+  },
+  {
    "ad": "RetroTV",
    "maske": "RetroTV",
    "boy": 1024,
@@ -81,11 +313,59 @@
    ]
   },
   {
+   "ad": "ShelfBottles",
+   "maske": "ShelfBottles",
+   "boy": 1024,
+   "modeller": [
+    "ShelfBottles"
+   ]
+  },
+  {
+   "ad": "SoapDispenser",
+   "maske": "SoapDispenser",
+   "boy": 1024,
+   "modeller": [
+    "SoapDispenser"
+   ]
+  },
+  {
+   "ad": "TrashBin",
+   "maske": "TrashBin",
+   "boy": 512,
+   "modeller": [
+    "TrashBin"
+   ]
+  },
+  {
    "ad": "WaitingChairs",
    "maske": "WaitingChairs",
    "boy": 1024,
    "modeller": [
     "WaitingChairs"
+   ]
+  },
+  {
+   "ad": "WaterCooler",
+   "maske": "WaterCooler",
+   "boy": 1024,
+   "modeller": [
+    "WaterCooler"
+   ]
+  },
+  {
+   "ad": "WetFloorSign",
+   "maske": "WetFloorSign",
+   "boy": 1024,
+   "modeller": [
+    "WetFloorSign"
+   ]
+  },
+  {
+   "ad": "WireCart",
+   "maske": "WireCart",
+   "boy": 1024,
+   "modeller": [
+    "WireCart"
    ]
   }
  ]

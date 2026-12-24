@@ -1350,6 +1350,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_GlassBlue",
+      "color": [
+        0.3,
+        0.62,
+        0.9
+      ],
+      "color2": [
+        0.3,
+        0.62,
+        0.9
+      ],
+      "smoothness": 0.94,
+      "metallic": 0.0,
+      "kind": "glass",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Gold",
       "color": [
         0.85,

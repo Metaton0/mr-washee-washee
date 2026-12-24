@@ -3933,8 +3933,10 @@ def fuse_lever():
 
 
 # Yenilenen eşyalar (#194): biçimi kit_yeni.py'de, dokusu pisir.py'de pişer.
-exec(compile(open(os.path.join(HERE, "pisir.py"), encoding="utf-8").read(), "pisir.py", "exec"))
-exec(compile(open(os.path.join(HERE, "kit_yeni.py"), encoding="utf-8").read(), "kit_yeni.py", "exec"))
+for _yol in ("pisir.py", "kit_yeni.py", "kit_e2.py", "kit_e3.py", "kit_e4.py", "kit_e6.py"):
+    if os.path.exists(os.path.join(HERE, _yol)):
+        with open(os.path.join(HERE, _yol), encoding="utf-8") as _f:
+            exec(compile(_f.read(), _yol, "exec"))
 
 
 def main():
