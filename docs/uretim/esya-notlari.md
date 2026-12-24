@@ -86,3 +86,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 12 | `WireCart` | Krom boru çerçeve, tel sepet, pirinç kancalar, siyah tekerlekler | 41364 > 6761 |
 | 13 | `SoapDispenser`, `ShelfBottles` | Mercan panelli krem otomat; bez etiketli bidonlar, kutular, havlular, pirinç destekler | 676 > 2120, 5868 > 7940 |
 | 14 | `TrashBin`, `WetFloorSign`, `LeakBucket`, `Doormat` | Pedallı nane kova, sarı uyarı levhası, damlalı çinko kova, ördekli lif paspas | 1376 > 1963, 388 > 1052, 2534 > 3571, 188 > 540 |
+| 15 | `PriceBoard`, `Corkboard`, `PosterSun`, `OpenSign` | Yeşil çerçeveli fiyat panosu, mantar pano, bantlı afiş, pirinç koldan sarkan tabela; hiçbirinde yazı yok | 424 > 332, 1436 > 1578, 729 > 338, 1344 > 1628 |
