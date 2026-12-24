@@ -25,7 +25,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 10. Çamaşır sepetleri
 - [x] 11. Torbalar ve kutular
 - [x] 12. Tel çamaşır arabası
-- [ ] 13. Deterjan otomatı ve raf
+- [x] 13. Deterjan otomatı ve raf
 - [ ] 14. Çöp, kova, uyarı tabelası, paspas
 - [ ] 15. Duvar panoları ve tabelalar
 - [ ] 16. Askı, ip ve flamalar
