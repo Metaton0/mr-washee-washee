@@ -202,6 +202,7 @@ MonoBehaviour:
   _depth: 0.012
   _fullSizeDistance: 3.2
   _minScale: 0.22
+  _dropWhenSmall: 0.4
   _popSeconds: 0.22
   _anchorLines: 2
 --- !u!1 &4250546305464957357

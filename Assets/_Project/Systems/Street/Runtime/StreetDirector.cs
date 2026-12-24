@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FishNet;
+using MrWashee.Characters;
 using MrWashee.Customers;
 using MrWashee.Shared;
 using UnityEngine;
@@ -272,7 +273,7 @@ namespace MrWashee.Street
                 if (walker.NeedsLook(p))
                 {
                     var set = walker.View.Set;
-                    walker.SetLook(p, PickLook(p), set != null ? set.EverydayTint(p.Generation * 7 + p.Id) : Color.white);
+                    walker.SetLook(p, CharacterSet.Key(PickLook(p), p.Id + p.Generation * 2), set != null ? set.EverydayTint(p.Generation * 7 + p.Id) : Color.white);
                 }
 
                 walker.Apply(p, _map.Floors, transform, Time.time);
@@ -283,7 +284,7 @@ namespace MrWashee.Street
         private string PickLook(Pedestrian p)
         {
             var looks = _config.Looks;
-            var start = p.Id * 5 + p.Generation;
+            var start = p.Id * 7 + p.Generation * 4;
             for (var i = 0; i < looks.Length; i++)
             {
                 var look = looks[(start + i) % looks.Length];

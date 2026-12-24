@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace MrWashee.Characters
@@ -252,9 +253,39 @@ namespace MrWashee.Characters
 
         public float ChewSpeed => _chewSpeed;
 
-        /// <summary>Id'nin görünüşü; yoksa <c>null</c>.</summary>
-        public Look Find(string id)
+        /// <summary>Anahtarda görünüş id'si ile renk çeşidini ayıran işaret (<c>student#2</c>).</summary>
+        private const char VariantMark = '#';
+
+        /// <summary>Her görünüşün renk çeşidi sayısı (saç, ten, giysi): 0 asıl hali. Modelde az varsa başa döner.</summary>
+        public const int Variants = 3;
+
+        /// <summary>
+        /// Görünüş anahtarı: id + renk çeşidi. Tek metin olduğu için ağa ayrıca bir şey eklenmez. 0. çeşit yalın id'dir.
+        /// </summary>
+        public static string Key(string id, int number)
         {
+            var variant = (int)((uint)number % Variants);
+            return variant == 0 || string.IsNullOrEmpty(id) ? id : id + VariantMark + variant.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Anahtarın renk çeşidi; işaret yoksa ya da bozuksa 0.</summary>
+        public static int VariantOf(string key)
+        {
+            var mark = key != null ? key.IndexOf(VariantMark) : -1;
+            return mark >= 0 && int.TryParse(key.Substring(mark + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var variant) ? variant : 0;
+        }
+
+        /// <summary>Anahtarın görünüş id'si (çeşitsiz).</summary>
+        public static string IdOf(string key)
+        {
+            var mark = key != null ? key.IndexOf(VariantMark) : -1;
+            return mark >= 0 ? key.Substring(0, mark) : key;
+        }
+
+        /// <summary>Id'nin (ya da anahtarın) görünüşü; yoksa <c>null</c>.</summary>
+        public Look Find(string key)
+        {
+            var id = IdOf(key);
             foreach (var look in _looks)
             {
                 if (string.Equals(look.Id, id, StringComparison.Ordinal))
@@ -266,30 +297,54 @@ namespace MrWashee.Characters
             return null;
         }
 
-        /// <summary>Sıradan bir müşterinin görünüşü: numaraya göre sabit, art arda gelenler farklı.</summary>
-        public string EverydayLook(int number)
+        /// <summary>
+        /// Sıradan bir müşterinin görünüş anahtarı: numaraya göre sabit. Herkes bir kez çıkmadan kimse tekrar etmez;
+        /// tekrar edince başka renkte gelir. Sıra her turda ve her oyunda (<paramref name="salt"/>) karışıktır.
+        /// </summary>
+        public string EverydayLook(int number, int salt = 0)
         {
-            var count = 0;
+            var people = new List<string>();
             foreach (var look in _looks)
             {
-                count += look.Everyday ? 1 : 0;
+                if (look.Everyday)
+                {
+                    people.Add(look.Id);
+                }
             }
 
-            if (count == 0)
+            if (people.Count == 0)
             {
                 return string.Empty;
             }
 
-            var index = (int)((uint)number % (uint)count);
-            foreach (var look in _looks)
+            var round = (int)((uint)number / (uint)people.Count);
+            var index = (int)((uint)number % (uint)people.Count);
+            var order = Shuffled(people.Count, round, salt);
+            if (people.Count > 2 && round > 0 && order[0] == Shuffled(people.Count, round - 1, salt)[people.Count - 1])
             {
-                if (look.Everyday && index-- == 0)
-                {
-                    return look.Id;
-                }
+                // Turun son gelen kişisi hemen yeniden gelmesin.
+                (order[0], order[1]) = (order[1], order[0]);
             }
 
-            return string.Empty;
+            return Key(people[order[index]], round + order[index]);
+        }
+
+        private static int[] Shuffled(int count, int round, int salt)
+        {
+            var order = new int[count];
+            for (var i = 0; i < count; i++)
+            {
+                order[i] = i;
+            }
+
+            var random = new System.Random(unchecked((salt * 397) ^ (round * 7919)));
+            for (var i = count - 1; i > 0; i--)
+            {
+                var j = random.Next(i + 1);
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+
+            return order;
         }
 
         public Color PlayerTint(int playerId) => Pick(_playerTints, playerId);

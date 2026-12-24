@@ -20,7 +20,11 @@ namespace MrWashee.Characters
         [Tooltip("Verilen rengin ne kadarı kullanılır (0 = beyaz kalır, 1 = tam renk).")]
         [SerializeField, Range(0f, 1f)] private float _tintStrength = 0.85f;
 
+        [Tooltip("Aynı kişinin öteki renkleri (saç, ten, giysi): _cloth malzemesinin yerine geçer. 0. çeşit modelin kendi malzemesi.")]
+        [SerializeField] private Material[] _variants = new Material[0];
+
         private MaterialPropertyBlock _block;
+        private Material[] _own;
 
         public Animator Animator => _animator;
 
@@ -34,6 +38,31 @@ namespace MrWashee.Characters
             _animator = animator;
             _renderer = renderer;
             _outfitSlot = outfitSlot;
+        }
+
+        /// <summary>Kaç renk çeşidi var (kendi hali dahil).</summary>
+        public int VariantCount => _variants.Length + 1;
+
+        /// <summary>Kurulum scripti bağlar: 1. ve sonraki renk çeşitleri.</summary>
+        public void SetVariants(Material[] variants) => _variants = variants ?? new Material[0];
+
+        /// <summary>Renk çeşidini giydirir; olmayan numara başa döner.</summary>
+        public void SetVariant(int number)
+        {
+            if (_renderer == null || _variants.Length == 0)
+            {
+                return;
+            }
+
+            _own = _own ?? _renderer.sharedMaterials;
+            var variant = (int)((uint)number % (uint)VariantCount);
+            var materials = (Material[])_own.Clone();
+            for (var i = 0; variant > 0 && i < materials.Length; i++)
+            {
+                materials[i] = i == _outfitSlot ? materials[i] : _variants[variant - 1];
+            }
+
+            _renderer.sharedMaterials = materials;
         }
 
         /// <summary>Üst giysinin rengi.</summary>

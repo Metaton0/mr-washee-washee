@@ -348,15 +348,23 @@ namespace MrWashee.Characters
             }
         }
 
-        /// <summary>Görünüşü değiştirir. Bilinmeyen id'de greybox kalır.</summary>
-        public void SetLook(string id)
+        /// <summary>
+        /// Görünüşü değiştirir: id ya da renk çeşidiyle anahtar (<see cref="CharacterSet.Key"/>). Bilinmeyen id'de greybox kalır.
+        /// </summary>
+        public void SetLook(string key)
         {
-            if (_set == null || (_look != null && _look.Id == id))
+            if (_set == null)
             {
                 return;
             }
 
-            var look = _set.Find(id);
+            if (_look != null && _look.Id == CharacterSet.IdOf(key))
+            {
+                _visual.SetVariant(CharacterSet.VariantOf(key));
+                return;
+            }
+
+            var look = _set.Find(key);
             if (look == null || look.Prefab == null)
             {
                 return;
@@ -371,6 +379,7 @@ namespace MrWashee.Characters
             _visual = Instantiate(look.Prefab, _anchor != null ? _anchor : transform, false);
             _visual.name = "Character";
             _visualRest = _visual.transform.localRotation;
+            _visual.SetVariant(CharacterSet.VariantOf(key));
             _visual.SetTint(_tint);
             _visual.SetShadowsOnly(_shadowsOnly);
             foreach (var r in _greybox)

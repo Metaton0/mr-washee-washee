@@ -9,7 +9,7 @@ import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix
 from sculpt import *
-import heads, people, bodies, wardrobe
+import heads, people, bodies, wardrobe, cast
 from people import FACES
 from bodies import Fig, joints, AX_Z, BODY
 from wardrobe import flat
@@ -29,20 +29,19 @@ def head_parts(name, fig):
     def loc(fn): return lambda x, f, z: fn(x / k, (f - off[1]) / k, (z - off[2]) / k)
     def put(n, field, paint, weave, gloss, rule, tris, uv, slot='cloth'):
         o = to_object(n, field); place(o); out.append(Part(n, o, loc(paint), weave, gloss, rule, tris, uv, slot)); return o
-    lips = Q.get('lips', tuple(np.array(Q['skin']) * (.84, .62, .60)))
-    put('baş', F, lambda x, f, z: heads.face_paint(P, x, f, z, Q['skin'], lips, Q.get('blush', .5), Q.get('stubble'), Q.get('freckles', 0), Q.get('lash', .35)), 'skin', .32, 'head', 7200, 1.75)
+    put('baş', F, lambda x, f, z: heads.face_paint(P, x, f, z, Q['skin'], Q.get('lips', tuple(np.array(Q['skin']) * (.84, .62, .60))), Q.get('blush', .5), Q.get('stubble'), Q.get('freckles', 0), Q.get('lash', .35)), 'skin', .32, 'head', 7200, 1.75)
     E, paint, c = heads.eyeball(P, Q['iris']); L, _ = heads.eyelid(P); eye = off + c * k
     for s, side in ((1, 'L'), (-1, 'R')):
         for n, field, fn, g, t in (('göz', E, paint, .80, 260), ('kapak', L, lambda x, f, z: np.tile(np.array(Q['skin']) * (.95, .82, .80), (len(x), 1)), .3, 200)):
             o = to_object(n + side, field); 
             if s < 0: o.data.transform(Matrix.Translation((-2 * c[0], 0, 0)))
             place(o); fn2 = (lambda fn, s: lambda x, f, z: fn(x if s > 0 else x + 2 * c[0], f, z))(fn, s); out.append(Part(n + side, o, loc(fn2), 'none', g, ('Eye.' if n == 'göz' else 'Lid.') + side, t, 1.6 if n == 'göz' else 1., 'cloth'))
-    pal = {'plaid_cap': wardrobe.cap_plaid(hx_('5e5453'), [(hx_('8c4a48'), 1, .10, 0), (hx_('b9aca4'), 1, .05, .5), (hx_('2c292c'), 1, .16, .28)], .034), 'polka': wardrobe.dots(hx_('b3262b'), hx_('f3e8da'), .0200, .0043, lambda x, f, z: (np.arctan2(x, .7 * z + .05) * .11, f * .8 - z * .5)), 'bandana': (wardrobe.bandana_paint, 'cotton', .15), 'OUTFIT': flat((.90, .90, .90), 'twill', .16)}
+    pal = {'plaid_cap': wardrobe.cap_plaid(hx_('5e5453'), [(hx_('8c4a48'), 1, .10, 0), (hx_('b9aca4'), 1, .05, .5), (hx_('2c292c'), 1, .16, .28)], .034), 'polka': wardrobe.dots(hx_('b3262b'), hx_('f3e8da'), .0200, .0043, lambda x, f, z: (np.arctan2(x, .7 * z + .05) * .11, f * .8 - z * .5)), 'bandana': (wardrobe.bandana_paint, 'cotton', .15), 'OUTFIT': flat((.90, .90, .90), 'twill', .16)} | ({k: v(wardrobe) for k, v in cast.HAT.items()} if name in cast.NEW else {})
     for group in (people.hair(name, S, P), people.headgear(name, S, P)):
         for n, (field, col, kind) in group.items():
             p, w, g = pal[col] if isinstance(col, str) else flat(col, kind if kind in BUMP else 'none', GLOSS.get(kind, .15), .10 if kind == 'hair' else .05)
             if kind == 'hair': g = .36
-            put(n, field, p, w, GLOSS.get(kind, g) if not isinstance(col, str) else g, 'jaw' if n in ('mask',) else 'headall', {'hair': 6200 if name in ('student', 'housewife', 'old_man') else 4800 if name in ('employee', 'neighbour') else 2600, 'brows': 420, 'stache': 700, 'frame': 1500, 'lens': 160, 'cap': 1900, 'band': 420, 'mask': 1700}[n], 1.25, 'outfit' if col == 'OUTFIT' else 'cloth')
+            put(n, field, p, w, GLOSS.get(kind, g) if not isinstance(col, str) else g, 'jaw' if n in ('mask', 'sakal') else 'headall', {'sakal': 2600, 'tie': 200, 'hair': cast.HAIR_TRIS[name] if name in cast.NEW else 6200 if name in ('student', 'housewife', 'old_man') else 4800 if name in ('employee', 'neighbour') else 2600, 'brows': 420, 'stache': 700, 'frame': 1500, 'lens': 160, 'cap': 1900, 'band': 420, 'mask': 1700}[n], 1.25, 'outfit' if col == 'OUTFIT' else 'cloth')
     return out, P, eye
 
 hx_ = people.hx
@@ -54,7 +53,7 @@ def weights(rule, x, f, z, fig, P, name):
     def sided(bone, w): add(bone + '.L', w * L); add(bone + '.R', w * ~L)
     if rule.startswith(('Eye.', 'Lid.')): add(rule, np.ones(n)); return W
     if rule in ('head', 'jaw', 'headall'):
-        if rule == 'headall' and name == 'neighbour': low = sstep(-.02, -.09, hz) * .45; add('Head', 1 - low); add('Neck', low); return W
+        if rule == 'headall' and name in ('neighbour',) + cast.LOOSE: low = sstep(-.02, -.09, hz) * .45; add('Head', 1 - low); add('Neck', low); return W
         if rule == 'headall': add('Head', np.ones(n)); return W
         neck = sstep(-.005, -.050, hz + .30 * np.maximum(.02 - hf, 0) * (hz < .05)); chest = sstep(-.075, -.135, hz); mz = P['mouth_z']
         jaw = sstep(.012, -.006, hz - mz + .30 * np.maximum(.075 - hf, 0) * 1.) * sstep(.015, .055, hf) * (1 - neck)
@@ -148,7 +147,7 @@ def rig_bones(arm, fig, eye):
 
 def col_attr(me, name, a): c = me.color_attributes.new(name, 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.concatenate([a, np.ones((len(a), 1))], 1).astype(np.float32).ravel())
 
-HIDE = {'employee': .925, 'retired_uncle': .860, 'suit_clerk': .860, 'gang_leader': .850, 'old_man': .850, 'glutton': .925, 'student': .955, 'neighbour': .905, 'tracksuit_youth': .940, 'thief': .940}  # üst giysinin örttüğü pantolon
+HIDE = {'employee': .925, 'retired_uncle': .860, 'suit_clerk': .860, 'gang_leader': .850, 'old_man': .850, 'glutton': .925, 'student': .955, 'neighbour': .905, 'tracksuit_youth': .940, 'thief': .940}  | cast.HIDE  # üst giysinin örttüğü pantolon
 
 def smooth_weights(me, A, n):
     """Ağırlıkları kenarlar boyunca yumuşatır: başparmak ile işaret parmağının arası yırtılmaz."""
@@ -163,7 +162,7 @@ def low(p, fig, P, name):
     """Oyun mesh'i: sadeleştirme + ağırlık."""
     o = p.hi.copy(); o.data = p.hi.data.copy(); o.name = p.name + '_lo'; bpy.context.scene.collection.objects.link(o); me = o.data; me.calc_loop_triangles(); n = len(me.loop_triangles)
     if n > p.tris: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = p.tris / n; m.use_collapse_triangulate = True; old.apply(o)
-    if p.rule == 'legs' and name in HIDE and p.name in ('pantolon', 'alt', 'kot'):
+    if p.rule == 'legs' and name in HIDE and p.name in ('pantolon', 'alt', 'kot', 'şort'):
         b = bmesh.new(); b.from_mesh(o.data); top = HIDE[name]; bmesh.ops.delete(b, geom=[q for q in b.faces if min(v.co.z for v in q.verts) > top and not (name in ('neighbour', 'old_man') and q.calc_center_median().y < -.05 and abs(q.calc_center_median().x) < (.050 if name == 'neighbour' else .085))], context='FACES'); b.to_mesh(o.data); b.free()
     x, f, z = coords(o.data); W = weights(p.rule, x, f, z, fig, P, name); names = list(W); A = np.stack([np.broadcast_to(np.asarray(W[k], float), x.shape) for k in names], 1); A = smooth_weights(o.data, A, 6) if p.rule in ('hand', 'arm') else A; keep = np.argsort(-A, 1)[:, :4]; M = np.zeros_like(A); np.put_along_axis(M, keep, np.take_along_axis(A, keep, 1), 1); M[M < .01] = 0; M /= np.maximum(M.sum(1, keepdims=True), 1e-9)
     for j, k in enumerate(names):
@@ -255,7 +254,20 @@ def bake(parts, name, outdir):
         m = hit & (pid == i)
         if not m.any(): print('  UYARI pikselsiz', p.name); continue
         q = imgs['pos'][m] - 1.0; c = np.clip(p.paint(q[:, 0].astype(float), q[:, 1].astype(float), q[:, 2].astype(float)), 0, 1); ao = imgs['inf'][..., 0][m][:, None]; ao = np.maximum(ao, .5) if p.weave == 'skin' else ao; tint = np.array((.62, .42, .38)) if p.weave == 'skin' else np.array((.46, .42, .46)); col[m, :3] = c * (tint + (1 - tint) * ao); col[m, 3] = np.clip(p.gloss * (.55 + .45 * ao[:, 0]), 0, 1)
-    nm = imgs['normal'][..., :3]; ln = np.linalg.norm(nm * 2 - 1, axis=2); bad = ~real | (ln < .5); nm = np.where(bad[..., None], np.array((.5, .5, 1.)), nm); ok = ~bad
+    more = []; Q = FACES.get(name, {}); keep_ = dict(Q)
+    for hair_, skin_, own_ in cast.variants(wardrobe, name):  # aynı heykel, başka kıyafet / saç / ten rengi
+        Q.update({'skin': skin_ or keep_['skin'], 'lips': keep_['lips'] if 'lips' in keep_ else tuple(np.array(skin_ or keep_['skin']) * (.84, .62, .60))}); alt = col.copy(); known = {p.name for p in parts}
+        for n_ in own_:
+            if n_ not in known: print('  UYARI çeşitte bilinmeyen parça', n_)
+        for i, p in enumerate(parts):
+            m = hit & (pid == i); hairy = hair_ is not None and p.name in ('hair', 'brows', 'stache', 'sakal')
+            if not m.any() or not (hairy or p.name in own_ or p.weave == 'skin' or p.name.startswith('kapak')): continue
+            q = (imgs['pos'][m] - 1.0).astype(float); fn = own_[p.name][0] if p.name in own_ else flat(np.array(hair_) * (.82 if p.name == 'brows' else 1), 'hair', .36, .10)[0] if hairy else p.paint
+            ao = imgs['inf'][..., 0][m][:, None]; ao = np.maximum(ao, .5) if p.weave == 'skin' else ao; tint = np.array((.62, .42, .38)) if p.weave == 'skin' else np.array((.46, .42, .46)); alt[m, :3] = np.clip(fn(q[:, 0], q[:, 1], q[:, 2]), 0, 1) * (tint + (1 - tint) * ao)
+        more.append(alt)
+    if more: Q.clear(); Q.update(keep_)
+    nm = imgs['normal'][..., :3]; ln = np.linalg.norm(nm * 2 - 1, axis=2); bad = ~real | (ln < .5) | (nm[..., 2] < .55);  # z < .5: ışın tutamın arka yüzüne çarpmış, siyah leke olur
+    nm = np.where(bad[..., None], np.array((.5, .5, 1.)), nm); ok = ~bad
     def spread(a, ok, n=10):
         a, ok = a.copy(), ok.copy()
         for _ in range(n):
@@ -267,6 +279,7 @@ def bake(parts, name, outdir):
     def save(a, tag, srgb):
         img = bpy.data.images.new(tag, TEX, TEX, alpha=a.shape[2] == 4); img.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; img.alpha_mode = 'CHANNEL_PACKED'; b = np.ones((TEX, TEX, 4), np.float32); b[..., :a.shape[2]] = a; img.pixels.foreach_set(b.ravel()); path = os.path.join(outdir, tag + '.png'); img.filepath_raw = path; img.file_format = 'PNG'; img.save(); return img
     ci, ni = save(col, 'CH_%s' % name, True), save(nm, 'CH_%s_N' % name, False)
+    for i, a in enumerate(more): save(spread(a, hit), 'CH_%s_%d' % (name, i + 2), True)
     # yerine topla, malzemeleri indir
     co = np.empty(len(lo.data.vertices) * 3, np.float32); lo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vp = np.zeros(len(co), int); li = np.empty(len(lo.data.loops), np.int32); lo.data.loops.foreach_get('vertex_index', li); vp[li] = lp; co[:, 0] -= (vp % 12) * step; co[:, 2] -= (vp // 12) * step; lo.data.vertices.foreach_set('co', co.ravel())
     slot = np.array([0 if p.slot == 'cloth' else 1 for p in parts])[part_of]; lo.data.materials.clear()

@@ -28,6 +28,15 @@ Hepsinin önceki sorunu aynıydı: ortak hazır gövde, birbirine benzeyen yüz,
 | Memur | `CH_suit_clerk` | CH_suit_clerk.prefab | Yenilendi |
 | Hırsız | `CH_thief` | CH_thief.prefab | Yenilendi |
 | Eşofmanlı | `CH_tracksuit_youth` | CH_tracksuit_youth.prefab | Yenilendi |
+| Başörtülü teyze | `CH_aunt` | CH_aunt.prefab | Yeni |
+| Tamirci | `CH_mechanic` | CH_mechanic.prefab | Yeni |
+| Koşucu | `CH_jogger` | CH_jogger.prefab | Yeni |
+| Rockçı | `CH_rocker` | CH_rocker.prefab | Yeni |
+| Ofis çalışanı | `CH_office_woman` | CH_office_woman.prefab | Yeni |
+| Sakallı hipster | `CH_hipster` | CH_hipster.prefab | Yeni |
+| Turist | `CH_tourist` | CH_tourist.prefab | Yeni |
+| Kıvırcık saçlı kadın | `CH_curly_woman` | CH_curly_woman.prefab | Yeni |
+| Ünlü konuk | `CH_diva` | CH_diva.prefab | Yeni |
 
 ## Mekan ve eşyalar
 

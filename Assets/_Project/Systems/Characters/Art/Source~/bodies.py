@@ -3,6 +3,7 @@ import math
 import numpy as np
 from sculpt import *
 from people import hx, FACES
+import cast
 
 AX_Z = 1.432
 BODY = {  # sw omuz eklemi, arm/leg kalınlık, göğüs/bel/kalça çarpanı, karın, boy, eller, kıyafet kesimi
@@ -20,6 +21,8 @@ BODY = {  # sw omuz eklemi, arm/leg kalınlık, göğüs/bel/kalça çarpanı, k
     'gang_member': dict(sw=.206, arm=1.50, leg=1.18, chest=1.32, waist=1.12, hip=1.10, hand=1.16, scale=1.045),
     'old_man': dict(sw=.146, arm=.86, leg=.92, chest=.92, waist=1.0, hip=.96, belly=.012, hand=1.06, scale=.90, head=1.24, neck_up=-.040),
 }
+
+BODY.update(cast.BODY)
 
 class Fig:
     """Ölçülerden kurulan ortak yüzeyler."""

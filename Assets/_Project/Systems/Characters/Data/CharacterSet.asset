@@ -104,10 +104,10 @@ MonoBehaviour:
       HabitEvery: 10
       HabitWalking: 0
       Depth: 0
-  - Id: glutton
-    Prefab: {fileID: 6818145125429796148, guid: fce543cd2f883c04fb2197dd0bb958a2, type: 3}
-    Everyday: 0
-    Eats: 1
+  - Id: aunt
+    Prefab: {fileID: 7897516323974756029, guid: 8cee4ba440c966343b04032fa2e1c727, type: 3}
+    Everyday: 1
+    Eats: 0
     Manner:
       Lean: -4
       HeadUp: -3
@@ -117,9 +117,9 @@ MonoBehaviour:
       HabitEvery: 9
       HabitWalking: 0
       Depth: 0.16
-  - Id: gang_member
-    Prefab: {fileID: 357484496442481358, guid: 0ccc85542c34cfc49a25cd0cb1a50919, type: 3}
-    Everyday: 0
+  - Id: mechanic
+    Prefab: {fileID: 7816098246896234001, guid: 1c114dad4a7976f41a13b8241d88fda8, type: 3}
+    Everyday: 1
     Eats: 0
     Manner:
       Lean: -1
@@ -130,9 +130,9 @@ MonoBehaviour:
       HabitEvery: 9
       HabitWalking: 0
       Depth: 0
-  - Id: gang_leader
-    Prefab: {fileID: 1479061766570549531, guid: 0877b4224d8cf1a42a7c7feef794bfde, type: 3}
-    Everyday: 0
+  - Id: jogger
+    Prefab: {fileID: 7935476216546058955, guid: e1c107692246aa9448c5281340316750, type: 3}
+    Everyday: 1
     Eats: 0
     Manner:
       Lean: -3
@@ -143,9 +143,9 @@ MonoBehaviour:
       HabitEvery: 10
       HabitWalking: 0
       Depth: 0.03
-  - Id: old_man
-    Prefab: {fileID: 7857739379977788878, guid: 577452cbf5e357f4eafb3d839be40dc7, type: 3}
-    Everyday: 0
+  - Id: rocker
+    Prefab: {fileID: 7010871950539252169, guid: 7b3329a71118b0b4b92ddae0f497f10d, type: 3}
+    Everyday: 1
     Eats: 0
     Manner:
       Lean: 13
@@ -156,9 +156,9 @@ MonoBehaviour:
       HabitEvery: 9
       HabitWalking: 0
       Depth: 0
-  - Id: thief
-    Prefab: {fileID: 6722715171308823522, guid: a25c8d7a25888364087fe759aab272d7, type: 3}
-    Everyday: 0
+  - Id: office_woman
+    Prefab: {fileID: 3382563970266678952, guid: 92e026394195ca4458cd404b859e8be1, type: 3}
+    Everyday: 1
     Eats: 0
     Manner:
       Lean: 7
@@ -169,8 +169,125 @@ MonoBehaviour:
       HabitEvery: 4.5
       HabitWalking: 0
       Depth: 0
+  - Id: hipster
+    Prefab: {fileID: 5275585742472469314, guid: 76a5dfc6f64d6a545a4a82ea427c503c, type: 3}
+    Everyday: 1
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: tourist
+    Prefab: {fileID: 2566260200056950606, guid: c8caff4cfa171484ba33b4436b35cb8a, type: 3}
+    Everyday: 1
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: curly_woman
+    Prefab: {fileID: 262619111581077714, guid: fc60cdaf11e196d46866edfd432e2c9c, type: 3}
+    Everyday: 1
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: glutton
+    Prefab: {fileID: 6818145125429796148, guid: fce543cd2f883c04fb2197dd0bb958a2, type: 3}
+    Everyday: 0
+    Eats: 1
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: gang_member
+    Prefab: {fileID: 357484496442481358, guid: 0ccc85542c34cfc49a25cd0cb1a50919, type: 3}
+    Everyday: 0
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: gang_leader
+    Prefab: {fileID: 1479061766570549531, guid: 0877b4224d8cf1a42a7c7feef794bfde, type: 3}
+    Everyday: 0
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: old_man
+    Prefab: {fileID: 7857739379977788878, guid: 577452cbf5e357f4eafb3d839be40dc7, type: 3}
+    Everyday: 0
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: thief
+    Prefab: {fileID: 6722715171308823522, guid: a25c8d7a25888364087fe759aab272d7, type: 3}
+    Everyday: 0
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
   - Id: employee
     Prefab: {fileID: 3091032910301066437, guid: f208cf65ff1cad54ba382e73171ac3bb, type: 3}
+    Everyday: 0
+    Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
+  - Id: diva
+    Prefab: {fileID: 3964345367044799132, guid: c282afcc35ec7ed459d64776e35c13d8, type: 3}
     Everyday: 0
     Eats: 0
     Manner:

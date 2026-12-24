@@ -29,9 +29,12 @@ namespace MrWashee.Characters.Editor
         private static readonly (string id, bool everyday, bool eats)[] Looks =
         {
             ("retired_uncle", true, false), ("student", true, false), ("housewife", true, false), ("courier", true, false),
-            ("suit_clerk", true, false), ("tracksuit_youth", true, false), ("neighbour", true, false), ("glutton", false, true),
+            ("suit_clerk", true, false), ("tracksuit_youth", true, false), ("neighbour", true, false),
+            ("aunt", true, false), ("mechanic", true, false), ("jogger", true, false), ("rocker", true, false),
+            ("office_woman", true, false), ("hipster", true, false), ("tourist", true, false), ("curly_woman", true, false),
+            ("glutton", false, true),
             ("gang_member", false, false), ("gang_leader", false, false), ("old_man", false, false), ("thief", false, false),
-            ("employee", false, false)
+            ("employee", false, false), ("diva", false, false)
         };
 
         private static readonly Color[] PlayerTints =
@@ -56,6 +59,10 @@ namespace MrWashee.Characters.Editor
                     ImportTexture(Models + "CH_" + look.id + ".png", false);
                     ImportTexture(Models + "CH_" + look.id + "_N.png", true);
                     ImportModel(Models + "CH_" + look.id + ".fbx", true);
+                    for (var i = 1; HasVariant(look.id, i); i++)
+                    {
+                        ImportTexture(VariantTexture(look.id, i), false);
+                    }
                 }
 
                 ImportTexture(Models + "CH_hands.png", false);
@@ -118,6 +125,15 @@ namespace MrWashee.Characters.Editor
             ["suit_clerk"] = Habitual(1f, 0f, 0.008f, Habit.Glasses, 1.9f, 8f, 0f),
             ["tracksuit_youth"] = Habitual(2f, 1f, 0.034f, Habit.LookAround, 2.2f, 8f, 0f),
             ["neighbour"] = Habitual(0f, 0f, 0.022f, Habit.LookAround, 3.2f, 10f, 0f),
+            ["aunt"] = Habitual(3f, 2f, 0.016f, Habit.LookAround, 3f, 10f, 0f),
+            ["mechanic"] = Habitual(-1f, 0f, 0.018f, Habit.Belly, 2.2f, 11f, 0.06f),
+            ["jogger"] = Habitual(1f, 0f, 0.03f, Habit.LookAround, 2f, 7f, 0f),
+            ["rocker"] = Habitual(-2f, -1f, 0.026f, Habit.LookAround, 3f, 9f, 0f),
+            ["office_woman"] = Habitual(0f, 0f, 0.008f, Habit.LookAround, 2.2f, 9f, 0f),
+            ["hipster"] = Habitual(0f, 0f, 0.018f, Habit.Glasses, 2f, 10f, 0f),
+            ["tourist"] = Habitual(-2f, -3f, 0.02f, Habit.LookAround, 3.6f, 7f, 0f),
+            ["curly_woman"] = Habitual(0f, 0f, 0.024f, Habit.LookAround, 2.4f, 9f, 0f),
+            ["diva"] = Habitual(-2f, -3f, 0.03f, Habit.Glasses, 2.2f, 7f, 0f),
             ["glutton"] = Habitual(-4f, -3f, 0.014f, Habit.Belly, 2.6f, 9f, 0.16f),
             ["gang_member"] = Habitual(-1f, 0f, 0.016f, Habit.LookAround, 3.4f, 9f, 0f),
             ["gang_leader"] = Habitual(-3f, -1f, 0.014f, Habit.Palm, 1.8f, 10f, 0.03f),
@@ -145,6 +161,22 @@ namespace MrWashee.Characters.Editor
             row.FindPropertyRelative("HabitEvery").floatValue = manner.HabitEvery;
             row.FindPropertyRelative("HabitWalking").boolValue = manner.HabitWalking;
             row.FindPropertyRelative("Depth").floatValue = manner.Depth;
+        }
+
+        // Renk çeşitleri: aynı model ve kabartma, başka boya (CH_<id>_2.png, _3.png; cast.py üretir).
+        private static string VariantTexture(string id, int variant) => Models + "CH_" + id + "_" + (variant + 1) + ".png";
+
+        private static bool HasVariant(string id, int variant) => System.IO.File.Exists(VariantTexture(id, variant));
+
+        private static Material[] BuildVariants(string id)
+        {
+            var materials = new List<Material>();
+            for (var i = 1; HasVariant(id, i); i++)
+            {
+                materials.Add(EnsureMaterial("CH_" + id + "_cloth_" + (i + 1), "CH_" + id + "_" + (i + 1), "CH_" + id));
+            }
+
+            return materials.ToArray();
         }
 
         private static void ImportTexture(string path, bool normal)
@@ -344,6 +376,7 @@ namespace MrWashee.Characters.Editor
                 var visual = go.GetComponent<CharacterVisual>();
                 visual = visual != null ? visual : go.AddComponent<CharacterVisual>();
                 visual.Configure(animator, renderer, outfit);
+                visual.SetVariants(BuildVariants(id));
                 AddOutdoorLight(go);
                 var saved = PrefabUtility.SaveAsPrefabAsset(go, PrefabFolder + "/CH_" + id + ".prefab");
                 return saved.GetComponent<CharacterVisual>();
@@ -395,7 +428,7 @@ namespace MrWashee.Characters.Editor
         private static string Kind(string material) =>
             material.Contains("outfit") ? "outfit" : "cloth";
 
-        private static Material EnsureMaterial(string name, string texture)
+        private static Material EnsureMaterial(string name, string texture, string relief = null)
         {
             var path = MaterialFolder + "/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -406,7 +439,7 @@ namespace MrWashee.Characters.Editor
             }
 
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + texture + ".png"));
-            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + texture + "_N.png"));
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + (relief ?? texture) + "_N.png"));
             material.EnableKeyword("_NORMALMAP");
             material.SetFloat("_SmoothnessTextureChannel", 1f);
             material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
