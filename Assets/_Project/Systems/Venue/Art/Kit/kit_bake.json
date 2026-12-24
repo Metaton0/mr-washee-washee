@@ -1,0 +1,92 @@
+{
+ "dokular": [
+  {
+   "ad": "Counter",
+   "maske": "Counter",
+   "boy": 2048,
+   "modeller": [
+    "Counter"
+   ]
+  },
+  {
+   "ad": "Counter_Old",
+   "maske": "Counter_Old",
+   "boy": 2048,
+   "modeller": [
+    "Counter_Old"
+   ]
+  },
+  {
+   "ad": "Counter_Plain",
+   "maske": "Counter_Plain",
+   "boy": 2048,
+   "modeller": [
+    "Counter_Plain"
+   ]
+  },
+  {
+   "ad": "Dryer_Butter",
+   "maske": "Dryer_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Butter"
+   ]
+  },
+  {
+   "ad": "Dryer_Mint",
+   "maske": "Dryer_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Mint"
+   ]
+  },
+  {
+   "ad": "Dryer_Old",
+   "maske": "Dryer_Old",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Old"
+   ]
+  },
+  {
+   "ad": "Dryer_Pink",
+   "maske": "Dryer_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Pink"
+   ]
+  },
+  {
+   "ad": "Dryer_Plain",
+   "maske": "Dryer_Plain",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Plain"
+   ]
+  },
+  {
+   "ad": "Dryer_Sky",
+   "maske": "Dryer_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "Dryer_Sky"
+   ]
+  },
+  {
+   "ad": "RetroTV",
+   "maske": "RetroTV",
+   "boy": 1024,
+   "modeller": [
+    "RetroTV"
+   ]
+  },
+  {
+   "ad": "WaitingChairs",
+   "maske": "WaitingChairs",
+   "boy": 1024,
+   "modeller": [
+    "WaitingChairs"
+   ]
+  }
+ ]
+}

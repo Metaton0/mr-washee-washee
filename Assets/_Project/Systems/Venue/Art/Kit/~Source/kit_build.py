@@ -182,6 +182,8 @@ ASSETS = []
 
 
 def asset(fn):
+    # Aynı adlı fonksiyon sonradan yeniden tanımlanırsa (kit_yeni.py) eskisinin yerine geçer.
+    ASSETS[:] = [q for q in ASSETS if q.__name__ != fn.__name__]
     ASSETS.append(fn)
     return fn
 
@@ -277,83 +279,6 @@ def izgara(p, z, w, h, frame, slot, n=4):
         p.append(mw.cb("vent", (0, -0.3235, z + (k - (n - 1) / 2) * (h - 0.012) / n), (w - 0.012, 0.005, (h - 0.012) / n * 0.52), frame, 0.0018, rot=(24, 0, 0)))
 
 
-def machine(dryer, acc, inside, body=None, level=3):
-    """Çamaşır (altta) / kurutma (üstte) makinesi, 0,64 x 0,64 x 0,90 m. level 3: yuvarlak gövde, renkli halka ve kuşak;
-    level 2: köşeli sac kasa, ayrı üst tabla, çelik halka. Yıkamada deterjan çekmecesi, kurutucuda alt ızgara ayırt eder."""
-    body = body or white
-    p, W, H, f = [], 0.64, 0.9, -0.32
-    cozy = level == 3
-    dz, Ro = (0.435, 0.222) if not dryer else (0.468, 0.226)
-    ri = Ro - 0.056
-    metal = chrome if cozy else steel
-    dark = rubber
-    if cozy:
-        R0, tp = 0.085, [(0.058 * (1 - math.cos(a)), 0.058 * math.sin(a)) for a in (math.pi / 2 * k / 4 for k in range(5))]
-        rings = [(W - 0.006, W - 0.006, R0, 0.09)] + [(W - 0.006 - 2 * i, W - 0.006 - 2 * i, R0 - i * 0.7, H - 0.058 + h) for i, h in tp]
-        o = mw.rr("body", (0, 0, 0), rings, body, s=5, ang=60)
-        o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], body, 36, "y"))
-        p.append(o)
-        # Renkli etek kuşağı
-        p.append(mw.rr("skirt", (0, 0, 0), [(W - 0.05, W - 0.05, R0 - 0.02, 0.030), (W - 0.014, W - 0.014, R0, 0.034), (W, W, R0 + 0.003, 0.044), (W, W, R0 + 0.003, 0.094), (W - 0.010, W - 0.010, R0, 0.101)], acc, s=5, caps=(True, False)))
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                p.append(mw.spin("foot", (sx * 0.235, sy * 0.235, 0), [(0.030, 0), (0.034, 0.004), (0.034, 0.014), (0.022, 0.020), (0.018, 0.034)], metal, 12))
-        pw, ph, pz = 0.530, 0.118, 0.795
-        p.append(mw.puck("panel", (0, f + 0.0032, pz), pw, ph, 0.0145, 0.022, acc, 0.005, 3, "y"))
-        py = f + 0.0032 - 0.0145
-    else:
-        o = mw.gbox("body", (0, 0, (0.040 + 0.852) / 2), (W, W, 0.812), body, 0.012, 2)
-        o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], body, 36, "y"))
-        p.append(o)
-        p.append(mw.gbox("lid", (0, 0, 0.8785), (W, W, 0.043), body, 0.012, 2))
-        p.append(mw.cb("seam", (0, 0, 0.8545), (W - 0.016, W - 0.016, 0.010), dark, 0))
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                p.append(mw.spin("foot", (sx * 0.262, sy * 0.262, 0), [(0.030, 0), (0.030, 0.026), (0.018, 0.030), (0.018, 0.042)], dark, 10))
-        pw, ph, pz = 0.606, 0.112, 0.786
-        p.append(mw.puck("panel", (0, f, pz), pw, ph, 0.007, 0.007, body, 0.003, 2, "y", steps=1))
-        py = f - 0.007
-    if not dryer:
-        # Deterjan çekmecesi: panelin solunda, oyuk tutamaklı ayrı kapak
-        dx, dw = (-0.158, 0.186) if cozy else (-0.196, 0.196)
-        p.append(mw.puck("drawer", (dx, py, pz), dw, ph - 0.024, 0.009, 0.014 if cozy else 0.006, acc if cozy else body, 0.004, 3, "y"))
-        p.append(mw.puck("grip", (dx, py - 0.0085, pz), dw * 0.56, 0.030, 0.0012, 0.010, metal, 0.0005, 2, "y", steps=1))
-        p.append(mw.rr("pull", (dx, py - 0.0085, pz + 0.009), [(dw * 0.60, 0.012, 0.005, 0), (dw * 0.60, 0.014, 0.006, 0.010), (dw * 0.56, 0.008, 0.004, 0.0145)], white if cozy else body, s=2, axis="y"))
-        if not cozy:
-            p.append(mw.tile("split", (dx + dw / 2 + 0.012, py - 0.0006, pz), 0.0035, ph - 0.012, dark))
-    else:
-        # Kurutucuda çekmece yok: düz panelde program ışıkları ve filtre kapağı dikişi
-        for k in range(3):
-            p.append(mw.spin("led", (-0.215 + 0.034 * k, py, pz), [(0.0075, 0), (0.0075, 0.003), (0.0045, 0.005), (0, 0.005)], metal, 10, "y"))
-    kx = (0.095, 0.195) if cozy else (0.120, 0.226)
-    for k, x in enumerate(kx):
-        dugme(p, x, pz, py, white if cozy else metal, metal if cozy else dark, white if cozy else dark, (-35, 40)[k])
-    p.append(mw.spin("led", (kx[0] - 0.062, py, pz), [(0.006, 0), (0.006, 0.003), (0.0035, 0.0045), (0, 0.0045)], metal, 10, "y"))
-    makine_kapak(p, dz, Ro, acc if cozy else metal, metal, metal, dark, glass, cozy)
-    makine_kol(p, Ro + 0.004, dz, metal)
-    # Menteşe
-    p.append(mw.cb("hinge", (-Ro + 0.004, f - 0.012, dz), (0.020, 0.026, 0.070), metal, 0.006))
-    if not dryer:
-        p += laundry(0, f + 0.070, dz - ri * 0.30, ri * 1.75, ri * 1.45, (inside, white, inside, acc if cozy else white), 3)
-    else:
-        delikler(p, dz, ri, dark)
-        izgara(p, 0.158 if cozy else 0.130, 0.40 if cozy else 0.44, 0.088, acc if cozy else body, dark)
-    return p
-
-
-for _i, (_n, _a) in enumerate(ACCENTS.items()):
-
-    def _w(n=_n, a=_a, i=_i):
-        return "Washer_" + n, machine(False, a, [cloth_p, cloth_s, cloth_y, cloth_p][i])
-
-    def _d(n=_n, a=_a):
-        return "Dryer_" + n, machine(True, a, None)
-
-    asset(_w)
-    asset(_d)
-
-
-# ---------------- Tezgah (2,6 m; gerçek tezgahın ölçüsü) ----------------
 def bant(p, loc, L, w, m, rot, seed=0, n=8, plane="y"):
     """Düz yüzeye yapışmış bant: buruşuk, uçları yırtık."""
     vs, fs = [], []
@@ -1471,133 +1396,6 @@ def _broken_sign(fy, z):
     ]
 
 
-def old_machine(dryer):
-    """Köhne: aynı sac kasa ama ezilmiş, paslanmış, bantlanmış; bir ayağı takozda, bir düğmesi kopuk."""
-    p, W, f = [], 0.64, -0.32
-    dz, Ro = (0.425, 0.222) if not dryer else (0.460, 0.226)
-    ri = Ro - 0.056
-    sd = 4.0 if not dryer else 11.0
-    dents = [((-0.32, -0.16, 0.62), (0.20, 0.10, 0.17), (0.046, 0, 0)), ((-0.32, -0.06, 0.40), (0.20, 0.14, 0.09), (0.034, 0, 0)), ((0.32, 0.05, 0.30), (0.2, 0.13, 0.11), (-0.024, 0, 0)),
-             ((0.25, -0.32, 0.22), (0.075, 0.10, 0.075), (0, 0.022, 0)), ((-0.30, -0.30, 0.17), (0.07, 0.07, 0.06), (0.012, 0.012, 0)), ((-0.23, -0.32, 0.69), (0.08, 0.1, 0.05), (0, 0.009, 0))]
-
-    def ezik(c):
-        d = Vector()
-        for q, s_, v in dents:
-            e = sum(((c[i] - q[i]) / s_[i]) ** 2 for i in range(3))
-            if e < 1:
-                # Dibi keskin çukur: kıvrılmış sac
-                d += Vector(v) * (1 - e) ** 0.8
-        return c + d
-
-    o = mw.gbox("body", (0, 0, 0), (W, W, 0.812), enamel_old, 0.012, 1, (9, 9, 12))
-    for v in o.data.vertices:
-        v.co = ezik(v.co + Vector((0, 0, 0.446)))
-    o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], enamel_old, 24, "y"))
-
-    def pas(c):
-        kose = max(0, max(abs(c.x), abs(c.y)) + min(abs(c.x), abs(c.y)) - 0.575) * 6
-        alt = max(0, 0.20 - c.z) * 3.4
-        n = mw.fbm(c, 13, sd, 2)
-        return n * 1.0 + kose + alt - 0.48
-
-    o = mw.wear(o, pas, rust)
-    p.append(o)
-    lid = mw.gbox("lid", (0, 0, 0), (W, W, 0.043), enamel_old, 0.012, 1, (5, 5, 0))
-    for v in lid.data.vertices:
-        c = v.co
-        k = max(0, 1 - ((c.x - 0.26) ** 2 + (c.y + 0.28) ** 2) / 0.012)
-        v.co = Vector((c.x, c.y, c.z + 0.8785 - 0.016 * k))
-    p.append(mw.wear(lid, lambda c: mw.fbm(c, 9, sd + 3, 2) + max(0, max(abs(c.x), abs(c.y)) - 0.29) * 14 - 0.80, rust))
-    p.append(mw.cb("seam", (0, 0, 0.8545), (W - 0.016, W - 0.016, 0.010), rust, 0))
-    for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        up = 0.020 if (sx, sy) == (-1, -1) else 0
-        p.append(mw.spin("foot", (sx * 0.262, sy * 0.262, up), [(0.030, 0), (0.030, 0.026 - up * 0.5), (0.018, 0.030 - up * 0.5), (0.018, 0.046 - up)], steel, 8))
-    # Takoz: katlanmış mukavva
-    for k in range(3):
-        p.append(mw.cb("shim", (-0.258 + 0.006 * k, -0.262 - 0.004 * k, 0.0034 + 0.0068 * k), (0.115 - 0.008 * k, 0.095, 0.0062), rust, 0.0016, rot=(0, 0, 12 - 7 * k)))
-    pw, ph, pz = 0.606, 0.112, 0.786
-    p.append(mw.puck("panel", (0, f, pz), pw, ph, 0.007, 0.007, enamel_old, 0.003, 2, "y", steps=1))
-    py = f - 0.007
-    dugme(p, 0.120, pz, py, steel, rust, rust, -60)
-    if dryer:
-        dugme(p, 0.226, pz, py, steel, rust, rust, 25)
-    else:
-        # Kopan düğmenin mili
-        p.append(mw.spin("shaft", (0.226, py, pz), [(0.022, 0), (0.022, 0.0012), (0.007, 0.0012), (0.007, 0.016), (0, 0.016)], rust, 10, "y"))
-    if not dryer:
-        # Çekmece yamuk, tam kapanmıyor
-        dx, dw = -0.196, 0.196
-        p.append(mw.puck("dback", (dx, py, pz), dw - 0.006, ph - 0.030, 0.001, 0.006, rust, 0.0004, 2, "y", steps=1))
-        p.append(mw.puck("drawer", (dx, py - 0.004, pz), dw, ph - 0.026, 0.012, 0.006, enamel_old, 0.004, 2, "y", rot=(0, 2.6, 0), steps=1))
-        p.append(mw.puck("grip", (dx, py - 0.0155, pz), dw * 0.56, 0.030, 0.0012, 0.010, rust, 0.0005, 2, "y", rot=(0, 2.6, 0), steps=1))
-        p.append(mw.rr("pull", (dx, py - 0.0155, pz + 0.009), [(dw * 0.60, 0.012, 0.005, 0), (dw * 0.60, 0.014, 0.006, 0.010), (dw * 0.56, 0.008, 0.004, 0.0145)], enamel_old, s=1, axis="y", rot=(0, 2.6, 0)))
-    makine_kapak(p, dz, Ro, steel, steel, steel, rust, glass, False)
-    ring = next(o for o in p if o.name.startswith("ring"))
-    ring.data.transform(mw.Matrix.Translation(ring.location))
-    ring.location = (0, 0, 0)
-    mw.wear(ring, lambda c: mw.fbm(c, 17, sd + 9, 2) - 0.24, rust)
-    makine_kol(p, Ro + 0.004, dz, steel)
-    p.append(mw.cb("hinge", (-Ro + 0.004, f - 0.012, dz), (0.020, 0.026, 0.070), rust, 0.006))
-    if not dryer:
-        p += laundry(0, f + 0.070, dz - ri * 0.30, ri * 1.75, ri * 1.45, (enamel_old, tape, rust, enamel_old), 8)
-    else:
-        delikler(p, dz, ri, rust, dense=False)
-        izgara(p, 0.130, 0.44, 0.088, enamel_old, rust)
-    # Çapraz bant: kapağın bombesini izler, uçları yırtık, ortası buruşuk
-    for q, (a, y0) in enumerate(((38, -0.3515), (-36, -0.3535))):
-        L, w, n = 0.45, 0.050, 9
-        vs, fs = [], []
-        for k in range(n + 1):
-            u = (k / n - 0.5) * L
-            r = abs(u)
-            dip = 0.0 if r < Ro - 0.012 else 0.018 * min(1, (r - Ro + 0.012) / 0.012)
-            dip -= 0.0016 * math.sin(k * 2.4 + q)
-            for v in (-1, 0, 1):
-                e = 0.010 * mw.fbm((v * 3, k, q), 1.3, 2) if k in (0, n) else 0
-                vs.append((u + e, y0 + dip + 0.0010 * abs(v), v * w / 2 * (1 + 0.05 * math.sin(k * 1.9 + v))))
-        for k in range(n):
-            for v in range(2):
-                fs.append((k * 3 + v, (k + 1) * 3 + v, (k + 1) * 3 + v + 1, k * 3 + v + 1))
-        p.append(mw.raw("tape", vs, fs, tape, 25, (0, 0, dz), (0, a, 0)))
-    if not dryer:
-        # Boş kâğıt: iki bantla tutturulmuş, köşesi kıvrık (yazı yerelleştirme kuralı gereği yok)
-        vs, fs, nx, nz = [], [], 5, 4
-        for j in range(nz + 1):
-            for i in range(nx + 1):
-                u, v = i / nx, j / nz
-                curl = max(0, (1 - v) + u - 1.35) ** 1.5 * 0.05
-                vs.append(((u - 0.5) * 0.170 - curl * 0.6, -curl - 0.002 * math.sin(u * 5), (v - 0.5) * 0.125 + curl * 0.7))
-        for j in range(nz):
-            for i in range(nx):
-                a = j * (nx + 1) + i
-                fs.append((a, a + 1, a + nx + 2, a + nx + 1))
-        p.append(mw.raw("note", vs, fs, enamel_old, 40, (-0.195, f - 0.0325, 0.640), (0, -9, 0)))
-        p.append(mw.cb("ntape", (-0.250, f - 0.0350, 0.697), (0.062, 0.0012, 0.024), tape, 0, rot=(0, -38, 0)))
-        p.append(mw.cb("ntape2", (-0.128, f - 0.0350, 0.690), (0.058, 0.0012, 0.022), tape, 0, rot=(0, 34, 0)))
-    return p
-
-
-@asset
-def washer_old():
-    return "Washer_Old", old_machine(False)
-
-
-@asset
-def dryer_old():
-    return "Dryer_Old", old_machine(True)
-
-
-@asset
-def washer_plain():
-    return "Washer_Plain", machine(False, steel, cloth_s, body=white, level=2)
-
-
-@asset
-def dryer_plain():
-    return "Dryer_Plain", machine(True, steel, None, body=white, level=2)
-
-
-# Masa ve sandalye: CasinoTable / Chair prefab'larının ölçüsü (masa 1,6 × 0,9, üst 0,78; sandalye oturak 0,45, arkalık +Y).
 def boru_ayak(p, x, y, top, m, cap, r=0.0145, dx=0.0, dy=0.0):
     p.append(mw.rod("leg", [(x + dx, y + dy, 0.006), (x, y, top)], r, m, n=8))
     p.append(mw.spin("cap", (x + dx, y + dy, 0), [(r + 0.004, 0), (r + 0.005, 0.004), (r + 0.004, 0.034), (r, 0.038)], cap, 10))
@@ -4134,6 +3932,11 @@ def fuse_lever():
     return "Power_FuseLever", p
 
 
+# Yenilenen eşyalar (#194): biçimi kit_yeni.py'de, dokusu pisir.py'de pişer.
+exec(compile(open(os.path.join(HERE, "pisir.py"), encoding="utf-8").read(), "pisir.py", "exec"))
+exec(compile(open(os.path.join(HERE, "kit_yeni.py"), encoding="utf-8").read(), "kit_yeni.py", "exec"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []
@@ -4143,13 +3946,28 @@ def main():
         if by_function and fn.__name__ not in ONLY:
             continue
         mw.clear()
+        pis = getattr(fn, "pis", None)
         name, parts = fn()
         if ONLY and not by_function and name not in ONLY:
             drop([o for o in parts if o.name in bpy.data.objects])
             continue
+        if name.startswith("Washer_"):
+            raise RuntimeError("Çamaşır makineleri hazır modeldir, üretilmez (#194)")
         o = mw.join(name, parts)
-        (mw.uv_pro if fn.__name__ in ISCILIK else mw.uv_meters)(o)
-        mw.export_fbx(o, os.path.join(OUT, name + ".fbx"))
+        if pis:
+            mw.fix_facing(o)
+            listeye(os.path.join(HERE, ".."), pisir(o, name, os.path.join(HERE, ".."), mw.SPEC, DESEN_UV, **pis))
+        else:
+            (mw.uv_pro if fn.__name__ in ISCILIK else mw.uv_meters)(o)
+        for deneme in range(6):
+            try:
+                mw.export_fbx(o, os.path.join(OUT, name + ".fbx"))
+                break
+            except (OSError, RuntimeError):
+                # Unity o an dosyayı okuyor olabilir
+                if deneme == 5:
+                    raise
+                time.sleep(2)
         done.append(name)
         print("KIT", name, len(o.data.polygons), [round(v, 2) for v in o.dimensions])
     spec_path = os.path.join(HERE, "..", "kit_materials.json")
@@ -4159,12 +3977,12 @@ def main():
         with open(spec_path, encoding="utf-8") as f:
             for old in json.load(f)["materials"]:
                 specs.setdefault(old["name"], old)
-    with open(spec_path, "w", encoding="utf-8") as f:
-        json.dump(
-            {"materials": sorted(specs.values(), key=lambda s: s["name"])},
-            f,
-            indent=2,
-        )
+    metin = json.dumps({"materials": sorted(specs.values(), key=lambda s: s["name"])}, indent=2)
+    with open(spec_path, encoding="utf-8") as f:
+        ayni = f.read() == metin
+    if not ayni:
+        with open(spec_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(metin)
     print("KIT_DONE", len(done))
 
 

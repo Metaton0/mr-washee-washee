@@ -65,3 +65,11 @@ Dosya adı, nesne adı ve pivot değişmedi. Ölçüler otomatik karşılaştır
 - `Kit_Crystal` opak olduğu için içki arabasındaki bardaklar ve avize kristalleri saydam görünmez.
 - Kupa opak olduğu için içkinin azalması yandan görünmez, yalnız üstten görünür.
 - Unity içinde bakıldı: 14 grubun üç seviyesi, oda başına dokuz yüzey ve ışık bileşimi, farklı seviyelerin yan yana durması. Ayrıntı: [QA_REPORT.md](QA_REPORT.md).
+
+## Yenileme turu (#194)
+
+Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referans/yenileme/esyalar/`. Fotoğraf doku olarak kullanılmadı. Biçim `kit_yeni.py` ve `kit_e*.py`'de; renk, kuytu gölgesi, kenar aşınması ve kabartma `pisir.py` ile tek atlasa pişer (`Textures/Bake/<Ad>.png`, `_M`, `_N`), Unity'de tek `Kit_B_<Ad>` malzemesi olur. Kurulum: `MrWashee/Kurulum/Pişmiş Kit Dokuları`. Ölçüler `olcu.py` ile karşılaştırıldı, sınır %2. Çamaşır makineleri hazır paketten geldi, `kit_build.py` onları üretmez.
+
+| No | Dosya | Sonuç | Üçgen (önce > sonra) |
+| --- | --- | --- | --- |
+| 1 | `Dryer_Old`, `Dryer_Plain`, `Dryer_Mint`, `Dryer_Sky`, `Dryer_Butter`, `Dryer_Pink` | Menteşeli geniş kapak, delikli tambur, krom kol, altta geniş ızgara; köhnede pas, ezik ve yamuk lamel, Cozy'de tek parça yuvarlak gövde | 6498 > 5677, 3618 > 4135, 3920 > 4172, 3920 > 4172, 3920 > 4172, 3920 > 4172 |

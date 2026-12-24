@@ -10,7 +10,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 ## E1 · Çamaşırhanenin ana eşyaları
 
-- [ ] 1. Kurutma makinesi, 3 seviye
+- [x] 1. Kurutma makinesi, 3 seviye
 - [ ] 2. Tezgah, 3 seviye
 - [ ] 3. Bekleme sandalyeleri
 - [ ] 4. Eski televizyon
