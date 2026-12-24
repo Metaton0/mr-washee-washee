@@ -73,7 +73,7 @@ Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "5. gün". `Day5.asset`:
 
 Tasarım: docs/27, sayılar docs/10 "Faz 2 öneri sayıları".
 
-- `Awards/DayAwardsTracker` (düz C#, yalnızca host): gün boyunca olayları `DayStats`'a sayar (`PropBrokenBy`, `NpcKnockedDownBy`, `NpcThrownOutBy`, `CheaterCaught`, `CheatAccused`, `MachineRepaired`, `BrawlHappened`, `GangResolved`, `VenueRaided`, `PropBroken`). `DayStarted`'ta sıfırlar, `DayEnded`'da `AwardCalculator` ile hesaplayıp `DayAwardsReady` yayınlar. Sayaçlar kaydedilmez.
+- `Awards/DayAwardsTracker` (düz C#, yalnızca host): gün boyunca olayları `DayStats`'a sayar (`PropBrokenBy`, `NpcKnockedDownBy`, `NpcThrownOutBy`, `CheaterCaught`, `CheatAccused`, `MachineRepaired`, `BrawlHappened`, `GangResolved`, `VenueRaided`, `PropBroken`). `DayStarted`'ta sıfırlar, `DayEnded` sırasında çete sonucu kesinleştikten sonra `AwardCalculator` ile hesaplayıp `DayAwardsReady` yayınlar. Sayaçlar kaydedilmez.
 - `Awards/AwardCalculator` (düz C#, deterministik): MVP her zaman ilk (ağırlıklı puan: hileci, dışarı atma, yere serme, tamir); kalan ödüller `AwardsConfig` öncelik sırasıyla, en fazla `MaxAwards`. Değeri 0 olan oyuncu ödül almaz; eşitlikte küçük oyuncu kimliği kazanır. Manşet önceliği: baskın, çete, eşya kırımı, hileci, arbede, sakin.
 - `Awards/AwardIds`, `HeadlineKeys`: sabit metin id'leri (metinleri `Ledger` tablosunda).
 - `Data/AwardsConfig.asset`: en fazla ödül (6), MVP ağırlıkları (3/2/1/1), manşet eşikleri (3 eşya, 3 arbede), öncelik sırası. `Session/Data/SessionConfig._awards`'a bağlı.
@@ -89,7 +89,7 @@ Tasarım: docs/27, sayılar docs/10 "Faz 2 öneri sayıları".
 
 ## Kurallar
 
-- **Yalnızca host değiştirir.** Host olmayan `DayCycleController`'da `StartDay/Tick/RequestEndDay/Approve/Reject` istisna atar. İstemci `ApplySnapshot` ile host'un durumunu uygular; gün/aşama değişirse `DayStarted`/`DayEnded` yayınlanır, yalnızca süre değişirse yayınlanmaz. Gün olayları (`DayEventTriggered`) yalnızca host'ta yayınlanır, istemciye taşınmaz (olayı işleyen sistemler host mantığıdır).
+- **Yalnızca host değiştirir.** Host olmayan `DayCycleController`'da `StartDay/Tick/RequestEndDay/Approve/Reject` istisna atar. İstemci `ApplySnapshot` ile host'un durumunu uygular; gün/aşama değişirse `DayStarted`/`DayEnded` yayınlanır, yalnızca süre değişirse yayınlanmaz. Onaylı kapanış görüntüsü `DayEnded` yerine bir kez `DayReportConfirmed` yayınlar. Gün olayları (`DayEventTriggered`) yalnızca host'ta yayınlanır, istemciye taşınmaz (olayı işleyen sistemler host mantığıdır).
 - **> Öneri: "Günü bitir"** için herhangi bir oyuncu ister, **host onaylar.** Host'un kendi isteği günü hemen bitirir; başkasının isteği `PendingEndRequest` olarak bekler (`EndDayRequested` olayıyla host arayüzüne iletilir), host `ApproveEndDay()` ya da `RejectEndDay()` der. Bekleyen bir istek varken gelen ikinci istek aynı onayı bekler. Tüm oyuncuların oyu gibi ağır bir kural docs/07'de açık soru; Ferhat kararı gelene kadar bu uygulanır.
 - **> Öneri: Olay kimliği** (`EventId`) sabit metin id'dir (ör. `cheater_arrives`). `DayCycle` anlamını bilmez, yalnızca zamanında yayınlar; kimlik listesi ilgili sistemlerin görevlerinde netleşir (kayıtta da bu id durur, docs/19).
 - Olay zamanı açık süresini aşabilir; gün sürdüğü sürece tetiklenir. Gün bitince kalan olaylar tetiklenmez.

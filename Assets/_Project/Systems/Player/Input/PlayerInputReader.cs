@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace MrWashee.Player
@@ -22,6 +23,7 @@ namespace MrWashee.Player
         private InputAction _punch;
         private InputAction _push;
         private InputAction _pause;
+        private InputAction _notebook;
 
         private bool _jumpQueued;
 
@@ -29,6 +31,9 @@ namespace MrWashee.Player
 
         /// <summary>Geçici olarak tüm oyun girdisini yok sayar (ör. oyuncu yere düştü, #16/#17). Bakış da durur.</summary>
         public bool Blocked { get; set; }
+
+        /// <summary>Elinde defter var (Tab, docs/21): yürür ama vuramaz, itemez.</summary>
+        public bool HandsBusy { get; set; }
 
         private bool Active => IsReading && !Blocked;
 
@@ -40,10 +45,13 @@ namespace MrWashee.Player
         public bool RunHeld => Active && HasFocus && _run.IsPressed();
         public bool CrouchHeld => Active && HasFocus && _crouch.IsPressed();
         public bool InteractPressedThisFrame => Active && HasFocus && _interact.WasPressedThisFrame();
-        public bool PunchPressedThisFrame => Active && HasFocus && _punch.WasPressedThisFrame();
+        public bool PunchPressedThisFrame => Active && !HandsBusy && HasFocus && _punch.WasPressedThisFrame();
         public bool PunchReleasedThisFrame => Active && _punch.WasReleasedThisFrame();
         /// <summary>İtme (sağ tık, docs/13).</summary>
-        public bool PushPressedThisFrame => Active && HasFocus && _push != null && _push.WasPressedThisFrame();
+        public bool PushPressedThisFrame => Active && !HandsBusy && HasFocus && _push != null && _push.WasPressedThisFrame();
+
+        /// <summary>Defter (Tab, docs/21).</summary>
+        public bool NotebookPressedThisFrame => Active && HasFocus && _notebook != null && _notebook.WasPressedThisFrame();
 
         /// <summary>E tuşunun (Interact) bağlı olduğu kontrol; HUD ipucu tuş adını buradan yazar (docs/21).</summary>
         public InputAction InteractAction => _interact;
@@ -73,6 +81,7 @@ namespace MrWashee.Player
             _interact = _map.FindAction(PlayerActions.Interact, throwIfNotFound: true);
             _punch = _map.FindAction(PlayerActions.Punch, throwIfNotFound: true);
             _push = _map.FindAction(PlayerActions.Push, throwIfNotFound: false);
+            _notebook = _map.FindAction(PlayerActions.Notebook, throwIfNotFound: false);
             _pause = _map.FindAction(PlayerActions.Pause, throwIfNotFound: true);
             _map.Enable();
             IsReading = true;
@@ -107,12 +116,12 @@ namespace MrWashee.Player
                 return;
             }
 
-            // Geçici: duraklat menüsü UI sistemine gelene kadar Esc fareyi bırakır, tık geri kilitler.
+            // Esc fareyi bırakır, tık geri kilitler; arayüzün üstüne tıklamak fareyi kilitlemez.
             if (_pause.WasPressedThisFrame())
             {
                 SetCursorLocked(false);
             }
-            else if (!HasFocus && _punch.WasPressedThisFrame())
+            else if (!HasFocus && _punch.WasPressedThisFrame() && !IsPointerOverUi)
             {
                 SetCursorLocked(true);
                 return;
@@ -127,6 +136,8 @@ namespace MrWashee.Player
         }
 
         private void OnDisable() => End();
+
+        private static bool IsPointerOverUi => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
         private static void SetCursorLocked(bool locked)
         {

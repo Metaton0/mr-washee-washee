@@ -49,6 +49,79 @@ namespace MrWashee.Customers.Tests
         private static PlannedArrival[] Plan(params (float time, string type)[] items) =>
             items.Select(x => new PlannedArrival(x.time, x.type)).ToArray();
 
+        private sealed class Venue : ILaundryMachines, IVenueMoodBonus
+        {
+            public int Count => 2;
+            public bool IsWorking(int machineIndex) => true;
+            public bool IsFree(int machineIndex) => machineIndex == 1;
+            public int FreeWorkingCount => 1;
+            public float BaseMoodBonus => 6f;
+        }
+
+        [Test]
+        public void BoundFlow_SkipsWorkingButOccupiedMachine()
+        {
+            var flow = Create();
+            using var cops = new CopVisits(_bus);
+            var venue = new Venue();
+            flow.BindServices(() => venue, () => null, cops);
+            flow.StartDay(1, Plan((0f, "laundry")));
+            flow.Tick(0f, false);
+            var customer = flow.Queue[0];
+            flow.ReportArrived(customer.Id);
+            Assert.IsTrue(flow.Route(customer.Id, CustomerDestination.Machine));
+            Assert.AreEqual(1, customer.Target.Index);
+            Assert.AreEqual(1, _events.OfType<CustomerRouted>().Single().SlotIndex);
+        }
+
+        [Test]
+        public void BoundFlow_UsesLateDecorWithoutMachines()
+        {
+            var flow = Create();
+            using var cops = new CopVisits(_bus);
+            Venue venue = null;
+            flow.BindServices(() => null, () => venue, cops);
+            venue = new Venue();
+            flow.StartDay(1, Plan((0f, "regular")));
+            flow.Tick(0f, false);
+            Assert.AreEqual(56f, flow.Queue[0].Mood);
+        }
+
+        [Test]
+        public void ExtraTable_OpensOnlyNewSeatsAndPreservesReservations()
+        {
+            var flow = Create(seats: 2);
+            flow.StartDay(1, Plan((0f, "regular"), (0f, "regular"), (0f, "regular")));
+            flow.Tick(0f, false);
+            for (var i = 0; i < 2; i++)
+            {
+                var id = flow.Queue[0].Id;
+                flow.ReportArrived(id);
+                Assert.IsTrue(flow.Route(id, CustomerDestination.Casino));
+            }
+
+            var third = flow.Queue[0];
+            flow.ReportArrived(third.Id);
+            Assert.IsFalse(flow.Route(third.Id, CustomerDestination.Casino));
+            flow.ExpandSeats(3);
+            flow.ExpandSeats(3);
+            Assert.IsTrue(flow.Route(third.Id, CustomerDestination.Casino));
+            Assert.AreEqual(2, third.Target.Index);
+            Assert.AreEqual(0, flow.FreeSeats);
+        }
+
+        [Test]
+        public void Tick_WithStableQueue_ReusesSnapshot()
+        {
+            var flow = Create();
+            flow.StartDay(1, Plan((0f, "regular")));
+            flow.Tick(0f, false);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            flow.Tick(0f, false);
+            var after = GC.GetAllocatedBytesForCurrentThread();
+            Assert.AreEqual(before, after);
+        }
+
         [Test]
         public void Arrivals_FollowPlanTimes_AndJoinQueueInOrder()
         {

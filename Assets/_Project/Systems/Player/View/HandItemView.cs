@@ -21,8 +21,11 @@ namespace MrWashee.Player
         [Tooltip("Karakterin elindeki bardak.")]
         [SerializeField] private Transform _worldDrink;
 
-        [Tooltip("Bardağın karakterin bileğine göre yeri: yana, avuca, parmak yönüne (m).")]
-        [SerializeField] private Vector3 _inHand = new Vector3(0f, 0.05f, 0.09f);
+        [Tooltip("Bardağın gövde yarıçapı, boyu ve elin tabandan yüksekliği (m).")]
+        [SerializeField] private GlassShape _glass = new GlassShape(0.048f, 0.146f, 0.07f);
+
+        [Tooltip("Taşınan bardağın karaktere göre yeri (taban; x sağ, y yukarı, z öne).")]
+        [SerializeField] private Vector3 _drinkSpot = new Vector3(0.14f, 1.02f, 0.36f);
 
         [Tooltip("Taşırken karakterin elleri (x sağ, y yukarı, z öne).")]
         [SerializeField] private SeatActing _carry = new SeatActing
@@ -45,8 +48,9 @@ namespace MrWashee.Player
 
             if (_shown && _worldDrink != null && _worldDrink.gameObject.activeSelf && _character.TryGetHand(false, out var wrist, out var hand))
             {
-                // Bardak elde ama hep dik: içki dökülmez.
-                _worldDrink.SetPositionAndRotation(wrist + hand * _inHand + Vector3.down * 0.06f, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+                // Bardak avuçta kalır; el dik tuttuğu için içki dökülmez.
+                var held = GlassGrip.Glass(wrist, hand, _glass);
+                _worldDrink.SetPositionAndRotation(held.position, held.rotation);
             }
         }
 
@@ -71,7 +75,9 @@ namespace MrWashee.Player
 
             if (_character != null && !own)
             {
-                _character.SetGesture(shown ? _carry : (SeatActing?)null);
+                var carry = _carry;
+                carry.Right = GlassGrip.Hand(new Pose(_drinkSpot, Quaternion.AngleAxis(-20f, Vector3.up)), _glass, 1f);
+                _character.SetGesture(shown ? carry : (SeatActing?)null);
             }
         }
     }

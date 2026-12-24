@@ -42,6 +42,38 @@ namespace MrWashee.Bar.Tests
             _bus.Publish(new CustomerRouted(customerId, "regular", CustomerDestination.Casino, false, slot));
 
         [Test]
+        public void TwoCarriers_CanServeInReverseOrder()
+        {
+            Create(WithBartender());
+            Seat(9, 0);
+            Assert.IsTrue(_bar.TakeDrink(Bartender));
+            Assert.IsTrue(_bar.TakeDrink(Cashier));
+            var synced = new HashSet<int>();
+            BarService.SyncCarriers(_bar, synced);
+            CollectionAssert.AreEquivalent(new[] { Bartender.Value, Cashier.Value }, synced);
+            Assert.AreEqual(9, _bar.Serve(Cashier, 0));
+            BarService.SyncCarriers(_bar, synced);
+            CollectionAssert.AreEqual(new[] { Bartender.Value }, synced);
+            Assert.IsTrue(_bar.IsCarrying(Bartender));
+            Assert.AreEqual(9, _bar.Serve(Bartender, 0));
+        }
+
+        [Test]
+        public void PlayerLeft_ReleasesOnlyTheirDrinkAndNotifiesOnce()
+        {
+            Create(WithBartender());
+            _bar.TakeDrink(Bartender);
+            _bar.TakeDrink(Cashier);
+            var changes = 0;
+            _bar.CarryingChanged += () => changes++;
+            _bus.Publish(new PlayerLeft(Bartender));
+            _bus.Publish(new PlayerLeft(Bartender));
+            Assert.AreEqual(1, changes);
+            Assert.IsTrue(_bar.CanTakeDrink(Bartender));
+            Assert.IsTrue(_bar.IsCarrying(Cashier));
+        }
+
+        [Test]
         public void Glutton_PaysHisOwnPrice_AndKeepsWantingMore()
         {
             var rules = new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 4, new[] { new BarAppetite("glutton", 12, 15f, 0.05f, 10) });

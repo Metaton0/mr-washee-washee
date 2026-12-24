@@ -123,4 +123,4 @@ Gün sonu gazetesi (docs/27) için kırılmanın sorumlusu bulunursa `PropBroken
 
 ## Sandalye (#159)
 
-`Runtime/Chair.cs` (`ISeatFurniture`, Shared): host, oturan müşterinin altına en yakın boş sandalyeyi çeker. Kurulum: `MrWashee/Kurulum/Sandalye`.
+`Runtime/Chair.cs` (`ISeatFurniture`, Shared): host, oturan müşterinin altına en yakın boş sandalyeyi çeker. Yanından geçen NPC sandalyeyi iter ama devirmez; vurulan ve fırlatılan devrilir (#191). Kurulum: `MrWashee/Kurulum/Sandalye`.

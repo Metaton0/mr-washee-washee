@@ -175,13 +175,20 @@ namespace MrWashee.Venue.Editor
         /// <summary>Modeli ölçek/dönüş için boş bir üst nesneyle ekler (FBX kökünün kendi dönüşü bozulmasın).</summary>
         private static GameObject AddModel(Transform parent, string name, string model)
         {
+            var asset = LoadModel(model);
             var old = parent.Find(name);
             if (old != null)
             {
+                // Aynı model zaten takılıysa dokunma: silip yeniden kurmak ona bağlı alanları (ör. gün düğmesinin gövdesi) boşaltır.
+                var current = old.Find(model);
+                if (current != null && PrefabUtility.GetCorrespondingObjectFromSource(current.gameObject) == asset)
+                {
+                    return old.gameObject;
+                }
+
                 UnityEngine.Object.DestroyImmediate(old.gameObject);
             }
 
-            var asset = LoadModel(model);
             var pivot = new GameObject(name) { layer = parent.gameObject.layer };
             pivot.transform.SetParent(parent, false);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, pivot.transform);
@@ -246,6 +253,8 @@ namespace MrWashee.Venue.Editor
             so.FindProperty("_cardModel").objectReferenceValue = LoadModel("Dev_Card");
             so.FindProperty("_chipsModel").objectReferenceValue = LoadModel("Dev_Chips");
             so.FindProperty("_plateModel").objectReferenceValue = LoadModel("Dev_Plate");
+            so.FindProperty("_foodModel").objectReferenceValue = LoadModel("Dev_Borek");
+            so.FindProperty("_foodPaperModel").objectReferenceValue = LoadModel("Dev_BorekPaper");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }

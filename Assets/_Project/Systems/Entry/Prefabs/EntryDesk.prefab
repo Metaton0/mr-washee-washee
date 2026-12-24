@@ -580,6 +580,7 @@ MonoBehaviour:
   _fullSizeDistance: 3.2
   _minScale: 0.22
   _popSeconds: 0.22
+  _anchorLines: 2
 --- !u!1 &6164185290593538440
 GameObject:
   m_ObjectHideFlags: 0

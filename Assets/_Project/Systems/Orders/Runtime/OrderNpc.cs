@@ -57,6 +57,7 @@ namespace MrWashee.Orders
         private int _orderId;
         private Vector3 _target;
         private Vector3 _exit;
+        private int _escapeAttempt;
         private Phase _phase;
         private bool _hasPackage;
         private float _elapsed;
@@ -92,6 +93,7 @@ namespace MrWashee.Orders
             _orderId = orderId;
             _target = target;
             _exit = exit;
+            _escapeAttempt = 0;
             _phase = Phase.ToTarget;
             _elapsed = 0f;
             _body = GetComponent<CombatBody>();
@@ -212,14 +214,23 @@ namespace MrWashee.Orders
                     TickHandling();
                     break;
                 case Phase.Carrying:
-                    Go(_exit);
                     if (Arrived(_exit))
                     {
                         _controller.ThiefEscaped(this);
                         _hasPackage = false;
                         _act.Value = (byte)BoxAct.None;
                         _phase = Phase.Idle;
-                        _despawnLeft = _config.DespawnSeconds;
+                        _despawnLeft = 0f; // Koliyle birlikte gider; eli boş sokakta dikilmesin.
+                    }
+                    else if (_elapsed > _config.NpcGiveUpSeconds)
+                    {
+                        _elapsed = 0f;
+                        _exit = _controller.EscapePoint(_orderId, ++_escapeAttempt);
+                        _agent.SetDestination(_exit);
+                    }
+                    else
+                    {
+                        Go(_exit);
                     }
 
                     break;

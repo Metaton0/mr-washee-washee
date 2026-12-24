@@ -39,6 +39,10 @@ namespace MrWashee.Save
             _latest = Encoding.UTF8.GetBytes(json);
         }
 
+        /// <summary>Oyun seçilince önceki oturumun ağ kopyasını değiştirir.</summary>
+        internal void Select(SaveFile file) =>
+            _latest = file == null ? Array.Empty<byte>() : Encoding.UTF8.GetBytes(SaveSerializer.Serialize(file));
+
         /// <inheritdoc />
         public byte[] GetLatestSave() => (byte[])_latest.Clone();
 

@@ -1,0 +1,916 @@
+fileFormatVersion: 2
+guid: 993d817a53db4714bb36d295775ec69c
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BagCanvas
+    second: {fileID: 2100000, guid: 2f0de3b233b5f458abd8806bd0e45ee1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BarAmber
+    second: {fileID: 2100000, guid: 8b4603bb6a3cb7a42bc434ca5efa9a72, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BarGreen
+    second: {fileID: 2100000, guid: 0994578039153014f99badd655aec016, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BarRed
+    second: {fileID: 2100000, guid: 629cbda23e847ba44970f3aea77cbf2f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BarVelvet
+    second: {fileID: 2100000, guid: 27c5503f184c41b4c9657f3a44e1a2b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Beer
+    second: {fileID: 2100000, guid: f8896c6f6e3ec2a43b64d88451725996, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Bohca
+    second: {fileID: 2100000, guid: 22eaa85c0e281c64d93028f97b8d2c5c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BoilerTeal
+    second: {fileID: 2100000, guid: 36d9400992061b1479e720760bfadc93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BootBlack
+    second: {fileID: 2100000, guid: d3851710b2d554f47a525e0ea0a832d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BottleAmber
+    second: {fileID: 2100000, guid: 172af201eb7e6f04d8dfe17c05f522d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BottleBlue
+    second: {fileID: 2100000, guid: a47ea34f67c1b49458307c6476b7c73d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BottleGreen
+    second: {fileID: 2100000, guid: 957dfc4352d6232489eee18b749d09fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Brass
+    second: {fileID: 2100000, guid: f941cafcc10933840afe34373c37d734, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_BucketTin
+    second: {fileID: 2100000, guid: da0545a66a5dc35418b884a058eda3e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Butter
+    second: {fileID: 2100000, guid: eaa679ca204454247ad77d248b5cb254, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Cardboard
+    second: {fileID: 2100000, guid: e1196a498de0e9045876f3039c40fbfc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Carton
+    second: {fileID: 2100000, guid: b9ef1bdab69681d43b820fd21c37efae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ChipBlue
+    second: {fileID: 2100000, guid: 54486083934783242a04c3c4235a0ede, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ChipGreen
+    second: {fileID: 2100000, guid: 757a074f8c043014cbc6ce2cf5ba093f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ChipRed
+    second: {fileID: 2100000, guid: 7d69bf07b33d5ef40bc63f220dbc3f7c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Chipboard
+    second: {fileID: 2100000, guid: 30c426b75d27fec45a33f952e4a57fc0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Chrome
+    second: {fileID: 2100000, guid: 0c60698e284e14544acc38ec2c81f346, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ClothPink
+    second: {fileID: 2100000, guid: 3380a4080a0c63f46988ca0aa00f3bfd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ClothStripe
+    second: {fileID: 2100000, guid: a2fa6129c3c58cf44af024e5870f9aaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ClothWhite
+    second: {fileID: 2100000, guid: a251056b5e6776c4bad1ecfea706318a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ClothYellow
+    second: {fileID: 2100000, guid: 7c4cc01905eec884a91fc2cb78ff4ce0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Copper
+    second: {fileID: 2100000, guid: 8e0ec34c2086fb743ab5a7c02be7eeaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Coral
+    second: {fileID: 2100000, guid: 80d905a50ebd4c54bbe8a36eafc06529, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Cork
+    second: {fileID: 2100000, guid: f432f99076c6ddc4da7b6d92b08e351f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Crystal
+    second: {fileID: 2100000, guid: 36023d2a442913f488e0a863e2242822, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DeviceCream
+    second: {fileID: 2100000, guid: e1630239a2f8b2745840aac11362523b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DeviceCreamDark
+    second: {fileID: 2100000, guid: e1cb1cdcacc7dee44a5dc1f92e284e6c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DeviceDark
+    second: {fileID: 2100000, guid: 378a2836619e6814da75a928bf4b2e03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DeviceRed
+    second: {fileID: 2100000, guid: 9d2323ab9ae1e3f4aad6565f34ab5c7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DirtyWater
+    second: {fileID: 2100000, guid: ce2a6f729c5903246a67412e4a680438, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Drum
+    second: {fileID: 2100000, guid: 456ced617ee0e5047adf23f0ff9377ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DuckOrange
+    second: {fileID: 2100000, guid: e4111bd5d9e15ff428bac9438bdb5ed0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_DuckYellow
+    second: {fileID: 2100000, guid: 59a8cb8750e4e984a8d0035b5c34c814, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitAlarm
+    second: {fileID: 2100000, guid: ba539bf6486e58249b97246ca1d1973d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitAmber
+    second: {fileID: 2100000, guid: 9eb4f3eceaaa080459f23a0acf0becdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitBarGlow
+    second: {fileID: 2100000, guid: f194f1b857cd6e8409eb9c76d1171355, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitBulb
+    second: {fileID: 2100000, guid: dd466922784e54e49a02d325e486af60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitGreen
+    second: {fileID: 2100000, guid: c47afcc2c78d3634baa7adc5ff490c0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitNeon
+    second: {fileID: 2100000, guid: b99666e01c0de184db11cb11f9ed985a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitNeonBlue
+    second: {fileID: 2100000, guid: ea0c84b9f5237cc4594994e6cfb62bcd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitNeonPink
+    second: {fileID: 2100000, guid: 62155ea2e44d6014a80625b5ef646526, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitNeonYellow
+    second: {fileID: 2100000, guid: c887ddff0afc63642b7802b9eb7ad83c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitRose
+    second: {fileID: 2100000, guid: 923ddefef1a519d4697e4c4d5ede6579, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitScreen
+    second: {fileID: 2100000, guid: 3b683d4b28b996d4fb797ec8d8a2467e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitSign
+    second: {fileID: 2100000, guid: 6c07ada0e19356d4b9f1021441d3272b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitTube
+    second: {fileID: 2100000, guid: a8a60001c68c0594798d488c12161e68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitWarm
+    second: {fileID: 2100000, guid: aeef1d9ac7ac4f14dba9f03a2d1925d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EmitWindow
+    second: {fileID: 2100000, guid: 5fb25b9bc72ab174f837d80e3156f227, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_EnamelOld
+    second: {fileID: 2100000, guid: 1aa735f2fd648f44a9736e31da7039da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtAsphalt
+    second: {fileID: 2100000, guid: f46c483eaae29d44b9a6c717fdd39307, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtBlue
+    second: {fileID: 2100000, guid: a266ed7605b46574d8ab41ecf806e6cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtConcrete
+    second: {fileID: 2100000, guid: 28f2b135271de37499a66f85da3c3a6d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtCream
+    second: {fileID: 2100000, guid: fa84fb75c53f7374d86935a4b25bb2e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtCurb
+    second: {fileID: 2100000, guid: 9be1a66b602cd30478546ba6ac35f32b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtLine
+    second: {fileID: 2100000, guid: c127590a07c342342b6b5c285864c3a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtMetalGreen
+    second: {fileID: 2100000, guid: e5a12649b84aadb4388316c14cc30675, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtMint
+    second: {fileID: 2100000, guid: c492a12a040742e4da4c2ae3a59035df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtPeach
+    second: {fileID: 2100000, guid: db731bfb4995c2e468953c3539584119, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtRoof
+    second: {fileID: 2100000, guid: 01164518fa38efd48a70ce1ea35f34ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtRose
+    second: {fileID: 2100000, guid: 1a747b734aad6154cb7a34ade4f89bdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ExtWindow
+    second: {fileID: 2100000, guid: 74122845aa713e443bcf0f18c9236792, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_FeltCheap
+    second: {fileID: 2100000, guid: 7492aef48faba0b499718c3efd3354e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_FeltRich
+    second: {fileID: 2100000, guid: 05ea72f90cb3b1d4dafa4c6d07610d29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Foam
+    second: {fileID: 2100000, guid: e1e691fa82def5b4aa7541d97fd535e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Glass
+    second: {fileID: 2100000, guid: 83e12435a141e7f408f919f5143bafea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Gold
+    second: {fileID: 2100000, guid: dcc2ec6c948fee24ba20a59e0bb45445, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GrainHoney
+    second: {fileID: 2100000, guid: 82d0043fa8a11f440a5469b9632b58e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GrainOak
+    second: {fileID: 2100000, guid: 3f896acc50156f84ab8000617dceea27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Ink
+    second: {fileID: 2100000, guid: 364b6cd5f6dcd39458b1455f57ef9978, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_IsleCushion
+    second: {fileID: 2100000, guid: bc51e1c1728e7482ead57b9b7d3aa035, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Laminate
+    second: {fileID: 2100000, guid: 7d1fc4bdd78c2c641a25838bce935213, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Leaf
+    second: {fileID: 2100000, guid: 06170325858b96645976ea510182c597, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Mint
+    second: {fileID: 2100000, guid: a0cfd874023c5bf48adb8785d11e1862, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Money
+    second: {fileID: 2100000, guid: 78521fecefaecb24687bed6e2df2045f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_OldWhite
+    second: {fileID: 2100000, guid: e8638842a9773db48803115080d2de46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PaintBlue
+    second: {fileID: 2100000, guid: ecf8d04c13b6bc243bcdbb84db145a3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Painting
+    second: {fileID: 2100000, guid: 8760104672250dd43ba8db485a34a31d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Paper
+    second: {fileID: 2100000, guid: 261618ca46634c84cafe79769075ca95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Pastry
+    second: {fileID: 2100000, guid: 78a19a29c7e7cd64895ec2dd43ad3643, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PinWood
+    second: {fileID: 2100000, guid: fa8df0670e301834a83251d141c8b3e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Pink
+    second: {fileID: 2100000, guid: 036500cd008c40c46bf93862910b6373, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PlasticAged
+    second: {fileID: 2100000, guid: d0eb86e26598324488cb914850d490e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PlasticGrey
+    second: {fileID: 2100000, guid: a0e23595a570447469fead6febb7f104, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_PlasticWhite
+    second: {fileID: 2100000, guid: 99507844880adb24189cdea6406499e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Rubber
+    second: {fileID: 2100000, guid: f63ea32cc0846b14aa55ec4d93ac017b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Rust
+    second: {fileID: 2100000, guid: 0e3f1959ee770684eb687a4946db6cb4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ShadeGreen
+    second: {fileID: 2100000, guid: dc7a1920b19f8914e90a7f7614c77037, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_ShelfSteel
+    second: {fileID: 2100000, guid: 65cb201bc875ace48b22157bae072e94, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SignBlack
+    second: {fileID: 2100000, guid: c8e46f7dbd536224dbc5564a3cfbc0d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Sky
+    second: {fileID: 2100000, guid: 9d9cf39d776cfdf48bde57d9d38ff77d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SlotCream
+    second: {fileID: 2100000, guid: 50d38d376d5a3d744b54dceecb82b588, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SlotFelt
+    second: {fileID: 2100000, guid: 85e11d9380b0bf24f8f613da1383b6fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SlotRed
+    second: {fileID: 2100000, guid: 7ea7206a3805a1e4a95bd0e5593a42d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Steel
+    second: {fileID: 2100000, guid: cc76347d78b4b1c48b145c1c0cd017ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Stoneware
+    second: {fileID: 2100000, guid: 2e2dee91c63814e40b9d928e486e4b81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrAmber
+    second: {fileID: 2100000, guid: 2fefc558d4be1174eb34550f800bcf3a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrApricot
+    second: {fileID: 2100000, guid: 09cc50ed8dec7ad47a8a6c46f6af65bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrAsphalt
+    second: {fileID: 2100000, guid: 1fd8e25eb0887dc44928403fc6677da5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrAsphaltPatch
+    second: {fileID: 2100000, guid: 89bdb55a8d59f4d4f953567373ef190b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrAubergine
+    second: {fileID: 2100000, guid: 9a14037311e9b554887fd1b87f14931c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrBark
+    second: {fileID: 2100000, guid: 38ea4d4461ff51e46b4616496bc25a0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrBlush
+    second: {fileID: 2100000, guid: 736faa7f57e8b0848a2de18ba051ffa4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCarGlass
+    second: {fileID: 2100000, guid: f5a296a1204a7864eb4de487b1cbc9c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCarPaint
+    second: {fileID: 2100000, guid: 515516c6ffdd67e498308e898c39871e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCarTrim
+    second: {fileID: 2100000, guid: 8f50cbcad62021141922f08ecea8c615, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCastIron
+    second: {fileID: 2100000, guid: b59a369ef9229a24184f34084f3d3b6c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCream
+    second: {fileID: 2100000, guid: 130822f6a737aa545a389826231a0952, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFarBlue
+    second: {fileID: 2100000, guid: 938e5026bad178247a1b8ce843bd0004, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFarCream
+    second: {fileID: 2100000, guid: ee3136ae2ea182e46ae49f20e382704c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFarRoof
+    second: {fileID: 2100000, guid: 4ebdb20cdf7a84548b0943d1e286fc5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFarRose
+    second: {fileID: 2100000, guid: 0a4ab3d1f0199394b80686f1105a869c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFarWindow
+    second: {fileID: 2100000, guid: 44b105de3b6e54243bdd89f816f03384, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFruitOrange
+    second: {fileID: 2100000, guid: 26ffc5edeb4dc0149a2846e13a90cecc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFruitRed
+    second: {fileID: 2100000, guid: 5d4e1765d6bf5ef458e545e9582955a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrFruitYellow
+    second: {fileID: 2100000, guid: 332322ec9a3418f42abbd39bad931507, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrGrass
+    second: {fileID: 2100000, guid: 25c871dc4316e1b439ba3697e8cb06da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrGravel
+    second: {fileID: 2100000, guid: aa50ad170bfbca944bd0b85d00ea2ef6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrHeadLight
+    second: {fileID: 2100000, guid: 142cd7ff471ff9d42839a7517e75ea34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrInterior
+    second: {fileID: 2100000, guid: 9dc32a8395716844fb8ef68ac3ddd63e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrInteriorDark
+    second: {fileID: 2100000, guid: 16d49df1aa034f34bb1d7a3fd589888a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrLeafA
+    second: {fileID: 2100000, guid: 36e609f3e615ed04f8b8da3647a72389, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrLeafB
+    second: {fileID: 2100000, guid: 7ac23cf4609ddc54e83e2d9d844007e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrLeafC
+    second: {fileID: 2100000, guid: 7b6fc7f7449f23b4e87f1be651f061de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrMelon
+    second: {fileID: 2100000, guid: 5b99cfdd78c2b1246b4b8ac8d8cdcd5a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrOrange
+    second: {fileID: 2100000, guid: f55343c4e05b74e4aad382f19f926011, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintBlue
+    second: {fileID: 2100000, guid: acfa0340e707ef940b4da9d9700733e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintCream
+    second: {fileID: 2100000, guid: e8a5673f60458484e86000b0ab5d49fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintOlive
+    second: {fileID: 2100000, guid: 21e4789b0af79a741abbd3dcba809d27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintPlum
+    second: {fileID: 2100000, guid: a360563622ab91549947817c0c4c8f84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintRed
+    second: {fileID: 2100000, guid: 5c461a057a928b548a863fa5bc0e2422, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintTaxi
+    second: {fileID: 2100000, guid: cb1565046c7de7a47869ec6f9b76b537, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaintTeal
+    second: {fileID: 2100000, guid: cdaaa2829a2a44c4c9bfa245c2e92583, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPaving
+    second: {fileID: 2100000, guid: 459fcfff4d7b46746978857d46f5011f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPavingRose
+    second: {fileID: 2100000, guid: 2428cdfd231ebe64899a183370acf805, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrPowder
+    second: {fileID: 2100000, guid: 48b6d2da8d7ad834a8f57f14abb5e3ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrRoofTile
+    second: {fileID: 2100000, guid: a5a889ef913148841a962b42b387e5ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSage
+    second: {fileID: 2100000, guid: 2e77226a414d7d042af6816e514be888, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSeat
+    second: {fileID: 2100000, guid: 062abe888f91c174ea8a9b92482fb3ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignBlue
+    second: {fileID: 2100000, guid: 179985bea33d81a42b0197a22a30dfca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignGreen
+    second: {fileID: 2100000, guid: ed8f12c75b0a1aa41b65b880b8fc920c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignRed
+    second: {fileID: 2100000, guid: a6a851f41bd1c8640b90be08449c08fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignalAmber
+    second: {fileID: 2100000, guid: 78dddf5088836f3419c373927a6fdf5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignalGreen
+    second: {fileID: 2100000, guid: 4393d3de2aee15a43af8822236258ec9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSignalRed
+    second: {fileID: 2100000, guid: f3cef97838f27574287e41386e3f5601, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrSoil
+    second: {fileID: 2100000, guid: 78fef2f0f22b9b7449c64405a6635910, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrTailLight
+    second: {fileID: 2100000, guid: 725306abd9c2dbd4491b5db021a762a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrWater
+    second: {fileID: 2100000, guid: d97e49bd4a669bc4b8bbf6d9f8e14fa1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Tape
+    second: {fileID: 2100000, guid: b43dd2caf1a41d54683d21a81d5ebbb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Terracotta
+    second: {fileID: 2100000, guid: 3b91c458aac6ba143bc06e2646ec614f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Velvet
+    second: {fileID: 2100000, guid: 3c95d278b1f16644bb841661699c1dd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Wainscot
+    second: {fileID: 2100000, guid: 5f12a4066795fd841a385bf7ba231572, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_WallTile
+    second: {fileID: 2100000, guid: 075c7a36bdbce254aaa20b63ff8b80e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_White
+    second: {fileID: 2100000, guid: 1738a1abf459d0f46addc6bbfc1d3da8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_WoodDark
+    second: {fileID: 2100000, guid: 6f5b359042e90af4b9ee8629a581e1cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_WoodLight
+    second: {fileID: 2100000, guid: 10c6252fdc32c11438c2381b9a84abcc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_WoodPanel
+    second: {fileID: 2100000, guid: 0ed497dad885f894abdf71936120a591, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

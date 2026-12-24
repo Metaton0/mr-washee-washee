@@ -39,6 +39,13 @@ namespace MrWashee.Bar
 
             _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnRouted));
             _subscriptions.Add(_bus.Subscribe<CustomerLeft>(OnLeft));
+            _subscriptions.Add(_bus.Subscribe<PlayerLeft>(e =>
+            {
+                if (_carrying.Remove(e.Player))
+                {
+                    CarryingChanged?.Invoke();
+                }
+            }));
             _subscriptions.Add(_bus.Subscribe<DayStarted>(_ => ClearDay()));
             _subscriptions.Add(_bus.Subscribe<DayEnded>(_ => ClearDay()));
         }
@@ -49,6 +56,26 @@ namespace MrWashee.Bar
         public bool IsCarrying(PlayerId player) => _carrying.Contains(player);
 
         public IReadOnlyCollection<PlayerId> Carriers => _carrying;
+
+        /// <summary>Host: taşıyıcı değiştiğinde ağ kümesine yalnızca farkları uygular.</summary>
+        public static void SyncCarriers(BarService service, ISet<int> carriers)
+        {
+            foreach (var id in new List<int>(carriers))
+            {
+                if (service == null || !service.IsCarrying(new PlayerId(id)))
+                {
+                    carriers.Remove(id);
+                }
+            }
+
+            if (service != null)
+            {
+                foreach (var player in service._carrying)
+                {
+                    carriers.Add(player.Value);
+                }
+            }
+        }
 
         /// <summary>Bu oyuncu bardan içki alabilir mi (elinde içki yok)? Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.</summary>
         public bool CanTakeDrink(PlayerId actor) => !_carrying.Contains(actor);

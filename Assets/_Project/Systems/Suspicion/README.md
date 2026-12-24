@@ -63,7 +63,7 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#şüphe-barı-ve-polis), [d
 
 > **Öneri:** Oyuncu sayısı çarpanı yalnızca tabana uygulanır (docs/10 "Haraç, rüşvet tabanı"), fazla başına ek değişmez.
 
-Baskın sonrası kayda ne olacağı açık soru ([docs/07](../../../../docs/07-acik-sorular.md)): şimdilik kayıt silinmez, son gün sonu kaydı kalır; ana menüye dönülür.
+Baskın sonrası kayda ne olacağı açık soru ([docs/07](../../../../docs/07-acik-sorular.md)): şimdilik kayıt silinmez, ödenemeyen tutar gün başı kaydında korunur; ana menüye dönülür.
 
 ## Sivil polis (#19)
 
@@ -80,7 +80,7 @@ Kılık id'leri: `retired_uncle`, `student`, `housewife`, `courier`, `suit_clerk
 
 ## Kayıt
 
-`SuspicionSaveable` (`SaveKey = "suspicion"`, docs/19 `state.suspicion`): `{ "value": …, "excess": …, "bribing": …, "pendingBribe": … }`. `bribing` (rüşvet dönemi) ve `pendingBribe` (bir sonraki gün başında alınacak rüşvet) host'ta `PoliceBribe` verilince yazılır. Eski kayıtta `bribing` yoksa `false` (şüphe 100'se dönem yine açılır); `pendingBribe` yoksa kayıttaki şüpheden yeniden hesaplanır. `pendingBribe` gerekli: gün başı oto kaydı rüşvet ödendikten sonra alınır (0 yazar), devamda aynı gün yeniden açılınca rüşvet ikinci kez alınmaz.
+`SuspicionSaveable` (`SaveKey = "suspicion"`, docs/19 `state.suspicion`): `{ "value": …, "excess": …, "bribing": …, "pendingBribe": …, "currentDay": … }`. `bribing` (rüşvet dönemi) ve `pendingBribe` (bir sonraki gün başında alınacak rüşvet) host'ta `PoliceBribe` verilince yazılır. Eski kayıtta `bribing` yoksa `false` (şüphe 100'se dönem yine açılır); `pendingBribe` yoksa kayıttaki şüpheden yeniden hesaplanır. `pendingBribe` gerekli: borç yalnızca ödeme gerçekleşince sıfırlanır. `currentDay` son başlayan gündür. Aynı sabah tekrar yüklenirse gece düşüşü tekrarlanmaz.
 
 - Yükleme yalnızca host'ta. Kayıtta `suspicion` yoksa değer değişmez; eksik/geçersiz alan 0, değer 0-100'e sıkıştırılır, bar dolu değilse fazla 0 olur.
 - Alan adları ve anahtar yayına çıktıktan sonra değişmez.

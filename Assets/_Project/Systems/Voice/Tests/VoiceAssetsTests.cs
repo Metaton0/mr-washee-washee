@@ -35,7 +35,7 @@ namespace MrWashee.Voice.Tests
             var vc = rig.GetComponent<MetaVc>();
             Assert.IsNotNull(vc);
             Assert.IsNotNull(rig.GetComponent<FishNetNetProvider>());
-            Assert.IsNotNull(vc.audioInput);
+            Assert.IsInstanceOf<PartyMicInput>(vc.audioInput, "Tek oyuncuda mikrofon açılmaz: MrWashee/Kurulum/Sesli Sohbet.");
             Assert.AreSame(rig.GetComponent<VoiceGateFilter>(), vc.audioInput.optionalFirstInputFilter, "Mikrofon kapıdan geçer.");
 
             var output = vc.audioOutput as OnAudioFilterReadVcOutput;
@@ -49,6 +49,15 @@ namespace MrWashee.Voice.Tests
             var voice = new SerializedObject(rig.GetComponent<PlayerVoice>());
             Assert.IsNotNull(voice.FindProperty("_config").objectReferenceValue);
             Assert.AreSame(mouth, voice.FindProperty("_mouth").objectReferenceValue);
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, false)]
+        [TestCase(2, true)]
+        [TestCase(5, true)]
+        public void Mic_OpensOnlyWhenSomeoneCanHear(int players, bool needed)
+        {
+            Assert.AreEqual(needed, MicRules.NeedsMic(players));
         }
 
         [Test]

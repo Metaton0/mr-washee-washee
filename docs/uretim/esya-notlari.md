@@ -1,0 +1,67 @@
+# Eşya notları (#191)
+
+Mekan eşyalarının model yenilemesi. Kaynak: `Assets/_Project/Systems/Venue/Art/Kit/~Source/kit_build.py` ve `mwlib.py`; çıktı `../Models/<Dosya>.fbx`. Referans panoları `docs/uretim/referans/` altındadır; yalnız geometri, profil ve malzeme ayrıntısı için kullanıldı.
+
+Dosya adı, nesne adı ve pivot değişmedi. Ölçüler otomatik karşılaştırıldı: kutu farkı en çok %2 (küçük eşyada 2 mm). Tek istisna `Bar_Drink`.
+
+| Dosya | Sorun | Karar | Sonuç | Üçgen (önce > sonra) |
+| --- | --- | --- | --- | --- |
+| `Dev_Chips` | Düz silindir, kaba lekeler | Yenile | Yuvarlak kenar, 8 krem kenar lekesi, iç halka oluğu; renk, istif ve üst yükseklik aynı | 7748 > 3994 |
+| `Bar_Glass` | Saydam boru, köşeli kulp | Yenile | Kalın cidarlı, opak seramik kulplu kupa; dış ölçü, pivot ve kulp yönü aynı | 1312 > 1380 |
+| `Bar_Drink` | Bilye bilye köpük | Yenile | Kupanın iç cidarına oturan içki ve kabarık köpük. Yarıçap 47 mm'den 40,8 mm'ye indi (opak kupadan taşmasın diye), yükseklik aynı | 1352 > 1156 |
+| `Dev_Card` | Tek baklava, sivri köşe | Yenile | Yuvarlak köşe, çerçeveli kafes sırt deseni, sayı yüzü altta | 1128 > 576 |
+| `Dev_CardDeck` | Tek blok | Yenile | Hafif kaymış kart katları, kafes sırt, yanında kupa işaretli açık kart | 940 > 1022 |
+| `Dev_Plate` | Yamuk simit, kalın mavi kenar | Yenile | Bilezikli taş tabak, örgülü susamlı simit, ince belli çay bardağı, katlı peçete | 4112 > 2878 |
+| `Dev_Money` | Düz yeşil blok | Yenile | Kat kat banknot, çerçeve ve madalyon baskısı, kâğıt kuşak (yazı yok) | 2632 > 1932 |
+| `Dev_Carton` | Çok pürüzlü yüzey, düz kutu | Yenile | Ayrı kapak kanatları, yırtık uçlu bant, tutma deliği, etiket; sakin karton malzemesi | 940 > 1000 |
+| `Dev_Package` | Aynı pürüz, düz kutu | Yenile | Karton gövde, sicim ve fiyonk, damga, etiket | 1880 > 1444 |
+| `Washer_Old` | Ezik ve pas yalnız renk | Yenile | Gerçek ezikler, sarkmış kapak, kenardan yayılan pas, bantlı cam, takoz, boş kâğıt | 4080 > 6674 |
+| `Dryer_Old` | Aynı | Yenile | Aynı dil; çekmece yok, altta ızgara var | 3544 > 6498 |
+| `Washer_Plain` | Sade kutu, okunmayan çekmece | Yenile | Temiz köşeli gövde, deterjan çekmecesi, iki düğme, metal kapak halkası | 3876 > 3590 |
+| `Dryer_Plain` | Aynı | Yenile | Altta geniş ızgara, tambur delikleri görünür | 3376 > 3618 |
+| `Washer_Mint`, `Washer_Sky`, `Washer_Butter`, `Washer_Pink` | Düz pahlı kutu | Yenile | İri yuvarlak gövde, renkli pano, çekmece, kabarık kapak halkası, krom çerçeve | 3876 > 3892 |
+| `Dryer_Mint`, `Dryer_Sky`, `Dryer_Butter`, `Dryer_Pink` | Aynı | Yenile | Aynı dil; çekmece yerine altta ızgara | 3376 > 3920 |
+| `Counter_Old` | Tek kutu, renk farkı | Yenile | Kabarmış laminat, sağ ön köşede iki basamaklı kırık ve yonga çekirdek, bant, bardak izi, teneke kupa | 900 > 6450 |
+| `Counter_Plain` | Kaba çizgili tabla | Yenile | Sakin damarlı masif tabla, köşesi aşınmış mavi gövde, üç kapak derzi, zil | 1208 > 3812 |
+| `Counter` | Kaba damar, düz cephe | Yenile | Cephede altı pervazlı pano, köşe dikmeleri, yuvarlak kenarlı laminat tabla, mercan süpürgelik; zil, kupa, para kavanozu, defter | 3328 > 4484 |
+| `CasinoTable_Plastic` | Düz levha, çubuk ayak | Yenile | Yuvarlak köşeli şişirme tabla, çatlak ve leke, çaprazlı boru ayak, lastik pabuç | 1064 > 1164 |
+| `CasinoTable_Wood` | Kaba çizgili ahşap | Yenile | Gönyeli meşe çerçeve, gömme keçe, incelen kare ayak, kavela | 1140 > 576 |
+| `CasinoTable_Cozy` | Sivri köşe, düz çubuk ayak | Yenile | Yuvarlak köşeli profilli ceviz kenar, pirinç fitil, torna ayak, pirinç pabuç | 3696 > 4512 |
+| `CasinoTableRim` | Dikdörtgen çıta | Yenile | Yuvarlak köşeli, damla profilli kenar | 752 > 576 |
+| `Chair_Folding` | Dört ayaklı gri iskelet | Yenile | X makaslı boru iskelet, bombeli oturak, kavisli sırtlık, çatlak | 808 > 1204 |
+| `Chair_Wood` | Kaba çizgili ahşap | Yenile | Meşe; oyuk oturak, kaykık dikme, üç çıta, H kayıt | 1692 > 1152 |
+| `Chair_Cozy` | Düz sırt, çubuk ayak | Yenile | Kamburlu ceviz çerçeve, kabarık kadife, fitil, torna ön ayak, pirinç pabuç | 2984 > 3736 |
+| `PendantLamp` | Basık küre | Yenile | Kubbe abajur, beyaz iç yüz, boyun, görünen ampul | 1052 > 1438 |
+| `CasinoLamp` | Düz kasnak | Yenile | Basık yeşil kubbe, pirinç başlık ve kenar | 1188 > 1890 |
+| `BareBulb` | Küre ampul | Yenile | Burulmuş kablo, bantlı ek, basamaklı duy, armut ampul | 1280 > 1254 |
+| `FluorescentLight` | Düz kutu | Yenile | Trapez reflektör, uç kapakları, duylar, çekme zinciri | 468 > 500 |
+| `Chandelier` | Yumurta kristal, kırık kollar | Yenile | Torna gövde, S kollar, mum çanakları, boncuk dizisi, kesme kristaller | 9224 > 6238 |
+| `WallSconce` | Plaka ve silindir | Yenile | Oval madalyon, S kol, konik kadife abajur, pirinç bantlar | 1004 > 1290 |
+| `Painting` | Dikey şeritler | Yenile | Oymalı çerçeve, paspartu, gün batımında kıyı şehri (geometriyle) | 200 > 437 |
+| `WallClock` | İki çubuk ibre | Yenile | Bombeli kasa, dakika çizgileri, sivri ibreler (rakam yok) | 976 > 868 |
+| `Corkboard` | Düz notlar, 7 malzeme | Yenile | Meşe çerçeve, köşesi kıvrık notlar, raptiyeler | 2312 > 1436 |
+| `PosterSun` | Daire ve iki dikdörtgen | Yenile | Işınlı güneş, bulut, tepeler, ipte çamaşır (yazı yok) | 256 > 729 |
+| `Bunting` | Düz ip, tek yüzlü üçgenler | Yenile | İki sarkımlı ip, dikişli iki yüzlü flamalar | 88 > 1386 |
+| `PottedPlant` | Elips küre yapraklar | Yenile | Bilezikli saksı, yaylanan sap, orta damarlı kalp yapraklar | 10000 > 2598 |
+| `HangingPlant` | Sosis biçimli sarkıklar | Yenile | Üç ipli askı, sarmaşık, küçük kalp yapraklar | 3856 > 3590 |
+| `PalmPlant` | Elips küre dallar | Yenile | Boğumlu gövde, yaprakçıklı dallar | 3800 > 3878 |
+| `VelvetRope` | Üst üste silindir | Yenile | Tek parça torna dikme, kanca, uç yüksükleri | 3848 > 3628 |
+| `DrinkCart` | Köşeli raf, düz şişe | Yenile | Yuvarlak köşeli tepsi, küpeşte, omuzlu şişe, kulplu buz kovası, tekerlek çatalı | 10120 > 9182 |
+| `LeakBucket` | Halka yığını, yuvarlak leke | Yenile | Boğumlu tek gövde, kıvrık ağız, tel sap, düzensiz su birikintisi | 3612 > 2534 |
+| `Bar_Stool` | Düz minder | Yenile | Kademeli taban, perçinli çember, fitilli minder; hafif yamukluğu korundu | 4268 > 3414 |
+| `Bar_Pendant` | Kapalı kubbe | Yenile | Işıyan delikleri olan makine tamburu, krom iç yüz | 1780 > 1984 |
+| `TrashBin` | Silindir ve disk | Yenile | Konik gövde, bombeli kapak, kauçuk taban, pedal, menteşe | 852 > 1376 |
+| `Laundromat_Island` | Kaba damarlı kaide, iç içe geçen bezler | Yenile | Panolu meşe kaide, fitilli minder, bilezikli tambur, üst üste oturan bezler, yeni ördek gövdesi | 37278 > 33940 |
+
+## Yeni malzemeler
+
+`Kit_GrainHoney`, `Kit_GrainOak` (sakin ahşap damarı), `Kit_EnamelOld`, `Kit_PlasticAged` (köhne yüzeyler), `Kit_Stoneware` (kupa, tabak), `Kit_Carton` (koli). Var olan malzemelerin ayarı değişmedi.
+
+## Açık kalanlar
+
+- Malzeme sayısı 5 hedefini aşanlar: `Laundromat_Island` 12 (önce 16), `Counter` 6 (önce 9).
+- Küçük dekor için 4k üçgen hedefini aşanlar: `DrinkCart` 9182, `Chandelier` 6238; ikisi de eskisinden hafif. `Laundromat_Island` 33940, çoğu kumaş.
+- `Counter_Old` 900 üçgenden 6450 üçgene çıktı (büyük eşya sınırı 12k).
+- `Kit_Crystal` opak olduğu için içki arabasındaki bardaklar ve avize kristalleri saydam görünmez.
+- Kupa opak olduğu için içkinin azalması yandan görünmez, yalnız üstten görünür.
+- Unity içinde bakıldı: 14 grubun üç seviyesi, oda başına dokuz yüzey ve ışık bileşimi, farklı seviyelerin yan yana durması. Ayrıntı: [QA_REPORT.md](QA_REPORT.md).

@@ -25,6 +25,9 @@ namespace MrWashee.Characters
 
             [Tooltip("Elinde yiyecek var: otururken yer.")]
             public bool Eats;
+
+            [Tooltip("Duruşu ve arada yaptığı küçük hareket (#191).")]
+            public Manner Manner;
         }
 
         [SerializeField] private List<Look> _looks = new List<Look>();
@@ -138,15 +141,36 @@ namespace MrWashee.Characters
 
         [SerializeField, Range(0.05f, 1f)] private float _biteShare = 0.42f;
 
-        [Tooltip("Ağza giderken bileğin başa göre yeri: yana, yukarı, öne (m).")]
-        [SerializeField] private Vector3 _biteHand = new Vector3(0.1f, -0.06f, 0.24f);
+        [Tooltip("Eldeki yiyeceğin (börek) yarıçapı, boyu ve elin alt ucundan yüksekliği (m).")]
+        [SerializeField] private GlassShape _food = new GlassShape(0.027f, 0.15f, 0.042f);
+
+        [Tooltip("Yiyeceğin yatması (derece): iki lokma arası ve ağızda.")]
+        [SerializeField] private Vector2 _foodTilt = new Vector2(24f, 74f);
+
+        [Tooltip("Yiyeceğin iki lokma arası, boştaki sol bileğe göre yeri (m).")]
+        [SerializeField] private Vector3 _foodRest = new Vector3(0.05f, 0.05f, 0.05f);
+
+        [Tooltip("Bir börek kaç lokma ve son lokmadan önce kalan pay.")]
+        [SerializeField, Min(1)] private int _bitesPerFood = 4;
+
+        [SerializeField, Range(0.1f, 1f)] private float _foodLeft = 0.62f;
 
         [Tooltip("Çiğnerken başın oynaması (derece) ve hızı.")]
         [SerializeField, Min(0f)] private float _chewDegrees = 2.5f;
 
         [SerializeField, Min(0f)] private float _chewSpeed = 13f;
 
+        [Header("Yaşam (#191)")]
+        [SerializeField] private LifeTimes _life = LifeTimes.Default;
+
+        [Tooltip("Çenenin en çok açılması (derece): konuşurken, çiğnerken, ısırırken / içerken.")]
+        [SerializeField] private Vector3 _jawDegrees = new Vector3(11f, 6f, 15f);
+
         public IReadOnlyList<Look> Looks => _looks;
+
+        public LifeTimes Life => _life;
+
+        public Vector3 JawDegrees => _jawDegrees;
 
         public float WalkClipSpeed => _walkClipSpeed;
 
@@ -214,7 +238,15 @@ namespace MrWashee.Characters
 
         public float BiteShare => _biteShare;
 
-        public Vector3 BiteHand => _biteHand;
+        public GlassShape Food => _food;
+
+        public Vector2 FoodTilt => _foodTilt;
+
+        public Vector3 FoodRest => _foodRest;
+
+        public int BitesPerFood => _bitesPerFood;
+
+        public float FoodLeft => _foodLeft;
 
         public float ChewDegrees => _chewDegrees;
 

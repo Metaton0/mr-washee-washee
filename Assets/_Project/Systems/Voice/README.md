@@ -13,11 +13,12 @@ Başka sistemler MetaVoiceChat'i doğrudan çağırmaz; `Shared/Voice/IVoiceServ
 | `Logic/VoiceOcclusion.cs` | Kapalı perde/kapının iki yanı: ses çarpanı ve alçak geçiren kesim frekansı. |
 | `Logic/VoiceService.cs` | `IVoiceService` uygulaması: sustur, sağır, bas-konuş, ses seviyesi, oyuncu susturma, kim konuşuyor; `VoiceSpeakingChanged` yayınlar. |
 | `Data/VoiceConfig.cs` + `.asset` | Sayılar: duyma mesafesi (20 m), tam ses mesafesi (2 m), duvar kısması (0,3 ve 900 Hz), varsayılan seviye, açık mikrofon eşiği (-50 dB), bırakma süresi (0,25 sn). |
+| `Logic/MicRules.cs`, `Runtime/PartyMicInput.cs` | Mikrofon ancak oturumda ikinci oyuncu olunca açılır: tek başına oynayan dinlenmez, takılan bir mikrofon sürücüsü oyunu dondurmaz. Kurulum: `MrWashee/Kurulum/Sesli Sohbet`. |
 | `Runtime/VoiceGateFilter.cs` | MetaVoiceChat girdi filtresi: kapı kapalıyken kare gönderilmez (oyuncu "konuşmuyor" sayılır). |
 | `Runtime/PlayerVoice.cs` | Oyuncu başına: yerelde ayarları ve **V** tuşunu kapıya verir; uzakta ses seviyesini, perde kısmasını, oyuncu susturmayı uygular; konuşmayı servise bildirir. |
 | `Runtime/VoiceBoundary.cs` | Sesi kısan sınır (perde/kapı düzlemi). `IsClosed` kapı sistemi için açık. |
 | `Runtime/VoiceController.cs` | Sahne nesnesi: servisi taşır, `Bind(bus)` ile olay yoluna bağlar. Yoksa ses varsayılan ayarlarla çalışır, olay yayınlanmaz. |
-| `VoiceRig` (Player.prefab'ın alt nesnesi) | `MetaVc` + `VcMicAudioInput` + `VoiceGateFilter` + `FishNetNetProvider` + `PlayerVoice`; alt nesne `Mouth`: 3D `AudioSource` (çıkış: `MrWasheeMixer` → `Voice`) + `OnAudioFilterReadVcOutput` (v4.3 önerisi) + `AudioLowPassFilter`. |
+| `VoiceRig` (Player.prefab'ın alt nesnesi) | `MetaVc` + `PartyMicInput` + `VoiceGateFilter` + `FishNetNetProvider` + `PlayerVoice`; alt nesne `Mouth`: 3D `AudioSource` (çıkış: `MrWasheeMixer` → `Voice`) + `OnAudioFilterReadVcOutput` (v4.3 önerisi) + `AudioLowPassFilter`. |
 | `Tests/` | EditMode testleri (mantık + prefab bağlantıları). |
 
 ## Kurulum

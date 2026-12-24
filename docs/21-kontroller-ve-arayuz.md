@@ -70,6 +70,10 @@ Para, saat, görev listesi HUD'da **yok**; bunlar defterde ve kasada.
 
 Ana menü, lobi (rol seçimi), ayarlar ve duraklat menüsü normal ekran arayüzüdür. Ayarlar: dil, fare hassasiyeti, FOV (60-100), ses seviyeleri (müzik, efekt, ortam, sesli sohbet), mikrofon modu, tuş atama, altyazı boyutu.
 
+Ayarlar, duraklat menüsü ve Tab defteri yapıldı (#191). Esc önce açık pencereyi (kamera, sipariş) kapatır, sonra duraklat menüsünü açar; oyun durmaz.
+
+> **Öneri:** Defterin sayfası yalnızca fare tekerleğiyle döner. A/D yürüme tuşu olduğu için sayfa çevirmez.
+
 **Ana menü ve kayıt (karar, Ferhat, 2026-12-14):**
 
 - Kayıt yoksa ana menüde "Oyna" olur.

@@ -2,6 +2,8 @@
     "name": "MrWashee.UI",
     "rootNamespace": "MrWashee.UI",
     "references": [
+        "MrWashee.Networking",
+        "MrWashee.Audio",
         "MrWashee.Shared",
         "MrWashee.Save",
         "Unity.Localization",

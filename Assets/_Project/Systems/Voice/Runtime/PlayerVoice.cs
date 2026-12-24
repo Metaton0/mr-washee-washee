@@ -87,7 +87,7 @@ namespace MrWashee.Voice
                 _vc.isDeafened.Value = service.IsDeafened;
                 if (_gate != null)
                 {
-                    _gate.PushToTalk = service.PushToTalk;
+                    _gate.PushToTalk = service.PushToTalk || GameSettings.Current.PushToTalk;
                     _gate.Pressed = _pushToTalk.IsPressed();
                 }
 

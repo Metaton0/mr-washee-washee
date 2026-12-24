@@ -81,3 +81,5 @@ Tasarım: [docs/28](../../../../docs/28-borc-ve-mafya.md), sayılar [docs/10 "Ma
 - **Ağ bağlaması:** `SnapshotReady` → FishNet yayını, istemcide `ApplySnapshot`. Kayıt baytı taşıma gibi `Networking` tarafı (#4 sonrası); bu PR'da yalnızca `Treasury` tarafı hazır.
 - **Kayıt bağlaması:** `TreasurySaveable`'ın `SaveService`'e kaydedilmesi ve otomatik kayıt, #25'in ana menü/bağlama PR'ında.
 - **Aklama** (kirli → temiz) kasiyer görevinde (#9); `Treasury`'ye ekleme olarak gelir.
+
+`DebtSettled` yayınlandığında yeni vade, devreden tutar, ihtar ve varsa yaptırım veya kaybetme durumu güncellenmiştir.

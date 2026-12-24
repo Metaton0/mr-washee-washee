@@ -1,0 +1,22 @@
+{
+    "name": "MrWashee.Street.Editor",
+    "rootNamespace": "MrWashee.Street.Editor",
+    "references": [
+        "MrWashee.Shared",
+        "MrWashee.Street",
+        "MrWashee.Characters",
+        "MrWashee.Venue",
+        "MrWashee.Venue.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

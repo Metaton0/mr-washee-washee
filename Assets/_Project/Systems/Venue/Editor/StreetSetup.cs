@@ -8,9 +8,11 @@ using UnityEngine.SceneManagement;
 namespace MrWashee.Venue.Editor
 {
     /// <summary>
-    /// Kapıdan ve vitrinden görünen dünya (#159): sokak, karşı binalar, komşular, park etmiş arabalar; dükkanın kapısı, vitrin
+    /// Kapıdan ve vitrinden görünen dünya (#159): bitişik komşular; dükkanın kapısı, vitrin
     /// çerçevesi, tabelası ve üst katları. Yalnızca görünüş; tek collider sokağın uçlarındaki görünmez duvarlar (oyuncu boşluğa
     /// düşmesin). Kayık duran vitrin camlarını da boşluğa oturtur. Tekrar çalıştırılabilir, ışık pişirmez.
+    /// Cephe ve bitişik iki komşu buradadır; yol, karşı sıra, araçlar ve sınırlar <c>Street</c> sisteminin
+    /// "Canlı Sokak" kurulumundan gelir (#191): bundan sonra o da çalıştırılır.
     /// </summary>
     public static class StreetSetup
     {
@@ -24,33 +26,12 @@ namespace MrWashee.Venue.Editor
 
         private static readonly (string model, Vector3 position, float yaw, bool shadow)[] Pieces =
         {
-            ("Ext_Ground", new Vector3(0f, 0f, FrontZ), 180f, false),
             ("Ext_ShopFacade", new Vector3(0f, 0f, FrontZ), 180f, true),
             ("Ext_ShopSign", new Vector3(0f, 2.78f, FrontZ - 0.15f), 180f, false),
             ("Ext_Door", new Vector3(0f, 0f, FrontZ), 180f, true),
-            // Karşı sıra
-            ("Ext_BuildingC", new Vector3(1.2f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingA", new Vector3(-6.4f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingB", new Vector3(8.3f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingD", new Vector3(14.7f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingE", new Vector3(-13.8f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingB", new Vector3(-20.7f, 0f, -13.4f), 0f, false),
-            ("Ext_BuildingA", new Vector3(21.6f, 0f, -13.4f), 0f, false),
-            // Komşular
+            // Bitişik komşular
             ("Ext_BuildingD", new Vector3(9.5f, 0f, FrontZ), 180f, false),
-            ("Ext_BuildingE", new Vector3(16.6f, 0f, FrontZ), 180f, false),
-            ("Ext_BuildingB", new Vector3(-9.3f, 0f, FrontZ), 180f, false),
-            ("Ext_BuildingA", new Vector3(-15.9f, 0f, FrontZ), 180f, false),
-            // Sokağın iki ucu
-            ("Ext_BuildingC", new Vector3(29f, 0f, -7f), -90f, false),
-            ("Ext_BuildingE", new Vector3(-29f, 0f, -7f), 90f, false),
-            ("Ext_CarTaxi", new Vector3(-4.6f, 0f, -9.1f), 0f, true),
-            ("Ext_CarBlue", new Vector3(5.6f, 0f, -9.1f), 180f, true),
-            ("Ext_StreetLamp", new Vector3(-1.8f, 0.13f, -10.6f), 0f, true),
-            ("Ext_StreetLamp", new Vector3(10.4f, 0.13f, -10.6f), 0f, true),
-            ("Ext_Tree", new Vector3(3.6f, 0.13f, -11.2f), 0f, true),
-            ("Ext_Tree", new Vector3(-8.4f, 0.13f, -11.2f), 40f, true),
-            ("Ext_Tree", new Vector3(13f, 0.13f, -11.2f), 80f, true)
+            ("Ext_BuildingB", new Vector3(-9.3f, 0f, FrontZ), 180f, false)
         };
 
         [MenuItem("MrWashee/Kurulum/Sokak ve Cephe")]
@@ -108,6 +89,8 @@ namespace MrWashee.Venue.Editor
 
         private static void Build(Transform root, float[] windows)
         {
+            var oldLimits = root.Find(LimitsName);
+            var limited = oldLimits == null || oldLimits.gameObject.activeSelf; // Canlı Sokak kendi sınırlarını koyunca kapalıdır.
             foreach (var name in new[] { RootName, LimitsName })
             {
                 var old = root.Find(name);
@@ -134,6 +117,11 @@ namespace MrWashee.Venue.Editor
             Limit(limits, new Vector3(-StreetHalf, 1.5f, -StreetDepth * 0.5f), new Vector3(0.2f, 3f, StreetDepth));
             Limit(limits, new Vector3(StreetHalf, 1.5f, -StreetDepth * 0.5f), new Vector3(0.2f, 3f, StreetDepth));
             Limit(limits, new Vector3(0f, 1.5f, -StreetDepth), new Vector3(StreetHalf * 2f, 3f, 0.2f));
+            limits.gameObject.SetActive(limited);
+            if (limited)
+            {
+                Debug.LogWarning("[StreetSetup] Yol ve karşı sıra için şimdi MrWashee/Kurulum/Canlı Sokak çalıştır.");
+            }
         }
 
         private static void Place(Transform parent, string model, Vector3 position, float yaw, bool shadow)

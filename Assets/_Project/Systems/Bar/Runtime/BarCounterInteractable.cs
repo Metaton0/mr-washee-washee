@@ -7,7 +7,7 @@ namespace MrWashee.Bar
 {
     /// <summary>
     /// Bar tezgahı: barmen E'ye basınca eline bir içki alır ("E · İçki al"). Kimin elinde içki olduğu herkese
-    /// <see cref="SyncVar{T}"/> ile gider (masadaki <see cref="DrinkTableSpot"/> ipucu buna bakar).
+    /// <see cref="SyncHashSet{T}"/> ile gider (masadaki <see cref="DrinkTableSpot"/> ipucu buna bakar).
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class BarCounterInteractable : NetworkBehaviour, IInteractable
@@ -20,7 +20,8 @@ namespace MrWashee.Bar
         [Tooltip("Etkileşim ipucunun metin anahtarı (UI tablosu).")]
         [SerializeField] private string _promptKey = "bar.prompt.take_drink";
 
-        private readonly SyncVar<int> _carrier = new SyncVar<int>(NoCarrier);
+        private readonly SyncHashSet<int> _carriers = new SyncHashSet<int>();
+        private BarService _service;
 
         public string PromptKey => _promptKey;
 
@@ -30,9 +31,20 @@ namespace MrWashee.Bar
         public void Configure(BarController controller) => _controller = controller;
 
         /// <summary>Elinde içki taşıyan oyuncu (herkeste); yoksa <see cref="NoCarrier"/>.</summary>
-        public int CarrierValue => _carrier.Value;
+        public int CarrierValue
+        {
+            get
+            {
+                foreach (var id in _carriers.Collection)
+                {
+                    return id;
+                }
 
-        public bool IsCarrying(PlayerId player) => _carrier.Value == player.Value;
+                return NoCarrier;
+            }
+        }
+
+        public bool IsCarrying(PlayerId player) => _carriers.Contains(player.Value);
 
         public bool CanInteract(PlayerId actor) =>
             _controller != null && !IsCarrying(actor); // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
@@ -42,26 +54,47 @@ namespace MrWashee.Bar
             var service = _controller != null ? _controller.Service : null;
             if (IsServerInitialized && service != null)
             {
+                BindService(service);
                 service.TakeDrink(actor);
-                SyncState();
             }
         }
 
-        private void Awake() => _carrier.OnChange += OnCarrierChanged;
+        private void Awake() => _carriers.OnChange += OnCarrierChanged;
 
-        private void OnDestroy() => OnCarrierChanged(_carrier.Value, NoCarrier, false);
-
-        /// <summary>Bardak barmenin elinde herkese görünür.</summary>
-        private static void OnCarrierChanged(int previous, int next, bool asServer)
+        /// <inheritdoc />
+        public override void OnStopServer()
         {
-            if (previous != NoCarrier)
+            if (_service != null)
             {
-                HandItems.Set(previous, null);
+                _service.CarryingChanged -= SyncState;
+                _service = null;
             }
 
-            if (next != NoCarrier)
+            base.OnStopServer();
+        }
+
+        private void OnDestroy()
+        {
+            if (_service != null)
             {
-                HandItems.Set(next, HandItems.Drink);
+                _service.CarryingChanged -= SyncState;
+            }
+
+            foreach (var id in _carriers.Collection)
+            {
+                HandItems.Set(id, null);
+            }
+        }
+
+        private static void OnCarrierChanged(SyncHashSetOperation op, int id, bool asServer)
+        {
+            if (op == SyncHashSetOperation.Add)
+            {
+                HandItems.Set(id, HandItems.Drink);
+            }
+            else if (op == SyncHashSetOperation.Remove)
+            {
+                HandItems.Set(id, null);
             }
         }
 
@@ -69,27 +102,39 @@ namespace MrWashee.Bar
         {
             if (IsServerInitialized)
             {
-                SyncState();
+                BindService(_controller != null ? _controller.Service : null);
             }
+        }
+
+        private void BindService(BarService service)
+        {
+            if (_service == service)
+            {
+                return;
+            }
+
+            if (_service != null)
+            {
+                _service.CarryingChanged -= SyncState;
+            }
+
+            _service = service;
+            if (_service != null)
+            {
+                _service.CarryingChanged += SyncState;
+            }
+
+            SyncState();
         }
 
         private void SyncState()
         {
-            var service = _controller != null ? _controller.Service : null;
-            var carrier = NoCarrier;
-            if (service != null)
+            if (!IsServerInitialized)
             {
-                foreach (var player in service.Carriers)
-                {
-                    carrier = player.Value;
-                    break;
-                }
+                return;
             }
 
-            if (_carrier.Value != carrier)
-            {
-                _carrier.Value = carrier;
-            }
+            BarService.SyncCarriers(_service, _carriers);
         }
     }
 }

@@ -216,6 +216,13 @@ namespace MrWashee.Venue.Editor
             public float scale;
             public float emission;
 
+            // Yalnızca ek listelerde (street_materials.json): dokunun kapladığı metre ve PolyHaven~ fotoğrafı.
+            public float meters = 1f;
+            public string photo;
+            public int photoRepeat = 1;
+            public float photoStrength;
+            public float photoRelief;
+
             public Color Color => ToColor(color);
             public Color Color2 => ToColor(color2);
 
@@ -241,6 +248,73 @@ namespace MrWashee.Venue.Editor
             var kit = EnsureKitMaterials(LoadOrCreateConfig(), true);
             ConfigureModels(kit, prefix);
             return kit;
+        }
+
+        /// <summary>Adı böyle başlayan modeller lightmap almaz (sokak: #191); ikinci UV üretilmez.</summary>
+        private const string NoLightmapPrefix = "Str_";
+
+        /// <summary>
+        /// Başka bir sistemin kendi malzeme listesini (aynı JSON biçimi) üretir ve yalnızca adı <paramref name="prefix"/> ile
+        /// başlayan modellere bağlar. Kit malzemeleri de dönen kümededir; onlara dokunulmaz.
+        /// </summary>
+        public static Dictionary<string, Material> PrepareExtraModels(string specPath, string prefix)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(specPath);
+            if (asset == null)
+            {
+                throw new InvalidOperationException("Malzeme listesi yok: " + specPath);
+            }
+
+            EnsureFolder(MaterialFolder);
+            EnsureFolder(TextureFolder);
+            var config = LoadOrCreateConfig();
+            var kit = EnsureKitMaterials(config, true);
+            foreach (var spec in JsonUtility.FromJson<SpecFile>(asset.text).materials)
+            {
+                kit[spec.name] = EnsureExtraMaterial(spec, config);
+            }
+
+            CozyPhotoDetail.ClearCache();
+            ConfigureModels(kit, prefix);
+            return kit;
+        }
+
+        private static Material EnsureExtraMaterial(MaterialSpec spec, CozyKitConfig config)
+        {
+            var path = KitMaterialPath(spec.name);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.SetColor("_BaseColor", spec.Color);
+            m.SetFloat("_Smoothness", spec.smoothness);
+            m.SetFloat("_Metallic", spec.metallic);
+            m.SetTexture("_BaseMap", null);
+            ClearDetailMaps(m);
+            SetTransparent(m, spec.kind == "glass");
+            SetEmission(m, spec.kind == "emit" ? spec.Color * spec.emission : Color.black);
+            m.enableInstancing = true;
+            var pattern = PatternOf(spec.kind);
+            if (pattern != KitPattern.Flat)
+            {
+                var count = Mathf.Clamp(Mathf.RoundToInt(spec.scale), 1, 64);
+                var detail = string.IsNullOrEmpty(spec.photo)
+                    ? default
+                    : new CozyKitConfig.PhotoDetail(spec.photo, spec.photoRepeat, spec.photoStrength, spec.photoRelief);
+                m.SetTexture("_BaseMap", EnsureTexture(spec.name, pattern, spec.Color, spec.Color2, count, config, detail));
+                m.SetColor("_BaseColor", Color.white);
+                m.SetTextureScale("_BaseMap", Vector2.one * (config.ModelUvMeters / Mathf.Max(0.1f, spec.meters)));
+                if (pattern != KitPattern.Stripes)
+                {
+                    ApplyDetailMaps(m, spec.name, pattern, count, config, detail);
+                }
+            }
+
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         private static Dictionary<string, Material> EnsureKitMaterials(CozyKitConfig config, bool onlyMissing = false)
@@ -521,13 +595,14 @@ namespace MrWashee.Venue.Editor
                     continue;
                 }
 
+                var lightmapped = !Path.GetFileName(path).StartsWith(NoLightmapPrefix, StringComparison.Ordinal);
                 var changed = importer.animationType != ModelImporterAnimationType.None || importer.importAnimation ||
-                              importer.importCameras || importer.importLights || !importer.generateSecondaryUV;
+                              importer.importCameras || importer.importLights || importer.generateSecondaryUV != lightmapped;
                 importer.animationType = ModelImporterAnimationType.None;
                 importer.importAnimation = false;
                 importer.importCameras = false;
                 importer.importLights = false;
-                importer.generateSecondaryUV = true;
+                importer.generateSecondaryUV = lightmapped;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 var map = importer.GetExternalObjectMap();
                 foreach (var pair in kit)

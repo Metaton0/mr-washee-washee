@@ -25,6 +25,7 @@ namespace MrWashee.Suspicion
 
         public object Capture() => new SuspicionState
         {
+            currentDay = _meter.CurrentDay,
             value = _meter.Value,
             excess = _meter.Excess,
             bribing = _bribe != null && _bribe.IsBribing,
@@ -42,16 +43,19 @@ namespace MrWashee.Suspicion
                 return;
             }
 
-            _meter.RestoreState(ReadNonNegative(state["value"]), ReadNonNegative(state["excess"]));
+            _meter.RestoreState(ReadNonNegative(state["value"]), ReadNonNegative(state["excess"]), ReadCount(state["currentDay"]));
 
             // Eksik alan varsayılanla dolar (docs/19): eski kayıtta "bribing" yoksa dönem kapalı başlar,
             // şüphe 100'se yine açılır. "pendingBribe" (bekleyen rüşvet) yoksa şüpheden yeniden hesaplanır; varsa
             // aynen alınır (gün başı kaydından devamda o günün rüşveti ikinci kez alınmaz).
             var bribing = state["bribing"];
             var pending = state["pendingBribe"];
-            int? pendingBribe = pending != null && pending.Type == JTokenType.Integer ? (int)ReadNonNegative(pending) : (int?)null;
+            int? pendingBribe = pending != null && pending.Type == JTokenType.Integer ? ReadCount(pending) : (int?)null;
             _bribe?.RestoreState(bribing != null && bribing.Type == JTokenType.Boolean && (bool)bribing, pendingBribe);
         }
+
+        private static int ReadCount(JToken token) =>
+            token?.Type == JTokenType.Integer && int.TryParse(token.ToString(), out var count) && count > 0 ? count : 0;
 
         private static float ReadNonNegative(JToken token)
         {
@@ -73,6 +77,7 @@ namespace MrWashee.Suspicion
         private sealed class SuspicionState
         {
             // ReSharper disable InconsistentNaming: JSON alan adları
+            public int currentDay;
             public float value;
             public float excess;
             public bool bribing;

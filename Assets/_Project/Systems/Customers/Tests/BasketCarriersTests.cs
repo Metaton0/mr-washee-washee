@@ -20,6 +20,17 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void Tick_WithStableCarriers_ReusesSnapshot()
+        {
+            _carriers.OnDayEvent(5, BasketCarriers.EventId);
+            _carriers.Tick(1f);
+            var before = System.GC.GetAllocatedBytesForCurrentThread();
+            _carriers.Tick(1f);
+            var after = System.GC.GetAllocatedBytesForCurrentThread();
+            Assert.AreEqual(before, after);
+        }
+
+        [Test]
         public void OtherDayEvents_AreIgnored()
         {
             Assert.IsFalse(_carriers.OnDayEvent(5, "basket_arrives"));

@@ -22,6 +22,7 @@ namespace MrWashee.DayCycle
         private DayPlan _plan;
         private int _nextEventIndex;
         private float _openDurationSeconds;
+        private bool _reportConfirmed;
 
         public DayPhase Phase { get; private set; } = DayPhase.NotStarted;
 
@@ -169,8 +170,9 @@ namespace MrWashee.DayCycle
         /// <summary>
         /// İstemci: host'tan gelen durumu uygular. Gün sayısı ya da aşama değiştiyse
         /// <see cref="DayStarted"/> / <see cref="DayEnded"/> yayınlar; yalnızca süre değiştiyse yayınlamaz.
+        /// Onaylı kapanışta yalnızca DayReportConfirmed yayınlanır.
         /// </summary>
-        public void ApplySnapshot(DaySnapshot snapshot)
+        public void ApplySnapshot(DaySnapshot snapshot, bool reportConfirmed = false)
         {
             if (_isAuthority)
             {
@@ -182,7 +184,9 @@ namespace MrWashee.DayCycle
                 throw new ArgumentNullException(nameof(snapshot));
             }
 
-            var changed = snapshot.DayNumber != DayNumber || snapshot.Phase != Phase;
+            var confirmed = snapshot.Phase == DayPhase.Ended && reportConfirmed;
+            var changed = snapshot.DayNumber != DayNumber || snapshot.Phase != Phase || confirmed != _reportConfirmed;
+            _reportConfirmed = confirmed;
 
             DayNumber = snapshot.DayNumber;
             Phase = snapshot.Phase;
@@ -197,6 +201,10 @@ namespace MrWashee.DayCycle
             if (Phase == DayPhase.InProgress)
             {
                 _bus.Publish(new DayStarted(DayNumber));
+            }
+            else if (confirmed)
+            {
+                _bus.Publish(new DayReportConfirmed(DayNumber));
             }
             else if (Phase == DayPhase.Ended)
             {

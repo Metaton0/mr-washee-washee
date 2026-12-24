@@ -16,5 +16,13 @@ namespace MrWashee.Networking.Tests
         [TestCase(false, true, ExpectedResult = false)]
         public bool Escape_LeavesOnlyWhenCursorAlreadyFree(bool inGame, bool cursorWasFree) =>
             GameStartRules.ShouldLeaveOnEscape(inGame, cursorWasFree);
+
+        [Test]
+        public void Escape_ClosingWindowConsumesOnlyItsFrame()
+        {
+            GameStartRules.ClaimEscape(10);
+            Assert.IsFalse(GameStartRules.ShouldLeaveOnEscape(true, true, 10));
+            Assert.IsTrue(GameStartRules.ShouldLeaveOnEscape(true, true, 11));
+        }
     }
 }

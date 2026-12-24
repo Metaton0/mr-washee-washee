@@ -18,6 +18,21 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void BrokenFurniture_StopsOnlyAffectedPosesUntilRepair()
+        {
+            var spots = Create();
+            Assert.IsTrue(spots.TryGetSeatTable(0, out var table));
+            spots.OnFurnitureBroken(new PropBroken(5, "chair", 0, table), 1);
+            Assert.IsFalse(spots.CanSit(1, table));
+            Assert.IsTrue(spots.CanSit(2, table));
+            spots.OnFurnitureBroken(new PropBroken(6, "casino_table", 0, table), null);
+            Assert.IsFalse(spots.CanSit(2, table));
+            Assert.IsTrue(spots.CanSit(2, Vector3.zero));
+            spots.ResetFurniture();
+            Assert.IsTrue(spots.CanSit(1, table));
+        }
+
+        [Test]
         public void SeatTable_IsTheTableTheSeatBelongsTo()
         {
             var spots = Create();

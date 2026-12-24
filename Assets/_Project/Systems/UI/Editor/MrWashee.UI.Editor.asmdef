@@ -2,8 +2,11 @@
     "name": "MrWashee.UI.Editor",
     "rootNamespace": "MrWashee.UI.Editor",
     "references": [
+        "Unity.InputSystem",
+        "MrWashee.Audio",
         "MrWashee.Shared",
         "MrWashee.UI",
+        "MrWashee.Player",
         "MrWashee.DayCycle",
         "UnityEngine.UI",
         "Unity.TextMeshPro",

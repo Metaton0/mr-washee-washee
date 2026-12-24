@@ -464,5 +464,28 @@ namespace MrWashee.DayCycle.Tests
 
             Assert.AreEqual(0f, snapshot.ElapsedSeconds);
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ConfirmedSnapshot_ClosesOnceWithoutReopening(bool sawEnd)
+        {
+            var bus = new EventBus();
+            var client = new DayCycleController(bus, false, Host);
+            var opened = 0;
+            var closed = 0;
+            bus.Subscribe<DayEnded>(_ => opened++);
+            bus.Subscribe<DayReportConfirmed>(_ => closed++);
+            var end = new DaySnapshot(1, DayPhase.Ended, 10f, 10f);
+            if (sawEnd)
+            {
+                client.ApplySnapshot(end);
+            }
+
+            client.ApplySnapshot(end, true);
+            client.ApplySnapshot(end, true);
+            Assert.AreEqual(sawEnd ? 1 : 0, opened);
+            Assert.AreEqual(1, closed);
+            Assert.AreEqual(DayPhase.Ended, client.Phase);
+        }
     }
 }

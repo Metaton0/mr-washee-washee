@@ -17,54 +17,171 @@ MonoBehaviour:
     Prefab: {fileID: 8468236166406420943, guid: 73a08d4a77052a943905eab317d6b168, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: -1
+      HeadUp: 0
+      Sway: 0.012
+      Habit: 1
+      HabitSeconds: 2.6
+      HabitEvery: 11
+      HabitWalking: 0
+      Depth: 0.03
   - Id: student
     Prefab: {fileID: 8954640945329814137, guid: 27b958af28be567439c5fb12774c0a4b, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 3
+      HeadUp: 2
+      Sway: 0.02
+      Habit: 2
+      HabitSeconds: 4
+      HabitEvery: 9
+      HabitWalking: 1
+      Depth: 0.02
   - Id: housewife
     Prefab: {fileID: 5227415674326203500, guid: c0c90e474c8a6fd4d9badf5397ac5069, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.016
+      Habit: 3
+      HabitSeconds: 2.8
+      HabitEvery: 12
+      HabitWalking: 0
+      Depth: 0.07
   - Id: courier
     Prefab: {fileID: 4394716029039832965, guid: 7b67c5583bcf662498cfe42f9c32cc87, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 1
+      HeadUp: 0
+      Sway: 0.022
+      Habit: 5
+      HabitSeconds: 2.6
+      HabitEvery: 9
+      HabitWalking: 0
+      Depth: 0
   - Id: suit_clerk
     Prefab: {fileID: 9083505497331862698, guid: e24c07bbcfd5b8c4aa202d4e67f87b20, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 1
+      HeadUp: 0
+      Sway: 0.008
+      Habit: 4
+      HabitSeconds: 1.9
+      HabitEvery: 8
+      HabitWalking: 0
+      Depth: 0
   - Id: tracksuit_youth
     Prefab: {fileID: 7102274090697795837, guid: 7d80e8fb37f6bb440b61c96fa10a509e, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 2
+      HeadUp: 1
+      Sway: 0.034
+      Habit: 5
+      HabitSeconds: 2.2
+      HabitEvery: 8
+      HabitWalking: 0
+      Depth: 0
   - Id: neighbour
     Prefab: {fileID: 3769532555166426032, guid: eddf3eb3fef08954c89592bee9b6e937, type: 3}
     Everyday: 1
     Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.022
+      Habit: 5
+      HabitSeconds: 3.2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
   - Id: glutton
     Prefab: {fileID: 6818145125429796148, guid: fce543cd2f883c04fb2197dd0bb958a2, type: 3}
     Everyday: 0
     Eats: 1
+    Manner:
+      Lean: -4
+      HeadUp: -3
+      Sway: 0.014
+      Habit: 8
+      HabitSeconds: 2.6
+      HabitEvery: 9
+      HabitWalking: 0
+      Depth: 0.16
   - Id: gang_member
     Prefab: {fileID: 357484496442481358, guid: 0ccc85542c34cfc49a25cd0cb1a50919, type: 3}
     Everyday: 0
     Eats: 0
+    Manner:
+      Lean: -1
+      HeadUp: 0
+      Sway: 0.016
+      Habit: 5
+      HabitSeconds: 3.4
+      HabitEvery: 9
+      HabitWalking: 0
+      Depth: 0
   - Id: gang_leader
     Prefab: {fileID: 1479061766570549531, guid: 0877b4224d8cf1a42a7c7feef794bfde, type: 3}
     Everyday: 0
     Eats: 0
+    Manner:
+      Lean: -3
+      HeadUp: -1
+      Sway: 0.014
+      Habit: 6
+      HabitSeconds: 1.8
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0.03
   - Id: old_man
     Prefab: {fileID: 7857739379977788878, guid: 577452cbf5e357f4eafb3d839be40dc7, type: 3}
     Everyday: 0
     Eats: 0
+    Manner:
+      Lean: 13
+      HeadUp: 10
+      Sway: 0.012
+      Habit: 7
+      HabitSeconds: 2.4
+      HabitEvery: 9
+      HabitWalking: 0
+      Depth: 0
   - Id: thief
     Prefab: {fileID: 6722715171308823522, guid: a25c8d7a25888364087fe759aab272d7, type: 3}
     Everyday: 0
     Eats: 0
+    Manner:
+      Lean: 7
+      HeadUp: 6
+      Sway: 0.018
+      Habit: 5
+      HabitSeconds: 1.8
+      HabitEvery: 4.5
+      HabitWalking: 0
+      Depth: 0
   - Id: employee
     Prefab: {fileID: 3091032910301066437, guid: f208cf65ff1cad54ba382e73171ac3bb, type: 3}
     Everyday: 0
     Eats: 0
+    Manner:
+      Lean: 0
+      HeadUp: 0
+      Sway: 0.018
+      Habit: 0
+      HabitSeconds: 2
+      HabitEvery: 10
+      HabitWalking: 0
+      Depth: 0
   _playerTints:
   - {r: 0.36, g: 0.62, b: 0.86, a: 1}
   - {r: 0.93, g: 0.56, b: 0.32, a: 1}
@@ -92,11 +209,15 @@ MonoBehaviour:
       Fingers: {x: 0.4, y: -0.1, z: 0.9}
       Palm: {x: 0, y: -1, z: 0}
       Curl: 0.2
+      HoldRadius: 0
+      HoldShare: 0
     Right:
       Wrist: {x: 0.15, y: 0.82, z: 0.33}
       Fingers: {x: -0.4, y: -0.1, z: 0.9}
       Palm: {x: 0, y: -1, z: 0}
       Curl: 0.2
+      HoldRadius: 0
+      HoldShare: 0
     Lean: 9
     Nod: 0
     Turn: 0
@@ -120,11 +241,15 @@ MonoBehaviour:
     Fingers: {x: -0.15, y: 0.35, z: 0.9}
     Palm: {x: -1, y: 0, z: 0}
     Curl: 1
+    HoldRadius: 0
+    HoldShare: 0
   _guardFist:
     Wrist: {x: 0.05, y: 0.02, z: 0.24}
     Fingers: {x: 0.1, y: 0.85, z: 0.35}
     Palm: {x: 1, y: 0, z: -0.2}
     Curl: 1
+    HoldRadius: 0
+    HoldShare: 0
   _windUpLean: -7
   _crouchDrop: 0.42
   _crouchLean: 28
@@ -134,6 +259,22 @@ MonoBehaviour:
   _lieKnee: 0.28
   _bitePeriod: 3.2
   _biteShare: 0.42
-  _biteHand: {x: 0.1, y: -0.06, z: 0.24}
+  _food:
+    Radius: 0.027
+    Height: 0.15
+    Grip: 0.042
+  _foodTilt: {x: 24, y: 74}
+  _foodRest: {x: 0.05, y: 0.05, z: 0.05}
+  _bitesPerFood: 4
+  _foodLeft: 0.62
   _chewDegrees: 2.5
   _chewSpeed: 13
+  _life:
+    BlinkEvery: {x: 2.2, y: 5.5}
+    Blink: 0.17
+    GlanceEvery: {x: 0.7, y: 2.4}
+    GlanceDegrees: {x: 9, y: 4}
+    LookEvery: {x: 2.5, y: 6}
+    LookDegrees: {x: 24, y: 6}
+    ShiftEvery: {x: 3, y: 7}
+  _jawDegrees: {x: 11, y: 6, z: 15}

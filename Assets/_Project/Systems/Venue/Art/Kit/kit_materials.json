@@ -305,6 +305,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_Carton",
+      "color": [
+        0.8,
+        0.6,
+        0.4
+      ],
+      "color2": [
+        0.7,
+        0.5,
+        0.32
+      ],
+      "smoothness": 0.15,
+      "metallic": 0.0,
+      "kind": "plaster",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_ChipBlue",
       "color": [
         0.15,
@@ -989,6 +1008,25 @@
       "emission": 1.1
     },
     {
+      "name": "Kit_EnamelOld",
+      "color": [
+        0.95,
+        0.9,
+        0.74
+      ],
+      "color2": [
+        0.87,
+        0.76,
+        0.53
+      ],
+      "smoothness": 0.55,
+      "metallic": 0.0,
+      "kind": "plaster",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_ExtAsphalt",
       "color": [
         0.21,
@@ -1312,6 +1350,44 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_GrainHoney",
+      "color": [
+        0.91,
+        0.66,
+        0.4
+      ],
+      "color2": [
+        0.74,
+        0.47,
+        0.25
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "plaster",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_GrainOak",
+      "color": [
+        0.62,
+        0.37,
+        0.2
+      ],
+      "color2": [
+        0.42,
+        0.22,
+        0.11
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "plaster",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_Ink",
       "color": [
         0.45,
@@ -1559,6 +1635,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_PlasticAged",
+      "color": [
+        0.91,
+        0.87,
+        0.79
+      ],
+      "color2": [
+        0.79,
+        0.71,
+        0.59
+      ],
+      "smoothness": 0.45,
+      "metallic": 0.0,
+      "kind": "plaster",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
       "name": "Kit_PlasticGrey",
       "color": [
         0.45,
@@ -1782,6 +1877,25 @@
       "smoothness": 0.55,
       "metallic": 0.6,
       "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0
+    },
+    {
+      "name": "Kit_Stoneware",
+      "color": [
+        0.99,
+        0.94,
+        0.83
+      ],
+      "color2": [
+        0.92,
+        0.82,
+        0.66
+      ],
+      "smoothness": 0.7,
+      "metallic": 0.0,
+      "kind": "plaster",
       "scale": 1.0,
       "noise": 0.0,
       "emission": 0.0

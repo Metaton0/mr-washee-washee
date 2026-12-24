@@ -2,6 +2,7 @@
     "name": "MrWashee.Characters",
     "rootNamespace": "MrWashee.Characters",
     "references": [
+        "MrWashee.Shared",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [],

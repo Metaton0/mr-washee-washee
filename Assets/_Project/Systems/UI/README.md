@@ -2,7 +2,7 @@
 
 Menüler, HUD, gün sonu hesap ekranı ve defter. Assembly: `MrWashee.UI`. Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md), metinler [docs/20](../../../../docs/20-dil.md).
 
-> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD: nişangâh ve etkileşim ipucu (#178).
+> **Durum (#62, #25, #10):** Açılış akışı (`Boot` → `MainMenu` → `Lobby` / `Venue`), ana menüde kayıt ("Devam et" / "Yeni oyun") ve gün sonu hesap defteri (`DayReportBook` prefab'ı) var. HUD: nişangâh ve etkileşim ipucu (#178). Duraklat menüsü, ayarlar ve Tab defteri (#191).
 
 ## Açılış akışı
 
@@ -83,3 +83,15 @@ Tasarım: docs/27.
 - Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
 - Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
 - Sayılar ve renkler: `Data/HudConfig.asset`. Kurulum: `MrWashee/Kurulum/HUD`.
+
+## Duraklat, ayarlar ve defter (#191)
+
+Tasarım: [docs/21](../../../../docs/21-kontroller-ve-arayuz.md). Kurulum: `MrWashee/Kurulum/Menü ve Ayarlar` (`Editor/MenuSetup.cs`). `Upgrades`, `Gun Sonu Gazetesi` ya da `Suspicion` kurulumundan sonra yeniden çalıştırılır; renkleri ve fare bileşenini o ekler.
+
+- `Pause/PauseMenu.cs` (`Prefabs/PauseMenu.prefab`, `Venue`): Esc açar ve kapatır, oyun durmaz. Açık pencerenin (kamera, sipariş) Esc'i önce o pencereyi kapatır (`GameStartRules.IsEscapeClaimed`). Oturumu kendisi kapatmaz: `GameMenu.RequestLeave()` → `LobbyController` ya da `LocalPlaySession`.
+- `Pause/CursorHold.cs`: ekran açıkken fareyi serbest tutar, son ekran kapanınca eski haline döndürür. Defter ve gazetenin kökünde `FreeCursorWhileShown` bunu kullanır.
+- `Settings/SettingsModel.cs` (düz C#): sınırlar, saklama (`PlayerPrefs`, `settings.*`), `GameSettings`'e (Shared) yayma. Sınırlar `Data/SettingsConfig.asset`'te. `SettingsApplier` sahne açılınca uygular ve ses sürgülerini mixer'a bağlar; efekt sürgüsü arayüz seslerini de yönetir.
+- `Settings/KeyBindingRow.cs`: tuş atama. Yalnızca klavye tuşu kabul eder, Esc vazgeçer.
+- `Notebook/NotebookText.cs` (düz C#) + `NotebookController.cs` (`Prefabs/Notebook.prefab`): Tab defteri. Bilgiyi `VenueSession` verir; notlar host'tan istemciye gider.
+  > **Öneri:** Sayfa yalnızca fare tekerleğiyle döner; A/D yürümeyle çakışıyor.
+- `Menu/PanelFade.cs`, `HoverHint.cs`, `MenuSounds.cs`, `Pause/ButtonFeel.cs`: geçiş, ipucu satırı, düğme sesi ve düğmenin büyüyüp küçülmesi.

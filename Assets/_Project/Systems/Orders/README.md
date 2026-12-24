@@ -15,7 +15,7 @@ Gün içi online sipariş: tezgahtaki eski bilgisayardan katalog, teslimat süre
 | `Logic/DropSpots.cs`                                  | Teslim noktasında paket varsa yenisinin konacağı boş yer: yanı (düz C#, #187).                                                                                                                                          |
 | `Data/OrdersConfig.cs` + `.asset`                     | Katalog, teslimat 120-240 sn, bekleme 45 sn, hırsız %40, sigorta %15, en fazla 3 açık sipariş, NPC hızları.                                                                                                             |
 | `Runtime/OrdersController.cs`                         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed)`, `Session` çağırır). Host kuryeyi, paketi ve hırsızı doğurur; özeti `ObserversRpc` ile yollar.                                                                      |
-| `Runtime/OrderTerminal.cs`                            | Tezgah bilgisayarı (`IInteractable`). E: oturur (bir kişi, `SyncVar`), E/Esc: kalkar. Tıklanan sipariş `ServerRpc` ile host'a gider, sonuç `TargetRpc` ile döner.                                                       |
+| `Runtime/OrderTerminal.cs`                            | Tezgah bilgisayarı (`IInteractable`). E: oturur (bir kişi, `SyncVar`), E/Esc: kalkar. Esc oturumu kapatmaz. Tıklanan sipariş `ServerRpc` ile host'a gider, sonuç `TargetRpc` ile döner.                                                       |
 | `Runtime/OrderTerminalView.cs`, `OrderTerminalRow.cs` | Ekran (greybox, ekran üstü). Katalog satırları, sigorta düğmesi, açık siparişler (geri sayım), depodaki stok.                                                                                                           |
 | `Runtime/OrderNpc.cs`                                 | Kurye ve hırsız (`INpcIdentity`). Yalnızca host'ta NavMesh ile yürür; ne yaptığı ve kolinin yerdeki yeri `SyncVar` ile herkese gider.                                                                                   |
 | `Runtime/OrderHands.cs`                               | Kuryenin ve hırsızın elleri ve taşınan koli (yalnızca görünüş, her makinede oynar): `BoxMoves` duruşunu `CharacterView`'a verir.                                                                                        |
@@ -38,8 +38,8 @@ Gün içi online sipariş: tezgahtaki eski bilgisayardan katalog, teslimat süre
    - **Yakalanırsa:** kavga sistemiyle yere serilince paket düşer (`OrderRecovered`); hırsız kalkınca elleri boş kaçar. Sokakta dövmenin şüphesi Combat/Suspicion'ın mevcut kuralıdır.
    - **Kaçarsa:** paket kayıp (`OrderLost`). Sigortalıysa fiyatı temiz para olarak geri gelir (kalem `order_refund`, gün sonu defterinde "Sigorta ödemesi").
 5. Paketin önünde E: paket açılır (`OrderOpened`), içerik iki yere gider:
-   - **Sarf** (içki kasası, deterjan, çip takımı): `Stock`'a girer.
-   - **Eşya** (tabure): `PendingPlacements`'a girer; build modunu ([#143](https://github.com/Metaton0/mr-washee-washee/issues/143)) bekler.
+   - **Sarf** (içki kasası, deterjan, çip takımı): `Stock`'a girer. Host adetleri `state.orders.stock` içinde sabit katalog id’siyle saklar.
+   - **Eşya** (tabure): `PendingPlacements`'a girer. Yerleştirme başarılı olunca bir adet düşer. Devamda liste mekan envanterinden yüklenir. Eşya build modunu ([#143](https://github.com/Metaton0/mr-washee-washee/issues/143)) bekler.
 
 ## Olaylar (Shared, `OrderEvents.cs`)
 
@@ -85,3 +85,5 @@ Doğan üç prefab `Assets/DefaultPrefabObjects.asset`'e (FishNet ağ prefab lis
   - Kayda girerse `state.orders` anahtarı ve `saveVersion` gerekir.
 - **"Hırsıza kaçıran" ödülü** (docs/27): `OrderLost` hazır; ödül ekranına bağlanmadı.
 - **Ağ üzerinden iki oyuncuyla denenmedi.** Yalnızca EditMode testleri var.
+
+Koli taşıyan hırsız `NpcGiveUpSeconds` içinde hedefe ulaşamazsa diğer sokak ucunu, ardından sokağa girdiği noktayı dener. Sürenin dolması tek başına paketi kaybettirmez.

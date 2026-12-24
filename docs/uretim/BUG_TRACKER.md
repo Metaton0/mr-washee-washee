@@ -1,0 +1,63 @@
+# Hata takibi (#191)
+
+Durumlar: **Test** = regresyon testi var ve geçiyor. **Oyunda** = Play'de de görüldü. Yalnızca "Test" yazan madde oyunda ayrıca denenmedi.
+
+## Kod denetiminden çıkanlar
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| A1 | Yüksek | Yanlış yönlendirilen kumarcı çamaşır geliri üretiyordu | Makine ayrılmayan müşteri yıkamaz, para bırakmaz | Test |
+| A2 | Yüksek | Müşteri para aklayan makineye yollanıyordu | Seçimde makinenin boş olmasına bakılır | Test |
+| A3 | Yüksek | İki kişi içki taşıyınca bar kilitleniyordu | Taşıyanlar küme olarak eşitlenir | Test |
+| A4 | Yüksek | İçki taşırken oyundan düşen oyuncu barı kilitliyordu | Oyuncu ayrılınca içkisi silinir | Test |
+| A5 | Orta | Sandalyesi ya da masası kırılan müşteri havada oturuyordu | Müşteri ayağa kalkar | Test |
+| A6 | Yüksek | Üçüncü masa müşteri kapasitesini artırmıyordu | Satın alınca ve kayıttan yüklenince kapasite artar | Test |
+| A7 | Orta | Şifreyi bilen polis sıradan replikleri kullanamıyordu | Replikler akış kurulurken bağlanır | Test |
+| A8 | Orta | Makineyi kendi kullanan müşteri tam ücret ödüyordu ([docs/10](../10-denge.md) yarısı der) | `MachineConfig` içinde %50 | Test |
+| A9 | Orta | Dekorun keyif bonusu müşteriye yansımıyordu | Bonus akışa bağlandı | Test |
+| A10 | Düşük | Her karede geçici dizi üretimi | Dört yerde tekrar kullanılan liste; `BasketCounter` aynı kaldı | Test |
+| B1 | Kritik | Sipariş ekranını ya da kamerayı kapatan ESC oturumu da kapatıyordu | ESC önce açık pencerenindir; sonra duraklat menüsünü açar | Test + Oyunda (sipariş ekranı) |
+| B2 | Yüksek | Ödenemeyen rüşvet borcu kayıtta kayboluyordu | Borç yalnızca ödenince silinir | Test |
+| B3 | Yüksek | Gece şüphe düşüşü her yüklemede tekrarlanıyordu | Günde bir kez uygulanır | Test |
+| B4 | Yüksek | Sonradan katılan oyuncu son kaydı almıyordu | Katılınca son kayıt gönderilir | Test |
+| B5 | Yüksek | Sipariş stoku kaydedilmiyordu | Kayıt sürümü 7, geçiş ve örnek kayıt | Test + Oyunda (kaydet, çık, devam et) |
+| B6 | Orta | Onaylanmış gün raporu sonradan katılanda yeniden açılıyordu | Onaylanan rapor açılmaz | Test |
+| B7 | Orta | `DebtSettled` durum güncellenmeden yayınlanıyordu | Önce durum, sonra olay | Test |
+| B8 | Orta | Çete kavgası sürerken gün bitince manşet yanlıştı | Manşet sonuç kesinleşince seçilir | Test |
+| B9 | Orta | Bekleyen yerleştirme sayısı azalmıyordu | Yerleştirince azalır | Test |
+| B10 | Orta | Çıkışa yol bulamayan hırsız takılıyordu | Öteki çıkışları dener | Test |
+
+## Görsel ve animasyon
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| G1 | Yüksek | Fincan bileğin ve elin içinden geçiyordu ([00-hata](referans/00-hata.png)) | Kupa kulbu dışa döndü, el kupayı yandan kavrar | Test + Oyunda (7 karakter) |
+| G2 | Orta | Kısa boylu müşterinin kart tutan eli yüzüne giriyordu | Kartlar her boyda yüzün altında ve önünde | Test + Oyunda |
+| G3 | Orta | Koltuk altında delik gibi görünen kumaş | Altta kalan kumaş silinir, kumaş iki yüzlü çizilir | Oyunda |
+| G4 | Yüksek | Dışarıda gölgede duran kişiler simsiyahtı | Kapıdan çıkınca iç mekan ışık verisi bırakılır (`OutdoorLit`) | Test + Oyunda |
+| G5 | Yüksek | Birinci şahısta kupa avucun içinden geçiyordu | Kupa için ayrı el modeli: parmaklar bir yandan, başparmak öteki yandan | Oyunda |
+| G6 | Orta | Yanından geçen müşteri sandalyeyi deviriyor, sandalye öyle kalıyordu | NPC'nin değdiği sandalye kayar ama devrilmez | Test + Oyunda (5 gün, devrilen yok) |
+| G7 | Yüksek | Yolun karşısına geçen yaya asfaltın 14 cm üstünde yürüyordu | Ayak yüksekliği zemin kutularından bulunur | Test + Oyunda (15.456 ölçüm, en çok 5 cm, bordürde) |
+| G8 | Düşük | Yaşlı adamın saç kıvrımlarının arasından deri görünüyordu | Altına dolgu saç kütlesi | Oyunda |
+| G9 | Düşük | Kaçan hırsızın elindeki koli ondan 1 sn önce yok oluyordu | Hırsız koliyle birlikte gider | Oyunda |
+| S1 | Orta | Araçların motor sesi yoktu | Kodla sentezlenen ses, hıza göre incelir | Test + Oyunda (çalıyor) |
+
+## Arayüz
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| U1 | Yüksek | Duraklat menüsü ve ayar ekranı yoktu; iki kez ESC oturumu soru sormadan kapatıyordu | Duraklat menüsü, ayarlar ([docs/21](../21-kontroller-ve-arayuz.md)) | Test + Oyunda |
+| U2 | Yüksek | Gün sonu defteri ve gazetesi açılınca fare kilitli kalıyordu, düğmelere basılamıyordu | Ekran açıkken fare serbest, kapanınca eski hali | Test + Oyunda |
+| U3 | Yüksek | "Mekanı gez" ile girince `EventSystem` yoktu, hiçbir düğme tıklanamıyordu | Duraklat menüsü eksikse kendisininkini açar | Oyunda |
+| U4 | Orta | Ana menüde deneme metni ("ğüşıİöçĞÜŞÖÇ") yazıyordu | Oyunun adı ve alt başlık | Oyunda |
+| U5 | Orta | Tab defteri yoktu (tuş vardı, bir şey yapmıyordu) | Üç sayfalı defter: Bugün, Notlar, Dün | Test + Oyunda |
+| U6 | Düşük | Gazetenin düğmeleri uzayıp kareye dönüyordu | Satır yüksekliği sabit | Oyunda |
+| U7 | Orta | Sipariş ekranından ya da kameradan kalkınca ekran bir an yeniden açılıyordu (uzaktaki oyuncuda gecikme kadar) | `DeskSeat`: host onaylayana kadar ekran kapalı kalır | Test + Oyunda |
+| U8 | Yüksek | Mikrofon sürücüsü yanıt vermeyince oyun, oyuncu doğduğu anda tümüyle donuyordu; tek kişilik oyunda bile mikrofon açılıyordu | `PartyMicInput`: mikrofon ancak ikinci oyuncu gelince açılır | Test + Build (sürücü takılıyken tek oyuncu açılıyor) |
+
+## Açık
+
+| Öncelik | Konu |
+| --- | --- |
+| Orta | Mikrofon sürücüsü takılıyken ikinci oyuncu katılırsa oyun yine donar: Unity mikrofonu yalnızca ana iş parçacığında açar. Windows yeniden başlatılınca sürücü düzelir |
+| Düşük | `BasketCounter` her karede küçük bir dizi üretir |

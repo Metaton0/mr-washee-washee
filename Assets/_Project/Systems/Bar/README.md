@@ -10,7 +10,7 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 | `BarRules.cs` | Kurallar (düz C#). `BarConfig.CreateRules()` üretir. |
 | `Data/BarConfig.cs` + `.asset` | Sayılar (docs/10): içki 15 ₺, mutluluk +30, oynama +%30, en fazla 2 içki etkili, bahşiş 10-25 ₺ (mutluluk ≥ 70), masa başına 4 koltuk. |
 | `Runtime/BarController.cs` | Oturuma bağlar (`Bind(bus, treasury, isHost, roles, seed)`); mantık yalnızca host'ta. |
-| `Runtime/BarCounterInteractable.cs` | Bar tezgahı: barmen E → eline içki ("E · İçki al"). Elinde içki olan oyuncu `SyncVar` ile herkese gider. |
+| `Runtime/BarCounterInteractable.cs` | Bar tezgahı: barmen E → eline içki ("E · İçki al"). Tüm taşıyıcılar `SyncHashSet` ile herkese gider. `PlayerLeft` yalnızca ayrılan oyuncunun içkisini temizler. |
 | `Runtime/DrinkTableSpot.cs` | Masanın üstündeki tetik: elinde içki olan barmen E → içki o masadaki bir müşteriye ("E · İçki ver"). |
 | `Editor/BarSetup.cs` | Kurulum scripti (docs/17): `MrWashee/Kurulum/Bar` ya da `-executeMethod MrWashee.Bar.Editor.BarSetup.Run`. Venue'ye `Bar_Logic`, `Bar_Counter_Drinks` (bar tezgahı `Bar_Top` üstü) ve her `TableSlot_N` üstüne `Bar_DrinkSpot_N` kurar. |
 | `Editor/BarLookSetup.cs` | Görünüş (#168): `MrWashee/Kurulum/Bar görünüşü`. `Bar.prefab`'daki kaba kutuları gizler, makine kapaklı dolabı, tezgahı, tabureleri, lambaları ve tabelayı kurar; bardağı oyuncuya ve müşteriye bağlar. Modeller: `Venue/Art/Kit/~Source/kit_build.py` (`Bar_*`). |

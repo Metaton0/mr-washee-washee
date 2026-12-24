@@ -534,12 +534,20 @@ def build(name, outdir):
     print('KARAKTER', name, 'tri', sum(len(p.vertices) - 2 for p in o.data.polygons), 'boy', round(max(v.co.z for v in o.data.vertices), 3), 'klip', sorted(actions))
     return arm, o, actions
 
+def strip_local_paths(path):
+    """Blender STRIP modunda bile dokunun tam yolunu yazar; bilgisayara özel klasör aynı uzunlukta göreli yola çevrilir."""
+    with open(path, 'rb') as f: data = f.read()
+    clean = re.sub(rb'[A-Za-z]:[\\/](?:[\w .~-]+[\\/])*(?=\w+\.png)', lambda m: (b'.//' if len(m.group()) % 2 else b'./').ljust(len(m.group()), b'?').replace(b'??', b'./'), data)
+    if clean != data:
+        with open(path, 'wb') as f: f.write(clean)
+
 def export(path, objs, anim):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y',
                              add_leaf_bones=False, bake_anim=anim, bake_anim_use_all_actions=anim, bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True,
                              bake_anim_simplify_factor=.3, mesh_smooth_type='FACE', use_mesh_modifiers=False, path_mode='STRIP', armature_nodetype='NULL')
+    strip_local_paths(path)
 
 def limb(bm, points, radii, flat=1.0, seg=18):
     """Noktalar boyunca yuvarlak uçlu uzuv (parmak, kol)."""

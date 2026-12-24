@@ -71,6 +71,7 @@ Tasarım dokümanlarındaki her mekanik bir sisteme karşılık gelir.
 | Ağ + lobi + bağlantı kopması | `Networking` | [09](09-ag.md), [16](16-baglanti-kopmasi.md) |
 | Sesli sohbet | `Voice` | [15](15-sesli-sohbet.md) |
 | Mekan (graybox yerleşim, prefab) | `Venue` | [05](05-demo-gunler.md) |
+| Canlı sokak: trafik, yayalar, mahalle (yalnızca görünüş, her makinede yerel; öneri, #191) | `Street` | [12](12-gorsel-ve-assetler.md) |
 | Oyuncu kontrolü (FPS hareket, etkileşim) | `Player` | [21](21-kontroller-ve-arayuz.md) |
 | Arayüz (HUD, şüphe barı, hesap ekranı, defter) | `UI` | [21](21-kontroller-ve-arayuz.md), [20](20-dil.md) |
 | Online sipariş, kurye, hırsız (Faz 2, öneri) | `Orders` | [26](26-mekan-ve-siparis.md#4-online-sipariş) |

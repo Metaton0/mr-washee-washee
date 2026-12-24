@@ -235,6 +235,9 @@ namespace MrWashee.Customers
             _chair.PullUnder(_chairAnchor);
         }
 
+        internal bool UsesChair(int propId) =>
+            _chair is Component chair && chair.TryGetComponent<NetworkObject>(out var network) && network.ObjectId == propId;
+
         private void LeaveChair()
         {
             _chair?.StandUp();

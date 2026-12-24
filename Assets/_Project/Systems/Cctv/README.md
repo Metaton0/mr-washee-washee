@@ -8,7 +8,7 @@ CCTV monitörü: hile tespitçisi masaları kameradan izler, hileciyi işaretler
 
 - CCTV alınınca (`IUpgradeState.Owns("cctv")`) monitörün ekranı yeşil yanar.
 - Hile tespitçisi (rol boşsa herkes) monitöre **E** ile oturur; o oyuncunun ekranı kameraya geçer. Bir seferde bir kişi.
-- **1 / 2 / 3** ya da **A / D**: kamera. **Sol tık**: tıklanan kişiyi işaretle. **E / Esc**: kalk. Beden yerinde kalır.
+- **1 / 2 / 3** ya da **A / D**: kamera. **Sol tık**: tıklanan kişiyi işaretle. **E / Esc**: kalk. Esc aynı karede oturumdan çıkarmaz. Beden yerinde kalır.
 - Host, açık kameranın gördüğü işaretleri tarar (`CheatingController.ScanCamera`). İşaret son **6 sn** içinde kameradan görüldüyse işaretleme tutar: kişi **20 sn** başının üstünde parlar ve o sürede **masadaki herhangi bir oyuncu** E ile yakalayabilir (Tables, `TableCheating.TryMark`). Masuma ya da görülmemiş işarete bir şey olmaz.
 - Oturan oyuncu oyundan çıkarsa monitör boşalır.
 

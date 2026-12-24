@@ -2,6 +2,8 @@
     "name": "MrWashee.UI.Tests",
     "rootNamespace": "MrWashee.UI.Tests",
     "references": [
+        "MrWashee.Networking",
+        "MrWashee.Audio",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UnityEngine.UI",
@@ -11,7 +13,8 @@
         "Unity.Localization",
         "Unity.Localization.Editor",
         "Unity.TextMeshPro",
-        "MrWashee.Economy"
+        "MrWashee.Economy",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

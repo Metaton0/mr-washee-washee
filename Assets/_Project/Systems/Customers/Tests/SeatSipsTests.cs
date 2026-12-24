@@ -74,11 +74,12 @@ namespace MrWashee.Customers.Tests
             const float top = 0.78f;
             var glass = new Vector3(0.3f, top, 0.34f);
             var rest = new SeatActing { Right = new HandPose(new Vector3(0.16f, top, 0.3f), Vector3.forward, Vector3.down, 0.2f) };
-            float Mouth(float phase) => Vector3.Distance(moves.Sip(rest, phase, glass, head).Right.Wrist, head);
+            var shape = new GlassShape(0.048f, 0.146f, 0.07f);
+            float Mouth(float phase) => Vector3.Distance(moves.Sip(rest, phase, glass, head, shape, 28f).Right.Wrist, head);
             Assert.Less(Mouth(0.55f), 0.3f);
-            Assert.Less(Vector3.Distance(moves.Sip(rest, 0.18f, glass, head).Right.Wrist, glass), 0.2f);
+            Assert.Less(Vector3.Distance(moves.Sip(rest, 0.23f, glass, head, shape, 28f).Right.Wrist, glass), 0.2f);
             Assert.Greater(Mouth(0.9f), Mouth(0.55f));
-            Assert.Less(moves.Sip(rest, 0.55f, glass, head).Nod, 0f, "Baş içerken geriye yatar.");
+            Assert.Less(moves.Sip(rest, 0.55f, glass, head, shape, 28f).Nod, 0f, "Baş içerken geriye yatar.");
         }
     }
 }

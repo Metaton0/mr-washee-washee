@@ -46,6 +46,7 @@ namespace MrWashee.Save
         {
             var seed = RunSeed.CreateNew(_seedEntropy).Value;
             Selected = new RunSelection(SaveMeta.NewRun(seed, GameVersion, GameBuild), null);
+            Sync.Select(null);
             return Selected;
         }
 
@@ -59,13 +60,18 @@ namespace MrWashee.Save
             }
 
             var file = result.File;
+            Sync.Select(file);
             // Sonraki kayıtları bu oyun yazar: sürüm ve build bu oyununki (tam sürümde devam eden demo kaydı
             // artık tam sürüm kaydıdır; demo onu açmaz).
             Selected = new RunSelection(new SaveMeta(file.RunId, file.Seed, file.Day, GameVersion, GameBuild), file);
             return SaveReadStatus.Ok;
         }
 
-        public void ClearSelection() => Selected = null;
+        public void ClearSelection()
+        {
+            Selected = null;
+            Sync.Select(null);
+        }
 
         /// <summary>
         /// Host, oturumun sistemleri <see cref="Service"/>'e kaydolduktan sonra çağırır: devamda kayıttaki durumu

@@ -35,6 +35,8 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `Steam/SteamLobbyService.cs` | Steam lobisi: kur (yalnızca arkadaşlar), davet (Steam arayüzü), katıl, ara. `game`/`buildId` verisi lobiye yazılır, katılırken doğrulanır. |
 | `UI/LobbyController.cs`      | Akışı bağlar: Steam lobisi + FishNet + `SessionCoordinator`. Oturum olaylarını `Bus` (EventBus) üzerinden yayınlar. |
 | `GameStartRules.cs`          | "Oyunu başlat" kimde/ne zaman çalışır; oyundayken ESC kuralı. Düz C#. |
+| `GameMenu.cs`                | Duraklat menüsü ile oturum arasındaki köprü (#191): menü varsa ESC oturumu kapatmaz, menüdeki "Ana menüye dön" `RequestLeave()` ile ister. |
+| `DeskSeat.cs`                | Sipariş ekranı ve kamerada kalkan oyuncunun ekranı, host onaylayana kadar kapalı kalır. Düz C#. |
 | `Data/SessionServicesConfig.cs` + `.asset` | Host oturumu açınca global doğan ağ servisleri. Varsayılan: Roles'un `RoleService.prefab`'ı. Yeni: `Assets > Create > MrWashee > Networking > Session Services Config`. |
 | `SessionServices.cs`         | Listeyi host'ta `SetIsGlobal(true)` ile doğurur. |
 | `Prefabs/LocalNetworkRoot.prefab` | Ağsız "Mekanı gez" için yerel `NetworkManager` (Tugboat, `DontDestroyOnLoad` kapalı). Player'ın `LocalPlaySession`'ı kullanır; aynı `DefaultPrefabObjects`. |
@@ -66,7 +68,7 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 - Lobi panelinde yalnızca host'ta **"Oyunu başlat"** (`lobby.button.start`). `LobbyController.StartGame()` `Venue` sahnesini FishNet `SceneManager.LoadGlobalScenes` ile **global ve additive** (`ReplaceOption.None`) yükler: `Lobby` sahnesi, oturum, Steam lobisi ve `LobbyController` yaşamaya devam eder.
 - Her makinede yükleme bitince (`OnLoadEnd`) `Venue` aktif sahne olur, lobi ekranı (`LobbyView.SetVisible(false)`) ve lobi kamerası kapanır. Sonradan katılan oyuncuya FishNet global sahneyi kendisi yükler; aynı yoldan mekana girer.
 - Oyuncu karakterlerini Player'ın `PlayerSpawner`'ı doğurur (Player README). Kimliği `LobbyController` verir: `ISessionDirectoryProvider` (Shared) olarak `Directory`.
-- Oyundayken ilk ESC fareyi bırakır (Player), fare serbestken ESC oturumdan çıkar ve ana menüye döner (eski davranış: tek sahne yükleme). Host koparsa lobi ekranı geri gelir ve "Host bağlantısı koptu" görünür.
+- Sipariş ekranı veya CCTV açıksa ESC o pencereyi kapatır. Lobi aynı karede bu tuşu işlemez. Diğer durumlarda ilk ESC fareyi bırakır (Player), fare serbestken ESC oturumdan çıkar ve ana menüye döner (eski davranış: tek sahne yükleme). Host koparsa lobi ekranı geri gelir ve "Host bağlantısı koptu" görünür.
 - Host oturumu açınca (`ServerManager` başladı) `SessionServicesConfig`'teki servisler global doğar (rol servisi; lobide rol seçimi bunun için).
 - `Venue`'deki sahne ağ nesneleri (gün düğmesi, kapı masası…) istemciye ancak istemci `Venue`'yi yükleyince gönderilir (`NetworkLoadedSceneCondition`, #101). Bu koşul olmadan istemci, sahneyi yüklemeden gelen nesneleri bulamıyor ("SceneId not found") ve bu nesneler istemcide hiç doğmuyordu.
 
@@ -75,7 +77,7 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 - Oturum başladıktan sonra `Save` sistemi (#25) `LobbyController.AttachSave(source, store)` çağırır; host her otomatik kayıttan sonra `SaveTransfer.PublishLatest()` çağırır. `Networking` kaydı yalnızca bayt dizisi olarak taşır, formatı bilmez (docs/16).
 - Mesaj: `SaveBlobBroadcast { Version, Data }`, güvenilir kanal, sürüm `1`. Bilinmeyen sürüm, boş ya da `MaxSaveBytes`'tan büyük veri reddedilir (`SaveBlobTransfer.Rejected`).
 - Kayda yalnızca host yazar; istemci aldığı baytların kopyasını saklar. Geç katılan oyuncu bir sonraki kayıtla kaydı alır.
-- > **Öneri:** `PublishLatest` çağrısını kimin ne zaman yapacağı (ör. `Save` bir olay yayınlar) #25'te netleşir; şimdilik elle çağrılır.
+- İstemci kayıt kanalını bağlayınca son kaydı ister. Host yanıtı yalnızca isteği gönderen bağlantıya yollar.
 
 ## Lobiyi elle denemek
 

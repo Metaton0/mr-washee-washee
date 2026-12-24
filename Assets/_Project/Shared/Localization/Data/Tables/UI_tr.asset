@@ -961,6 +961,207 @@ MonoBehaviour:
     m_Localized: "\xC7ama\u015F\u0131rhanenin sol b\xF6l\xFCm\xFC (duvar\u0131 y\u0131k)"
     m_Metadata:
       m_Items: []
+  - m_Id: 3484506141028352
+    m_Localized: MR. WASHEE WASHEE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264448
+    m_Localized: "\xD6n\xFC \xE7ama\u015F\u0131rhane, arkas\u0131 gazino"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264449
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264450
+    m_Localized: "K\u0131sa bir mola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264451
+    m_Localized: "D\xFCkk\xE2n \xE7al\u0131\u015Fmaya devam ediyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264452
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264453
+    m_Localized: "Ana men\xFCye d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264454
+    m_Localized: "Bu g\xFCn kaydedilmez; en son biten g\xFCnden devam edersin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458752
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458753
+    m_Localized: Fare hassasiyeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458754
+    m_Localized: "Kameran\u0131n fareyle d\xF6nme h\u0131z\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458755
+    m_Localized: "G\xF6r\xFC\u015F a\xE7\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458756
+    m_Localized: "Miden bulan\u0131yorsa art\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458757
+    m_Localized: "Altyaz\u0131 boyutu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458758
+    m_Localized: "Konu\u015Fma balonlar\u0131ndaki yaz\u0131n\u0131n boyu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458759
+    m_Localized: "Kamera sars\u0131nt\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458760
+    m_Localized: "Yumruk ve darbede kameran\u0131n titremesi. 0: hi\xE7 titremez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458761
+    m_Localized: "M\xFCzik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458762
+    m_Localized: Efektler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458763
+    m_Localized: Ortam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458764
+    m_Localized: Sesli sohbet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458765
+    m_Localized: "Bas-konu\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458766
+    m_Localized: "Kapal\u0131yken mikrofon hep a\xE7\u0131kt\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458767
+    m_Localized: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458768
+    m_Localized: "Tu\u015Flar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458769
+    m_Localized: "De\u011Fi\u015Ftirmek i\xE7in tu\u015Fa t\u0131kla, sonra yeni
+      tu\u015Fa bas. Esc vazge\xE7er."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458770
+    m_Localized: "Bir tu\u015Fa bas\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458771
+    m_Localized: "\u0130leri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458772
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458773
+    m_Localized: Sol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458774
+    m_Localized: "Sa\u011F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458775
+    m_Localized: "Ko\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458776
+    m_Localized: "Z\u0131pla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458777
+    m_Localized: "E\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458778
+    m_Localized: Kullan / tut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458779
+    m_Localized: Defter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458780
+    m_Localized: "Bas-konu\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458781
+    m_Localized: "Varsay\u0131lana d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458782
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458783
+    m_Localized: "Bug\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458784
+    m_Localized: Notlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458785
+    m_Localized: "D\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458786
+    m_Localized: "{0}. g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458787
+    m_Localized: "G\xFCn daha ba\u015Flamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458788
+    m_Localized: "Kapan\u0131\u015Fa kalan: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458789
+    m_Localized: "Kap\u0131 kapand\u0131, i\xE7eridekiler \xE7\u0131k\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458790
+    m_Localized: "Hen\xFCz not yok. Ya\u015Fl\u0131 adam u\u011Fray\u0131nca yaz\u0131l\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458791
+    m_Localized: "Hen\xFCz kapanm\u0131\u015F bir g\xFCn yok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458792
+    m_Localized: "Rol se\xE7medin; her i\u015Fe el atabilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458793
+    m_Localized: "Sayfa: fare tekerle\u011Fi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

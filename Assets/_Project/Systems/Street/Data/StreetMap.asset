@@ -1,0 +1,1373 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c16f17ddf78a9440b1e1fa0339e132e, type: 3}
+  m_Name: StreetMap
+  m_EditorClassIdentifier: MrWashee.Street::MrWashee.Street.StreetMap
+  _lanes:
+  - id: west_in
+    corners:
+    - x: -37.6
+      z: 30
+      r: 0
+    - x: -37.6
+      z: -10
+      r: 3.5
+    - x: 10
+      z: -10
+      r: 0
+    next:
+    - e_straight
+    - e_right
+    signal: main
+    yields: []
+    weight: 1
+    narrow: 0
+  - id: e_straight
+    corners:
+    - x: 10
+      z: -10
+      r: 0
+    - x: 21
+      z: -10
+      r: 0
+    next:
+    - east_out
+    signal: 
+    yields: []
+    weight: 3
+    narrow: 0
+  - id: e_right
+    corners:
+    - x: 10
+      z: -10
+      r: 0
+    - x: 13.9
+      z: -10
+      r: 3.9
+    - x: 13.9
+      z: -13.9
+      r: 0
+    next:
+    - south_out
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 1
+  - id: east_out
+    corners:
+    - x: 21
+      z: -10
+      r: 0
+    - x: 37.6
+      z: -10
+      r: 3.5
+    - x: 37.6
+      z: 30
+      r: 0
+    next: []
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 0
+  - id: east_in
+    corners:
+    - x: 34.4
+      z: 30
+      r: 0
+    - x: 34.4
+      z: -6.8
+      r: 3.5
+    - x: 21
+      z: -6.8
+      r: 0
+    next:
+    - w_straight
+    - w_left
+    signal: main
+    yields: []
+    weight: 1
+    narrow: 0
+  - id: w_straight
+    corners:
+    - x: 21
+      z: -6.8
+      r: 0
+    - x: 10
+      z: -6.8
+      r: 0
+    next:
+    - west_out
+    signal: 
+    yields: []
+    weight: 3
+    narrow: 0
+  - id: w_left
+    corners:
+    - x: 21
+      z: -6.8
+      r: 0
+    - x: 13.9
+      z: -6.8
+      r: 5
+    - x: 13.9
+      z: -13.9
+      r: 0
+    next:
+    - south_out
+    signal: 
+    yields:
+    - e_straight
+    - e_right
+    weight: 1
+    narrow: 1
+  - id: west_out
+    corners:
+    - x: 10
+      z: -6.8
+      r: 0
+    - x: -34.4
+      z: -6.8
+      r: 3.5
+    - x: -34.4
+      z: 30
+      r: 0
+    next: []
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 0
+  - id: south_out
+    corners:
+    - x: 13.9
+      z: -13.9
+      r: 0
+    - x: 13.9
+      z: -36.9
+      r: 3
+    - x: -9
+      z: -36.9
+      r: 0
+    next: []
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 0
+  - id: south_in
+    corners:
+    - x: -9
+      z: -40.1
+      r: 0
+    - x: 17.1
+      z: -40.1
+      r: 5
+    - x: 17.1
+      z: -18.3
+      r: 0
+    next:
+    - s_right
+    - s_left
+    signal: side
+    yields: []
+    weight: 1
+    narrow: 1
+  - id: s_right
+    corners:
+    - x: 17.1
+      z: -18.3
+      r: 0
+    - x: 17.1
+      z: -10
+      r: 3.9
+    - x: 21
+      z: -10
+      r: 0
+    next:
+    - east_out
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 1
+  - id: s_left
+    corners:
+    - x: 17.1
+      z: -18.3
+      r: 0
+    - x: 17.1
+      z: -6.8
+      r: 5
+    - x: 10
+      z: -6.8
+      r: 0
+    next:
+    - west_out
+    signal: 
+    yields: []
+    weight: 1
+    narrow: 1
+  _crossings:
+  - id: shop
+    x0: -1.5
+    x1: 1.5
+    z0: -11.8
+    z1: -5.2
+  - id: side
+    x0: 12.3
+    x1: 18.7
+    z0: -17
+    z1: -14.4
+  _nodes:
+  - id: n0
+    x: -20.8
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n1
+    x: -16.5
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n2
+    x: -13.6
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n3
+    x: -9.6
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n4
+    x: -4.5
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n5
+    x: 0
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n6
+    x: 4.5
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n7
+    x: 10.6
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n8
+    x: 14.5
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n9
+    x: 18.2
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: n10
+    x: 20.8
+    y: 0.012
+    z: -2.6
+    kind: 
+  - id: x1n
+    x: 0
+    y: 0.012
+    z: -4.5
+    kind: 
+  - id: x1s
+    x: 0
+    y: 0.012
+    z: -12.5
+    kind: 
+  - id: f0
+    x: -25.4
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f1
+    x: -19.6
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f2
+    x: -14.5
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f3
+    x: -12.2
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f4
+    x: -6.5
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f5
+    x: 0
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f6
+    x: 2.95
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: f7
+    x: 7.3
+    y: 0.012
+    z: -15.35
+    kind: 
+  - id: x2w
+    x: 11.3
+    y: 0.012
+    z: -15.7
+    kind: 
+  - id: x2e
+    x: 19.6
+    y: 0.012
+    z: -15.7
+    kind: 
+  - id: f8
+    x: 21.7
+    y: 0.012
+    z: -15.2
+    kind: 
+  - id: s0
+    x: 11.3
+    y: 0.012
+    z: -20.9
+    kind: 
+  - id: s1
+    x: 19.6
+    y: 0.012
+    z: -20.4
+    kind: 
+  - id: alley
+    x: -13.05
+    y: 0.012
+    z: -0.6
+    kind: 
+  - id: alley1
+    x: -13.05
+    y: 0.012
+    z: 3.6
+    kind: 
+  - id: p0
+    x: -19.6
+    y: 0.012
+    z: -16.95
+    kind: 
+  - id: p1
+    x: -19.6
+    y: 0.31
+    z: -18.15
+    kind: 
+  - id: p2
+    x: -19.6
+    y: 0.31
+    z: -20.25
+    kind: 
+  - id: p3
+    x: -17.35
+    y: 0.31
+    z: -22.6
+    kind: 
+  - id: p4
+    x: -19.6
+    y: 0.31
+    z: -24.95
+    kind: 
+  - id: p5
+    x: -21.85
+    y: 0.31
+    z: -22.6
+    kind: 
+  - id: p23
+    x: -17.85
+    y: 0.31
+    z: -20.85
+    kind: 
+  - id: p34
+    x: -17.85
+    y: 0.31
+    z: -24.35
+    kind: 
+  - id: p45
+    x: -21.35
+    y: 0.31
+    z: -24.35
+    kind: 
+  - id: p52
+    x: -21.35
+    y: 0.31
+    z: -20.85
+    kind: 
+  - id: green_front
+    x: -12.2
+    y: 0.012
+    z: -16.45
+    kind: 
+  - id: green_in
+    x: -12.2
+    y: 0.02
+    z: -18.95
+    kind: 
+  - id: green_hide
+    x: -10.65
+    y: 0.02
+    z: -18.95
+    kind: hide
+  - id: bakery_front
+    x: -6.5
+    y: 0.012
+    z: -16.45
+    kind: 
+  - id: bakery_in
+    x: -6.5
+    y: 0.02
+    z: -18.95
+    kind: 
+  - id: bakery_hide
+    x: -4.95
+    y: 0.02
+    z: -18.95
+    kind: hide
+  - id: barber_front
+    x: 2.95
+    y: 0.012
+    z: -16.45
+    kind: 
+  - id: barber_in
+    x: 2.95
+    y: 0.02
+    z: -18.95
+    kind: 
+  - id: barber_hide
+    x: 1.4
+    y: 0.02
+    z: -18.95
+    kind: hide
+  - id: grocer_front
+    x: 7.3
+    y: 0.012
+    z: -16.45
+    kind: 
+  - id: grocer_in
+    x: 7.3
+    y: 0.02
+    z: -18.95
+    kind: 
+  - id: grocer_hide
+    x: 5.75
+    y: 0.02
+    z: -18.95
+    kind: hide
+  - id: houseA_front
+    x: -16.5
+    y: 0.012
+    z: -0.95
+    kind: 
+  - id: houseA_in
+    x: -16.5
+    y: 0.02
+    z: 1.55
+    kind: 
+  - id: houseA_hide
+    x: -18.05
+    y: 0.02
+    z: 1.55
+    kind: hide
+  - id: houseB_front
+    x: 18.2
+    y: 0.012
+    z: -0.95
+    kind: 
+  - id: houseB_in
+    x: 18.2
+    y: 0.02
+    z: 1.55
+    kind: 
+  - id: houseB_hide
+    x: 16.65
+    y: 0.02
+    z: 1.55
+    kind: hide
+  _edges:
+  - a: n0
+    b: n1
+    half: 1
+    crossing: 
+  - a: n1
+    b: n2
+    half: 1
+    crossing: 
+  - a: n2
+    b: n3
+    half: 1
+    crossing: 
+  - a: n3
+    b: n4
+    half: 1
+    crossing: 
+  - a: n4
+    b: n5
+    half: 1
+    crossing: 
+  - a: n5
+    b: n6
+    half: 1
+    crossing: 
+  - a: n6
+    b: n7
+    half: 1
+    crossing: 
+  - a: n7
+    b: n8
+    half: 1
+    crossing: 
+  - a: n8
+    b: n9
+    half: 1
+    crossing: 
+  - a: n9
+    b: n10
+    half: 1
+    crossing: 
+  - a: n5
+    b: x1n
+    half: 0.8
+    crossing: 
+  - a: x1n
+    b: x1s
+    half: 0.9
+    crossing: shop
+  - a: f0
+    b: f1
+    half: 0.35
+    crossing: 
+  - a: f1
+    b: f2
+    half: 0.35
+    crossing: 
+  - a: f2
+    b: f3
+    half: 0.35
+    crossing: 
+  - a: f3
+    b: f4
+    half: 0.35
+    crossing: 
+  - a: f4
+    b: f5
+    half: 0.35
+    crossing: 
+  - a: f5
+    b: f6
+    half: 0.35
+    crossing: 
+  - a: f6
+    b: f7
+    half: 0.35
+    crossing: 
+  - a: x1s
+    b: f5
+    half: 0.8
+    crossing: 
+  - a: f7
+    b: x2w
+    half: 0.5
+    crossing: 
+  - a: x2w
+    b: x2e
+    half: 0.7
+    crossing: side
+  - a: x2e
+    b: f8
+    half: 0.4
+    crossing: 
+  - a: x2w
+    b: s0
+    half: 0.4
+    crossing: 
+  - a: x2e
+    b: s1
+    half: 0.4
+    crossing: 
+  - a: n2
+    b: alley
+    half: 0.5
+    crossing: 
+  - a: alley
+    b: alley1
+    half: 0.15
+    crossing: 
+  - a: f1
+    b: p0
+    half: 0.7
+    crossing: 
+  - a: p0
+    b: p1
+    half: 0.7
+    crossing: 
+  - a: p1
+    b: p2
+    half: 0.7
+    crossing: 
+  - a: p2
+    b: p23
+    half: 0.12
+    crossing: 
+  - a: p23
+    b: p3
+    half: 0.12
+    crossing: 
+  - a: p3
+    b: p34
+    half: 0.12
+    crossing: 
+  - a: p34
+    b: p4
+    half: 0.12
+    crossing: 
+  - a: p4
+    b: p45
+    half: 0.12
+    crossing: 
+  - a: p45
+    b: p5
+    half: 0.12
+    crossing: 
+  - a: p5
+    b: p52
+    half: 0.12
+    crossing: 
+  - a: p52
+    b: p2
+    half: 0.12
+    crossing: 
+  - a: f3
+    b: green_front
+    half: 0.3
+    crossing: 
+  - a: green_front
+    b: green_in
+    half: 0.12
+    crossing: 
+  - a: green_in
+    b: green_hide
+    half: 0.1
+    crossing: 
+  - a: f4
+    b: bakery_front
+    half: 0.3
+    crossing: 
+  - a: bakery_front
+    b: bakery_in
+    half: 0.12
+    crossing: 
+  - a: bakery_in
+    b: bakery_hide
+    half: 0.1
+    crossing: 
+  - a: f6
+    b: barber_front
+    half: 0.3
+    crossing: 
+  - a: barber_front
+    b: barber_in
+    half: 0.12
+    crossing: 
+  - a: barber_in
+    b: barber_hide
+    half: 0.1
+    crossing: 
+  - a: f7
+    b: grocer_front
+    half: 0.3
+    crossing: 
+  - a: grocer_front
+    b: grocer_in
+    half: 0.12
+    crossing: 
+  - a: grocer_in
+    b: grocer_hide
+    half: 0.1
+    crossing: 
+  - a: n1
+    b: houseA_front
+    half: 0.3
+    crossing: 
+  - a: houseA_front
+    b: houseA_in
+    half: 0.12
+    crossing: 
+  - a: houseA_in
+    b: houseA_hide
+    half: 0.1
+    crossing: 
+  - a: n9
+    b: houseB_front
+    half: 0.3
+    crossing: 
+  - a: houseB_front
+    b: houseB_in
+    half: 0.12
+    crossing: 
+  - a: houseB_in
+    b: houseB_hide
+    half: 0.1
+    crossing: 
+  _seats:
+  - id: nb1
+    x: -9.98
+    y: 0.012
+    z: -0.78
+    yaw: 180
+    node: n3
+  - id: nb2
+    x: -9.22
+    y: 0.012
+    z: -0.78
+    yaw: 180
+    node: n3
+  - id: nc1
+    x: 10.22
+    y: 0.012
+    z: -0.78
+    yaw: 180
+    node: n7
+  - id: nc2
+    x: 10.98
+    y: 0.012
+    z: -0.78
+    yaw: 180
+    node: n7
+  - id: pb1
+    x: -22.75
+    y: 0.31
+    z: -22.22
+    yaw: 90
+    node: p5
+  - id: pb2
+    x: -22.75
+    y: 0.31
+    z: -22.98
+    yaw: 90
+    node: p5
+  - id: pc1
+    x: -16.45
+    y: 0.31
+    z: -22.22
+    yaw: -90
+    node: p3
+  - id: pc2
+    x: -16.45
+    y: 0.31
+    z: -22.98
+    yaw: -90
+    node: p3
+  - id: fb1
+    x: 0.17
+    y: 0.012
+    z: -16.8
+    yaw: 0
+    node: f5
+  - id: fb2
+    x: 0.93
+    y: 0.012
+    z: -16.8
+    yaw: 0
+    node: f5
+  _spots:
+  - node: n4
+    x: -4.2
+    z: -1.35
+    yaw: 0
+    kind: look
+  - node: n6
+    x: 4.2
+    z: -1.35
+    yaw: 0
+    kind: look
+  - node: f4
+    x: -5
+    z: -16.35
+    yaw: 180
+    kind: look
+  - node: f6
+    x: 1.9
+    z: -15.95
+    yaw: 180
+    kind: look
+  - node: f7
+    x: 8.9
+    z: -16.2
+    yaw: 180
+    kind: look
+  - node: f3
+    x: -10.6
+    z: -15.75
+    yaw: 180
+    kind: look
+  - node: p2
+    x: -19
+    z: -20.45
+    yaw: 180
+    kind: look
+  - node: p4
+    x: -19.9
+    z: -24.95
+    yaw: 0
+    kind: look
+  - node: n2
+    x: -13.9
+    z: -1.3
+    yaw: 0
+    kind: look
+  - node: n8
+    x: 14.9
+    z: -1.6
+    yaw: 180
+    kind: phone
+  - node: f2
+    x: -14.1
+    z: -16.6
+    yaw: 0
+    kind: phone
+  - node: s0
+    x: 11
+    z: -20.7
+    yaw: 0
+    kind: phone
+  - node: n0
+    x: -21.2
+    z: -2.2
+    yaw: 90
+    kind: phone
+  - node: p34
+    x: -17.5
+    z: -24.6
+    yaw: -45
+    kind: phone
+  - node: f0
+    x: -25.5
+    z: -15.6
+    yaw: 90
+    kind: chat
+  - node: n10
+    x: 21.1
+    z: -2.4
+    yaw: -90
+    kind: chat
+  - node: f8
+    x: 21.7
+    z: -14.6
+    yaw: 180
+    kind: chat
+  - node: n7
+    x: 10.9
+    z: -1.95
+    yaw: -90
+    kind: chat
+  - node: s1
+    x: 19.8
+    z: -20.6
+    yaw: 0
+    kind: chat
+  - node: p5
+    x: -21.75
+    z: -22
+    yaw: 0
+    kind: chat
+  _blockers:
+  - name: Dukkan
+    x: 0
+    z: 7
+    sizeX: 12.4
+    sizeZ: 14.4
+    bottom: 0
+    top: 6
+  - name: Ext_BuildingD
+    x: 9.5
+    z: 2.8
+    sizeX: 6.5
+    sizeZ: 6
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingB
+    x: -9.3
+    z: 2.8
+    sizeX: 6
+    sizeZ: 6
+    bottom: 0
+    top: 9
+  - name: Str_ShopGreengrocer
+    x: -10.35
+    z: -20.2
+    sizeX: 5.3
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_ShopBakery
+    x: -4.35
+    z: -20.2
+    sizeX: 6.3
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_ShopBarber
+    x: 1.4
+    z: -20.2
+    sizeX: 4.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_ShopGrocer
+    x: 7.1
+    z: -20.2
+    sizeX: 6.2
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingC
+    x: 24.75
+    z: -20.2
+    sizeX: 7.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingB
+    x: 31.8
+    z: -20.2
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 37.8
+    z: -20.2
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingA
+    x: -29.8
+    z: -20.2
+    sizeX: 6.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -36.3
+    z: -20.2
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -25.6
+    z: -32.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -19.6
+    z: -32.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -13.6
+    z: -32.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29.3
+    z: -26.2
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -9.95
+    z: -26.2
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingD
+    x: 7.3
+    z: -26.5
+    sizeX: 5.8
+    sizeZ: 6.3
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 7.3
+    z: -32.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingA
+    x: 23.7
+    z: -26.8
+    sizeX: 5.8
+    sizeZ: 6.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 23.7
+    z: -33.3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 23.7
+    z: -39.3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 1.5
+    z: -46.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 7.5
+    z: -46.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 13.5
+    z: -46.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 19.5
+    z: -46.4
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_HouseA
+    x: -18.4
+    z: 2.8
+    sizeX: 6.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingC
+    x: -25.9
+    z: 2.8
+    sizeX: 7.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29
+    z: 2.95
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_HouseB
+    x: 16.3
+    z: 2.8
+    sizeX: 6.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingE
+    x: 23.6
+    z: 2.8
+    sizeX: 7.3
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 29
+    z: 2.95
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29
+    z: 9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 29
+    z: 9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29
+    z: 15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 29
+    z: 15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29
+    z: 21
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 29
+    z: 21
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -29
+    z: 27
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 29
+    z: 27
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: -21
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: -21
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: -15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: -15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: 3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: 3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: 9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: 9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: 15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: 15
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingB
+    x: -43.8
+    z: -9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Ext_BuildingB
+    x: 43.8
+    z: -9
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: -43.8
+    z: -3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  - name: Str_FarBlock
+    x: 43.8
+    z: -3
+    sizeX: 5.8
+    sizeZ: 5.8
+    bottom: 0
+    top: 9
+  _floors:
+  - name: Kaldirim
+    x: 0
+    z: -2.6
+    sizeX: 64
+    sizeZ: 5.2
+    bottom: -0.6
+    top: 0
+  - name: KaldirimGiris
+    x: -22
+    z: 3
+    sizeX: 20
+    sizeZ: 6
+    bottom: -0.6
+    top: 0
+  - name: Yol
+    x: 0
+    z: -20
+    sizeX: 92
+    sizeZ: 48
+    bottom: -1
+    top: -0.12
+  - name: KarsiKaldirimBati
+    x: -14.35
+    z: -24.6
+    sizeX: 53.3
+    sizeZ: 21.6
+    bottom: -0.6
+    top: 0.012
+  - name: KarsiCepGecit
+    x: 0
+    z: -12.8
+    sizeX: 6
+    sizeZ: 2
+    bottom: -0.6
+    top: 0.012
+  - name: KarsiCepKose
+    x: 9.95
+    z: -12.8
+    sizeX: 4.7
+    sizeZ: 2
+    bottom: -0.6
+    top: 0.012
+  - name: KarsiCepPark
+    x: -14.1
+    z: -12.8
+    sizeX: 1.4
+    sizeZ: 2
+    bottom: -0.6
+    top: 0.012
+  - name: KarsiKaldirimDogu
+    x: 29.85
+    z: -24.6
+    sizeX: 22.3
+    sizeZ: 21.6
+    bottom: -0.6
+    top: 0.012
+  - name: KarsiCepDogu
+    x: 20.85
+    z: -12.8
+    sizeX: 4.3
+    sizeZ: 2
+    bottom: -0.6
+    top: 0.012
+  - name: ParkZemin
+    x: -19.6
+    z: -23.6
+    sizeX: 12.8
+    sizeZ: 11.2
+    bottom: -0.2
+    top: 0.3
+  - name: ParkBasamak1
+    x: -19.6
+    z: -17.4
+    sizeX: 3
+    sizeZ: 0.4
+    bottom: -0.2
+    top: 0.15
+  - name: ParkBasamak2
+    x: -19.6
+    z: -17.8
+    sizeX: 3
+    sizeZ: 0.44
+    bottom: -0.2
+    top: 0.3
+  - name: ParkOnBati
+    x: -23.55
+    z: -17.6
+    sizeX: 4.9
+    sizeZ: 0.8
+    bottom: -0.2
+    top: 0.3
+  - name: ParkOnDogu
+    x: -15.65
+    z: -17.6
+    sizeX: 4.9
+    sizeZ: 0.8
+    bottom: -0.2
+    top: 0.3
+  _roadHeight: -0.12

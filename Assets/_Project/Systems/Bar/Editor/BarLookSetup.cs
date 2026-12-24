@@ -22,9 +22,14 @@ namespace MrWashee.Bar.Editor
         private const string PlayerPath = "Assets/_Project/Systems/Player/Prefabs/Player.prefab";
 
         // Ekrandaki elin içindeki bardak: el modeli büyütülmüş olduğu için bardak da büyük.
-        private static readonly Vector3 OwnGlassSpot = new Vector3(-0.03f, -0.1f, 0.12f);
-        private static readonly Vector3 OwnGlassEuler = new Vector3(14f, 14f, -8f);
-        private const float OwnGlassScale = 1.4f;
+        private static readonly Vector3 OwnGlassSpot = new Vector3(0.045f, -0.062f, 0.078f);
+        private const float OwnGlassScale = 0.8f;
+
+        // Uzanma, sarma, içme ve bırakmanın toplamı (sn): el bardağın üstünden dolaştığı için acele etmez (#191).
+        private const float SipSeconds = 3.8f;
+
+        // Kulp avucun içine değil, parmak uçlarının tarafına bakar (derece).
+        private const float HandleTurn = 180f;
 
         private static readonly string[] Boxes = { "Bar_Counter", "Bar_Top", "Bar_Shelf" };
         private static readonly Vector3 Counter = new Vector3(-4.4f, 0f, 23f);
@@ -106,6 +111,8 @@ namespace MrWashee.Bar.Editor
                 var seat = new SerializedObject(customer.GetComponent<CustomerSeatPose>());
                 seat.FindProperty("_glassModel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.ModelPath("Bar_Glass"));
                 seat.FindProperty("_drinkModel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.ModelPath("Bar_Drink"));
+                seat.FindProperty("_sipTimes.Sip").floatValue = SipSeconds;
+                seat.FindProperty("_glassTurn").floatValue = HandleTurn;
                 seat.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(customer, CustomerPath);
             }
@@ -126,7 +133,15 @@ namespace MrWashee.Bar.Editor
                 }
 
                 var fists = player.GetComponentInChildren<FistsView>(true);
-                var own = Glass(fists.transform.Find("RightFist"), OwnGlassSpot, OwnGlassEuler, OwnGlassScale);
+                var fist = fists.transform.Find("RightFist");
+                var cup = fist.Find("Cup"); // Kurulum/Karakterler ekler: bardak tutan el.
+                if (cup == null)
+                {
+                    throw new System.InvalidOperationException("Önce MrWashee/Kurulum/Karakterler çalıştırılmalı.");
+                }
+
+                var upright = Quaternion.Inverse(fist.localRotation * cup.localRotation).eulerAngles;
+                var own = Glass(cup, OwnGlassSpot, upright, OwnGlassScale);
                 var world = Glass(player.transform, new Vector3(0.2f, 1.05f, 0.4f), Vector3.zero, 1f);
                 if (!player.TryGetComponent<HandItemView>(out var view))
                 {
@@ -155,7 +170,7 @@ namespace MrWashee.Bar.Editor
             pivot.localPosition = position;
             pivot.localRotation = Quaternion.Euler(euler);
             pivot.localScale = Vector3.one * scale;
-            Model(pivot, "Bar_Glass", Vector3.zero, 0f);
+            Model(pivot, "Bar_Glass", Vector3.zero, HandleTurn);
             Model(pivot, "Bar_Drink", Vector3.zero, 0f);
             pivot.gameObject.SetActive(false);
             return pivot;

@@ -1126,51 +1126,63 @@ MonoBehaviour:
       Fingers: {x: -0.45, y: -0.12, z: 0.9}
       Palm: {x: 0, y: -1, z: 0}
       Curl: 0.22
+      HoldRadius: 0
+      HoldShare: 0
     _hold:
       Wrist: {x: -0.1, y: 0.1, z: 0.27}
       Fingers: {x: 0.35, y: 0.75, z: 0.45}
       Palm: {x: 0.55, y: 0.1, z: -0.8}
       Curl: 0.55
+      HoldRadius: 0
+      HoldShare: 0
+    _holdRoom: {x: 0.14, y: 0.2, z: 0.04}
+    _holdAside: 0.1
     _chin:
       Wrist: {x: 0.07, y: -0.17, z: 0.17}
       Fingers: {x: -0.35, y: 0.75, z: -0.35}
       Palm: {x: -0.3, y: -0.1, z: -0.9}
       Curl: 0.7
+      HoldRadius: 0
+      HoldShare: 0
     _pick:
       Wrist: {x: 0.16, y: 0.07, z: 0.36}
       Fingers: {x: -0.1, y: -0.45, z: 0.85}
       Palm: {x: 0, y: -0.85, z: -0.45}
       Curl: 0.55
+      HoldRadius: 0
+      HoldShare: 0
     _push:
       Wrist: {x: 0.05, y: 0.06, z: 0.5}
       Fingers: {x: 0, y: -0.2, z: 0.95}
       Palm: {x: 0, y: -1, z: 0}
       Curl: 0.1
+      HoldRadius: 0
+      HoldShare: 0
     _cheer:
       Wrist: {x: 0.24, y: 0.16, z: 0.1}
       Fingers: {x: -0.1, y: 1, z: 0.05}
       Palm: {x: -1, y: 0, z: -0.35}
       Curl: 1
+      HoldRadius: 0
+      HoldShare: 0
     _face:
       Wrist: {x: 0.13, y: 0.02, z: 0.2}
       Fingers: {x: -0.6, y: 0.75, z: -0.2}
       Palm: {x: -0.25, y: 0, z: -0.95}
       Curl: 0.1
+      HoldRadius: 0
+      HoldShare: 0
     _shrug:
       Wrist: {x: 0.3, y: 0.17, z: 0.22}
       Fingers: {x: 0.75, y: 0.1, z: 0.6}
       Palm: {x: -0.2, y: 1, z: 0}
       Curl: 0.15
-    _sipGrab:
-      Wrist: {x: 0.09, y: 0.06, z: -0.06}
-      Fingers: {x: -0.35, y: 0.05, z: 0.93}
-      Palm: {x: -0.95, y: 0, z: -0.3}
-      Curl: 0.55
-    _sipMouth:
-      Wrist: {x: 0.1, y: -0.035, z: 0.14}
-      Fingers: {x: -0.5, y: 0.2, z: 0.84}
-      Palm: {x: -0.85, y: 0.1, z: -0.5}
-      Curl: 0.55
+      HoldRadius: 0
+      HoldShare: 0
+    _tableYaw: -25
+    _mouthYaw: -50
+    _reachLift: 0.16
+    _reachAside: 0.04
     _sipNod: -12
     _sipLean: 3
     _restLean: 9
@@ -1196,17 +1208,22 @@ MonoBehaviour:
   _chipsModel: {fileID: 919132149155446097, guid: ccbe465a345d61c40bec22069b117a9f, type: 3}
   _plateModel: {fileID: 919132149155446097, guid: 27a7e4abc43a7364e895e12ed858d199, type: 3}
   _plateSpot: {x: -0.17, y: 0, z: 0.42}
+  _foodModel: {fileID: 919132149155446097, guid: 142febc3ae90e6d4eb7898c47b5b231c, type: 3}
+  _foodPaperModel: {fileID: 919132149155446097, guid: 43aa8a2ef9be97e49bdb0f9cfa6b0b9d, type: 3}
   _propsDelay: 0.45
   _sipTimes:
     FirstDelay: 1.2
     Gap: 6
-    Sip: 2.8
+    Sip: 3.8
     SipsPerGlass: 4
   _glassModel: {fileID: 919132149155446097, guid: ec94ed66e2e6c1941812e2593bf0f430, type: 3}
   _drinkModel: {fileID: 919132149155446097, guid: 9bb05375b41c819429b94a9ecff0aba3, type: 3}
   _glassSpot: {x: 0.34, y: 0, z: 0.36}
-  _glassInHand: {x: 0, y: 0.055, z: 0.09}
-  _glassDrop: 0.06
+  _glassShape:
+    Radius: 0.048
+    Height: 0.146
+    Grip: 0.07
+  _glassTurn: 180
   _glassTilt: {x: 28, y: 72}
 --- !u!114 &5254513585124514331
 MonoBehaviour:
@@ -1229,11 +1246,15 @@ MonoBehaviour:
       Fingers: {x: 0.15, y: 0.35, z: 0.9}
       Palm: {x: -0.45, y: 0.85, z: -0.1}
       Curl: 0.25
+      HoldRadius: 0
+      HoldShare: 0
     _low:
       Wrist: {x: 0.2, y: 0.93, z: 0.2}
       Fingers: {x: -0.35, y: 0.05, z: 0.9}
       Palm: {x: -0.85, y: -0.35, z: 0}
       Curl: 0.4
+      HoldRadius: 0
+      HoldShare: 0
     _handSeconds: 1.5
     _beatHeight: 0.05
     _beatSpeed: 1.6

@@ -22,6 +22,9 @@ namespace MrWashee.UI
         /// <summary>Açık defter; kapalıyken <c>null</c>.</summary>
         public DayReport Current { get; private set; }
 
+        /// <summary>Son gösterilen defter; kapandıktan sonra da kalır (Tab defterinin "dünün hesabı" sayfası). Henüz yoksa <c>null</c>.</summary>
+        public DayReport Last { get; private set; }
+
         public bool IsOpen => Current != null;
 
         /// <summary>Host bu günün hesabını onayladı (ikinci onay yayınlanmaz).</summary>
@@ -133,6 +136,7 @@ namespace MrWashee.UI
             report = report.WithSuspicion(_suspicion);
             report = _debt.Announced && _debt.DueDay > day ? report.WithDebt(_debt.DueDay - day, _debt.Amount) : report;
             Current = _bribeDay == day + 1 && _bribeAmount > 0 ? report.WithUpcomingBribe(_bribeAmount) : report;
+            Last = Current;
             Shown?.Invoke(Current);
         }
 

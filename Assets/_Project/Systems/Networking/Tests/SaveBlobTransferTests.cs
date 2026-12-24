@@ -188,5 +188,18 @@ namespace MrWashee.Networking.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 new SaveBlobTransfer(_source, _store, _channel, true, 0));
         }
+
+        [Test]
+        public void LateJoin_OnlyRequesterGetsMostRecentSave()
+        {
+            using var host = Create(true);
+            _source.Save = new byte[] { 1 };
+            host.PublishLatest();
+            _source.Save = new byte[] { 2 };
+            byte[] received = null;
+            Assert.AreEqual(SaveBlobResult.Sent, host.PublishLatest((version, data) => received = data));
+            CollectionAssert.AreEqual(_source.Save, received);
+            Assert.AreEqual(1, _channel.Sent.Count);
+        }
     }
 }

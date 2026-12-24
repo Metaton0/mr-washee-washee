@@ -81,9 +81,10 @@ namespace MrWashee.Suspicion
         /// <summary>
         /// Host: kayıttan yüklerken değeri doğrudan ayarlar. Yalnızca <see cref="SuspicionSaveable"/> çağırır.
         /// </summary>
-        internal void RestoreState(float value, float excess)
+        internal void RestoreState(float value, float excess, int currentDay)
         {
             RequireAuthority();
+            CurrentDay = currentDay;
             Value = Clamp(value);
             Excess = Value >= SuspicionRules.MaxValue ? Math.Max(0f, excess) : 0f;
             RaiseChanged();
@@ -102,10 +103,11 @@ namespace MrWashee.Suspicion
 
         private void OnDayStarted(DayStarted e)
         {
+            var newDay = e.DayNumber > CurrentDay;
             CurrentDay = e.DayNumber;
             _customerReliefToday = 0f;
 
-            if (e.DayNumber > 1)
+            if (newDay && e.DayNumber > 1)
             {
                 // Her gece (gün başında) düşer; 1. günden önce gece yok.
                 ApplyDelta(-_rules.NightlyDecay);

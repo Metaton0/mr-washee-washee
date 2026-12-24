@@ -249,5 +249,20 @@ namespace MrWashee.Economy.Tests
             Assert.AreEqual(0, _debt.Strikes);
             Assert.AreEqual(10, _debt.DueDay);
         }
+
+        [TestCase(3000, 0, 0)]
+        [TestCase(1000, 4000, 1)]
+        public void DebtSettled_SubscriberSeesNextDue(int funds, int carry, int strikes)
+        {
+            _treasury.Earn(MoneyKind.Clean, funds, "test");
+            _bus.Subscribe<DebtSettled>(_ =>
+            {
+                Assert.AreEqual(15, _debt.DueDay);
+                Assert.AreEqual(carry, _debt.Carry);
+                Assert.AreEqual(strikes, _debt.Strikes);
+            });
+            EndDays(1, 10);
+            Assert.AreEqual(1, _settled.Count);
+        }
     }
 }
