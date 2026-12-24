@@ -48,6 +48,8 @@ namespace MrWashee.Customers
             public float LineTimer = -1f;
             public bool Spoke;
         }
+        private readonly List<Customer> _arrivalChecks = new List<Customer>();
+        private readonly List<BasketCarriers.Carrier> _carrierChecks = new List<BasketCarriers.Carrier>();
         private readonly Dictionary<int, CustomerAgent> _carrierAgents = new Dictionary<int, CustomerAgent>();
 
         /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
@@ -55,6 +57,7 @@ namespace MrWashee.Customers
         private IDisposable _drinkServed;
         private IDisposable _alarmStarted;
         private IDisposable _alarmEnded;
+        private IDisposable _propBroken;
         private CustomerFlow _flow;
         private CustomerSpots _spots;
         private NavMeshDataInstance _navMesh;
@@ -69,6 +72,7 @@ namespace MrWashee.Customers
         public ICustomerDesk Desk => _flow;
 
         private IVenueMoodBonus _moodBonus;
+        private Transform _extraTable;
         private IInspectionSite _inspectionSite;
         private InspectionTour _tour;
         private bool _alarm;
@@ -193,29 +197,16 @@ namespace MrWashee.Customers
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
             _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
             _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
+            _propBroken = _bus.Subscribe<PropBroken>(OnPropBroken);
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
         }
 
         /// <summary>
-        /// Host: makinelerin durumu (Machines). Bağlanınca bozuk ya da tamirdeki makineye müşteri gönderilmez.
+        /// Host: makinelerin durumu (Machines). Bağlanınca dolu, bozuk ya da tamirdeki makineye müşteri gönderilmez.
         /// Oturum bağlayıcısı çağırır.
         /// </summary>
-        public void UseMachines(ILaundryMachines machines)
-        {
-            _laundryMachines = machines;
-            if (_flow != null)
-            {
-                _flow.MachineAvailable = MachineAvailable;
-            _flow.BaseMoodBonus = () => _moodBonus != null ? _moodBonus.BaseMoodBonus : 0f;
-            var cops = _cops;
-            _flow.SpeakAs = id => cops.SpeakAs(id);
-            }
-        }
-
-        // Kurulu olmayan makine yeri (yeni makine geliştirmesi alınmadan, #126) müşteriye verilmez.
-        private bool MachineAvailable(int index) =>
-            _laundryMachines == null || (index < _laundryMachines.Count && _laundryMachines.IsWorking(index));
+        public void UseMachines(ILaundryMachines machines) => _laundryMachines = machines;
 
         public void StartDay(int dayNumber)
         {
@@ -229,6 +220,7 @@ namespace MrWashee.Customers
             var random = _seed.CreateRandom(SeedSystemId + "/day" + dayNumber);
             var plan = ArrivalPlanner.Build(_config.Arrivals.CountsFor(dayNumber), scaling,
                 _config.Arrivals.FirstArrivalSeconds, open * _config.Arrivals.LastArrivalFraction, random);
+            _spots.ResetFurniture();
             _flow.StartDay(dayNumber, plan);
             _cops?.EndDay();
             if (_copPlan != null && _copPlanDay == dayNumber)
@@ -352,6 +344,8 @@ namespace MrWashee.Customers
             _drinkServed?.Dispose();
             _alarmStarted?.Dispose();
             _alarmEnded?.Dispose();
+            _propBroken?.Dispose();
+            _propBroken = null;
             _alarmStarted = null;
             _alarmEnded = null;
             _drinkServed = null;
@@ -371,6 +365,13 @@ namespace MrWashee.Customers
             if (_flow == null && !TryCreateFlow())
             {
                 return; // Alt sahneler henüz yüklenmedi.
+            }
+
+            if (_extraTable != null && _moodBonus is IUpgradeState upgrades && upgrades.Owns(UpgradeIds.CasinoTable3))
+            {
+                _spots.AddTable(_extraTable.position, _config.SeatOffsets);
+                _flow.ExpandSeats(_spots.SeatCount);
+                _extraTable = null;
             }
 
             TickTestDay();
@@ -417,6 +418,8 @@ namespace MrWashee.Customers
                 }
             }
 
+            _extraTable = backRoom.Find(VenueAnchors.Numbered(VenueAnchors.TableSlotPrefix, _config.Tables + 1));
+
             var curtain = laundromat.Find(VenueAnchors.CurtainPassage);
             if (curtain != null)
             {
@@ -452,7 +455,7 @@ namespace MrWashee.Customers
             _flow = new CustomerFlow(_bus, specs,
                 new CustomerFlowSettings(_config.SelfServeDelaySeconds, _spots.MachineCount, _spots.SeatCount),
                 _seed.CreateRandom(SeedSystemId + "/service"));
-            _flow.MachineAvailable = MachineAvailable;
+            _flow.BindServices(() => _laundryMachines, () => _moodBonus, _cops);
             _flow.Spawned += SpawnAgent;
             _flow.Despawned += DespawnAgent;
             CreateTour();
@@ -761,7 +764,9 @@ namespace MrWashee.Customers
         /// <summary>Sepetliler: düz yürüme adımı ve varış bildirimi (kavgada sendeleyen beklenir).</summary>
         private void DriveCarriers(float deltaTime)
         {
-            foreach (var carrier in new List<BasketCarriers.Carrier>(_carriers.Carriers))
+            _carrierChecks.Clear();
+            _carrierChecks.AddRange(_carriers.Carriers);
+            foreach (var carrier in _carrierChecks)
             {
                 if (!_carrierAgents.TryGetValue(carrier.Id, out var agent) || agent == null)
                 {
@@ -792,6 +797,24 @@ namespace MrWashee.Customers
             }
         }
 
+        private void OnPropBroken(PropBroken prop)
+        {
+            int? occupant = null;
+            if (prop.TypeId == "chair")
+            {
+                foreach (var pair in _agents)
+                {
+                    if (pair.Value != null && pair.Value.UsesChair(prop.PropId))
+                    {
+                        occupant = pair.Key;
+                        break;
+                    }
+                }
+            }
+
+            _spots?.OnFurnitureBroken(prop, occupant);
+        }
+
         private void DriveAgents(float deltaTime)
         {
             foreach (var customer in _flow.Customers)
@@ -816,7 +839,9 @@ namespace MrWashee.Customers
             }
 
             // Ayrı döngü: ReportArrived listeyi değiştirebilir.
-            foreach (var customer in new List<Customer>(_flow.Customers))
+            _arrivalChecks.Clear();
+            _arrivalChecks.AddRange(_flow.Customers);
+            foreach (var customer in _arrivalChecks)
             {
                 if (!customer.AtTarget && _agents.TryGetValue(customer.Id, out var agent) && agent != null && !agent.Suspended &&
                     _sentTargets.TryGetValue(customer.Id, out var sent) && sent.Equals(customer.Target) &&
@@ -835,7 +860,8 @@ namespace MrWashee.Customers
                 }
 
                 var busy = !agent.Suspended && customer.AtTarget && customer.State == CustomerState.AtDestination;
-                if (busy && customer.Target.Kind == CustomerTargetKind.Seat && _spots.TryGetSeatTable(customer.Target.Index, out var table))
+                if (busy && customer.Target.Kind == CustomerTargetKind.Seat && _spots.TryGetSeatTable(customer.Target.Index, out var table) &&
+                    _spots.CanSit(customer.Id, table))
                 {
                     agent.SetSeated(true, table, _spots.PositionOf(customer.Target));
                 }

@@ -51,7 +51,7 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 1. `DayStarted` gelince plan üretilir. Müşteri kapı dışında (sokak) doğar, sıranın sonuna yürür.
 2. Sırada ve tezgahta beklerken mutluluk her 10 sn'de `waitMoodLossPer10s` (5) düşer; 0 olunca çıkar (`Impatient`). Önündeki çıkınca/yönlendirilince bir yer öne geçer.
 3. Sıranın başı tezgaha varınca yönlendirilmeyi bekler (`ICustomerDesk.TryGetWaitingCustomer`).
-4. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
+4. Makine için yalnızca kurulu ve boş yer seçilir. `table_3` alındığında veya kayıttan yüklendiğinde üçüncü masanın koltukları açılır. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
 5. `DayEnded` gelince içerideki herkes çıkar ve kaldırılır (`DayEnded`).
 
 ## Olaylar (Shared)
@@ -102,7 +102,7 @@ Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (
 - Konuşma/şifre ve çamaşırhanecinin yönlendirmesi: Entry (#12), `ICustomerDesk` ile.
 - Ücret, masa geliri, bahşiş: Economy / Tables (olayları dinler).
 - Israrcı, hileci, sivil polis, sepetli, çete: ayrı tipler ve görevler (yeni `CustomerTypeDefinition` + kendi davranışları).
-- Makine ve masa doluluğunun gerçek sistemden gelmesi (Machines, Tables).
+- Masa doluluğunun Tables ile karşılaştırılması.
 
 ## Obur misafir (öneri, #159)
 
@@ -113,6 +113,10 @@ Makineler (#26): `CustomerDirector.UseMachines(ILaundryMachines)` bağlanınca (
 ## Görünüş (Characters)
 
 `CustomerAgent` görünüşü `SyncVar` ile herkese gönderir (`SetLook`). Tipin `_lookId`'si varsa o, sivil polis ise kılığının id'si, değilse müşteri numarasına göre sıradan bir görünüş. Kıyafet rengi de numaraya göredir (`CharacterSet` > `_everydayTints`): tipin rengi kimin şifreli olduğunu ele vermesin (öneri, #159). Polis kılığının rengi değişmedi. Eski greybox parçaları görünmez ama fizik ve poz için durur.
+
+Akış kurulurken polis repliği (`CopVisits.SpeakAs`) ve yeni müşterinin dekor bonusu (`UseMoodBonus`) makine bağlantısından bağımsız bağlanır.
+
+`PropBroken` ile masa veya oturduğu sandalye kırıldığında müşteri ayağa kalkar. Bu görünüş değişikliği masa gelirini ya da çıkış nedenini değiştirmez. Gün başında tamirle sıfırlanır.
 
 Müşteri masaya oturunca host, yakındaki en yakın boş sandalyeyi (`ISeatFurniture`, Props > `Chair`) altına çeker; yürürken itilen sandalye yüzünden havada oturmaz (#159).
 

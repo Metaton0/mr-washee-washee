@@ -54,26 +54,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
       propertyPath: m_AABB.m_Extent.x
-      value: 0.5139284
+      value: 0.46811673
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.31905
+      value: 1.3236817
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
       propertyPath: m_AABB.m_Extent.z
-      value: 0.51206714
+      value: 0.46334928
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: f4a6a02bdafeae84eb9daf6f7f9359d3, type: 2}
-    - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: f634c2b00e4899f40a480ab2c3d1eb99, type: 2}
-    - target: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
       value: 
       objectReference: {fileID: 2100000, guid: 3910f987bad5aee48bb416d2c5b203d5, type: 2}
     - target: {fileID: 5866666021909216657, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
@@ -91,6 +83,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9083505497331862698}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6778840832415148963}
   m_SourcePrefab: {fileID: 100100000, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}
 --- !u!1 &1148654900420954150 stripped
 GameObject:
@@ -111,8 +106,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.CharacterVisual
   _animator: {fileID: 5934385260205164774}
   _renderer: {fileID: 1553743215899813925}
-  _outfitSlot: 1
+  _outfitSlot: -1
   _tintStrength: 0.85
+--- !u!114 &6778840832415148963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148654900420954150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b46f044c5f3cb974498b67a55cdab2ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Characters::MrWashee.Characters.OutdoorLit
+  _threshold: -0.1
+  _blend: 1.4
 --- !u!137 &1553743215899813925 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: 8b5c444133492bc4cbd8e3ef96911b2a, type: 3}

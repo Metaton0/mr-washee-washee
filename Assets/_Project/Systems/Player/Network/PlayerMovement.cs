@@ -1,6 +1,7 @@
 using FishNet.Object.Prediction;
 using FishNet.Transporting;
 using FishNet.Utility.Template;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Player
@@ -100,7 +101,7 @@ namespace MrWashee.Player
                 return;
             }
 
-            var look = LookMath.Apply(_yaw, _pitch, _input.LookDelta, _config.LookSensitivity, _config.PitchLimit);
+            var look = LookMath.Apply(_yaw, _pitch, _input.LookDelta, _config.LookSensitivity * GameSettings.Current.LookScale, _config.PitchLimit);
             _yaw = look.x;
             _pitch = look.y;
             ApplyRotation();

@@ -121,5 +121,20 @@ namespace MrWashee.Customers.Tests
                 }
             }
         }
+
+        [TestCase(0.99f)]
+        [TestCase(0.89f)]
+        [TestCase(0.81f)]
+        public void Cards_StayBelowAndAheadOfTheFace_ForEveryHeight(float headHeight)
+        {
+            const float top = 0.75f;
+            var moves = new SeatMoves();
+            var head = new Vector3(0f, headHeight, 0.15f);
+            var moment = new SeatMoment(SeatAct.Watch, 0.5f, null, 0, true, true);
+            var wrist = moves.Pose(moment, top, head, true).Left.Wrist;
+            Assert.GreaterOrEqual(wrist.y, top + 0.03f, "El masanın içinde.");
+            Assert.LessOrEqual(wrist.y, Mathf.Max(top + 0.05f, headHeight - 0.13f), "El yüzün önünde.");
+            Assert.GreaterOrEqual(wrist.z - head.z, 0.15f, "El yüze değiyor.");
+        }
     }
 }

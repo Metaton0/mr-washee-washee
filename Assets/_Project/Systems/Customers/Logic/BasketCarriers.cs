@@ -39,6 +39,7 @@ namespace MrWashee.Customers
 
         private readonly float _waitSeconds;
         private readonly float _putDownSeconds;
+        private readonly List<Carrier> _tickCarriers = new List<Carrier>();
         private readonly List<Carrier> _carriers = new List<Carrier>();
         private int _nextId;
 
@@ -140,7 +141,9 @@ namespace MrWashee.Customers
                 return;
             }
 
-            foreach (var carrier in _carriers.ToArray())
+            _tickCarriers.Clear();
+            _tickCarriers.AddRange(_carriers);
+            foreach (var carrier in _tickCarriers)
             {
                 if (carrier.Phase != Phase.AtCounter && carrier.Phase != Phase.PuttingDown)
                 {

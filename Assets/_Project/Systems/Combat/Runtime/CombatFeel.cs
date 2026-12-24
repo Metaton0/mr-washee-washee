@@ -1,4 +1,5 @@
 using MrWashee.Player;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Combat
@@ -42,7 +43,7 @@ namespace MrWashee.Combat
 
             _shakeDuration = _config.ShakeSeconds;
             _shakeLeft = _shakeDuration;
-            _amplitude = _config.ShakeAmplitude * (strong ? _config.ChargedShakeMultiplier : 1f);
+            _amplitude = _config.ShakeAmplitude * GameSettings.Current.ShakeScale * (strong ? _config.ChargedShakeMultiplier : 1f);
         }
 
         private bool _downed;

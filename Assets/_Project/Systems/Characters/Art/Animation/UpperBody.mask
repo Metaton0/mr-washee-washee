@@ -31,6 +31,18 @@ AvatarMask:
     m_Weight: 1
   - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head
     m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Eye.L
+    m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Eye.R
+    m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Jaw
+    m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Lid.L
+    m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Lid.R
+    m_Weight: 1
+  - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Neck/Head/Mouth
+    m_Weight: 1
   - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Shoulder.L
     m_Weight: 1
   - m_Path: Rig/Root/Body/Hips/Abdomen/Torso/Chest/Shoulder.L/UpperArm.L

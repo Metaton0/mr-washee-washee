@@ -76,6 +76,7 @@ namespace MrWashee.Customers
         private readonly CustomerFlowSettings _settings;
         private readonly Random _random;
         private readonly List<Customer> _customers = new List<Customer>();
+        private readonly List<Customer> _tickCustomers = new List<Customer>();
         private readonly List<Customer> _queue = new List<Customer>();
         private readonly SlotPool _machines;
         private readonly SlotPool _seats;
@@ -126,11 +127,26 @@ namespace MrWashee.Customers
 
         public int FreeSeats => _seats.FreeCount;
 
+        /// <summary>Host: açık masaların koltuk sayısını mevcut yerleri koruyarak artırır.</summary>
+        public void ExpandSeats(int count) => _seats.Expand(count);
+
+        /// <summary>Host: akışı kurarken geç bağlanabilen mekan hizmetlerini ve polis ziyaretlerini bağlar.</summary>
+        public void BindServices(Func<ILaundryMachines> machines, Func<IVenueMoodBonus> mood, CopVisits cops)
+        {
+            MachineAvailable = index =>
+            {
+                var source = machines();
+                return source == null || (index < source.Count && source.IsFree(index));
+            };
+            BaseMoodBonus = () => mood()?.BaseMoodBonus ?? 0f;
+            SpeakAs = cops.SpeakAs;
+        }
+
         /// <inheritdoc />
         public bool ExternalRouting { get; set; }
 
         /// <summary>
-        /// Makine yeri kullanılabilir mi (Machines bağlıysa: makine bozuk ya da tamirde değil). Null: hepsi kullanılabilir.
+        /// Makine yeri kullanılabilir mi (Machines bağlıysa: makine kurulu ve boş). Null: hepsi kullanılabilir.
         /// Kullanılabilir makine yoksa çamaşır müşterisi sırada bekler.
         /// </summary>
         public Func<int, bool> MachineAvailable { get; set; }
@@ -206,7 +222,9 @@ namespace MrWashee.Customers
                 }
             }
 
-            foreach (var customer in _customers.ToArray())
+            _tickCustomers.Clear();
+            _tickCustomers.AddRange(_customers);
+            foreach (var customer in _tickCustomers)
             {
                 TickCustomer(customer, deltaTime);
             }

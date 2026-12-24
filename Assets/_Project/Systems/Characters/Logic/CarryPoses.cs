@@ -14,6 +14,13 @@ namespace MrWashee.Characters
         public const float Knuckles = 0.095f;
         public const float Fingertips = 0.165f;
 
+        /// <summary>Avuç yüzeyinin bilek ekseninden derinliği ve parmak kalınlığının yarısı (m): sarılan el bunlarla değer.</summary>
+        public const float PalmSurface = 0.02f;
+        public const float FingerRadius = 0.0105f;
+
+        /// <summary>Avuçtaki yuvarlak şeyin ekseninin bileğe göre yeri (el ekseninde: x yana, y avuca, z parmaklar).</summary>
+        public static Vector3 HeldAxis(float radius) => new Vector3(0f, PalmSurface + radius, PalmAlong);
+
         /// <summary>Avuç <paramref name="point"/> noktasında, <paramref name="palm"/> yönüne bakar; parmaklar koldan ileri.</summary>
         public static HandPose Touch(Vector3 point, Vector3 palm, Vector3 shoulder, float curl)
         {

@@ -63,8 +63,43 @@ namespace MrWashee.Characters
             return new Vector2(Mathf.Clamp(yaw, -limit.x, limit.x), Mathf.Clamp(pitch, -limit.y, limit.y));
         }
 
+        /// <summary>
+        /// Yuvarlak bir şeye sarılan parmak: boğumdan çıkan <paramref name="length"/> boyundaki parça öbür ucuyla çembere
+        /// değecek açı (derece). Düzlem: x parmaklar yönü, y avuç içi; 0 = düz ileri, 90 = avuca doğru.
+        /// </summary>
+        /// <param name="outer">Dıştan sarılır (parmaklar); değilse bilek tarafından (başparmak).</param>
+        public static float WrapAngle(Vector2 joint, Vector2 center, float length, float radius, bool outer)
+        {
+            var to = center - joint;
+            var distance = to.magnitude;
+            if (distance < 0.0001f || length <= 0f)
+            {
+                return 0f;
+            }
+
+            var cos = (distance * distance + length * length - radius * radius) / (2f * distance * length);
+            var spread = Mathf.Acos(Mathf.Clamp(cos, -1f, 1f)) * Mathf.Rad2Deg;
+            return Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg + (outer ? -spread : spread);
+        }
+
         /// <summary>-180..180 aralığında açı.</summary>
         public static float Signed(float degrees) => Mathf.DeltaAngle(0f, degrees);
+
+        /// <summary>
+        /// Yiyecekten kalan pay (1 bütün): her lokmanın ortasında kısalır, bitince yenisi gelir.
+        /// </summary>
+        /// <param name="bites">Bir yiyecek kaç lokma.</param>
+        /// <param name="left">Son lokmadan önce kalan en küçük pay.</param>
+        public static float FoodLeft(float time, float period, float biteShare, int bites, float left)
+        {
+            if (period <= 0f || bites <= 1)
+            {
+                return 1f;
+            }
+
+            var eaten = Mathf.FloorToInt(time / period + 1f - biteShare * 0.5f);
+            return Mathf.Lerp(1f, left, Mathf.Repeat(eaten, bites) / (bites - 1));
+        }
 
         /// <summary>
         /// Bir lokmanın evresi: 0 = el masada, 1 = el ağızda. Döngünün <paramref name="biteShare"/> kadarı lokmadır.

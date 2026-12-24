@@ -3,17 +3,27 @@ using System.Collections.Generic;
 
 namespace MrWashee.Customers
 {
-    /// <summary>Sabit sayıda yer (makine, koltuk): boş olanı ver, bırak. Düz C#.</summary>
+    /// <summary>Makine ve koltuk yerlerini ayırır, bırakır ve kapasiteyi artırır. Düz C#.</summary>
     public sealed class SlotPool
     {
-        private readonly int[] _owners;
+        private int[] _owners;
 
         public SlotPool(int count)
         {
             _owners = new int[Math.Max(0, count)];
-            for (var i = 0; i < _owners.Length; i++)
+            Clear();
+        }
+
+        internal void Expand(int count)
+        {
+            var previous = _owners.Length;
+            if (count > previous)
             {
-                _owners[i] = -1;
+                Array.Resize(ref _owners, count);
+                for (var i = previous; i < count; i++)
+                {
+                    _owners[i] = -1;
+                }
             }
         }
 

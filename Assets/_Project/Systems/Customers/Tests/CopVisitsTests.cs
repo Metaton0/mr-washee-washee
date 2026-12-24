@@ -46,6 +46,15 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void BoundFlow_KnowsPasswordWithoutMachines()
+        {
+            _flow.BindServices(() => null, () => null, _cops);
+            var id = CopAtCounter(new CopVisitSpec("a", new[] { "police_boots" }, true));
+            Assert.IsTrue(_flow.TryGetSpeakAs(id, out var type));
+            Assert.AreEqual(CustomerTypeIds.Regular, type);
+        }
+
+        [Test]
         public void Plan_SpreadsArrivalsEvenly_AsCopType()
         {
             var arrivals = _cops.Plan(new[] { Visit("a"), Visit("b"), Visit("c") }, 100f, 300f);

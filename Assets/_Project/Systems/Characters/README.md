@@ -19,7 +19,8 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 | `Runtime/HandProp.cs` | NPC'nin elindeki eşya (yalnızca görünüş, #187): taşıyan yere serilirse düşer; kalkınca eli yetişirse alır, uzağa savrulduysa eşya yerde kalır. |
 | `Logic/ReachMotion.cs` | Kısa el hareketinin zamanı (çıkar, değer, döner) ve kol yetmeyince gövdenin atılması (düz C#, #186). |
 | `Editor/CharacterSetup.cs` | Kurulum: `MrWashee/Kurulum/Karakterler`. İçe aktarma, malzeme, animator, prefab'lar; Customer, GangMember, GangLeader, OldMan, OrderCourier, OrderThief ve Player prefab'larını giydirir. Tekrar çalıştırılabilir. |
-| `Art/Source~/character_build.py` | Blender üretimi (13 karakter + eller). Unity bu klasörü görmez. |
+| `Runtime/OutdoorLit.cs` + `Logic/OutdoorShare.cs` | Işık verisi yalnızca iç mekanda pişmiş; kapıdan çıkan karakter yumuşakça dış ortam ışığına geçer, yoksa gölgede simsiyah kalır (#191). Kurulum ekler. |
+| `Art/Source~/character_sculpt.py` | Blender üretimi (13 karakter + eller, #191). Yardımcıları `sculpt`, `heads`, `people`, `bodies`, `wardrobe`; iskelet ve klipler `character_build.py`'den. Unity bu klasörü görmez. Adımlar: [üretim rehberi](../../../../docs/uretim/ASSET_PRODUCTION_GUIDE.md). |
 
 ## Kullanım
 
@@ -39,7 +40,7 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 
 ## Yeni karakter eklemek
 
-1. `character_build.py` içine tarifini ekle, çalıştır: `blender -b --factory-startup -P character_build.py -- <id> ../Models`
+1. Yüzünü `people.py`, kıyafetini `wardrobe.py` içine ekle, çalıştır: `blender -b --factory-startup -P character_sculpt.py -- <id> ../Models`
 2. `CharacterSetup.Looks` listesine satır ekle, `Karakterler` menüsünü çalıştır.
 3. Prefab'ı [docs/25](../../../../docs/25-obje-envanteri.md) JSON'undaki `haric` listesine yaz (kendi başına obje değil, görünüş).
 

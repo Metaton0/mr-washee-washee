@@ -1,6 +1,7 @@
 using System.Collections;
 using FishNet;
 using FishNet.Managing;
+using MrWashee.Networking;
 using MrWashee.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,6 +53,7 @@ namespace MrWashee.Player
             // Metin sağlayıcısını ana menü kurar; sahne doğrudan açıldıysa ekranda anahtar adları görünmesin.
             Loc.Provider ??= new UnityTextProvider();
             IsActive = true;
+            GameMenu.LeaveRequested += Leave;
             _spawner.SpawnOnStartScenes = true;
             var root = Instantiate(_localNetworkRoot);
             UnitySceneManager.MoveGameObjectToScene(root, gameObject.scene);
@@ -71,15 +73,18 @@ namespace MrWashee.Player
             var cursorWasFree = _cursorWasFree;
             _cursorWasFree = Cursor.lockState != CursorLockMode.Locked;
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && cursorWasFree)
+            if (!GameMenu.Present && keyboard != null && keyboard.escapeKey.wasPressedThisFrame && cursorWasFree)
             {
                 Leave();
             }
         }
 
+        private void OnDestroy() => GameMenu.LeaveRequested -= Leave;
+
         private void Leave()
         {
             IsActive = false;
+            GameMenu.LeaveRequested -= Leave;
             if (_manager != null)
             {
                 if (_manager.IsClientStarted)

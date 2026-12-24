@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Customers
@@ -18,6 +19,9 @@ namespace MrWashee.Customers
         private readonly List<Vector3> _machineFacings = new List<Vector3>();
         private readonly List<Vector3> _machineFronts = new List<Vector3>();
         private readonly List<Vector3> _seats = new List<Vector3>();
+        private const float SameTable = 0.6f; // kırılan masanın yeri ile masa noktası arasındaki en büyük fark (m)
+        private readonly List<Vector3> _brokenTables = new List<Vector3>();
+        private readonly HashSet<int> _lostChairs = new HashSet<int>();
         private readonly List<Vector3> _seatTables = new List<Vector3>();
 
         /// <param name="counter">Tezgahın müşteri tarafı (<c>CounterCustomer</c>); ileri yönü işçiye bakar.</param>
@@ -36,6 +40,43 @@ namespace MrWashee.Customers
 
         /// <summary>Kapı dışı: doğma ve çıkış noktası.</summary>
         public Vector3 Street { get; }
+
+        /// <summary>Host: kırılan masa ya da müşterinin altındaki sandalye oturma pozunu sonlandırır.</summary>
+        public void OnFurnitureBroken(PropBroken prop, int? occupant)
+        {
+            if (prop.TypeId == "casino_table")
+            {
+                _brokenTables.Add(prop.Position);
+            }
+            else if (prop.TypeId == "chair" && occupant.HasValue)
+            {
+                _lostChairs.Add(occupant.Value);
+            }
+        }
+
+        /// <summary>Gün başında eşyalar tamir edilir.</summary>
+        public void ResetFurniture()
+        {
+            _brokenTables.Clear();
+            _lostChairs.Clear();
+        }
+
+        /// <summary>Oturma pozu için masa ve müşterinin sandalyesi sağlam mı?</summary>
+        public bool CanSit(int customerId, Vector3 table) =>
+            !_lostChairs.Contains(customerId) && !IsBroken(table);
+
+        private bool IsBroken(Vector3 table)
+        {
+            foreach (var broken in _brokenTables)
+            {
+                if (new Vector2(broken.x - table.x, broken.z - table.z).sqrMagnitude < SameTable * SameTable)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         public int MachineCount => _machines.Count;
 

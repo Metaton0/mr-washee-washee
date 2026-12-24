@@ -10,7 +10,7 @@ namespace MrWashee.Characters.Editor
     /// <summary>
     /// Karakter modellerini oyuna bağlar (#159). Tekrar çalıştırmak güvenli. Menü <c>MrWashee/Kurulum/Karakterler</c>;
     /// kapalıyken <c>-batchmode -executeMethod MrWashee.Characters.Editor.CharacterSetup.Run -quit</c>.
-    /// Modeller <c>Art/Source~/character_build.py</c> (Blender) ile üretilir.
+    /// Modeller <c>Art/Source~/character_sculpt.py</c> (Blender) ile üretilir (#191).
     /// </summary>
     public static class CharacterSetup
     {
@@ -53,12 +53,13 @@ namespace MrWashee.Characters.Editor
                 AssetDatabase.StartAssetEditing();
                 foreach (var look in Looks)
                 {
-                    ImportTexture(Models + "CH_" + look.id + ".png");
+                    ImportTexture(Models + "CH_" + look.id + ".png", false);
+                    ImportTexture(Models + "CH_" + look.id + "_N.png", true);
                     ImportModel(Models + "CH_" + look.id + ".fbx", true);
                 }
 
-                ImportTexture(Models + "CH_hand_fist.png");
-                ImportTexture(Models + "CH_hand_grip.png");
+                ImportTexture(Models + "CH_hands.png", false);
+                ImportTexture(Models + "CH_hands_N.png", true);
                 ImportModel(Models + "CH_hands.fbx", false);
             }
             finally
@@ -78,6 +79,7 @@ namespace MrWashee.Characters.Editor
                 row.FindPropertyRelative("Prefab").objectReferenceValue = BuildPrefab(Looks[i].id, controller);
                 row.FindPropertyRelative("Everyday").boolValue = Looks[i].everyday;
                 row.FindPropertyRelative("Eats").boolValue = Looks[i].eats;
+                SetManner(row.FindPropertyRelative("Manner"), Looks[i].id);
             }
 
             var tints = so.FindProperty("_playerTints");
@@ -106,15 +108,58 @@ namespace MrWashee.Characters.Editor
             Debug.Log("[CharacterSetup] Tamam: " + Looks.Length + " görünüş.");
         }
 
-        private static void ImportTexture(string path)
+        // Duruş ve alışkanlık (docs/uretim/referans/karakterler). Elle ayarlanmış satır ezilmez.
+        private static readonly Dictionary<string, Manner> Manners = new Dictionary<string, Manner>
+        {
+            ["retired_uncle"] = Habitual(-1f, 0f, 0.012f, Habit.Tie, 2.6f, 11f, 0.03f),
+            ["student"] = new Manner { Lean = 3f, HeadUp = 2f, Sway = 0.02f, Habit = Habit.Strap, HabitSeconds = 4f, HabitEvery = 9f, HabitWalking = true, Depth = 0.02f },
+            ["housewife"] = Habitual(0f, 0f, 0.016f, Habit.Apron, 2.8f, 12f, 0.07f),
+            ["courier"] = Habitual(1f, 0f, 0.022f, Habit.LookAround, 2.6f, 9f, 0f),
+            ["suit_clerk"] = Habitual(1f, 0f, 0.008f, Habit.Glasses, 1.9f, 8f, 0f),
+            ["tracksuit_youth"] = Habitual(2f, 1f, 0.034f, Habit.LookAround, 2.2f, 8f, 0f),
+            ["neighbour"] = Habitual(0f, 0f, 0.022f, Habit.LookAround, 3.2f, 10f, 0f),
+            ["glutton"] = Habitual(-4f, -3f, 0.014f, Habit.Belly, 2.6f, 9f, 0.16f),
+            ["gang_member"] = Habitual(-1f, 0f, 0.016f, Habit.LookAround, 3.4f, 9f, 0f),
+            ["gang_leader"] = Habitual(-3f, -1f, 0.014f, Habit.Palm, 1.8f, 10f, 0.03f),
+            ["old_man"] = Habitual(13f, 10f, 0.012f, Habit.RaiseHead, 2.4f, 9f, 0f),
+            ["thief"] = Habitual(7f, 6f, 0.018f, Habit.LookAround, 1.8f, 4.5f, 0f),
+            ["employee"] = Habitual(0f, 0f, 0.018f, Habit.None, 2f, 10f, 0f)
+        };
+
+        private static Manner Habitual(float lean, float headUp, float sway, Habit habit, float seconds, float every, float depth) =>
+            new Manner { Lean = lean, HeadUp = headUp, Sway = sway, Habit = habit, HabitSeconds = seconds, HabitEvery = every, Depth = depth };
+
+        private static void SetManner(SerializedProperty row, string id)
+        {
+            if (row.FindPropertyRelative("HabitSeconds").floatValue > 0f)
+            {
+                return;
+            }
+
+            var manner = Manners[id];
+            row.FindPropertyRelative("Lean").floatValue = manner.Lean;
+            row.FindPropertyRelative("HeadUp").floatValue = manner.HeadUp;
+            row.FindPropertyRelative("Sway").floatValue = manner.Sway;
+            row.FindPropertyRelative("Habit").intValue = (int)manner.Habit;
+            row.FindPropertyRelative("HabitSeconds").floatValue = manner.HabitSeconds;
+            row.FindPropertyRelative("HabitEvery").floatValue = manner.HabitEvery;
+            row.FindPropertyRelative("HabitWalking").boolValue = manner.HabitWalking;
+            row.FindPropertyRelative("Depth").floatValue = manner.Depth;
+        }
+
+        private static void ImportTexture(string path, bool normal)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null)
             {
-                throw new InvalidOperationException(path + " yok; önce character_build.py çalıştırılmalı.");
+                throw new InvalidOperationException(path + " yok; önce character_sculpt.py çalıştırılmalı.");
             }
 
-            importer.maxTextureSize = 1024;
+            importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = !normal;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput; // Alfa: parlaklık (kumaş, deri, metal ayrı).
+            importer.alphaIsTransparency = false;
+            importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.streamingMipmaps = true;
             importer.SaveAndReimport();
@@ -125,7 +170,7 @@ namespace MrWashee.Characters.Editor
             var importer = AssetImporter.GetAtPath(path) as ModelImporter;
             if (importer == null)
             {
-                throw new InvalidOperationException(path + " yok; önce character_build.py çalıştırılmalı.");
+                throw new InvalidOperationException(path + " yok; önce character_sculpt.py çalıştırılmalı.");
             }
 
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
@@ -170,7 +215,7 @@ namespace MrWashee.Characters.Editor
             var clips = Clips(Looks[0].id);
             if (!LoopClips.Concat(ActionClips).All(clips.ContainsKey))
             {
-                throw new InvalidOperationException("Modelde klip eksik; character_build.py yeniden çalıştırılmalı.");
+                throw new InvalidOperationException("Modelde klip eksik; character_sculpt.py yeniden çalıştırılmalı.");
             }
 
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
@@ -266,7 +311,6 @@ namespace MrWashee.Characters.Editor
         private static CharacterVisual BuildPrefab(string id, AnimatorController controller)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "CH_" + id + ".fbx");
-            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Models + "CH_" + id + ".png");
             var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
             try
             {
@@ -278,10 +322,16 @@ namespace MrWashee.Characters.Editor
                 {
                     var kind = Kind(materials[i] != null ? materials[i].name : string.Empty);
                     outfit = kind == "outfit" ? i : outfit;
-                    materials[i] = EnsureMaterial("CH_" + id + "_" + kind, texture, Smoothness(kind));
+                    materials[i] = EnsureMaterial("CH_" + id + "_" + kind, "CH_" + id);
                 }
 
                 renderer.sharedMaterials = materials;
+                AssetDatabase.DeleteAsset(MaterialFolder + "/CH_" + id + "_skin.mat"); // Eski modelin ayrı ten malzemesi (#191).
+                if (outfit < 0)
+                {
+                    AssetDatabase.DeleteAsset(MaterialFolder + "/CH_" + id + "_outfit.mat");
+                }
+
                 renderer.updateWhenOffscreen = false;
                 var bounds = renderer.localBounds;
                 bounds.Expand(bounds.size * 0.5f); // Otururken / yerdeyken de görüş alanı elemesine takılmasın.
@@ -294,12 +344,21 @@ namespace MrWashee.Characters.Editor
                 var visual = go.GetComponent<CharacterVisual>();
                 visual = visual != null ? visual : go.AddComponent<CharacterVisual>();
                 visual.Configure(animator, renderer, outfit);
+                AddOutdoorLight(go);
                 var saved = PrefabUtility.SaveAsPrefabAsset(go, PrefabFolder + "/CH_" + id + ".prefab");
                 return saved.GetComponent<CharacterVisual>();
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        private static void AddOutdoorLight(GameObject go)
+        {
+            if (go.GetComponent<OutdoorLit>() == null)
+            {
+                go.AddComponent<OutdoorLit>();
             }
         }
 
@@ -334,11 +393,9 @@ namespace MrWashee.Characters.Editor
         }
 
         private static string Kind(string material) =>
-            material.Contains("outfit") ? "outfit" : material.Contains("cloth") ? "cloth" : "skin";
+            material.Contains("outfit") ? "outfit" : "cloth";
 
-        private static float Smoothness(string kind) => kind == "skin" ? 0.38f : 0.12f;
-
-        private static Material EnsureMaterial(string name, Texture2D texture, float smoothness)
+        private static Material EnsureMaterial(string name, string texture)
         {
             var path = MaterialFolder + "/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -348,10 +405,17 @@ namespace MrWashee.Characters.Editor
                 AssetDatabase.CreateAsset(material, path);
             }
 
-            material.SetTexture("_BaseMap", texture);
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + texture + ".png"));
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + texture + "_N.png"));
+            material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_SmoothnessTextureChannel", 1f);
+            material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
             material.SetColor("_BaseColor", Color.white);
-            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_Smoothness", 1f);
             material.SetFloat("_Metallic", 0f);
+            // Kol kalkınca koltuk altındaki kıvrım ters döner; tek yüzlü çizilirse giyside delik görünür (#191).
+            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            material.doubleSidedGI = true;
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -473,7 +537,12 @@ namespace MrWashee.Characters.Editor
                 var fistModels = new[] { Hand(right, "Fist", false), Hand(left, "Fist", true) };
                 var gripModels = new[] { Hand(right, "Grip", false), Hand(left, "Grip", true) };
                 SetReferences(fists, "_fistModels", fistModels);
+                var cup = Hand(right, "Cup", false);
+                cup.transform.localPosition = CupSpot;
+                cup.transform.localRotation = Quaternion.Euler(0f, 0f, CupRoll);
+                SetReference(fists, "_cupModel", cup);
                 SetReferences(fists, "_gripModels", gripModels);
+                AddOutdoorLight(fists.gameObject);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally
@@ -486,6 +555,10 @@ namespace MrWashee.Characters.Editor
         private const float HandScale = 1.75f;
         private static readonly Vector3 HandRest = new Vector3(0.27f, -0.27f, 0.42f);
         private static readonly Vector3 HandEuler = new Vector3(-14f, -14f, 8f);
+
+        // Bardak tutan el yan döner: avuç içeri bakar, başparmak üstte kalır.
+        private const float CupRoll = -85f;
+        private static readonly Vector3 CupSpot = new Vector3(0f, 0.05f, 0.03f);
 
         private static GameObject Hand(Transform fist, string pose, bool mirrored)
         {
@@ -510,7 +583,6 @@ namespace MrWashee.Characters.Editor
 
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "CH_hands.fbx");
             var source = model.GetComponentsInChildren<MeshFilter>(true).First(f => f.name == "Hand_" + pose);
-            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Models + "CH_hand_" + pose.ToLowerInvariant() + ".png");
             var pivot = new GameObject(pose);
             pivot.transform.SetParent(fist, false);
             pivot.transform.localScale = new Vector3(HandScale * side, HandScale, HandScale);
@@ -520,8 +592,7 @@ namespace MrWashee.Characters.Editor
             go.transform.localScale = source.transform.lossyScale;
             go.GetComponent<MeshFilter>().sharedMesh = source.sharedMesh;
             var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials
-                .Select(m => { var kind = Kind(m != null ? m.name : string.Empty); return EnsureMaterial("CH_hand_" + pose.ToLowerInvariant() + "_" + kind, texture, Smoothness(kind)); }).ToArray();
+            renderer.sharedMaterial = EnsureMaterial("CH_hands", "CH_hands");
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             pivot.SetActive(pose == "Fist");
             return pivot;

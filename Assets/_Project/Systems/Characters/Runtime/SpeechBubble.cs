@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -109,7 +110,7 @@ namespace MrWashee.Characters
             _camera = _camera != null ? _camera : Camera.main;
             if (_camera != null)
             {
-                transform.localScale = _baseScale * pop * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
+                transform.localScale = _baseScale * pop * GameSettings.Current.SubtitleScale * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
             }
 
             _text = _text != null ? _text : GetComponent<TMP_Text>();

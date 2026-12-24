@@ -102,6 +102,14 @@ namespace MrWashee.Characters
         private float _gesture;
         private SeatActing _actingTarget;
         private SeatActing _actingNow;
+        private Face _face;
+        private LifeRhythm _rhythm;
+        private bool _speaking;
+        private float _mouthOpen;
+        private Vector2 _gazeWant;
+        private bool _exactRight;
+        private float _exact;
+        private Transform _mouth;
         private Vector3? _lookAt;
         private Vector2 _gaze;
 
@@ -138,9 +146,30 @@ namespace MrWashee.Characters
         /// <summary>Başın kişiye göre yeri (son kare); masadaki hareketler ona göre kurulur.</summary>
         public Vector3 HeadLocal { get; private set; } = new Vector3(0f, 1.1f, 0.05f);
 
-        /// <summary>Otururken üst gövdenin hedef duruşu; geçişi görünüş yumuşatır. <c>null</c> = eller masada.</summary>
-        public void SetActing(SeatActing? acting)
+        /// <summary>Dudakların kişiye göre yeri (son kare): bardak ve lokma buraya gelir.</summary>
+        public Vector3 MouthLocal { get; private set; } = new Vector3(0f, 1.12f, 0.15f);
+
+        /// <summary>Yiyenin elindekinden kalan pay (0-1).</summary>
+        public float FoodLeft { get; private set; } = 1f;
+
+        /// <summary>Yiyenin sol elindeki yiyeceğin pozu (köken alt ucu, y boyunca).</summary>
+        public bool TryGetFood(out Pose food)
         {
+            food = default;
+            if (!TryGetHand(true, out var wrist, out var hand))
+            {
+                return false;
+            }
+
+            food = GlassGrip.Glass(wrist, hand, _set.Food, true);
+            return true;
+        }
+
+        /// <summary>Otururken üst gövdenin hedef duruşu; geçişi görünüş yumuşatır. <c>null</c> = eller masada.</summary>
+        /// <param name="exactRight">Sağ el bir şeye dokunuyor (bardak): yumuşatma ve gezinme olmadan tam yerine gider.</param>
+        public void SetActing(SeatActing? acting, bool exactRight = false)
+        {
+            _exactRight = exactRight && acting.HasValue;
             if (acting.HasValue && !_acting)
             {
                 _actingNow = acting.Value;
@@ -281,6 +310,9 @@ namespace MrWashee.Characters
             local = arm != null ? transform.InverseTransformPoint(arm.Upper.position) : default;
             return arm != null;
         }
+
+        /// <summary>Konuşuyor: ağzı oynar.</summary>
+        public void SetSpeaking(bool speaking) => _speaking = speaking;
 
         /// <summary>Bakılan nokta (dünya); <c>null</c> = önüne.</summary>
         public void LookAt(Vector3? point) => _lookAt = point;
@@ -424,14 +456,19 @@ namespace MrWashee.Characters
             TickWindUp(dt);
             StepOut(ragdoll, dt);
             ApplyPose(dt);
+            TickLife(dt);
+            ApplyStance();
             ApplyLying();
             _gesture = Mathf.MoveTowards(_gesture, _gesturing && !ragdoll && _sit < 0.05f ? 1f : 0f, dt * _set.GestureEase);
             _holdL = Mathf.MoveTowards(_holdL, _handlingOn && _handlingLeft && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
             _holdR = Mathf.MoveTowards(_holdR, _handlingOn && _handlingRight && !ragdoll ? 1f : 0f, dt * _set.HandlingEase);
+            ApplyHabit();
             ApplyHands(dt);
             ApplyReach();
             ApplyGaze(ragdoll, dt);
+            ApplyFace(dt);
             HeadLocal = transform.InverseTransformPoint(_head.position);
+            MouthLocal = _mouth != null ? transform.InverseTransformPoint(_mouth.position) : HeadLocal + new Vector3(0f, 0.05f, 0.1f);
             ApplyRagdoll(ragdoll);
             Posed?.Invoke();
         }
@@ -549,6 +586,96 @@ namespace MrWashee.Characters
 
         }
 
+        // Ayakta, yere serili değil, oturmuyor (0-1).
+        private float Standing => (1f - Mathf.Clamp01(_sit * 4f)) * (1f - _ragdollWeight) * (1f - Mathf.Clamp01(_lie * 4f));
+
+        private void TickLife(float dt)
+        {
+            var standing = Standing > 0.95f && !_crouching && _drop < 0.02f;
+            var busy = _holdL > 0f || _holdR > 0f || _gesture > 0f || _handlingOn || _gesturing || _strike.Active || _touch.Active || _windUpSeconds > 0f;
+            _rhythm.Tick(dt, _look.Manner, standing && _speed < 0.12f, standing && !busy);
+        }
+
+        /// <summary>Kişinin duruşu: eğimi, nefesi, ağırlığını verdiği bacak.</summary>
+        private void ApplyStance()
+        {
+            var weight = 1f - _ragdollWeight;
+            if (weight <= 0f || _lie > 0f)
+            {
+                return;
+            }
+
+            var right = transform.right;
+            var manner = _look.Manner;
+            var breath = Mathf.Sin((Time.time + _phase) * _set.BreathSpeed) * _set.BreathDegrees * 0.5f * Standing;
+            var shift = _rhythm.Weight * Standing;
+            _abdomen.rotation = Quaternion.AngleAxis(shift * manner.Sway * 90f, transform.forward) * Quaternion.AngleAxis(manner.Lean * weight + breath, right) * _abdomen.rotation;
+            _head.rotation = Quaternion.AngleAxis(-shift * manner.Sway * 60f, transform.forward) * Quaternion.AngleAxis(-manner.HeadUp * weight - breath, right) * _head.rotation;
+            if (Mathf.Abs(shift) * manner.Sway < 0.001f)
+            {
+                return;
+            }
+
+            // Kalça bir bacağın üstüne kayar, ayaklar yerinde kalır.
+            var footL = _legL.EndPosition;
+            var footR = _legR.EndPosition;
+            _body.position += right * (shift * manner.Sway) - transform.up * (Mathf.Abs(shift) * manner.Sway * 0.18f);
+            _legL.Reach(footL, transform.forward, 1f);
+            _legR.Reach(footR, transform.forward, 1f);
+        }
+
+        /// <summary>Kravat düzeltme, gözlük itme, etrafa bakma…</summary>
+        private void ApplyHabit()
+        {
+            var weight = Mathf.SmoothStep(0f, 1f, _rhythm.HabitWeight);
+            if (weight < 0.01f || !TryGetShoulder(false, out var shoulder))
+            {
+                return;
+            }
+
+            var pose = HabitPoses.Pose(_look.Manner.Habit, _rhythm.HabitPhase, MouthLocal, shoulder, _look.Manner.Depth, out var left, out var right);
+            var side = transform.right;
+            _abdomen.rotation = Quaternion.AngleAxis(pose.Lean * weight, side) * _abdomen.rotation;
+            _head.rotation = Quaternion.AngleAxis(pose.Turn * weight, transform.up) * Quaternion.AngleAxis(pose.Nod * weight, side) * _head.rotation;
+            if (left)
+            {
+                PlaceArm(_armL, _handL, -1f, pose.Left, weight, 1f);
+            }
+
+            if (right)
+            {
+                PlaceArm(_armR, _handR, 1f, pose.Right, weight, 1f);
+            }
+        }
+
+        /// <summary>Göz kapağı, gözler ve çene; hareketler başın kendi yönüne göre.</summary>
+        private void ApplyFace(float dt)
+        {
+            if (_face == null)
+            {
+                return;
+            }
+
+            var bite = _look.Eats && _reach > 0.01f ? LimbMath.Bite(Time.time + _phase, _set.BitePeriod, _set.BiteShare) : 0f;
+            var jaw = _set.JawDegrees;
+            var open = _exactRight ? jaw.z * 0.35f * _exact : 0f;
+            if (_speaking)
+            {
+                // Heceler: iki farklı hızın çarpımı tekdüze durmaz.
+                var time = Time.time + _phase;
+                open = jaw.x * Mathf.Abs(Mathf.Sin(time * 9.3f) * Mathf.Sin(time * 3.1f + 1f));
+            }
+            else if (_look.Eats && _reach > 0.5f)
+            {
+                open = Mathf.Lerp(jaw.y * (0.5f + 0.5f * Mathf.Sin((Time.time + _phase) * _set.ChewSpeed)), jaw.z, bite);
+            }
+
+            _mouthOpen = Mathf.Lerp(_mouthOpen, open, LimbMath.Ease(18f, dt));
+            // Gözler baştan önce döner; baş yetişince ortaya gelir.
+            var lead = _lookAt.HasValue ? _gazeWant - _gaze : Vector2.zero;
+            _face.Apply(IsDown ? 1f : _rhythm.Lids, _rhythm.Glance * (_lookAt.HasValue ? 0.3f : 1f) + lead * 0.6f, _mouthOpen);
+        }
+
         /// <summary>Yerde kütük gibi durmaz: kollar yana açılır, bir diz kırılır.</summary>
         private void ApplyLying()
         {
@@ -605,21 +732,23 @@ namespace MrWashee.Characters
             }
 
             _actingNow = SeatActing.Lerp(_actingNow, _actingTarget, LimbMath.Ease(_set.ActingEase, dt));
+            _exact = Mathf.MoveTowards(_exact, _exactRight ? 1f : 0f, dt * _set.HandlingEase);
+            if (_exactRight)
+            {
+                _actingNow.Right = HandPose.Lerp(_actingNow.Right, _actingTarget.Right, _exact);
+            }
+
             var pose = _actingNow;
             var drift = _set.TableHandDrift;
             pose.Left.Wrist += new Vector3(Mathf.Sin(time * 0.7f + 2f), 0f, Mathf.Cos(time * 1.1f)) * drift;
-            pose.Right.Wrist += new Vector3(Mathf.Sin(time * 0.9f), 0f, Mathf.Sin(time * 1.3f)) * drift;
+            pose.Right.Wrist += new Vector3(Mathf.Sin(time * 0.9f), 0f, Mathf.Sin(time * 1.3f)) * (drift * (1f - _exact));
             nod = pose.Nod;
             if (_look.Eats && _reach > 0.01f)
             {
                 var bite = LimbMath.Bite(time, _set.BitePeriod, _set.BiteShare);
-                var mouth = _set.BiteHand;
-                var toMouth = pose.Left;
-                toMouth.Wrist = transform.InverseTransformPoint(_head.position) + new Vector3(-mouth.x, mouth.y, mouth.z);
-                toMouth.Fingers = new Vector3(0.45f, 0.45f, -0.75f);
-                toMouth.Palm = new Vector3(0.6f, 0.2f, -0.6f);
-                toMouth.Curl = 0.6f;
-                pose.Left = HandPose.Lerp(pose.Left, toMouth, bite);
+                FoodLeft = LimbMath.FoodLeft(time, _set.BitePeriod, _set.BiteShare, _set.BitesPerFood, _set.FoodLeft);
+                var tilt = _set.FoodTilt;
+                pose.Left = GlassGrip.Food(pose.Left.Wrist + _set.FoodRest, MouthLocal, bite, tilt.x, tilt.y, _set.Food.Height * FoodLeft, _set.Food);
                 nod += Mathf.Sin(time * _set.ChewSpeed) * _set.ChewDegrees * (1f - bite) + bite * 8f;
             }
 
@@ -683,14 +812,17 @@ namespace MrWashee.Characters
         /// <summary>Baş, bakılan noktaya sınırlı döner.</summary>
         private void ApplyGaze(bool ragdoll, float dt)
         {
-            var want = Vector2.zero;
+            // Bakacak bir şey yoksa ve duruyorsa etrafa göz gezdirir.
+            var idle = Standing > 0.95f && _speed < 0.12f && _rhythm.HabitWeight <= 0f;
+            var want = idle && !ragdoll ? _rhythm.Look : Vector2.zero;
             if (_lookAt.HasValue && !ragdoll)
             {
                 var to = transform.InverseTransformPoint(_lookAt.Value) - transform.InverseTransformPoint(_head.position);
                 want = LimbMath.Gaze(to, _set.GazeLimit);
             }
 
-            _gaze = Vector2.Lerp(_gaze, want, LimbMath.Ease(_set.GazeEase, dt));
+            _gazeWant = want;
+            _gaze = Vector2.Lerp(_gaze, want, LimbMath.Ease(_lookAt.HasValue ? _set.GazeEase : _set.GazeEase * 0.5f, dt));
             if (_gaze.sqrMagnitude > 0.01f)
             {
                 _head.rotation = Quaternion.AngleAxis(_gaze.x, transform.up) * Quaternion.AngleAxis(_gaze.y, transform.right) * _head.rotation;
@@ -784,11 +916,19 @@ namespace MrWashee.Characters
             _visual.FollowWithBounds(_body);
             _abdomen = _visual.Bone("Abdomen");
             _head = _visual.Bone("Head");
+            _mouth = _visual.Bone("Mouth");
             _armL = new Limb(_visual, "UpperArm.L", "LowerArm.L", "Wrist.L", false, 12f);
             _armR = new Limb(_visual, "UpperArm.R", "LowerArm.R", "Wrist.R", false, 12f);
             _armLength = _armR.Length;
             _legL = new Limb(_visual, "UpperLeg.L", "LowerLeg.L", "Foot.L", true, -14f);
             _legR = new Limb(_visual, "UpperLeg.R", "LowerLeg.R", "Foot.R", true, -14f);
+            _face = Face.Create(_visual, _head, transform.rotation);
+            _rhythm = new LifeRhythm(_set.Life, GetInstanceID());
+            foreach (var bone in new[] { "Eye.L", "Eye.R", "Lid.L", "Lid.R", "Jaw" })
+            {
+                AddLink(_visual.Bone(bone), null);
+            }
+
             AddLink(_body, "Pelvis");
             AddLink(_abdomen, null);
             AddLink(_visual.Bone("Torso"), "Chest");
@@ -837,6 +977,57 @@ namespace MrWashee.Characters
             var proxy = proxyName != null ? FindProxy(proxyName) : null;
             // Parçaların dinlenme dönüşü köke göre düz (greybox prefab'larda birim dönüş).
             _links.Add(new Link(bone, proxy, Quaternion.Inverse(transform.rotation) * bone.rotation));
+        }
+
+        /// <summary>Gözler, kapaklar ve çene.</summary>
+        private sealed class Face
+        {
+            // Kapağın gözü tümüyle örttüğü dönüş (modelden, derece).
+            private const float LidDegrees = 74f;
+
+            private readonly Transform _head;
+            private readonly Quaternion _fromHead;
+            private readonly Transform[] _eyes;
+            private readonly Transform[] _lids;
+            private readonly Transform _jaw;
+
+            private Face(Transform head, Quaternion fromHead, Transform[] eyes, Transform[] lids, Transform jaw)
+            {
+                _head = head;
+                _fromHead = fromHead;
+                _eyes = eyes;
+                _lids = lids;
+                _jaw = jaw;
+            }
+
+            /// <summary>Yüz kemikleri yoksa <c>null</c>.</summary>
+            public static Face Create(CharacterVisual visual, Transform head, Quaternion facing)
+            {
+                var eyes = new[] { visual.Bone("Eye.L"), visual.Bone("Eye.R") };
+                var lids = new[] { visual.Bone("Lid.L"), visual.Bone("Lid.R") };
+                var jaw = visual.Bone("Jaw");
+                return eyes[0] == null || eyes[1] == null || lids[0] == null || lids[1] == null || jaw == null
+                    ? null
+                    : new Face(head, Quaternion.Inverse(head.rotation) * facing, eyes, lids, jaw);
+            }
+
+            /// <param name="closed">Kapaklar (0 açık, 1 kapalı).</param>
+            /// <param name="look">Gözlerin dönmesi (derece: yana, aşağı).</param>
+            /// <param name="open">Çenenin açılması (derece).</param>
+            public void Apply(float closed, Vector2 look, float open)
+            {
+                var face = _head.rotation * _fromHead;
+                var right = face * Vector3.right;
+                var turn = Quaternion.AngleAxis(Mathf.Clamp(look.x, -22f, 22f), face * Vector3.up) * Quaternion.AngleAxis(Mathf.Clamp(look.y, -12f, 12f), right);
+                var lid = Quaternion.AngleAxis(closed * LidDegrees, right);
+                for (var i = 0; i < 2; i++)
+                {
+                    _eyes[i].rotation = turn * _eyes[i].rotation;
+                    _lids[i].rotation = lid * _lids[i].rotation;
+                }
+
+                _jaw.rotation = Quaternion.AngleAxis(open, right) * _jaw.rotation;
+            }
         }
 
         /// <summary>Bir model kemiği ve (varsa) izlediği greybox parça.</summary>
@@ -950,24 +1141,33 @@ namespace MrWashee.Characters
             }
         }
 
-        /// <summary>El: bileğin yönü ve parmakların kapanması.</summary>
+        /// <summary>El: bileğin yönü ve parmakların kapanması ya da bir şeye sarılması.</summary>
         private sealed class Hand
         {
             private static readonly string[] Fingers = { "Index", "Middle", "Ring", "Pinky" };
-            private const float FingerDegrees = 78f;
-            private const float ThumbDegrees = 35f;
+
+            // Yumrukta boğumların kapanması (derece): dipten uca.
+            private static readonly float[] FingerDegrees = { 78f, 88f, 55f };
+            private static readonly float[] ThumbDegrees = { 35f, 40f };
 
             public readonly Transform Wrist;
             public readonly List<Transform> Joints = new List<Transform>();
+            private readonly List<Transform[]> _fingers = new List<Transform[]>();
+            private readonly Transform[] _thumb;
             private readonly Quaternion _local;
-            private readonly int _thumbFrom;
+            private readonly float _side;
 
-            private Hand(Transform wrist, Quaternion local, List<Transform> joints, int thumbFrom)
+            private Hand(CharacterVisual visual, Transform wrist, Quaternion local, string side, bool right)
             {
                 Wrist = wrist;
                 _local = local;
-                Joints = joints;
-                _thumbFrom = thumbFrom;
+                _side = right ? 1f : -1f; // Başparmak el ekseninde bu yanda (sağ elde +x).
+                foreach (var finger in Fingers)
+                {
+                    _fingers.Add(Chain(visual, finger, side, 3));
+                }
+
+                _thumb = Chain(visual, "Thumb", side, 2);
             }
 
             /// <summary>z parmaklar, y avuç içi.</summary>
@@ -986,28 +1186,23 @@ namespace MrWashee.Characters
 
                 var along = middle.position - wrist.position;
                 var palm = Vector3.Cross(along, pinky.position - index.position) * (right ? -1f : 1f);
-                var local = Quaternion.Inverse(wrist.rotation) * Quaternion.LookRotation(along, palm);
-                var joints = new List<Transform>();
-                foreach (var finger in Fingers)
+                return new Hand(visual, wrist, Quaternion.Inverse(wrist.rotation) * Quaternion.LookRotation(along, palm), side, right);
+            }
+
+            private Transform[] Chain(CharacterVisual visual, string finger, string side, int count)
+            {
+                var chain = new List<Transform>();
+                for (var i = 2; i < 2 + count; i++)
                 {
-                    for (var i = 2; i <= 3; i++)
+                    var joint = visual.Bone(finger + i + "." + side);
+                    if (joint != null)
                     {
-                        var joint = visual.Bone(finger + i + "." + side);
-                        if (joint != null)
-                        {
-                            joints.Add(joint);
-                        }
+                        chain.Add(joint);
+                        Joints.Add(joint);
                     }
                 }
 
-                var thumbFrom = joints.Count;
-                var thumb = visual.Bone("Thumb2." + side);
-                if (thumb != null)
-                {
-                    joints.Add(thumb);
-                }
-
-                return new Hand(wrist, local, joints, thumbFrom);
+                return chain.ToArray();
             }
 
             public void Apply(Transform root, HandPose pose, float weight)
@@ -1020,12 +1215,52 @@ namespace MrWashee.Characters
                 var want = root.rotation * Quaternion.LookRotation(pose.Fingers, pose.Palm) * Quaternion.Inverse(_local);
                 Wrist.rotation = Quaternion.Slerp(Wrist.rotation, want, weight);
                 var frame = Rotation;
+                var hold = pose.HoldRadius > 0f ? pose.HoldShare * weight : 0f;
+                var curl = pose.Curl * weight * (1f - hold);
                 // Parmaklar avuç içine doğru kapanır: z'den y'ye dönüş.
                 var axis = frame * Vector3.left;
-                for (var i = 0; i < Joints.Count; i++)
+                foreach (var finger in _fingers)
                 {
-                    var degrees = (i >= _thumbFrom ? ThumbDegrees : FingerDegrees) * pose.Curl * weight;
-                    Joints[i].rotation = Quaternion.AngleAxis(degrees, axis) * Joints[i].rotation;
+                    for (var i = 0; i < finger.Length; i++)
+                    {
+                        finger[i].rotation = Quaternion.AngleAxis(FingerDegrees[i] * curl, axis) * finger[i].rotation;
+                    }
+                }
+
+                for (var i = 0; i < _thumb.Length; i++)
+                {
+                    _thumb[i].rotation = Quaternion.AngleAxis(ThumbDegrees[i] * curl, axis) * _thumb[i].rotation;
+                }
+
+                if (hold > 0f)
+                {
+                    foreach (var finger in _fingers)
+                    {
+                        Wrap(finger, frame, pose.HoldRadius, hold, true, 0f);
+                    }
+
+                    Wrap(_thumb, frame, pose.HoldRadius, hold, false, 0.3f * _side);
+                }
+            }
+
+            /// <summary>Her boğumu, ucu silindire değene kadar kapatır: parmak içine girmez, havada da kalmaz.</summary>
+            private void Wrap(Transform[] chain, Quaternion frame, float radius, float share, bool outer, float sideways)
+            {
+                var held = CarryPoses.HeldAxis(radius);
+                var center = new Vector2(held.z, held.y);
+                var reach = radius + CarryPoses.FingerRadius;
+                var inverse = Quaternion.Inverse(frame);
+                var length = 0f;
+                for (var i = 0; i < chain.Length; i++)
+                {
+                    var joint = inverse * (chain[i].position - Wrist.position);
+                    // Son boğumun ucunda kemik yok; önceki parçanın yönüyle sürer.
+                    var next = i + 1 < chain.Length ? inverse * (chain[i + 1].position - Wrist.position) - joint : inverse * (chain[i].position - chain[i - 1].position);
+                    length = i + 1 < chain.Length ? next.magnitude : length * 0.8f;
+                    var angle = LimbMath.WrapAngle(new Vector2(joint.z, joint.y), center, length, reach, outer) * Mathf.Deg2Rad;
+                    var toward = new Vector3(sideways, Mathf.Sin(angle), Mathf.Cos(angle));
+                    var turn = Quaternion.FromToRotation(frame * next, frame * toward);
+                    chain[i].rotation = Quaternion.Slerp(Quaternion.identity, turn, share) * chain[i].rotation;
                 }
             }
         }

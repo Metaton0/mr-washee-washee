@@ -2,6 +2,7 @@
     "name": "MrWashee.Player",
     "rootNamespace": "MrWashee.Player",
     "references": [
+        "UnityEngine.UI",
         "MrWashee.Shared",
         "MrWashee.Characters",
         "FishNet.Runtime",

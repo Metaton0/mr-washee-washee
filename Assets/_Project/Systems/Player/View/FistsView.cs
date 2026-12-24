@@ -21,6 +21,8 @@ namespace MrWashee.Player
         [SerializeField] private GameObject[] _fistModels = new GameObject[0];
         [Tooltip("Tutan eller (sağ, sol): eşya taşırken görünür.")]
         [SerializeField] private GameObject[] _gripModels = new GameObject[0];
+        [Tooltip("Bardak tutan sağ el: içki taşırken görünür.")]
+        [SerializeField] private GameObject _cupModel;
         [Tooltip("Varsa: eşya tutulurken sol tık yumruk değil fırlatmadır.")]
         [SerializeField] private PlayerGrabber _grabber;
 
@@ -70,8 +72,8 @@ namespace MrWashee.Player
 
         private void Awake()
         {
-            _right = new Arm(_rightFist, true, Model(_fistModels, 0), Model(_gripModels, 0));
-            _left = new Arm(_leftFist, false, Model(_fistModels, 1), Model(_gripModels, 1));
+            _right = new Arm(_rightFist, true, Model(_fistModels, 0), Model(_gripModels, 0), _cupModel);
+            _left = new Arm(_leftFist, false, Model(_fistModels, 1), Model(_gripModels, 1), null);
             _lastPosition = transform.position;
         }
 
@@ -186,8 +188,9 @@ namespace MrWashee.Player
             arm.Fist.localPosition = Vector3.Lerp(free.position, arm.Grip.position, weight);
             arm.Fist.localRotation = Quaternion.Slerp(free.rotation, arm.Grip.rotation, weight);
             arm.Fist.localScale = new Vector3(1f, 1f, Mathf.Lerp(stretch, 1f, weight));
-            var reaching = arm.Right && (_guard.IsReaching || CarriesItem);
-            arm.Show(grips || reaching || _motion.IsShoving);
+            var reaching = arm.Right && _guard.IsReaching;
+            var cup = arm.Right && CarriesItem && !grips;
+            arm.Show(cup ? HandShape.Cup : grips || reaching || _motion.IsShoving ? HandShape.Open : HandShape.Fist);
         }
 
         /// <summary>Bu el tutulan eşyayı tutuyorsa bileğin yeri: avuç, eşyanın çizilen yerindeki tutma noktasında.</summary>
@@ -297,7 +300,14 @@ namespace MrWashee.Player
 
         private static Vector3 Mirror(Vector3 offset, float side) => new Vector3(offset.x * side, offset.y, offset.z);
 
-        /// <summary>Ekrandaki bir el: dinlenme yeri, tuttuğu yer ve iki modeli (yumruk, tutan el).</summary>
+        private enum HandShape
+        {
+            Fist,
+            Open,
+            Cup
+        }
+
+        /// <summary>Ekrandaki bir el: dinlenme yeri, tuttuğu yer ve modelleri (yumruk, tutan el, bardak tutan el).</summary>
         private sealed class Arm
         {
             public readonly Transform Fist;
@@ -305,7 +315,8 @@ namespace MrWashee.Player
             public readonly Pose Rest;
             private readonly GameObject _closed;
             private readonly GameObject _open;
-            private bool? _shownOpen;
+            private readonly GameObject _cup;
+            private HandShape? _shown;
 
             /// <summary>Tutma payı: 0 = boş, 1 = eşyada.</summary>
             public float Hold;
@@ -313,7 +324,7 @@ namespace MrWashee.Player
             /// <summary>Eşyadaki bileğin (son) yeri; bırakınca el oradan döner.</summary>
             public Pose Grip;
 
-            public Arm(Transform fist, bool right, GameObject closed, GameObject open)
+            public Arm(Transform fist, bool right, GameObject closed, GameObject open, GameObject cup)
             {
                 Fist = fist;
                 Right = right;
@@ -321,28 +332,34 @@ namespace MrWashee.Player
                 Grip = Rest;
                 _closed = closed;
                 _open = open;
-                Show(false);
+                _cup = cup;
+                Show(HandShape.Fist);
             }
 
             public float Side => Right ? 1f : -1f;
 
-            /// <summary>Boş elde yumruk; tutan, iten, uzanan elde açık model.</summary>
-            public void Show(bool open)
+            /// <summary>Boş elde yumruk; tutan, iten, uzanan elde açık model; içki taşırken bardak tutan el.</summary>
+            public void Show(HandShape shape)
             {
-                if (_shownOpen == open)
+                if (_shown == shape)
                 {
                     return;
                 }
 
-                _shownOpen = open;
+                _shown = shape;
                 if (_closed != null)
                 {
-                    _closed.SetActive(!open);
+                    _closed.SetActive(shape == HandShape.Fist);
                 }
 
                 if (_open != null)
                 {
-                    _open.SetActive(open);
+                    _open.SetActive(shape == HandShape.Open);
+                }
+
+                if (_cup != null)
+                {
+                    _cup.SetActive(shape == HandShape.Cup);
                 }
             }
         }

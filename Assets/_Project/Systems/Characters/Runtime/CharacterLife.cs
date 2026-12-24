@@ -54,6 +54,7 @@ namespace MrWashee.Characters
             }
 
             var talking = _bubble != null && _bubble.SecondsShown < _talkSeconds && _view.Speed < 0.3f;
+            _view.SetSpeaking(talking);
             _view.SetGesture(talking ? _talk.Pose(Time.time + _phase) : (SeatActing?)null);
         }
     }
