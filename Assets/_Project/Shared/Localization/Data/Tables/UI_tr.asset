@@ -1162,6 +1162,54 @@ MonoBehaviour:
     m_Localized: "Sayfa: fare tekerle\u011Fi"
     m_Metadata:
       m_Items: []
+  - m_Id: 3621920774791168
+    m_Localized: "Konu\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921148084224
+    m_Localized: Selam ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932405596160
+    m_Localized: "Sat\u0131n al ({0} \u20BA)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088576
+    m_Localized: "{0} \u20BA eksik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088577
+    m_Localized: "\xD6nce: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088578
+    m_Localized: "S\u0131radaki hedef: {0} \xB7 {1} / {2} \u20BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088579
+    m_Localized: "Her \u015Feye paran yetiyor!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088580
+    m_Localized: "Mekan\u0131n %{0} kadar\u0131 yenilendi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626948948369408
+    m_Localized: "Bo\u015F makine yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626949170667520
+    m_Localized: "Bo\u015F koltuk yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3628942979211264
+    m_Localized: "S\u0131rada: {0} \xB7 {1} \u20BA \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649832626397184
+    m_Localized: "Sigortay\u0131 kald\u0131r"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

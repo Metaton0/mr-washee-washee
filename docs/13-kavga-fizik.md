@@ -56,7 +56,7 @@ Ayakta → (vuruş) → Sendeliyor → (vuruş sayısı doldu ya da güçlü yum
 | Güçlü yumruk dolum süresi | 0,4 sn | 0,8 sn |
 | Güçlü yumruk savurma çarpanı | ×2 | ×1 |
 | Sersem NPC'yi tek başına taşıma | Evet, normal hız | Evet, yavaş (%50) |
-| Yumruk bekleme süresi | 0,35 sn | 0,45 sn |
+| Yumruk bekleme süresi (öneri, #191; eskiden 0,35 / 0,45) | 0,25 sn | 0,3 sn |
 | Yerde kalma (NPC) | 3 sn | |
 | Yerde kalma (oyuncu, çeteci vurursa) | 3 sn, sonra kalkar | |
 | Çeteci sersemletmek için | Normal NPC'nin 2 katı vuruş | |
@@ -82,6 +82,8 @@ Video 0:12 ve 0:18'deki gibi: fırlayan beden ya da fırlatılan eşya çarptı�
 | Çamaşırhane vitrin camı | Evet | 150 ₺ |
 | Çamaşır makinesi | Hayır, ama **bozulur** (bkz. `Machines`) | Bakım |
 | Kağıt, kartlar, fiş, çamaşır | Kırılmaz, **saçılır** | — |
+
+> **Öneri (eşyaya vuruş, #191, Efe'nin isteği 2026-12-24):** Yumruk, itme ve eldeki sopa/şişe eşyaya da değer. Serbest eşya bakılan yöne savrulur, itme hasar vermez. Sade yumruk şişeyi ve (iki vuruşta) sandalyeyi, sopa bunlara ek olarak vitrin camını, tam dolu güçlü yumruk masayı da kırar. Nişangahın altındaki hedef önce gelir; sandalyede oturana vurunca vuruş sandalyeye değil kişiye gider. Tamir bedeli ve şüphe kuralları aynıdır. Sayılar `CombatConfig`'te ("Eşyaya vuruş").
 
 - Kırılan eşyalar gün sonu hesabında **"Tamir"** satırı olarak çıkar (kirli ya da temiz paradan, bkz. [10-denge.md](10-denge.md)).
 - Teknik yol: her kırılabilir eşyanın **önceden parçalanmış** (pre-fractured) bir versiyonu olur. Sağlam model kırılınca kapanır, parçalar açılır ve fırlar. Gerçek zamanlı parçalama yok.

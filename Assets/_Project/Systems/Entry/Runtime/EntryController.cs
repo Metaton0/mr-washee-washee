@@ -58,6 +58,10 @@ namespace MrWashee.Entry
             return hasCustomer && EntryDesk.CanRoute(actor, Roles());
         }
 
+        /// <summary>Host: oraya şu an müşteri sığar mı? Bilinmiyorsa evet.</summary>
+        public bool HasRoom(CustomerDestination destination) =>
+            _customers == null || !(_customers.Desk is ICustomerRoom room) || room.HasRoom(destination);
+
         /// <summary>Host: çamaşırhanecinin seçimi.</summary>
         public bool TryRoute(PlayerId actor, CustomerDestination destination)
         {

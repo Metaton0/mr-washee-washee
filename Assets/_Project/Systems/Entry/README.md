@@ -29,7 +29,7 @@ Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezga
 | `Runtime/EntryController.cs` | `Venue` sahnesinde, `CustomerDirector`'ın yanında. Host'ta kapıyı kurar ve her karede işletir; `Bind(seed, roles)`. |
 | `Runtime/CounterSpeech.cs` | Tezgah üstündeki altyazı balonu (TMP); cümle host'tan `SyncVar`. |
 | `Runtime/PasswordNote.cs` | Tezgah altındaki kağıt (TMP); şifre host'tan `SyncVar`. |
-| `Runtime/RouteButton.cs` | Tezgahtaki yönlendirme noktası: `NetworkObject` + `IInteractable`, hedef ve ipucu anahtarı alanda. |
+| `Runtime/RouteButton.cs` | Tezgahtaki yönlendirme noktası: `NetworkObject` + `IInteractable`, hedef ve ipucu anahtarı alanda. Boş makine ya da koltuk yoksa ipucu bunu söyler (#191; host bilir, `SyncVar` ile yayılır). |
 | `Runtime/EntryText.cs` | Cümleyi ve kağıdı tablodan kurar (`{0}` = kelime). |
 | `Tests/` | EditMode: aynı tohum aynı şifre, cümle türleri, doğru/yanlış yönlendirme (gerçek `CustomerFlow` ile), yetki, asset ve tablo kontrolü. |
 

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4c97d47a29d31348bcab0238e9cdf65, type: 3}
+  m_Name: SmallTalkConfig
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.SmallTalkConfig
+  _moodGain: 8
+  _upsetBelow: 30
+  _lineSeconds: 4
+  _waiting:
+  - talk.waiting.line1
+  - talk.waiting.line2
+  - talk.waiting.line3
+  - talk.waiting.line4
+  - talk.waiting.line5
+  _impatient:
+  - talk.impatient.line1
+  - talk.impatient.line2
+  - talk.impatient.line3
+  _walking:
+  - talk.walking.line1
+  - talk.walking.line2
+  - talk.walking.line3
+  _atMachine:
+  - talk.machine.line1
+  - talk.machine.line2
+  - talk.machine.line3
+  - talk.machine.line4
+  _leavingHappy:
+  - talk.happy.line1
+  - talk.happy.line2
+  - talk.happy.line3
+  _leavingUpset:
+  - talk.upset.line1
+  - talk.upset.line2
+  - talk.upset.line3

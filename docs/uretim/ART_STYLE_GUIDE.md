@@ -17,7 +17,7 @@ Render pipeline, shader'lar, ışık profilleri, post-processing, kamera açıs�
 
 ## Karakterler
 
-- 13 karakterin yüzü, gövdesi, saçı ve duruşu ayrı heykeldir. Biri ötekinin renk değişimi değildir.
+- 22 karakterin yüzü, gövdesi, saçı ve duruşu ayrı heykeldir. Biri ötekinin renk değişimi değildir. Renk çeşitleri (`_2`, `_3`) aynı kişinin başka günkü hali değil, kalabalıktaki başka biridir: ten, saç ve kıyafet birlikte değişir.
 - Baş gövdeye göre iri, eller iri ve beş parmaklı. Kumaşta büyük, sakin kıvrımlar.
 - Gerçek bir kişiye benzetilmez. `08-misafir` panosundan yalnızca siluet ve kıyafet alındı, yüz özgündür.
 - Oyuncu rengi yalnızca önlük ve şapkadadır; tişört ve kot sabittir.

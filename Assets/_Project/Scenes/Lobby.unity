@@ -6018,8 +6018,10 @@ MonoBehaviour:
   - {fileID: 1104120465}
   _warning: {fileID: 1820291324}
   _freeColor: {r: 0.89, g: 0.8, b: 0.64, a: 1}
-  _mineColor: {r: 0.93, g: 0.68, b: 0.25, a: 1}
+  _mineColor: {r: 0.72, g: 0.2, b: 0.16, a: 1}
   _takenColor: {r: 0.78, g: 0.73, b: 0.65, a: 1}
+  _textColor: {r: 0.13, g: 0.08, b: 0.05, a: 1}
+  _mineTextColor: {r: 0.965, g: 0.91, b: 0.79, a: 1}
   _warningSeconds: 2.5
 --- !u!1 &2107688617
 GameObject:

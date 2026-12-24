@@ -104,6 +104,44 @@ namespace MrWashee.Session.Tests
             Assert.AreEqual("gang_arrives", _events.OfType<DayEventTriggered>().Single().EventId);
         }
 
+        [Test]
+        public void Host_BrokenProps_ArePaidWhenTheDayEnds()
+        {
+            const int bill = 180;
+            var graph = CreateHost();
+            graph.StartNextDay();
+            var before = graph.Treasury.CleanBalance;
+
+            // Props gün bitince toplamı yayınlar.
+            _bus.Publish(new RepairBillReady(1, bill, 3));
+
+            Assert.AreEqual(before - bill, graph.Treasury.CleanBalance);
+            Assert.AreEqual(bill, graph.Treasury.GetLedger().Single(l => l.Category == MoneyCategories.Repair).Expense);
+        }
+
+        [Test]
+        public void Host_Ledger_ShowsOnlyMoneySinceTheLastReport()
+        {
+            var graph = CreateHost();
+            graph.StartNextDay();
+            graph.Treasury.Earn(MoneyKind.Clean, 120, MoneyCategories.LaundryFee);
+            graph.RequestEndDay(Host);
+            Assert.AreEqual(120, graph.Treasury.GetLedger().Single().Income, "Defter açıkken günün kalemleri durur.");
+            _bus.Publish(new DayReportConfirmed(1));
+            var opening = graph.Treasury.CleanBalance;
+
+            // Akşam yapılan harcama ertesi günün hesabında görünür.
+            graph.Treasury.TrySpendClean(50, MoneyCategories.Upgrade);
+            graph.StartNextDay();
+            graph.Treasury.Earn(MoneyKind.Clean, 30, MoneyCategories.LaundryFee);
+            graph.RequestEndDay(Host);
+
+            var lines = graph.Treasury.GetLedger();
+            Assert.AreEqual(30, lines.Single(l => l.Category == MoneyCategories.LaundryFee).Income);
+            Assert.AreEqual(50, lines.Single(l => l.Category == MoneyCategories.Upgrade).Expense);
+            Assert.AreEqual(graph.Treasury.CleanBalance, opening + lines.Sum(l => l.Income - l.Expense), "Kalemler kapanış bakiyesini açıklar.");
+        }
+
         private void FillSuspicion()
         {
             for (var i = 0; i < 4; i++)
@@ -417,6 +455,22 @@ namespace MrWashee.Session.Tests
             Assert.AreEqual(GangPhase.Fighting, gang.Phase);
             Assert.IsTrue(graph.RequestEndDay(Host));
             Assert.AreEqual(HeadlineKeys.GangLost, tracker.Last.HeadlineKey);
+        }
+
+        [Test]
+        public void RandomEvents_AreAddedToTheDay_AndTheScriptedOneStays()
+        {
+            var random = new RandomEvents(new[] { new RandomEventOption("event.test", 2, 1f) }, new[] { 1f }, 0.1f, 0.3f, 20f);
+            _graph = SessionGraph.CreateHost(_bus, new RunSeed(42), _economy, _suspicion, Plans(), Host, 2, randomEvents: random);
+            // Olay her gün üst üste gelmez: 2. günde çıktıysa 3. günde yoktur; 4. günde yine vardır.
+            Assert.IsTrue(_graph.StartNextDay());
+            for (var i = 0; i < 600; i++)
+            {
+                _graph.Tick(1f);
+            }
+
+            Assert.IsTrue(_events.OfType<DayEventTriggered>().Any(e => e.EventId == "gang_arrives"));
+            Assert.AreEqual(random.PickFor(3, new RunSeed(42)).Count, _events.OfType<DayEventTriggered>().Count(e => e.EventId == "event.test"));
         }
     }
 }

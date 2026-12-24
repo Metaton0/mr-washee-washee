@@ -9,7 +9,8 @@ Kaynak: `Assets/_Project/Systems/Characters/Art/Source~/` (Unity bu klasörü g�
 | Dosya | İçerik |
 | --- | --- |
 | `sculpt.py` | SDF heykel çekirdeği: şekil birleştirme, kesme, yüzey çıkarma |
-| `heads.py`, `people.py` | Yüz anatomisi ve 13 kişinin yüz, saç, aksesuar tarifi |
+| `cast.py` | Kalabalığın 8 yüzü daha, ünlü konuk ve herkesin renk çeşitleri (`VARIANTS`) |
+| `heads.py`, `people.py` | Yüz anatomisi ve ilk 13 kişinin yüz, saç, aksesuar tarifi |
 | `bodies.py`, `wardrobe.py` | Gövde, el ve kıyafetler |
 | `character_sculpt.py` | Birleştirme, sadeleştirme, UV, doku pişirme, iskelet ağırlığı, FBX |
 | `character_build.py` | İskelet, hareket klipleri ve FBX çıktısının ortak parçaları |
@@ -19,9 +20,9 @@ Kaynak: `Assets/_Project/Systems/Characters/Art/Source~/` (Unity bu klasörü g�
 blender -b --factory-startup -P "Assets/_Project/Systems/Characters/Art/Source~/character_sculpt.py" -- <id> <çıktı klasörü> --on-izleme <önizleme klasörü>
 ```
 
-`<id>`: `employee`, `retired_uncle`, `student`, `housewife`, `suit_clerk`, `tracksuit_youth`, `neighbour`, `glutton`, `courier`, `thief`, `gang_leader`, `gang_member`, `old_man` ya da `hands` (birinci şahıs eller: yumruk, tutuş, bardak).
+`<id>`: `employee`, `retired_uncle`, `student`, `housewife`, `suit_clerk`, `tracksuit_youth`, `neighbour`, `glutton`, `courier`, `thief`, `gang_leader`, `gang_member`, `old_man`, `aunt`, `mechanic`, `jogger`, `rocker`, `office_woman`, `hipster`, `tourist`, `curly_woman`, `diva` ya da `hands` (birinci şahıs eller: yumruk, tutuş, bardak).
 
-1. Çıkan `CH_<id>.fbx`, `CH_<id>.png` ve `CH_<id>_N.png` dosyalarını `Characters/Art/Models/` içine kopyala. `.meta` dosyalarına dokunma.
+1. Çıkan `CH_<id>.fbx`, `CH_<id>.png` `CH_<id>_N.png` ve varsa `CH_<id>_2.png`, `CH_<id>_3.png` (renk çeşitleri) dosyalarını `Characters/Art/Models/` içine kopyala. `.meta` dosyalarına dokunma.
 2. Unity'de sırayla: `MrWashee/Kurulum/Karakterler` → `Bar görünüşü` → `Cihaz Modelleri`.
 3. Play'de yürürken, otururken ve içerken bak.
 

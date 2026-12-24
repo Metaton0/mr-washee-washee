@@ -69,6 +69,7 @@ namespace MrWashee.Customers
         private bool _fallbackMove;
         private Vector3? _facing;
         private Vector3? _glance;
+        private Vector3? _talkFacing;
         private Vector3 _sitSpot;
         private Vector3 _sitFacing;
         private float _scoot;
@@ -349,6 +350,9 @@ namespace MrWashee.Customers
         /// <summary>Host: bir süreliğine başka yöne bakar (polis perdeye); <c>null</c> = işine döner.</summary>
         public void Glance(Vector3? direction) => _glance = direction;
 
+        /// <summary>Host: konuştuğu kişiye döner (duruyorsa); <c>null</c> = işine döner.</summary>
+        public void TurnToTalk(Vector3? direction) => _talkFacing = direction;
+
         /// <summary>
         /// Host: yerine varıp yavaşlayınca işine (tezgah, öndeki kişi, makine, masa) yumuşak döner. NavMesh ajanı yalnızca yürüdüğü
         /// yöne bakar; varınca son yürüyüş yönünde kalırdı.
@@ -360,7 +364,7 @@ namespace MrWashee.Customers
                 return;
             }
 
-            var look = _seated.Value ? _sitFacing : IsSettled ? _glance ?? _facing : null;
+            var look = _seated.Value ? _sitFacing : IsSettled ? _talkFacing ?? _glance ?? _facing : null;
             if (_agent.enabled)
             {
                 _agent.updateRotation = look == null;

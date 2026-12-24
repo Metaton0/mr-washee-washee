@@ -26,6 +26,9 @@ namespace MrWashee.Session
         [Tooltip("Gün sonu gazetesi (ödül ekranı, docs/27). Boşsa ödül hesaplanmaz, ekran açılmaz.")]
         [SerializeField] private AwardsConfig _awards;
 
+        [Tooltip("Rastgele gün olayları (docs/30, öneri). Boşsa yalnızca gün tanımlarındaki olaylar olur.")]
+        [SerializeField] private RandomEventPool _randomEvents;
+
         [Header("Günü bitir isteği (#176)")]
         [Tooltip("Onay beklerken gün düğmesinin saniyedeki atış sayısı.")]
         [Min(0f)] [SerializeField] private float _askPulsesPerSecond = 1.4f;
@@ -51,6 +54,9 @@ namespace MrWashee.Session
         public PlayerScalingConfig PlayerScaling => _playerScaling;
 
         public AwardsConfig Awards => _awards;
+
+        /// <summary>Rastgele olaylar; havuz atanmadıysa <c>null</c>.</summary>
+        public RandomEvents CreateRandomEvents() => _randomEvents != null ? _randomEvents.Create() : null;
 
         public DayPlanBook CreatePlanBook() =>
             new DayPlanBook(_days.Where(d => d != null).Select(d => d.ToPlan()), _defaultOpenSeconds);

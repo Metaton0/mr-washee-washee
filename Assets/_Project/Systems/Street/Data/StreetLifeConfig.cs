@@ -1,5 +1,6 @@
 using System;
 using MrWashee.Characters;
+using TMPro;
 using UnityEngine;
 
 namespace MrWashee.Street
@@ -34,7 +35,8 @@ namespace MrWashee.Street
         [SerializeField] private LightLook _lights = new LightLook();
 
         [Tooltip("Yayaların görünüşleri (CharacterSet id'leri).")]
-        [SerializeField] private string[] _looks = { "retired_uncle", "student", "housewife", "suit_clerk", "tracksuit_youth", "neighbour" };
+        [SerializeField] private string[] _looks = { "retired_uncle", "student", "housewife", "suit_clerk", "tracksuit_youth", "neighbour",
+            "aunt", "mechanic", "jogger", "rocker", "office_woman", "hipster", "tourist", "curly_woman" };
 
         [Tooltip("Telefona bakan sağ el; bilek başa göre (m).")]
         [SerializeField] private HandPose _phoneHand = new HandPose(new Vector3(0.08f, -0.36f, 0.27f), new Vector3(-0.35f, 0.75f, 0.55f), new Vector3(-0.1f, 0.6f, -0.8f), 0.5f);
@@ -50,6 +52,21 @@ namespace MrWashee.Street
 
         [Tooltip("Sohbet edenlerin el hareketleri.")]
         [SerializeField] private TalkMoves _talk = new TalkMoves();
+
+        [Header("Selamlaşma (öneri, #191)")]
+        [Tooltip("E ile selam verilen yayanın cümleleri (Dialogue tablosu).")]
+        [SerializeField] private string[] _greetings = Array.Empty<string>();
+
+        [Tooltip("Durup konuşma süresi (sn).")]
+        [SerializeField, Min(0.5f)] private float _greetSeconds = 3.5f;
+
+        [Tooltip("Nişangâh yayaya bu kadar (m) yakınsa tutar.")]
+        [SerializeField, Range(0.1f, 0.8f)] private float _aimRadius = 0.32f;
+        [SerializeField] private TMP_FontAsset _speechFont;
+        [SerializeField] private Material _speechBubble;
+        [SerializeField, Min(0.5f)] private float _speechHeight = 2.25f;
+        [SerializeField, Min(0f)] private float _speechAboveHead = 0.7f;
+        [SerializeField, Min(0.5f)] private float _speechSize = 2.2f;
 
         [Tooltip("Hızlanma ve frende gövdenin öne-arkaya yatması (derece, m/sn² başına) ve sınırı.")]
         [SerializeField, Range(0f, 2f)] private float _bodyPitch = 0.55f;
@@ -89,6 +106,16 @@ namespace MrWashee.Street
         public Vector3 PhoneOffset => _phoneOffset;
         public HandPose LapHand => _lapHand;
         public TalkMoves Talk => _talk;
+        public string[] Greetings => _greetings;
+        public float GreetSeconds => _greetSeconds;
+        public float AimRadius => _aimRadius;
+        public TMP_FontAsset SpeechFont => _speechFont;
+        public Material SpeechBubble => _speechBubble;
+        /// <summary>Balon başın en çok bu kadar üstünde: oturanda aşağı iner.</summary>
+        public float SpeechAboveHead => _speechAboveHead;
+
+        public float SpeechHeight => _speechHeight;
+        public float SpeechSize => _speechSize;
         public float BodyPitch => _bodyPitch;
         public float MaxBodyPitch => _maxBodyPitch;
         public float WarmSeconds => _warmSeconds;

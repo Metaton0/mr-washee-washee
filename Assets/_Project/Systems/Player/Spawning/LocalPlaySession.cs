@@ -25,6 +25,7 @@ namespace MrWashee.Player
 
         private NetworkManager _manager;
         private bool _cursorWasFree = true;
+        private bool _wasConnected;
 
         /// <summary>Bu sahne yerel host'u kendisi kurdu mu?</summary>
         public bool IsActive { get; private set; }
@@ -68,6 +69,16 @@ namespace MrWashee.Player
             {
                 return;
             }
+
+            // Yerel bağlantı koparsa oyuncu ve kamerası silinir: siyah ekranda bırakma, menüye dön.
+            var connected = _manager != null && _manager.IsClientStarted;
+            if (_wasConnected && !connected)
+            {
+                Leave();
+                return;
+            }
+
+            _wasConnected = connected;
 
             // İlk ESC fareyi bırakır (PlayerInputReader); fare serbestken ESC çıkar.
             var cursorWasFree = _cursorWasFree;

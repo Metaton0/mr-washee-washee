@@ -17,7 +17,7 @@ namespace MrWashee.Props
     /// edildiği için (Player, <c>GrabbableBody</c>) o istemci çarpma hızını host'a bildirir; host sınırlayıp sayar.
     /// Sekme/çift bildirim <see cref="PropDamageRules.HitCooldownSeconds"/> ile ayıklanır.
     /// </remarks>
-    public sealed class BreakableProp : NetworkBehaviour
+    public sealed class BreakableProp : NetworkBehaviour, IHittable
     {
         /// <summary>Host'un kendi gördüğü çarpışma: bildiren istemci yok.</summary>
         private const int NoReporter = -1;
@@ -199,14 +199,28 @@ namespace MrWashee.Props
                 : SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), reporterClientId);
         }
 
+        /// <inheritdoc />
+        public bool CanBeHit => _definition != null && !_broken.Value;
+
+        /// <inheritdoc />
+        public void ServerHit(float speed, Vector3 direction, PlayerId? by)
+        {
+            if (IsServerInitialized && CanBeHit && Damage.RegisterImpact(speed, Time.time))
+            {
+                Break(direction, by);
+            }
+        }
+
         private void Impact(float speed, Vector3 direction, GameObject impactor, int reporterClientId)
         {
-            if (_broken.Value || !Damage.RegisterImpact(speed, Time.time))
+            if (!_broken.Value && Damage.RegisterImpact(speed, Time.time))
             {
-                return;
+                Break(direction, Responsible(impactor, reporterClientId));
             }
+        }
 
-            var by = Responsible(impactor, reporterClientId);
+        private void Break(Vector3 direction, PlayerId? by)
+        {
             _hasBreaker = by.HasValue;
             _breaker = by ?? default;
             _broken.Value = true;

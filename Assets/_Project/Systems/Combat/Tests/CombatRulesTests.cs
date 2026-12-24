@@ -48,5 +48,12 @@ namespace MrWashee.Combat.Tests
             Assert.AreEqual(Vector3.right, CombatRules.Flat(new Vector3(2f, 5f, 0f)));
             Assert.AreEqual(Vector3.forward, CombatRules.Flat(Vector3.up));
         }
+
+        [TestCase(0.4f, 10f, 0.4f)]
+        [TestCase(5f, 0.4f, 0.5f)]
+        [TestCase(-1f, 10f, 0f)]
+        [TestCase(float.NaN, 10f, 0f)]
+        public void ReportedChargeCannotExceedTheTimeSinceTheLastHit(float held, float since, float expected) =>
+            Assert.AreEqual(expected, CombatRules.ClampHeld(held, since, 0.25f), 1e-4f);
     }
 }

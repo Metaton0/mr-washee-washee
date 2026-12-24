@@ -19,7 +19,8 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 494775977064300
-    m_Localized: "Bu mahallede d\xFCzen bizden sorulur. {0} \u20BA verin, rahat edin. D\xFC\u015F\xFCn\xFCn bakal\u0131m."
+    m_Localized: "Bu mahallede d\xFCzen bizden sorulur. {0} \u20BA verin, rahat edin.
+      D\xFC\u015F\xFCn\xFCn bakal\u0131m."
     m_Metadata:
       m_Items: []
   - m_Id: 239607782404700
@@ -36,6 +37,40 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 744459542415757
     m_Localized: "Bu i\u015F burada bitmedi!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921546543104
+    m_Localized: "Selam kom\u015Fu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955136
+    m_Localized: "Kolay gelsin, d\xFCkkan nas\u0131l gidiyor?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955137
+    m_Localized: "Sizin \u0131\u015F\u0131k geceleri hi\xE7 s\xF6nm\xFCyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955138
+    m_Localized: "Ak\u015Fama ya\u011Fmur varm\u0131\u015F, \xE7ama\u015F\u0131r
+      asma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955139
+    m_Localized: "Ge\xE7en sizden \xE7\u0131kan biri \xE7ok ne\u015Feliydi. Deterjandan
+      herhalde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149440
+    m_Localized: "\u015Eimdi acelem var, d\xF6n\xFC\u015Fte u\u011Frar\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149441
+    m_Localized: Bu sokak eskiden daha sakindi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149442
+    m_Localized: "Kediniz yine kald\u0131r\u0131m\u0131 tefti\u015F ediyordu."
     m_Metadata:
       m_Items: []
   references:

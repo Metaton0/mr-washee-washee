@@ -33,6 +33,8 @@ docs/10: "Yeni çamaşır makinesi, 350 ₺, 2. gün sonu, +1 makine (çamaşır
 
 Dinlenen (host): `DayStarted` (1. gün: ilk 2 makine bozuk), `CustomerRouted` (`Destination == Machine` → yalnızca ayrılan boş makinede yıkama başlar, yeri olmayan müşteri gelir getirmez. Self serviste `MachineConfig` ücret payı uygulanır (docs/10)).
 
+> **Öneri (docs/30, #191):** `PowerChanged`: elektrik yokken yıkama durur, kalan süresi korunur; tamir sürer. `event.machine_leak`: yıkayan bir makine (yoksa boştaki) bozulur; tek çalışan makineye dokunmaz.
+
 Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, CustomerId }`, `MachineBroke { MachineIndex }`, `MachineRepaired { MachineIndex, RepairedBy }`, `LaunderLoadFinished { MachineIndex, LoadId }`.
 
 ## Aklama yükü (#20)

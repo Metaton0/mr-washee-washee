@@ -51,6 +51,18 @@ namespace MrWashee.Customers
             return Math.Max(1, scaled);
         }
 
+        /// <summary>Birlikte gelen grup: <paramref name="count"/> kişi, <paramref name="seconds"/> içine eşit aralıkla.</summary>
+        public static List<PlannedArrival> Group(string typeId, int count, float start, float seconds)
+        {
+            var plan = new List<PlannedArrival>();
+            for (var i = 0; i < count; i++)
+            {
+                plan.Add(new PlannedArrival(count > 1 ? start + (Math.Max(0f, seconds) * i / (count - 1)) : start, typeId));
+            }
+
+            return plan;
+        }
+
         /// <summary>Geliş planı, zamana göre sıralı. Aynı tohum ve girdi aynı planı verir.</summary>
         /// <param name="windowStart">İlk gelişin en erken zamanı (sn).</param>
         /// <param name="windowEnd">Son gelişin en geç zamanı (sn); açık kalma süresini aşmamalı.</param>

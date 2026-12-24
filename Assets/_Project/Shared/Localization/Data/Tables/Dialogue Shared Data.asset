@@ -35,6 +35,38 @@ MonoBehaviour:
     m_Key: gang.leader.beaten
     m_Metadata:
       m_Items: []
+  - m_Id: 3621921546543104
+    m_Key: street.greet.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955136
+    m_Key: street.greet.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955137
+    m_Key: street.greet.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955138
+    m_Key: street.greet.line4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955139
+    m_Key: street.greet.line5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149440
+    m_Key: street.greet.line6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149441
+    m_Key: street.greet.line7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149442
+    m_Key: street.greet.line8
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

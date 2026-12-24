@@ -3,6 +3,7 @@ import math, random
 import numpy as np
 from sculpt import *
 from people import hx, FACES
+import cast, sys
 from bodies import *
 from heads import strand
 
@@ -37,10 +38,12 @@ def cells(u, v, s, seed=0):
             best = np.where(m, d, best); du = np.where(m, u - pu, du); dv = np.where(m, v - pv, dv); rr = np.where(m, np.modf(h1 * 7.3 + h2 * 3.1)[0], rr)
     return du, dv, rr
 def wrap(x, f, z): return np.arctan2(x, f - .045) * .19, z
+def on_arm(x, z): return (np.abs(x) > .21) & (z > 1.25) | (np.abs(x) > .085) & (z > 1.425)  # omuz üstü de kol gibi sarar: desen uzamaz
+def wrap_all(x, f, z): u, v = wrap(x, f, z); a = on_arm(x, z); return np.where(a, x, u), np.where(a, np.arctan2(z - AX_Z, f - .062) * .065, v)
 def floral(base):
     fb = flat(base, vary=.06)[0]
     def p(x, f, z):
-        arm = (np.abs(x) > .21) & (z > 1.25); u, v = wrap(x, f, z); u = np.where(arm, x * 1., u); v = np.where(arm, np.arctan2(z - AX_Z, f - .062) * .065, v); c = fb(x, f, z)
+        u, v = wrap_all(x, f, z); c = fb(x, f, z)
         du, dv, r = cells(u, v, .052, 3); t = np.arctan2(dv, du) + r * 6.28; d = np.hypot(du, dv); R = .0128 * (.82 + .3 * r); pet = R * (.62 + .38 * np.abs(np.cos(2.5 * t)))
         for k in (1.1, 3.3): lx, ly = du * np.cos(r * 6 + k) + dv * np.sin(r * 6 + k), -du * np.sin(r * 6 + k) + dv * np.cos(r * 6 + k); c = mixc(c, hx('3e5230'), .9 * sstep(1.1, .9, np.hypot((lx - .0165) / .0085, ly / .0036)))
         c = mixc(c, hx('f1e3c6'), sstep(1.05, .93, d / pet)); c = mixc(c, hx('e39a86'), .55 * sstep(.75, .35, d / pet)); c = mixc(c, hx('d8973a'), sstep(.0038, .0030, d))
@@ -126,19 +129,30 @@ def chain(fig, off, z_side, z_low, r, link, w=.075):
 
 GOLD, SILVER = hx('c99b3f'), hx('b9bcc2')
 
-def suit_of(name):
-    fig = Fig(name); s = Suit(); P = s.put; T0 = fig.torso(0); sw, cuff = fig.b['sw'], CUFF(fig); H = FACES[name]; skin = np.array(H['skin'])
+def SKIN_OF(who): return (skin_paint(who, Fig(who)), 'skin', .30)
+def skin_paint(who, fig):
+    H = FACES[who]
     def skinp(x, f, z):
-        c = np.tile(skin, (len(x), 1)) * (1 + .03 * wob(x, f, z, 1.5, 2))[:, None]; J = joints(fig); ax = np.abs(x); red = np.zeros(len(x))
+        skin = np.array(H['skin'], float); c = np.tile(skin, (len(x), 1)) * (1 + .03 * wob(x, f, z, 1.5, 2))[:, None]; J = joints(fig); ax = np.abs(x); red = np.zeros(len(x))
         for n in ('Index', 'Middle', 'Ring', 'Pinky', 'Thumb'):
             for q in J[n][:2]: red += np.exp(-((ax - q[0]) ** 2 + (f - q[1]) ** 2 + (z - q[2] - .008) ** 2) / .010 ** 2)
             d = J[n][-1]; e = J[n][-2]; u = (d - e) / np.linalg.norm(d - e); nl = np.hypot(((ax - d[0]) * u[0] + (f - d[1]) * u[1] - .003) / .0085, ((ax - d[0]) * -u[1] + (f - d[1]) * u[0]) / .0068); c = mixc(c, np.clip(skin * (1.04, .92, .90) + .05, 0, 1), sstep(1.05, .9, nl) * (z > d[2] + .003)); red += .5 * np.exp(-((ax - d[0]) ** 2 + (f - d[1]) ** 2) / .010 ** 2)
         return np.clip(mixc(c, skin * (1.02, .76, .70), clamp(red * .45)), 0, 1)
-    SK = (skinp, 'skin', .30)
-    bare = {'employee': sw + .08, 'housewife': sw + .12, 'courier': sw + .07, 'gang_member': sw + .12}.get(name)  # kolu açık olanlar
+    return skinp
+
+def suit_of(who):
+    """Kişinin kıyafeti. Yeni kişiler (cast.py) bir kalıbın parçalarını kendi bedeninde, kendi renkleriyle giyer."""
+    if who not in cast.NEW: return template(who, who)
+    tpl, drop = cast.WEAR[who]; fig, s = template(tpl, who); s.parts = [r for r in s.parts if r[0] not in drop]; w = sys.modules[__name__]; cast.extra(w, who, fig, s.put); mine = cast.paints(w, who)
+    s.parts = [r[:2] + (mine.get(r[0], r[2]),) + r[3:6] for r in s.parts]; return fig, s
+
+def template(name, who):
+    fig = Fig(who); s = Suit(); P = s.put; T0 = fig.torso(0); sw, cuff = fig.b['sw'], CUFF(fig); SK = SKIN_OF(who)
+    bare = {'employee': sw + .08, 'housewife': sw + .12, 'courier': sw + .07, 'gang_member': sw + .12}.get(name) if who not in cast.LONG_SLEEVE else None  # kolu açık olanlar
     def hands(): P('hand', hand_field(fig, bare), SK, 'hand' if bare is None else 'arm', 2300 if bare is None else 3000, 1.25)
     def chestskin(z0=1.30): P('chest', Field(.0030).add(fig.torso(.0005, z0, 1.535).keep(lambda x, f, z: np.maximum(np.abs(x) - .10, -.02 - f))), SK, 'upper', 700)
     def shoes(kind, c, sole, lace=None, gloss=.45):
+        if who in cast.SHOES: kind, c, sole, lace, gloss = cast.SHOES[who]
         F, S, L = shoe(fig, kind); P('shoe', F, flat(c, 'leather', gloss, .06), 'foot', 1150); P('sole', S, flat(sole, 'none', .2), 'foot', 420)
         if L is not None: P('lace', L, flat(lace or tuple(np.array(c) * .7), 'none', .15), 'foot', 420)
     def btn(base, pts, r, c, off=.002, gloss=.4, front=True, tri=70): P('dugme', buttons(base, pts, r, off, front), flat(c, 'none', gloss, 0), 'upper', tri * len(pts))
@@ -218,7 +232,7 @@ def suit_of(name):
         Z = Field(.0016, mirror=False); Z.add(tube([(.03, fb - .160, 1.240), (.03, fb - .164, 1.215)], .0028)); Z.add(ring((0, fb - .02, 1.415), .022, .005, (1, 0, 0))); P('fermuar', Z, flat(hx('4a2a1c'), 'none', .3), 'chest', 220)
 
     if name in ('housewife',):
-        dr = floral(hx('66764a')); F = upper(fig, .012, 1.03, sw + .150, .0030, .004, neck=1.470, vneck=open_v(1.51, 1.405, .046), armoff=.013); P('elbise', F, dr, 'upper', 3200, 1.05); chestskin(1.38); hands(); rolled(sw + .150, .013, hx('66764a')); s.parts[-1] = s.parts[-1][:2] + (dr,) + s.parts[-1][3:]
+        dr = floral(hx('66764a')); F = upper(fig, .012, 1.03, cuff - .004 if who in cast.LONG_SLEEVE else sw + .150, .0030, .004, neck=1.470, vneck=open_v(1.51, 1.405, .046), armoff=.013); P('elbise', F, dr, 'upper', 3200, 1.05); chestskin(1.38); hands(); rolled(sw + .150, .013, hx('66764a')); s.parts[-1] = s.parts[-1][:2] + (dr,) + s.parts[-1][3:]
         sk = Loft([(.43, .262, .232, .232, .045), (.60, .238, .212, .215, .045), (.80, .212, .180, .190, .045), (.95, .188, .142, .160, .045), (1.03, .166, .122, .122, .046), (1.09, .158, .114, .108, .046)], 2.1); G = Field(.0032); body = sk.shape(0, .43, 1.09, .003); ple = lambda x, f, z: (.013 * np.sin(np.arctan2(x, f - .045) * 13 + .4 * np.sin(z * 9)) + .004 * np.sin(np.arctan2(x, f - .045) * 29)) * sstep(1.02, .50, z)
         G.add(body.warp(ple, .02)); G.sub(sk.shape(-.013, .30, .95, .003).warp(ple, .02), .001); P('etek', G, dr, 'skirt', 3000, 1.05)
         lg = Field(.0032); lg.add(fig.leg(0, .055).keep(lambda x, f, z: z - .62)); P('bacak', lg, SK, 'legs', 900)
@@ -242,7 +256,7 @@ def suit_of(name):
         P('pantolon', trousers(fig, .012, .034, .045, .0052, crease=.0030), flat(hx('26473a'), 'twill', .16, .06), 'legs', 3000); P('kemer', belt(fig, 1.02, .014, .014, False)[0], flat(hx('1f3a30'), 'twill', .16), 'upper', 260); shoes('loafer_w', hx('7a4a2c'), hx('3a2318'), None, .5)
 
     if name in ('tracksuit_youth', 'thief'):
-        ts = name == 'tracksuit_youth'; c = hx('2748a6') if ts else hx('33323a'); F = upper(fig, .021, .880, cuff + .002, .0052, .010, neck=1.480, armoff=.017); ribs(F, (-.4, -.3, .893), (.4, .5, .925), 'z', 80, .0015); ribs(F, (cuff - .045, -.2, 1.3), (cuff + .02, .3, 1.6), 'x', 26, .0014); F.push(lambda x, f, z: -.0028 * np.exp(-(x / .0030) ** 2) * (f > .02) - .0018 * sstep(.928, .922, z) * (np.abs(x) < .35) - .0040 * sstep(cuff - .048, cuff - .044, np.abs(x)), *WHOLE)
+        ts = name == 'tracksuit_youth'; c = hx('2748a6') if ts else hx('33323a'); F = upper(fig, .021, .880, cuff + .002, .0052, .010, neck=1.480, armoff=.017); ribs(F, (-.4, -.3, .893), (.4, .5, .925), 'z', 80, .0007); ribs(F, (cuff - .045, -.2, 1.3), (cuff + .02, .3, 1.6), 'x', 26, .0014); F.push(lambda x, f, z: -.0028 * np.exp(-(x / .0030) ** 2) * (f > .02) + .0065 * sstep(.932, .918, z) * (np.abs(x) < .35) - .0040 * sstep(cuff - .048, cuff - .044, np.abs(x)), *WHOLE)
         def track(x, f, z):
             b = flat(c, vary=.06)[0](x, f, z); arm = (np.abs(x) > sw - .02) & (z > 1.30)
             if ts:
@@ -262,15 +276,15 @@ def suit_of(name):
         P('alt', trousers(fig, .015 if ts else .010, .006 if ts else .003, .060, .0060 if ts else .0048), (leg_, 'terry' if ts else 'twill', .14), 'legs', 3000); shoes('sneaker', hx('eee9df') if ts else hx('2a292e'), hx('f2eee6') if ts else hx('e0dcd2'), hx('f4f0e8') if ts else hx('55545a'), .28)
 
     if name == 'courier':
-        g = hx('86858a'); P('tişört', upper(fig, .010, .93, sw + .110, .0034, .010, neck=1.488), flat(g), 'upper', 2300); F = Field(.0019); F.add(ring((0, .040, 1.489), fig.loft.at(np.array([1.489]), 1)[0] + .006, .0052, (0, .16, 1), 1.5)); P('yaka', F, flat(g), 'upper', 260); chestskin(1.42); hands()
+        g = hx('86858a'); P('tişört', upper(fig, .010, .93 if who == 'courier' else .985, sw + .110, .0034, .010, neck=1.488), flat(g), 'upper', 2300); F = Field(.0019); F.add(ring((0, .040, 1.489), fig.loft.at(np.array([1.489]), 1)[0] + .006, .0052, (0, .16, 1), 1.5)); P('yaka', F, flat(g), 'upper', 260); chestskin(1.42); hands()
         nv = hx('28324a'); T1 = fig.coat(.024); ve = Field(.0030); ve.add(fig.coat(.024, .885, 1.482).cut(fig.coat(.016, .8, 1.6), k=.001).keep(open_v(1.52, .80, .042, .8), k=.002)); ve.sub(ell((sw + .012, .055, 1.432), (.060, .11, .086)), .006); ve.push(lambda x, f, z: torso_folds(.0016)(x, f, z) + .0030 * np.exp(-((z - 1.445) / .012) ** 2) * (f > .05) * 0, *WHOLE); P('yelek', ve, seamed(flat(nv, 'twill', .16, .07), [lambda x, f, z: np.abs(x) - .042 * clamp((z - .8) / .72) ** .8 - .008], hx('5a6684')), 'upper', 2900)
         for nm, r in (('cep1', rect(.056, .138, .915, 1.030, .008)), ('cep2', rect(.060, .134, 1.215, 1.300, .008))): P(nm, pocket(T1, r, .0070, .0075), seamed(flat(np.array(nv) * 1.06, 'twill', .16), [lambda x, f, z: np.abs(x) - .066], hx('5a6684')), 'upper', 420)
         P('kapak', pocket(T1, [(.054, 1.046), (.140, 1.046), (.140, 1.016), (.097, 1.006), (.054, 1.016)], .0165, .0028), flat(np.array(nv) * 1.12, 'twill', .16), 'upper', 260); P('kapak2', pocket(T1, [(.058, 1.316), (.136, 1.316), (.136, 1.288), (.097, 1.280), (.058, 1.288)], .0165, .0028), flat(np.array(nv) * 1.12, 'twill', .16), 'upper', 260)
-        ov = hx('5c5c3c'); P('kargo', trousers(fig, .014, .008, .085, .0062), flat(ov, 'twill', .12, .08), 'legs', 2900); lb = fig.leg(.0165); cp = Field(.0028); cp.add(Shape(lambda x, f, z: smax(np.abs(lb.fn(x, f, z) - .004) - .007, smax(np.abs(f - .055) - .046, np.abs(z - .665) - .062, .008), .004), V(.12, -.03, .58), V(.25, .15, .76))); cp.push(lambda x, f, z: .003 * sstep(.700, .704, z), (0, -.1, .5), (.3, .2, .8)); P('kargocep', cp, seamed(flat(np.array(ov) * 1.05, 'twill', .12), [lambda x, f, z: z - .70], None), 'legs', 420)
+        ov = hx('5c5c3c'); P('kargo', trousers(fig, .014, .008, .085, .0062) if who == 'courier' else trousers(fig, .021, .004, .085, .0062, top=1.040), flat(ov, 'twill', .12, .08), 'legs', 2900); lb = fig.leg(.0165 if who == 'courier' else .0225); cp = Field(.0028); cp.add(Shape(lambda x, f, z: smax(np.abs(lb.fn(x, f, z) - .004) - .007, smax(np.abs(f - .055) - .046, np.abs(z - .665) - .062, .008), .004), V(.12, -.03, .58), V(.25, .15, .76))); cp.push(lambda x, f, z: .003 * sstep(.700, .704, z), (0, -.1, .5), (.3, .2, .8)); P('kargocep', cp, seamed(flat(np.array(ov) * 1.05, 'twill', .12), [lambda x, f, z: z - .70], None), 'legs', 420)
         a, b = belt(fig, 1.0, .018); P('kemer', a, flat(hx('3a2a1e'), 'leather', .4), 'upper', 260); P('toka', b, flat(SILVER, 'none', .7, 0), 'upper', 240); shoes('boot', hx('6b4a2e'), hx('2a2320'), hx('c9a56a'), .3)
 
     if name == 'gang_member':
-        rd = hx('6e1f28'); el = sw + .150; F = upper(fig, .009, 1.0, el, .0034, .002, neck=1.488, vneck=open_v(1.52, 1.340, .050, .8), armoff=.007); P('gömlek', F, flat(rd, 'cotton', .16, .07), 'upper', 2900); rolled(el, .007, rd); chestskin(1.28); hands(); P('yaka', collar(fig, .011, .066, .072, open_=.022), flat(np.array(rd) * 1.08), 'upper', 700)
+        rd = hx('6e1f28'); el = sw + .150; F = upper(fig, .009 if who == name else .014, 1.0 if who == name else .900, el, .0034, .002, neck=1.488, vneck=open_v(1.52, 1.340, .050, .8), armoff=.007); P('gömlek', F, flat(rd, 'cotton', .16, .07), 'upper', 2900); rolled(el, .007, rd); chestskin(1.28); hands(); P('yaka', collar(fig, .011, .066, .072, open_=.022), flat(np.array(rd) * 1.08), 'upper', 700)
         bk = hx('252428'); T1 = fig.coat(.019); ve = Field(.0030, mirror=False); low = lambda x, f, z: np.where(f > .05, .925 + .55 * np.maximum(np.abs(x) - .034, 0) - .55 * np.maximum(.034 - np.abs(x), 0), .945) - z
         ve.add(fig.coat(.019, .880, 1.482).cut(fig.coat(.012, .8, 1.6), k=.001).keep(open_v(1.52, 1.235, .098, .75), k=.002).keep(low, k=.003)); [ve.sub(ell((q * (sw + .004), .055, 1.430), (.066, .12, .092)), .006) for q in (-1, 1)]; ve.push(lambda x, f, z: torso_folds(.0014)(x, f, z) - .0028 * np.exp(-((x - .008) / .002) ** 2) * (f > 0) * (z < 1.25), *WHOLE); P('yelek', ve, flat(bk, 'twill', .18, .08), 'upper', 2900); btn(fig.torso(.019), [(0, 1.205), (0, 1.140), (0, 1.075), (0, 1.010)], .0082, hx('5a4a40'), gloss=.5)
         P('cep', pocket(T1, [(.074, 1.045), (.142, 1.060), (.142, 1.044), (.074, 1.029)], .003, .0030), flat(np.array(bk) * 1.25, 'twill', .2), 'upper', 160); P('zincir', chain(fig, .0125, 1.470, 1.385, .0066, .0092, .058), flat(SILVER, 'none', .82, 0), 'upper', 1500)

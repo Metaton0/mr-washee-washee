@@ -163,7 +163,13 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 - **Bağlantı:** `Runtime/CatController.cs` (NetworkBehaviour, `IInteractable`). Akıl yalnızca host'ta çalışır; durum ve konum `ObserversRpc(BufferLast)` ile gider. `VenueSession` bağlar.
 - **Kurulum:** `Editor/CatSetup.cs`, menü `MrWashee/Kurulum/Mekan Kedisi`: `Venue` sahnesinde `Venue_Cat` (NetworkObject, tetik collider, `Art/Cat` modeli ve `Cat.controller`: her `CatState` bir animasyon, #159), `Cozy_CatFur` malzemesi, UI metni `venue.cat.pet`.
 
+## Elektrik kesintisi (#191, docs/30, öneri)
+
+`Power/`: `PowerGrid` (düz C#, host: olayla kesilir, sigorta / süre / gün sonu ile gelir, `PowerChanged` yayınlar), `PowerController` (sigorta kutusu, E; durum `SyncVar`), `PowerConfig`. Karanlık, kapalı alanı kaplayan bir Volume'dur (`PowerOutProfile`): ışık ayarına ve pişmiş ışığa dokunmaz, sokak aydınlık kalır. Kutu deponun sağ duvarında, kesintide lambası yanıp söner. Kurulum `MrWashee/Kurulum/Elektrik` (`Prefabs/Power.prefab`, `Venue` sahnesi).
+
 ## Yayınladığı / dinlediği olaylar
+
+Elektrik: yayınlar `PowerChanged`; dinler `DayEventTriggered`, `DayEnded`.
 
 Kedi: yayınlar `CatPetted`, `CatKnockedItem` (`Shared/Events/CatEvents.cs`); dinler `CustomerArrived/Left` (polis), `DayStarted`. `Shared/Interaction/IPassageState` arayüzünü `SecretCabinet` uygular (#141).
 

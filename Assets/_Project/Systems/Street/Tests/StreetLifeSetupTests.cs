@@ -42,7 +42,7 @@ namespace MrWashee.Street.Tests
 
             Assert.LessOrEqual(car, 9000);
             Assert.LessOrEqual(config.Traffic.maxCars, 8);
-            Assert.LessOrEqual(config.Pedestrians.count, 10);
+            Assert.LessOrEqual(config.Pedestrians.count, 14);
             Assert.LessOrEqual(StreetLifeSetup.Triangles(Street()) + car * config.Traffic.maxCars, TriangleBudget);
         }
 

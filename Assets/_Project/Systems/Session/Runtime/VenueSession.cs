@@ -178,7 +178,7 @@ namespace MrWashee.Session
             Graph = isHost
                 ? SessionGraph.CreateHost(bus, seed, _config.Economy, _config.Suspicion, plans, hostPlayer,
                     selection != null ? selection.LastCompletedDay : 0,
-                    () => Scaling().ExtortionBase, () => Scaling().IncidentFrequency)
+                    () => Scaling().ExtortionBase, () => Scaling().IncidentFrequency, _config.CreateRandomEvents())
                 : SessionGraph.CreateClient(bus, seed, _config.Economy, _config.Suspicion, plans);
 
             if (isHost)
@@ -337,6 +337,12 @@ namespace MrWashee.Session
                         director.UseInspection(alarm);
                     }
                 }
+            }
+
+            // Elektrik kesintisi (docs/30, öneri): sigorta kutusu, karanlık. Kararı host verir.
+            foreach (var power in FindObjectsByType<MrWashee.Venue.PowerController>(FindObjectsSortMode.None))
+            {
+                power.Bind(bus, isHost);
             }
 
             // Ses ve his: olayların sesi, parçacığı, para yazısı. Yalnızca görünüş, kayda ve kurallara dokunmaz.

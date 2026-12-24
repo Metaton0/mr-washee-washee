@@ -39,6 +39,31 @@ MonoBehaviour:
   _carrierColor: {r: 0.55, g: 0.35, b: 0.75, a: 1}
   _carrierWalkSpeed: 1.3
   _carrierLineKey: basket.carrier.line1
+  _smallTalk: {fileID: 11400000, guid: ae5c18c3f8e7e4e4f9d846a4cea8d7c2, type: 2}
+  _eventGuests:
+  - EventId: event.wedding
+    Type: {fileID: 11400000, guid: 6eca3515acf7e9641b0fd12ac4ee892c, type: 2}
+    Count: 6
+    Seconds: 14
+    Scaled: 1
+  - EventId: event.celebrity
+    Type: {fileID: 11400000, guid: 30c355240c3801841b676feb181b2a2c, type: 2}
+    Count: 1
+    Seconds: 0
+    Scaled: 0
+  - EventId: event.celebrity
+    Type: {fileID: 11400000, guid: 8fd918cfbea3b004a8264425e5b1d9bc, type: 2}
+    Count: 4
+    Seconds: 10
+    Scaled: 1
+  _darkLines:
+  - customers.dark.line1
+  - customers.dark.line2
+  - customers.dark.line3
+  - customers.dark.line4
+  - customers.dark.line5
+  _darkMoodLoss: {x: 10, y: 3}
+  _darkSpeakers: 0.6
   _copType: {fileID: 11400000, guid: c13ae775770d404caddd26bc237c9ad3, type: 2}
   _copArrivalWindow: {x: 0.15, y: 0.7}
   _disguises:

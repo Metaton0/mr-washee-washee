@@ -7,7 +7,9 @@
         "MrWashee.Street",
         "MrWashee.Street.Editor",
         "MrWashee.Venue",
-        "MrWashee.Venue.Editor"
+        "MrWashee.Venue.Editor",
+        "MrWashee.Shared",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

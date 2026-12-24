@@ -2,7 +2,7 @@
 
 Dükkanın dışındaki mahalle (#191): yol trafiği, yayalar, karşı dükkanlar, park. **Yalnızca görünüş**; para, şüphe, gün gibi duruma dokunmaz, ağa ve kayda bir şey yazmaz. Her makinede kendi başına çalışır: iki oyuncu aynı anda farklı araç ve yaya görür. Modeller ve kararlar: [docs/uretim/sokak-notlari.md](../../../../docs/uretim/sokak-notlari.md).
 
-> **Öneri (#191):** Canlı sokak tasarım dokümanlarında yok. Trafik, yayalar ve genişleyen gezinti alanı (iki kaldırım, park, yan ve ara sokak) onay bekleyen öneridir. Yayalar müşteri değildir, konuşulmaz, vurulmaz.
+> **Öneri (#191):** Canlı sokak tasarım dokümanlarında yok. Trafik, yayalar ve genişleyen gezinti alanı (iki kaldırım, park, yan ve ara sokak) onay bekleyen öneridir. Yayalar müşteri değildir ve vurulmaz. E ile selam verilir (`StreetPedestrian`, `PersonAim`): durup cevap verir, yalnızca bu makinede görünür, etkisi yoktur. Aynı anda 14 yaya vardır.
 
 ## İçerik
 

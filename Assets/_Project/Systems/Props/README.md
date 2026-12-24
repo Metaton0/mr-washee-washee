@@ -1,6 +1,6 @@
 # Props (Kırılabilir eşyalar)
 
-Fırlayan beden ya da fırlatılan eşya çarptığı şeyi kırar ve etraf dağılır. Kırılanlar gün sonunda tamir bedeli olarak çıkar.
+Fırlayan beden, fırlatılan eşya ya da oyuncunun yumruğu ve sopası çarptığı şeyi kırar, etraf dağılır. Kırılanlar gün sonunda tamir bedeli olarak çıkar.
 
 - Assembly: `MrWashee.Props`
 - Tasarım: [docs/13](../../../../docs/13-kavga-fizik.md#kırılabilir-eşyalar)
@@ -11,6 +11,7 @@ Fırlayan beden ya da fırlatılan eşya çarptığı şeyi kırar ve etraf dağ
 1. **Çarpma algılama.** Bir eşya bir şeye çarptığında çarpma hızına bakılır.
    - Fiziği host simüle ediyorsa (eşya kimsenin elinde değilse) host doğrudan sayar.
    - Eşyayı bir istemci fırlattıysa fizik o istemcide simüle edilir (Player, `GrabbableBody`). O istemci çarpma hızını host'a bildirir (`ServerRpc`). Host bildirimi yalnızca şu durumda kabul eder: bildiren bağlantı çarpan cismin (ya da eşyanın kendisinin) sahibi ve cisim host'un gördüğü konumda eşyaya en çok `maxReportDistance` (3 m) uzakta. Kabul edilen hız `maxReportedImpactSpeed` (20 m/sn) ile sınırlanır (`ImpactReportRules`).
+   - Oyuncu vurduysa hızı `Combat` verir (`IHittable.ServerHit`, sayılar `CombatConfig`'te).
 2. **Kırılma kararı (host).** Kararı `PropDamage` verir:
    - Hız `minImpactSpeed`'in üstündeyse sert vuruş sayılır.
    - `hitsToBreak` kadar sert vuruş birikince eşya kırılır.

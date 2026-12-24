@@ -222,3 +222,15 @@ MonoBehaviour:
     Volume: 0.8
     PitchSpread: 0
     Range: 40
+  - Id: wedding
+    Clips:
+    - {fileID: 8300000, guid: 77298d6bc0da04d478af03d07c91f01e, type: 3}
+    Volume: 0.6
+    PitchSpread: 0
+    Range: 45
+  - Id: fans
+    Clips:
+    - {fileID: 8300000, guid: 3d9b09f16e08d0d46b1f9442a69eda5b, type: 3}
+    Volume: 0.55
+    PitchSpread: 0
+    Range: 45

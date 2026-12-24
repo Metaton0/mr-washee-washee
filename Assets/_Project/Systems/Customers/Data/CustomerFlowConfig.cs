@@ -12,6 +12,25 @@ namespace MrWashee.Customers
     [CreateAssetMenu(menuName = "MrWashee/Customers/Flow Config", fileName = "CustomerFlowConfig")]
     public sealed class CustomerFlowConfig : ScriptableObject
     {
+        /// <summary>Bir rastgele olayın getirdiği müşteriler (docs/30).</summary>
+        [Serializable]
+        public struct EventGuests
+        {
+            [Tooltip("Gün olayının id'si (Shared.RandomEventIds).")]
+            public string EventId;
+
+            public CustomerTypeDefinition Type;
+
+            [Tooltip("5 oyuncudaki sayı.")]
+            [Min(1)] public int Count;
+
+            [Tooltip("İlk ve son gelenin arası (sn).")]
+            [Min(0f)] public float Seconds;
+
+            [Tooltip("Sayı oyuncu sayısıyla ölçeklensin mi (ünlü hep tektir).")]
+            public bool Scaled;
+        }
+
         [SerializeField] private CustomerArrivalConfig _arrivals;
 
         [Tooltip("Oyuncu sayısı ölçeği (Roles). Müşteri akışı çarpanı (docs/10).")]
@@ -81,6 +100,23 @@ namespace MrWashee.Customers
         [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
         [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
 
+        [Header("Konuşma (öneri, #191)")]
+        [Tooltip("E ile müşteriyle konuşma. Boşsa konuşulmaz.")]
+        [SerializeField] private SmallTalkConfig _smallTalk;
+
+        [Header("Rastgele olaylar (docs/30; öneri)")]
+        [Tooltip("Olay gelince kapıya kimler, kaç kişi ve ne kadar süreye yayılarak gelir.")]
+        [SerializeField] private EventGuests[] _eventGuests = Array.Empty<EventGuests>();
+
+        [Tooltip("Elektrik yokken söylenenler (Customers tablosu).")]
+        [SerializeField] private string[] _darkLines = Array.Empty<string>();
+
+        [Tooltip("Karanlıkta her bu kadar saniyede (x) herkesin keyfi bu kadar (y) düşer.")]
+        [SerializeField] private Vector2 _darkMoodLoss = new Vector2(10f, 3f);
+
+        [Tooltip("Işık gidince söylenen müşterilerin oranı.")]
+        [SerializeField, Range(0f, 1f)] private float _darkSpeakers = 0.6f;
+
         [Header("Sivil polis (docs/11; öneri)")]
         [Tooltip("Polisin müşteri tipi (id: cop). Doğru yeri makine: çamaşırını yıkatıp gider.")]
         [SerializeField] private CustomerTypeDefinition _copType;
@@ -141,6 +177,18 @@ namespace MrWashee.Customers
         public CustomerAgent CustomerPrefab => _customerPrefab;
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public SmallTalkConfig SmallTalk => _smallTalk;
+
+        public EventGuests[] Guests => _eventGuests;
+
+        public string[] DarkLines => _darkLines;
+
+        public float DarkMoodSeconds => _darkMoodLoss.x;
+
+        public float DarkMoodLoss => _darkMoodLoss.y;
+
+        public float DarkSpeakers => _darkSpeakers;
 
         /// <summary>Günün açık kalma süresi: <see cref="DayDefinition"/>'dan, yoksa yedek değer.</summary>
         public float CurtainStandOff => _curtainStandOff;

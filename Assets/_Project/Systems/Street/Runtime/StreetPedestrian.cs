@@ -1,13 +1,17 @@
+using System;
 using MrWashee.Characters;
+using MrWashee.Shared;
+using TMPro;
 using UnityEngine;
 
 namespace MrWashee.Street
 {
     /// <summary>
     /// Bir yayanın görünüşü: yürüyüş <see cref="CharacterView"/>'da konum değişiminden gelir; oturma, sohbet eli ve telefon
-    /// buradan. Collider'ı yoktur: oyuncuyu itmez, müşterinin yolunu kesmez.
+    /// buradan. Collider'ı yoktur: oyuncuyu itmez, müşterinin yolunu kesmez. E ile selam verilir (öneri, #191); yalnızca bu
+    /// makinede görünür.
     /// </summary>
-    public sealed class StreetPedestrian : MonoBehaviour
+    public sealed class StreetPedestrian : MonoBehaviour, IInteractable
     {
         private const float SitDegrees = 85f;
         private const float StepSpeed = 1.2f; // Bordür ve basamakta inip çıkma (m/sn).
@@ -22,6 +26,21 @@ namespace MrWashee.Street
         private int _generation = -1;
         private bool _phoneOut;
         private float? _ground;
+        private TMP_Text _speech;
+        private float _speechEnds;
+        private Camera _camera;
+        private Action<StreetPedestrian> _greeted;
+
+        public string PromptKey => "street.prompt.greet";
+
+        public bool CanInteract(PlayerId actor) => isActiveAndEnabled && !IsSpeaking;
+
+        public void Interact(PlayerId actor) => _greeted?.Invoke(this);
+
+        public bool IsSpeaking => _speech != null && _speech.gameObject.activeSelf;
+
+        /// <summary>Sokaktaki numarası.</summary>
+        public int Index { get; private set; }
 
         public CharacterView View => _view;
 
@@ -33,9 +52,11 @@ namespace MrWashee.Street
             _phone = phone;
         }
 
-        public void Begin(StreetLifeConfig config)
+        public void Begin(StreetLifeConfig config, int index = 0, Action<StreetPedestrian> greeted = null)
         {
             _config = config;
+            Index = index;
+            _greeted = greeted;
             _phone.gameObject.SetActive(false);
         }
 
@@ -47,8 +68,48 @@ namespace MrWashee.Street
             }
         }
 
+        /// <summary>Başının üstünde söz (Dialogue tablosu).</summary>
+        public void Say(string lineKey, float seconds)
+        {
+            if (_speech == null)
+            {
+                _speech = Characters.SpeechBubble.Create(transform, _config.SpeechHeight, _config.SpeechSize, _config.SpeechFont, _config.SpeechBubble);
+            }
+
+            // Oturanın balonu da başının hemen üstünde.
+            _speech.transform.localPosition = Vector3.up * Mathf.Min(_config.SpeechHeight, _view.HeadLocal.y + _config.SpeechAboveHead);
+            _speech.text = Loc.Get(LocTables.Dialogue, lineKey);
+            _speechEnds = Time.time + seconds;
+            _speech.gameObject.SetActive(true);
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsSpeaking)
+            {
+                return;
+            }
+
+            if (Time.time >= _speechEnds)
+            {
+                _speech.gameObject.SetActive(false);
+                return;
+            }
+
+            _camera = _camera != null ? _camera : Camera.main;
+            if (_camera != null)
+            {
+                _speech.transform.rotation = Quaternion.LookRotation(_speech.transform.position - _camera.transform.position);
+            }
+        }
+
         private void OnDisable()
         {
+            if (_speech != null)
+            {
+                _speech.gameObject.SetActive(false);
+            }
+
             if (_view != null)
             {
                 _view.Posed -= HoldPhone;

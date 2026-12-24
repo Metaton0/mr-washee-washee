@@ -18,7 +18,7 @@ namespace MrWashee.Economy.Tests
         {
             // docs/10-denge.md#para (öneri değerleri)
             Assert.AreEqual(300, _config.StartingCleanMoney);
-            Assert.AreEqual(20, _config.LaundryFee);
+            Assert.AreEqual(12, _config.LaundryFee);
             Assert.AreEqual(3, _config.TableIncomePerSeatPer10s);
             Assert.AreEqual(0.5f, _config.AttendedTableBonus);
             Assert.AreEqual(15, _config.DrinkPrice);

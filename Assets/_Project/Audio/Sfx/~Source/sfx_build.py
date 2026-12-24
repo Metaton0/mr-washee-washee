@@ -378,6 +378,43 @@ def crowd_lose():
     return crowd([210, 175, 118], 171, 0.9)
 
 
+@sound("Power_Down", 0.8)
+def power_down():
+    # Sigorta atar: tak, sonra motorların sesi inerek susar
+    t = T(1.1)
+    f = 150 * np.exp(-t * 2.2) + 26
+    hum = sum(sweep(f * h) / h for h in (1, 2, 3, 5)) * np.exp(-t * 2.6) * np.clip(t / 0.02, 0, 1)
+    return at(1.2, [(0, 1.3 * tap(0.12, 95, 301, 300, 4200, 0.9, 0.03)), (0.05, 0.55 * hum)])
+
+
+@sound("Power_Up", 0.75)
+def power_up():
+    # Şalter kalkar: çift tak, sonra uğultu geri gelir
+    t = T(0.9)
+    f = 100 * (1 - np.exp(-t * 7)) + 18
+    hum = sum(sweep(f * h) / h for h in (1, 2, 3, 5)) * np.clip(t / 0.15, 0, 1) * np.clip((0.9 - t) / 0.5, 0, 1)
+    return at(1.15, [(0, 1.1 * tap(0.1, 140, 302, 500, 5200, 0.9, 0.025)), (0.07, 0.8 * tap(0.1, 180, 303, 700, 6000, 0.8, 0.02)), (0.12, 0.45 * hum)])
+
+
+@sound("Wedding_Horns", 0.6)
+def wedding_horns():
+    # Düğün konvoyu: iki ayrı arabanın kornası, ritimle, biraz uzaktan
+    def horn(f0, sec):
+        t = T(sec)
+        s = sum(np.sin(2 * np.pi * f0 * k * r * t) / k for k in range(1, 9) for r in (1, 1.26))
+        return band(np.tanh(s), 300, 2600) * np.minimum(1, np.minimum(t / 0.015, (sec - t) / 0.03))
+    beat = [(0, 0.16), (0.24, 0.16), (0.48, 0.3), (0.95, 0.16), (1.19, 0.16), (1.43, 0.42)]
+    return at(2.5, [(s, horn(392, d)) for s, d in beat] + [(s + 0.31, 0.6 * horn(330, d)) for s, d in beat])
+
+
+@sound("Fans_Cheer", 0.55)
+def fans_cheer():
+    # Hayranlar: ince "aaa" ve alkış
+    r = np.random.default_rng(311)
+    claps = [(r.uniform(0.1, 1.9), r.uniform(0.15, 0.5) * band(noise(int(SR * 0.05), 320 + i), 900, 5200) * env(T(0.05), 0.001, 0.012)) for i in range(70)]
+    return at(2.3, [(0, 0.8 * crowd([330, 520, 480], 312, 1.4)), (0.35, 0.6 * crowd([360, 560, 430], 313, 1.5))] + claps)
+
+
 def main():
     only = set(sys.argv[1:])
     for name, (fn, peak) in SOUNDS.items():

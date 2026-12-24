@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EconomyConfig
   m_EditorClassIdentifier: MrWashee.Economy::MrWashee.Economy.EconomyConfig
   _startingCleanMoney: 300
-  _laundryFee: 20
+  _laundryFee: 12
   _tableIncomePerSeatPer10s: 3
   _attendedTableBonus: 0.5
   _drinkPrice: 15

@@ -55,6 +55,34 @@ Durumlar: **Test** = regresyon testi var ve geçiyor. **Oyunda** = Play'de de g�
 | U7 | Orta | Sipariş ekranından ya da kameradan kalkınca ekran bir an yeniden açılıyordu (uzaktaki oyuncuda gecikme kadar) | `DeskSeat`: host onaylayana kadar ekran kapalı kalır | Test + Oyunda |
 | U8 | Yüksek | Mikrofon sürücüsü yanıt vermeyince oyun, oyuncu doğduğu anda tümüyle donuyordu; tek kişilik oyunda bile mikrofon açılıyordu | `PartyMicInput`: mikrofon ancak ikinci oyuncu gelince açılır | Test + Build (sürücü takılıyken tek oyuncu açılıyor) |
 
+## Steam lobisi
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| L1 | Kritik | Lobiyi kuran oyuncu bağlandığı anda kendi oturumundan atılıyordu: rol düğmeleri çalışmıyor, oyun siyah ekranda açılıyordu | Host'un kendi istemcisi numarasından tanınır (`HostClientRules`) | Test + Oyunda (Steam, 4 lobi) |
+| L2 | Kritik | Ana menüye dönüp yeniden lobi kurunca hata çıkıyor, lobi açılmıyordu | Lobi sahnesi kapanınca eski ağ yöneticisi silinir | Oyunda (arka arkaya 4 lobi) |
+| L3 | Yüksek | Host'un bağlantısı koparsa siyah ekranda kalınıyordu | Oturum kapanır, açıklama ve dönüş düğmesi çıkar; "Mekanı gez" ana menüye döner | Test + Oyunda (lobide, oyunda, "Mekanı gez"de) |
+| L4 | Orta | Seçilen rol öteki düğmelerden zor ayırt ediliyordu | Kırmızı zemin, açık yazı, "Sen"; bağlantı hazır olmadan düğmeler kapalı | Oyunda |
+
+## Vuruş
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| V1 | Yüksek | Yumruk, itme ve sopa eşyaya hiç işlemiyordu; eşya yalnızca fırlatılan şeyle kırılıyordu | Eşya da hedef: savrulur, vuruş sertse kırılır (`IHittable`, `HitTargeting`) | Test + Oyunda (sandalye, vitrin, masa) |
+| V2 | Yüksek | Yumruk kenardaki duvara, sütuna ya da tezgaha sürtününce arkasındaki hedefe vurulmuyordu | Yalnızca gözle hedef arasına giren engel keser; nişan alınan hedef önce gelir | Test + Oyunda (ayakta ve oturan müşteri) |
+| V3 | Orta | Kırılan sandalyenin görünmez gövdesi zeminin altına düşüyordu | Kırıkken gövde donmuş kalır | Oyunda |
+
+## Gün sonu hesabı
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| H1 | Yüksek | Kırılan eşyanın tamir bedeli hiç alınmıyordu, hesapta "Tamir" satırı yoktu | `RepairPayment` oturumda kurulur | Test + Oyunda |
+| H2 | Yüksek | 2. günden sonra hesap önceki günleri de topluyordu | Defter her hesap onayında sıfırlanır | Test + Oyunda |
+| H3 | Yüksek | Hızlı tıklanan yumruklar yutuluyordu; önceki yumruk havadayken basılan tık kayboluyordu | Bir tık sırada bekler; bekleme süreleri kısaldı ([docs/13](../13-kavga-fizik.md)) | Test + Oyunda |
+| H4 | Yüksek | E geç algılanıyordu: yalnızca o karede hedefe bakılıyorsa sayılıyor, host da ağ adımını bekliyordu | E 0,2 sn geçerli kalır, nişan payı var, host beklemeden uygular (müşteri yönlendirme 90 → 40 ms) | Test + Oyunda |
+| H5 | Yüksek | Makineler doluyken "makineye" düğmesi basılınca sessiz kalıyordu; tuş çalışmıyor sanılıyordu | İpucu "Boş makine yok" / "Boş koltuk yok" olur | Test + Oyunda (makine) |
+| H6 | Düşük | Yakından konuşan kişinin balonu ekranın üstünden taşıyordu | Balon küçüldükçe başın üstüne iner | Test + Oyunda |
+
 ## Açık
 
 | Öncelik | Konu |

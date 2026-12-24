@@ -398,8 +398,8 @@ namespace MrWashee.UI.Editor
             }
 
             var picker = All<MonoBehaviour>(scene).First(b => b != null && b.GetType().Name == "RolePickerView");
-            UiKit.Set(picker, ("_freeColor", UiKit.CreamDark), ("_mineColor", new Color(0.93f, 0.68f, 0.25f)),
-                ("_takenColor", new Color(0.78f, 0.73f, 0.65f)));
+            UiKit.Set(picker, ("_freeColor", UiKit.CreamDark), ("_mineColor", UiKit.Red),
+                ("_takenColor", new Color(0.78f, 0.73f, 0.65f)), ("_textColor", UiKit.Ink), ("_mineTextColor", UiKit.Cream));
             var hint = picker.transform.Find("Hint") != null
                 ? picker.transform.Find("Hint").GetComponent<TMP_Text>()
                 : UiKit.Text("Hint", picker.transform, new Vector2(0f, -225f), new Vector2(1500f, 70f), 28f, UiKit.Ink);
@@ -426,14 +426,28 @@ namespace MrWashee.UI.Editor
                 EditorSceneManager.MarkSceneDirty(scene);
             }
 
-            // Geliştirme ve build ekranları sahnede durur (Upgrades kurulumu kurar); yalnızca renkleri burada.
+            StyleVenueScreens(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Upgrades ya da Build Modu kurulumundan sonra: ekranlar yeniden menülerin renklerini alır.</summary>
+        [MenuItem("MrWashee/Kurulum/Menüler (yalnızca mekan ekranları)")]
+        public static void RunVenueScreens()
+        {
+            var scene = EditorSceneManager.OpenScene(Scenes + "Venue.unity", OpenSceneMode.Single);
+            StyleVenueScreens(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Geliştirme ve build ekranları sahnede durur (Upgrades kurulumu kurar); yalnızca renkleri burada.</summary>
+        private static void StyleVenueScreens(Scene scene)
+        {
             foreach (var name in new[] { "Upgrades_Screen", "Build_Screen" })
             {
                 StylePanel(Find<Canvas>(scene, name));
             }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
         }
 
         private static void StylePanel(Canvas canvas)

@@ -377,6 +377,7 @@ MonoBehaviour:
   _controller: {fileID: 5706010735943446191}
   _destination: 1
   _promptKey: entry.prompt.casino
+  _fullPromptKey: entry.prompt.casino.full
 --- !u!1 &5404564022844289888
 GameObject:
   m_ObjectHideFlags: 0
@@ -579,6 +580,7 @@ MonoBehaviour:
   _depth: 0.012
   _fullSizeDistance: 3.2
   _minScale: 0.22
+  _dropWhenSmall: 0.4
   _popSeconds: 0.22
   _anchorLines: 2
 --- !u!1 &6164185290593538440
@@ -772,6 +774,7 @@ MonoBehaviour:
   _controller: {fileID: 5706010735943446191}
   _destination: 0
   _promptKey: entry.prompt.machine
+  _fullPromptKey: entry.prompt.machine.full
 --- !u!1 &6300321645795367283
 GameObject:
   m_ObjectHideFlags: 0
@@ -963,6 +966,7 @@ MonoBehaviour:
   _controller: {fileID: 5706010735943446191}
   _destination: 2
   _promptKey: entry.prompt.refuse
+  _fullPromptKey: 
 --- !u!1 &6337220051112331573
 GameObject:
   m_ObjectHideFlags: 0

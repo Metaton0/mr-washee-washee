@@ -23,6 +23,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Logic/FistGuard.cs` | Eller boşta aşağıda; vurunca/itince gard alır, birkaç saniye sonra iner. E'ye basınca sağ el uzanır. Süreler `PlayerConfig`'te. |
 | `Data/PlayerConfig.cs` | Tüm ayarlanabilir sayılar (ScriptableObject). |
 | `Network/PlayerMovement.cs` | FishNet `[Replicate]`/`[Reconcile]` ile tahminli hareket (`TickNetworkBehaviour`). Girdi: hareket, koş, eğil, zıpla, yaw, pitch. Durum: konum, dikey hız, eğilme. |
+| `Logic/PunchBuffer.cs`, `Logic/PressBuffer.cs` | Erken basılan tuş kaybolmaz (#191): el dönmeden basılan bir yumruk sırada bekler; E, hedefe bakmadan hemen önce basıldıysa kısa süre geçerli kalır (`PlayerConfig`). |
 | `Network/PlayerInteractor.cs` | Bakılan `IInteractable`'ı bulur (`FocusChanged` olayı, UI ipucu için); E → `ServerRpc` → host mesafeyi ve `CanInteract`'ı doğrular → `Interact`. Öteki oyuncular da karakterin elinin bakılan noktaya uzandığını görür. |
 | `Network/PlayerAvatar.cs` | Oyuncunun `PlayerId`'si (host atar) ve "yerel oyuncu mu" ayarı: kamera/ses/yumruklar yalnızca yerelde, kendi gövdesi yerelde yalnızca gölge. |
 | `Network/PlayerGrabber.cs` | Tut/fırlat (docs/13): E = tut, tutarken E = bırak, tutarken sol tık = fırlat. Tutarken E etkileşime, sol tık yumruğa gitmez. Eşyayı her fizik adımında ve her karede eldeki yerine koyar. |

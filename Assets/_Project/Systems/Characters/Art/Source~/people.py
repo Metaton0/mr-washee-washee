@@ -3,6 +3,7 @@ import math, random
 import numpy as np
 from sculpt import *
 from heads import *
+import cast
 
 def hx(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 SKIN = dict(light=hx('eab392'), fair=hx('f0bc9c'), tan=hx('d89c74'), olive=hx('dca37c'), ruddy=hx('e2a07e'), old=hx('dda586'))
@@ -22,6 +23,8 @@ FACES = {
     'gang_member': dict(face=dict(w=1.05, jaw=.063, jaw_z=.028, chin=.028, chin_z=-.002, chin_f=.098, nose_f=.127, nose_r=.0160, nose_w=.0138, bridge=.0100, hook=.003, cheek=.022, mouth_w=.027, smile=-.004, lip_u=.0032, neck=.070, brow=.0125, age=.25, ear=.95), skin=SKIN['tan'], iris=hx('2a1c14'), hair=hx('1d1816'), blush=.2, stubble=(hx('4a342a'), .72)),
     'old_man': dict(face=dict(w=.99, jaw=.043, chin=.020, chin_z=.006, chin_f=.092, nose_f=.142, nose_r=.0215, nose_w=.0150, nose_z=.074, bridge=.0095, hook=.007, cheek=.0195, cheek_f=.068, cheek_z=.074, jowl=.30, age=1.25, open_u=.0098, open_l=.0082, mouth_z=.040, mouth_w=.026, smile=.005, lip_u=.0024, lip_l=.0034, neck=.042, neck_f=-.012, ear=1.42, ear_out=.012, brow=.0085), skin=SKIN['old'], iris=hx('5b4a3a'), hair=hx('ebe7e2'), blush=.75),
 }
+
+FACES.update(cast.FACES)
 
 def grid(S, F, R, az, el, step, make, k=.002):
     """Kafada dağıtım: satırlar arası kaydırmalı."""
@@ -90,6 +93,7 @@ def fedora(S):
 
 def headgear(name, S, P):
     """Başlık ve yüz eşyaları."""
+    if name in cast.NEW: return cast.headgear(name, S, P)
     out = {}; c = S.c; R = random.Random(name)
     if name == 'employee': out['cap'] = (ball_cap(S), 'OUTFIT', 'cotton')
     if name == 'courier': out['cap'] = (ball_cap(S), hx('e0671f'), 'cotton')
@@ -128,6 +132,7 @@ def under_hat(name, S):
 
 def hair(name, S, P):
     """Saç, kaş, bıyık."""
+    if name in cast.NEW: return cast.hair(name, S, P, FACES[name]['hair'])
     out = {}; R = random.Random(name + '1'); col = FACES[name]['hair']; F = Field(.0017, mirror=False); L = lambda *a, **k: F.add(lock(S, *a, **k), .0012)
     if name == 'employee':
         ln = line_of([(0, 24), (40, 20), (62, -6), (78, -20), (96, 2), (112, -26), (180, -42)]); F = curls(S, P, R, .0085, .0125, ln, .0052, 12, top=20, lift=.001)

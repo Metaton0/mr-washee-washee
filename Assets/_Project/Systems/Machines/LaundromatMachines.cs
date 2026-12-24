@@ -61,6 +61,14 @@ namespace MrWashee.Machines
             if (_isAuthority)
             {
                 _subscriptions.Add(_bus.Subscribe<DayStarted>(OnDayStarted));
+                _subscriptions.Add(_bus.Subscribe<PowerChanged>(e => HasPower = e.IsOn));
+                _subscriptions.Add(_bus.Subscribe<DayEventTriggered>(e =>
+                {
+                    if (string.Equals(e.EventId, RandomEventIds.MachineLeak, StringComparison.Ordinal))
+                    {
+                        Leak();
+                    }
+                }));
                 _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnCustomerRouted));
             }
         }
@@ -296,6 +304,33 @@ namespace MrWashee.Machines
             return true;
         }
 
+        /// <summary>Elektrik var mı (docs/30, öneri). Yokken yıkama durur, kalan süresi korunur; tamir sürer.</summary>
+        public bool HasPower { get; private set; } = true;
+
+        /// <summary>
+        /// Rastgele olay: çalışır makinelerden biri su kaçırıp bozulur, önce yıkayan. Dükkan kilitlenmesin diye tek çalışan makineye dokunmaz.
+        /// </summary>
+        private void Leak()
+        {
+            var working = new List<int>();
+            for (var i = 0; i < _machines.Count; i++)
+            {
+                if (_machines[i].Status == MachineStatus.Idle || _machines[i].Status == MachineStatus.Washing)
+                {
+                    working.Add(i);
+                }
+            }
+
+            if (working.Count < 2)
+            {
+                return;
+            }
+
+            var washing = working.FindAll(i => _machines[i].Status == MachineStatus.Washing);
+            var pool = washing.Count > 0 ? washing : working;
+            TryKnockOver(pool[_random.Next(pool.Count)]);
+        }
+
         /// <summary>Host: zamanı ilerletir (yıkama ve tamir).</summary>
         public void Tick(float deltaSeconds)
         {
@@ -309,6 +344,11 @@ namespace MrWashee.Machines
             {
                 var machine = _machines[i];
                 if (machine.Status != MachineStatus.Washing && machine.Status != MachineStatus.Repairing)
+                {
+                    continue;
+                }
+
+                if (!HasPower && machine.Status == MachineStatus.Washing)
                 {
                     continue;
                 }

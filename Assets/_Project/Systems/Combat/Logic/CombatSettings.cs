@@ -26,6 +26,38 @@ namespace MrWashee.Combat
         public float CooldownSeconds { get; }
     }
 
+    /// <summary>Eşyaya vuruşun sayıları (<see cref="CombatConfig"/>'ten gelir).</summary>
+    public readonly struct PropHitSettings
+    {
+        public PropHitSettings(float punchSpeed, float chargedSpeed, float itemSpeed, float shoveSpeed)
+        {
+            PunchSpeed = Math.Max(0f, punchSpeed);
+            ChargedSpeed = Math.Max(0f, chargedSpeed);
+            ItemSpeed = Math.Max(0f, itemSpeed);
+            ShoveSpeed = Math.Max(0f, shoveSpeed);
+        }
+
+        public float PunchSpeed { get; }
+
+        public float ChargedSpeed { get; }
+
+        public float ItemSpeed { get; }
+
+        public float ShoveSpeed { get; }
+
+        /// <summary>Eşyaya vuruş sertliği (m/sn). İtme hasarsızdır: 0.</summary>
+        public float ImpactSpeed(HitKind kind, float charge) => kind switch
+        {
+            HitKind.Push => 0f,
+            HitKind.Item => ItemSpeed,
+            _ => charge >= 1f ? ChargedSpeed : PunchSpeed
+        };
+
+        /// <summary>Serbest eşyanın savrulma hızı (m/sn): sert vuruş daha uzağa atar.</summary>
+        public float LaunchSpeed(HitKind kind, float charge) =>
+            PunchSpeed > 0f ? ShoveSpeed * Math.Max(1f, ImpactSpeed(kind, charge) / PunchSpeed) : ShoveSpeed;
+    }
+
     /// <summary>Herkes için aynı kavga sayıları (<see cref="CombatConfig"/>'ten gelir; testte elle kurulur).</summary>
     public readonly struct CombatSettings
     {

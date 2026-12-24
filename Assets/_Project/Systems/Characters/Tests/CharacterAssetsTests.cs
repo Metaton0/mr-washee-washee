@@ -19,8 +19,12 @@ namespace MrWashee.Characters.Tests
         private static readonly string[] AllLooks =
         {
             "retired_uncle", "student", "housewife", "courier", "suit_clerk", "tracksuit_youth", "neighbour", "gang_member",
-            "gang_leader", "old_man", "thief", "employee", "glutton"
+            "gang_leader", "old_man", "thief", "employee", "glutton", "aunt", "mechanic", "jogger", "rocker", "office_woman",
+            "hipster", "tourist", "curly_woman", "diva"
         };
+
+        // Rastgele gelen herkes: müşteri, yaya, çeteci. Hikaye kişileri (lider, dede, hırsız, ünlü) tek kişidir.
+        private static readonly string[] Crowd = AllLooks.Except(new[] { "gang_leader", "old_man", "thief", "employee", "diva" }).ToArray();
 
         private static CharacterSet Set()
         {
@@ -105,6 +109,70 @@ namespace MrWashee.Characters.Tests
             }
 
             Assert.DoesNotThrow(() => set.EverydayLook(-3));
+        }
+
+        [TestCase(0)]
+        [TestCase(191)]
+        [TestCase(-77)]
+        public void EverydayLook_NobodyRepeats_UntilEveryoneCame(int salt)
+        {
+            var set = Set();
+            const int people = 15;
+            for (var round = 0; round < 3; round++)
+            {
+                var ids = Enumerable.Range(round * people, people).Select(i => CharacterSet.IdOf(set.EverydayLook(i, salt))).ToArray();
+                Assert.AreEqual(people, ids.Distinct().Count(), "Aynı turda kimse iki kez gelmesin.");
+            }
+
+            var all = Enumerable.Range(0, people * CharacterSet.Variants).Select(i => set.EverydayLook(i, salt)).ToArray();
+            Assert.AreEqual(all.Length, all.Distinct().Count(), "Tekrar gelen başka renkte gelsin.");
+            for (var i = 1; i < all.Length; i++)
+            {
+                Assert.AreNotEqual(CharacterSet.IdOf(all[i - 1]), CharacterSet.IdOf(all[i]), "Aynı kişi art arda gelmesin.");
+            }
+        }
+
+        [Test]
+        public void EverydayLook_OrderDiffersBetweenGames()
+        {
+            var set = Set();
+            var first = Enumerable.Range(0, 15).Select(i => set.EverydayLook(i, 1)).ToArray();
+            CollectionAssert.AreNotEqual(first, Enumerable.Range(0, 15).Select(i => set.EverydayLook(i, 2)).ToArray());
+        }
+
+        [Test]
+        public void Key_RoundTrips()
+        {
+            Assert.AreEqual("student", CharacterSet.Key("student", 0));
+            Assert.AreEqual("student", CharacterSet.IdOf(CharacterSet.Key("student", 2)));
+            Assert.AreEqual(2, CharacterSet.VariantOf(CharacterSet.Key("student", 5)));
+            Assert.AreEqual(0, CharacterSet.VariantOf("student#x"));
+            Assert.DoesNotThrow(() => CharacterSet.Key("student", -1));
+            Assert.IsTrue(string.IsNullOrEmpty(CharacterSet.Key(string.Empty, 1)));
+        }
+
+        [TestCaseSource(nameof(Crowd))]
+        public void CrowdLook_HasEveryColour_AndWearsIt(string id)
+        {
+            var visual = Object.Instantiate(Set().Find(id).Prefab);
+            try
+            {
+                Assert.AreEqual(CharacterSet.Variants, visual.VariantCount, id);
+                var maps = Enumerable.Range(0, CharacterSet.Variants).Select(i =>
+                {
+                    visual.SetVariant(i);
+                    Assert.IsTrue(visual.Renderer.sharedMaterials.All(m => m != null), id);
+                    Assert.IsNotNull(visual.Renderer.sharedMaterial.GetTexture("_BumpMap"), id);
+                    return visual.Renderer.sharedMaterial.GetTexture("_BaseMap");
+                }).ToArray();
+                Assert.AreEqual(CharacterSet.Variants, maps.Distinct().Count(), id + " her çeşitte başka boya");
+                visual.SetVariant(CharacterSet.Variants);
+                Assert.AreSame(maps[0], visual.Renderer.sharedMaterial.GetTexture("_BaseMap"), id + " başa döner");
+            }
+            finally
+            {
+                Object.DestroyImmediate(visual.gameObject);
+            }
         }
 
         [Test]

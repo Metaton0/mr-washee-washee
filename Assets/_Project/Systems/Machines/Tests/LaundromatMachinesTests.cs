@@ -272,5 +272,45 @@ namespace MrWashee.Machines.Tests
 
             return breaks;
         }
+
+        [Test]
+        public void PowerCut_PausesTheWash_AndItFinishesAfterwards()
+        {
+            var machines = Host();
+            Route(1);
+            _bus.Publish(new PowerChanged(false));
+            machines.Tick(Wash * 2f);
+            Assert.IsEmpty(_washed);
+
+            _bus.Publish(new PowerChanged(true));
+            machines.Tick(Wash);
+            Assert.AreEqual(1, _washed.Count);
+        }
+
+        [Test]
+        public void PowerCut_DoesNotStopARepair()
+        {
+            var machines = Host();
+            machines.TryKnockOver(0);
+            _bus.Publish(new PowerChanged(false));
+            Assert.IsTrue(machines.TryStartRepair(0, new PlayerId(1)));
+            machines.Tick(Repair);
+            Assert.AreEqual(1, _repaired.Count);
+        }
+
+        [Test]
+        public void LeakEvent_BreaksAWashingMachineFirst_AndLeavesTheLastOne()
+        {
+            var machines = Host();
+            Route(1, slot: 1);
+            _bus.Publish(new DayEventTriggered(2, RandomEventIds.MachineLeak));
+            Assert.AreEqual(1, _broke.Count);
+            Assert.AreEqual(1, _broke[0].MachineIndex);
+
+            _bus.Publish(new DayEventTriggered(2, RandomEventIds.MachineLeak));
+            Assert.AreEqual(2, _broke.Count);
+            _bus.Publish(new DayEventTriggered(2, RandomEventIds.MachineLeak));
+            Assert.AreEqual(2, _broke.Count, "Tek çalışan makineye dokunulmaz.");
+        }
     }
 }

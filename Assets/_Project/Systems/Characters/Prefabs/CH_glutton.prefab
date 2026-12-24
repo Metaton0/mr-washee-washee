@@ -108,6 +108,9 @@ MonoBehaviour:
   _renderer: {fileID: 4220455328392514785}
   _outfitSlot: -1
   _tintStrength: 0.85
+  _variants:
+  - {fileID: 2100000, guid: 74abc6cb37fb5fc48b40b9a4cd8a3b27, type: 2}
+  - {fileID: 2100000, guid: a9a7a6ec08d84cb499a6f9fcbc440f98, type: 2}
 --- !u!114 &6776542401134980537
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -22,6 +22,9 @@ namespace MrWashee.Roles
         [SerializeField] private Color _freeColor = new Color(1f, 1f, 1f, 0.15f);
         [SerializeField] private Color _mineColor = new Color(0.95f, 0.75f, 0.2f, 0.6f);
         [SerializeField] private Color _takenColor = new Color(1f, 1f, 1f, 0.05f);
+        [SerializeField] private Color _textColor = Color.white;
+        [Tooltip("Seçtiğin rolün yazısı; vurgulu zeminin üstünde okunmalı.")]
+        [SerializeField] private Color _mineTextColor = Color.black;
         [SerializeField, Min(0f)] private float _warningSeconds = 2.5f;
 
         private RoleNetworkService _service;
@@ -142,7 +145,8 @@ namespace MrWashee.Roles
                 }
 
                 var state = RoleSlotView.StateOf(_service, definition.Role, hasLocal, local, out var owner);
-                button.interactable = _service != null && RoleSlotView.IsInteractable(state);
+                // Kendi kimliği gelmeden (bağlantı hazır değilken) istek gidemez; düğme de basılamaz görünür.
+                button.interactable = hasLocal && RoleSlotView.IsInteractable(state);
                 var image = button.targetGraphic as Image;
                 if (image != null)
                 {
@@ -153,6 +157,7 @@ namespace MrWashee.Roles
                 if (label != null)
                 {
                     label.text = LabelFor(definition, state, owner);
+                    label.color = state == RoleSlotState.Mine ? _mineTextColor : _textColor;
                 }
             }
         }

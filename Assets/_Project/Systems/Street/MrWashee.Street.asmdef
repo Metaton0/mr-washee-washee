@@ -6,7 +6,8 @@
         "MrWashee.Characters",
         "MrWashee.Customers",
         "MrWashee.Player",
-        "FishNet.Runtime"
+        "FishNet.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

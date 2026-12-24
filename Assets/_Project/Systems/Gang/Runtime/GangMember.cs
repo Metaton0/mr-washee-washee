@@ -60,6 +60,16 @@ namespace MrWashee.Gang
 
         public string TypeId => _config != null ? _config.Settings.MemberTypeId : "gang";
 
+        /// <summary>Herkes: çeteciler aynı yüz ve kıyafetle gelmez; kimlik ağda zaten var, ayrıca bir şey gönderilmez.</summary>
+        public override void OnStartNetwork()
+        {
+            _view = _view != null ? _view : GetComponent<CharacterView>();
+            if (_view != null && !string.IsNullOrEmpty(_view.LookId))
+            {
+                _view.SetLook(CharacterSet.Key(_view.LookId, ObjectId));
+            }
+        }
+
         /// <summary>Host: doğduktan sonra yöneticiye bağlar.</summary>
         public void Setup(GangDirector director, GangConfig config, Func<PlayerId, bool> isBrawler)
         {

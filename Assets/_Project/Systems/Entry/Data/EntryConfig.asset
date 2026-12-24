@@ -60,3 +60,14 @@ MonoBehaviour:
     - entry.glutton.line1
     - entry.glutton.line2
     - entry.glutton.line3
+  - _typeId: wedding
+    _words: 1
+    _lineKeys:
+    - entry.wedding.line1
+    - entry.wedding.line2
+    - entry.wedding.line3
+  - _typeId: celebrity
+    _words: 1
+    _lineKeys:
+    - entry.celebrity.line1
+    - entry.celebrity.line2

@@ -21,3 +21,5 @@ MonoBehaviour:
   _playShares:
   - TypeId: glutton
     Share: 0.1
+  - TypeId: celebrity
+    Share: 3

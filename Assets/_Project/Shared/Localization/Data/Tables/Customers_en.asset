@@ -194,6 +194,158 @@ MonoBehaviour:
     m_Localized: This isn't over.
     m_Metadata:
       m_Items: []
+  - m_Id: 3621919327756288
+    m_Localized: By the time it's my turn, these socks will wash themselves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111360
+    m_Localized: Keep it up, boss. How's business?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111361
+    m_Localized: You're the last laundromat left around here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111362
+    m_Localized: Are we allowed to pet the cat?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499968
+    m_Localized: Smells like soap in here. What else would it smell like.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499969
+    m_Localized: I've grown roots standing here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499970
+    m_Localized: One more person cuts in and I'm gone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499971
+    m_Localized: No rush. I retired while waiting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499972
+    m_Localized: This way, right?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499973
+    m_Localized: Alright, alright, I found it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499974
+    m_Localized: Talk later, I'm late.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499975
+    m_Localized: Hope this thing doesn't eat my shirt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499976
+    m_Localized: I mixed whites with colours. What's done is done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499977
+    m_Localized: Watching it spin is kind of relaxing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499978
+    m_Localized: Forty degrees or sixty? I always go for fifty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499979
+    m_Localized: Nice work, I'll be back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499980
+    m_Localized: I'll tell the neighbours about this place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499981
+    m_Localized: Right, I'm off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499982
+    m_Localized: Come back? Doubt it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499983
+    m_Localized: Is this how you run a shop?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499984
+    m_Localized: I'm writing a complaint. Once I find a pen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842432679936
+    m_Localized: Straight from the wedding, we need {0}! All that dancing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314752
+    m_Localized: The bride said "{0}". No idea why, but I'm saying it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314753
+    m_Localized: We cashed in the gifts. Where's the {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314754
+    m_Localized: To the groom!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314755
+    m_Localized: Dancing's over, bring the cards!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314756
+    m_Localized: I'm betting a gold coin. Is that fine?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314757
+    m_Localized: Don't tell my mother-in-law.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314758
+    m_Localized: Darling, {0}. No photos, please.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314759
+    m_Localized: "I was told to say {0}\u2026 You recognise me? No you don't."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314760
+    m_Localized: I don't lose, darling. I forget.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314761
+    m_Localized: The light should come from the left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314762
+    m_Localized: This hand goes in my memoirs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314763
+    m_Localized: What happened, did the power go out?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314764
+    m_Localized: Must be the breaker. The box is usually out back, in the storeroom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314765
+    m_Localized: One of my socks is still in there!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314766
+    m_Localized: Who stepped on my foot?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314767
+    m_Localized: Did you forget to pay the bill?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

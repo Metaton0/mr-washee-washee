@@ -52,8 +52,11 @@ namespace MrWashee.Feedback
         private bool _cabinetOpen;
         private float _nextScan;
 
+        private void OnEnable() => PlayerCombat.PropHitShown += OnPropHit;
+
         private void OnDisable()
         {
+            PlayerCombat.PropHitShown -= OnPropHit;
             foreach (var walker in _walkers)
             {
                 Forget(walker);
@@ -143,6 +146,19 @@ namespace MrWashee.Feedback
 
             _view.Sfx.Play("punch", at, effect == HitEffect.Knockdown ? 0.82f : 1f);
             _view.Emit(Burst.Stars, at, effect == HitEffect.Knockdown ? _config.HitStars * 2 : _config.HitStars);
+        }
+
+        /// <summary>Eşyaya vuruş: itmede yalnızca savurma sesi, yumrukta ve sopada tok bir ses ve toz.</summary>
+        private void OnPropHit(Vector3 position, HitKind kind)
+        {
+            if (kind == HitKind.Push)
+            {
+                _view.Sfx.Play("swing", position);
+                return;
+            }
+
+            _view.Sfx.Play("punch", position, 0.7f);
+            _view.Emit(Burst.Dust, position + Vector3.up * 0.2f, _config.HitStars);
         }
 
         private void OnPunch(float charge)

@@ -21,6 +21,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Random/RunSeed.cs`                  | Oyun tohumu ve sistemlere alt-tohumlu `System.Random` veren servis.    |
 | `Tests/EventBusTests.cs`             | `EventBus` EditMode testleri.                                          |
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
+| `Interaction/IHittable.cs`           | Yumrukla ya da eldeki eşyayla vurulabilen nesne (docs/13). Vuranı `Combat` bulur, hasara nesne (`Props`) karar verir. |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
 | `Players/HandItems.cs`               | Oyuncunun elinde görünen küçük eşya, bu makinede (yalnızca görünüş).   |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
@@ -42,6 +43,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Roles/IRoleService.cs`              | Kim hangi rolde; barmenin boş role vekilliği (`CanActAs`).            |
 | `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
 | `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
+| `Interaction/LocalInteractables.cs`  | Ağda olmayan, yalnızca bu makinede görünen hedefler (yayalar) için kaynak listesi: `ILocalInteractionSource`. |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Events/BarEvents.cs`                | `DrinkServed` (Bar → Customers: mutluluk ve oynama süresi), `TipLeft`. #21. |
 | `Machines/ILaunderingMachines.cs`   | Aklama yükü alabilen makineler (`Machines` uygular) ve makinedeki aklama eylemi `ILaunderAction` (`Laundering` uygular). #20. |
@@ -51,9 +53,11 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/DayReportEvents.cs`          | `DayReportConfirmed`: gün sonu hesap ekranı onaylandı (#10).           |
 | `Customers/CustomerDestination.cs`   | `CustomerDestination` (makine / gazino / dışarı) ve `CustomerLeaveReason` (sayılar sabit). |
 | `Events/DebtEvents.cs`               | Büyük mafyanın vadesi (#144, Economy): `DebtStatusChanged` (defter satırı), `DebtAnnounced`, `DebtSettled`, `MafiaPenaltyStarted` / `MafiaPenaltyEnded` (`MafiaPenaltyKind`: oda kilidi, makineye el koyma), `MafiaTookOver` (oyun biter). |
+| `Events/RandomEventIds.cs`, `Events/PowerEvents.cs` | Rastgele gün olaylarının id'leri (docs/30) ve `PowerChanged`: elektrik gitti / geldi (yayıncı `Venue`, #191). |
 | `Events/CatEvents.cs`                | Mekan kedisi (#145, Venue): `CatPetted` (kim sevdi), `CatKnockedItem` (hangi raf, kaç eşya itildi). |
 | `Customers/INavigationRebuild.cs`    | Müşteri yürüme yüzeyini (NavMesh) yeniden kurar. `Customers` (`CustomerDirector`) uygular; Upgrades build modu oda açılınca ve yerleşim değişince çağırır (#143). |
 | `Customers/ICustomerDesk.cs`         | Tezgah: bekleyen müşteri, `Route`, `ExternalRouting`. `Customers` uygular, kapı (#12) kullanır. |
+| `Customers/ICustomerRoom.cs`         | Yollanacak yerde (makine, koltuk) boş yer var mı (#191). `Customers` uygular, kapı kullanır. |
 | `Customers/ICustomerSpeakAs.cs`      | Tezgahta başka bir tipin cümlesini söyleyen müşteri (şifreyi bilen polis → `regular`, #131). `Customers` uygular, kapı kullanır. |
 | `Customers/CustomerTypeIds.cs`      | Müşteri türlerinin sabit metin id'leri (`laundry`, `regular`, `persistent`, `cop`). |
 | `Events/CustomerEvents.cs`           | `CustomerArrived`, `CustomerRouted`, `CustomerLeft` (#11). Test: `Tests/CustomerEventsTests.cs`. |

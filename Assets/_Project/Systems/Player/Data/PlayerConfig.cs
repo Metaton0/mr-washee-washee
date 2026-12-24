@@ -36,6 +36,10 @@ namespace MrWashee.Player
         [SerializeField, Min(0.1f)] private float _interactRange = 2.2f;
         [Tooltip("Host doğrularken istemciye tanınan ek mesafe (m). Gecikmeyi affeder (docs/13).")]
         [SerializeField, Min(0f)] private float _hostReachTolerance = 0.75f;
+        [Tooltip("Nişangâh hedefi bu kadar (m) kaçırsa da tutar.")]
+        [SerializeField, Range(0f, 0.3f)] private float _interactAimRadius = 0.12f;
+        [Tooltip("Hedefe bakmadan hemen önce basılan E bu kadar süre (sn) hatırlanır.")]
+        [SerializeField, Range(0f, 0.5f)] private float _interactBufferSeconds = 0.2f;
         [Tooltip("Bakış ışınının çarptığı katmanlar.")]
         [SerializeField] private LayerMask _interactLayers = ~0;
 
@@ -154,6 +158,8 @@ namespace MrWashee.Player
         public float PitchLimit => _pitchLimit;
         public float InteractRange => _interactRange;
         public float HostReachTolerance => _hostReachTolerance;
+        public float InteractAimRadius => _interactAimRadius;
+        public float InteractBufferSeconds => _interactBufferSeconds;
         public LayerMask InteractLayers => _interactLayers;
         public float HolderCollisionClearance => _holderCollisionClearance;
         public float HolderCollisionRestoreTime => _holderCollisionRestoreTime;

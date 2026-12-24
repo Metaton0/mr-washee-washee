@@ -69,7 +69,7 @@ namespace MrWashee.Customers
     /// hedefte bekler, çıkar. Sabrı biten çıkar. Yürümeyi bilmez: hedefi verir, Unity tarafı yürütüp
     /// <see cref="ReportArrived"/> der. Düz C#; <c>CustomerDirector</c> bağlar.
     /// </summary>
-    public sealed class CustomerFlow : ICustomerDesk, ICustomerSpeakAs
+    public sealed class CustomerFlow : ICustomerDesk, ICustomerSpeakAs, ICustomerRoom
     {
         private readonly EventBus _bus;
         private readonly Dictionary<string, CustomerTypeSpec> _types = new Dictionary<string, CustomerTypeSpec>();
@@ -291,6 +291,11 @@ namespace MrWashee.Customers
         /// <inheritdoc />
         public bool Route(int customerId, CustomerDestination destination) => Route(customerId, destination, false);
 
+        /// <summary>Orada boş yer var mı (bozuk ve aklayan makine sayılmaz)? Dışarısı hep boştur.</summary>
+        public bool HasRoom(CustomerDestination destination) =>
+            destination == CustomerDestination.Machine ? _machines.HasFree(MachineAvailable)
+            : destination != CustomerDestination.Casino || _seats.HasFree();
+
         private bool Route(int customerId, CustomerDestination destination, bool selfService)
         {
             var customer = WaitingCustomer;
@@ -376,6 +381,28 @@ namespace MrWashee.Customers
                 {
                     customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
                 }
+            }
+        }
+
+        /// <summary>Mekandaki herkesin keyfi düşer (ör. elektrik yok); gidenlere dokunmaz.</summary>
+        public void LowerEveryonesMood(float amount)
+        {
+            foreach (var customer in _customers)
+            {
+                if (customer.State != CustomerState.Leaving && customer.State != CustomerState.Gone)
+                {
+                    customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
+                }
+            }
+        }
+
+        /// <summary>Müşterinin keyfini artırır (ör. onunla konuşuldu); en fazla 100.</summary>
+        public void Cheer(int customerId, float amount)
+        {
+            var customer = Find(customerId);
+            if (customer != null)
+            {
+                customer.Mood = Math.Min(100f, customer.Mood + Math.Max(0f, amount));
             }
         }
 

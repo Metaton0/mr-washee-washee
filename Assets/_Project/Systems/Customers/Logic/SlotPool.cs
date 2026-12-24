@@ -46,6 +46,20 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Şu an ayrılabilecek bir yer var mı?</summary>
+        public bool HasFree(Func<int, bool> allowed = null)
+        {
+            for (var i = 0; i < _owners.Length; i++)
+            {
+                if (_owners[i] < 0 && (allowed == null || allowed(i)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>İlk boş yeri ayır; yoksa -1.</summary>
         /// <param name="allowed">Varsa yalnızca bunun izin verdiği yerler (ör. bozuk olmayan makineler).</param>
         public int Reserve(int customerId, Func<int, bool> allowed = null)

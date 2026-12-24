@@ -23,8 +23,11 @@ namespace MrWashee.Characters
         [SerializeField, Min(0f)] private float _depth = 0.012f;
 
         [Tooltip("Bu uzaklıktan (m) yakında balon küçülür ki ekranı kapatmasın.")]
-        [SerializeField, Min(0.1f)] private float _fullSizeDistance = 3.2f;
+        [SerializeField, Min(0.1f)] private float _fullSizeDistance = 4f;
         [SerializeField, Range(0.05f, 1f)] private float _minScale = 0.22f;
+
+        [Tooltip("Balon küçülünce bu kadar (m, tam küçülmede) iner: altı başın hemen üstünde kalır, üstü ekrandan taşmaz (#191).")]
+        [SerializeField, Min(0f)] private float _dropWhenSmall = 0.4f;
 
         [Tooltip("Yeni söz çıkınca balonun açılma süresi (sn).")]
         [SerializeField, Min(0f)] private float _popSeconds = 0.22f;
@@ -33,6 +36,8 @@ namespace MrWashee.Characters
         [SerializeField, Min(1f)] private float _anchorLines = 2f;
 
         private Vector3 _baseScale;
+        private Vector3 _restPosition;
+        private Vector3 _placedAt = Vector3.positiveInfinity;
         private float _changedAt;
         private Camera _camera;
         private TMP_Text _text;
@@ -57,6 +62,26 @@ namespace MrWashee.Characters
             return bubble;
         }
 
+        /// <summary>Bir kişinin başının üstüne kapalı bir söz kurar (metin + balon).</summary>
+        public static TMP_Text Create(Transform person, float height, float size, TMP_FontAsset font, Material material)
+        {
+            var go = new GameObject("Speech");
+            go.transform.SetParent(person, false);
+            go.transform.localPosition = Vector3.up * height;
+            var text = go.AddComponent<TextMeshPro>();
+            if (font != null)
+            {
+                text.font = font;
+            }
+
+            text.fontSize = size;
+            text.alignment = TextAlignmentOptions.Center;
+            text.rectTransform.sizeDelta = new Vector2(2.4f, 1f);
+            Attach(text, material);
+            go.SetActive(false);
+            return text;
+        }
+
         /// <summary>Şu an görünen söz; balon kapalıysa boş.</summary>
         public string Shown => isActiveAndEnabled ? _shown : null;
 
@@ -73,6 +98,9 @@ namespace MrWashee.Characters
         /// <summary>Yakından bakınca balonun ekrandaki boyu sabit kalsın diye ölçek.</summary>
         public static float ScaleAt(float distance, float fullSizeDistance, float minScale) =>
             Mathf.Clamp(distance / Mathf.Max(0.1f, fullSizeDistance), minScale, 1f);
+
+        /// <summary>Küçülen balonun ne kadar ineceği (m).</summary>
+        public static float Drop(float scale, float dropWhenSmall) => (1f - Mathf.Clamp01(scale)) * dropWhenSmall;
 
         /// <summary>Balonun köşe noktaları (saat yönünün tersine), altta ortada kuyruk.</summary>
         public static List<Vector2> Outline(Vector2 half, float corner, float tail)
@@ -110,7 +138,17 @@ namespace MrWashee.Characters
             _camera = _camera != null ? _camera : Camera.main;
             if (_camera != null)
             {
-                transform.localScale = _baseScale * pop * GameSettings.Current.SubtitleScale * ScaleAt(Vector3.Distance(_camera.transform.position, transform.position), _fullSizeDistance, _minScale);
+                // Sahibi balonu taşıdıysa yeni yeri esas alınır.
+                if (transform.localPosition != _placedAt)
+                {
+                    _restPosition = transform.localPosition;
+                }
+
+                var rest = transform.parent != null ? transform.parent.TransformPoint(_restPosition) : _restPosition;
+                var scale = ScaleAt(Vector3.Distance(_camera.transform.position, rest), _fullSizeDistance, _minScale);
+                transform.localScale = _baseScale * pop * GameSettings.Current.SubtitleScale * scale;
+                transform.position = rest + Vector3.down * Drop(scale, _dropWhenSmall);
+                _placedAt = transform.localPosition;
             }
 
             _text = _text != null ? _text : GetComponent<TMP_Text>();

@@ -38,3 +38,5 @@ Hesap defteri gibi okunur, şu kalemleri gösterir:
 ## Geliştirmeler
 
 Mekan kademe kademe büyür: dekor, yeni masalar, yeni makineler, yerleşim (layout). İlk büyük geliştirme demo içinde **CCTV**'dir (5. gün). Ayrıntı: [04-sistemler.md](04-sistemler.md#büyüme).
+
+> **Öneri (#191):** Gün sonu geliştirme ekranı ilerlemeyi gösterir: sıradaki hedef (parası yetmeyenlerin en ucuzu) ve dolan çubuğu, mekanın yüzde kaçının yenilendiği. Geliştirmeler, yıkılacak duvarlar ve eşya yenileme tek listededir; önce alınabilenler, en altta kilitliler. Kilitli olan neyi beklediğini, pahalı olan kaç ₺ eksik olduğunu yazar. Para her şeye yetiyorsa hedef, günü gelmemişlerin en ucuzudur. HUD'a para ya da hedef eklenmez.

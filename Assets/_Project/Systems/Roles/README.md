@@ -24,7 +24,7 @@ Lobide rol seçimi ve "kim hangi rolde" sorgusu. Assembly: `MrWashee.Roles`. Tas
 | `Data/RoleDefinition.cs` | Rolün kimliği ve metin anahtarları (`roles.name.<id>`, `roles.desc.<id>`). |
 | `Network/RoleNetworkService.cs` | FishNet: istemci `RequestRole`/`ReleaseRole` → `ServerRpc` → host karar verir → `SyncDictionary` ile herkese. `IRoleService` her makinede aynı cevabı verir. Reddedilen istemciye `ClaimRejected`. |
 | `Prefabs/RoleService.prefab` | `NetworkObject` + `RoleNetworkService`. `Networking/Data/SessionServicesConfig` listesinde; host oturumu açınca global doğar, lobide ve mekanda yaşar. FishNet `DefaultPrefabObjects`'te. |
-| `UI/RolePickerView.cs` | Lobi panelinde 5 rol düğmesi (uGUI, TMP). Boş rol seçilir; dolu rolün düğmesi kapalı ve sahibi yazar ("Oyuncu N"); kendi rolün vurgulu, basınca bırakılır; reddedilince kısa uyarı (`roles.status.taken`). Servisi sahnede kendisi bulur. |
+| `UI/RolePickerView.cs` | Lobi panelinde 5 rol düğmesi (uGUI, TMP). Boş rol seçilir; dolu rolün düğmesi kapalı ve sahibi yazar ("Oyuncu N"); kendi rolün kırmızı zeminde açık yazıyla ve altında "Sen" ile vurgulu, basınca bırakılır; bağlantı hazır olmadan düğmeler kapalı; reddedilince kısa uyarı (`roles.status.taken`). Servisi sahnede kendisi bulur. |
 | `Logic/RoleSlotView.cs` | Düğme durumu (`Free`/`Mine`/`Taken`), tıklanabilirlik, sahip numarası. Düz C#. |
 | `Tests/` | EditMode testleri. |
 

@@ -1143,6 +1143,54 @@ MonoBehaviour:
     m_Key: notebook.hint
     m_Metadata:
       m_Items: []
+  - m_Id: 3621920774791168
+    m_Key: customers.prompt.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921148084224
+    m_Key: street.prompt.greet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932405596160
+    m_Key: upgrades.buy_for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088576
+    m_Key: upgrades.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088577
+    m_Key: upgrades.needs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088578
+    m_Key: upgrades.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088579
+    m_Key: upgrades.goal.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088580
+    m_Key: upgrades.renewed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626948948369408
+    m_Key: entry.prompt.machine.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626949170667520
+    m_Key: entry.prompt.casino.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3628942979211264
+    m_Key: upgrades.goal.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649832626397184
+    m_Key: venue.prompt.fuse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

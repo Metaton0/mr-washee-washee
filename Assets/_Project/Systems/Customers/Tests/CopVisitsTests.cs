@@ -190,5 +190,36 @@ namespace MrWashee.Customers.Tests
             CollectionAssert.AreEqual(new[] { CopVisits.TypeId, "laundry", CopVisits.TypeId },
                 _flow.Customers.Select(c => c.Type.Id).ToArray());
         }
+
+        [Test]
+        public void ExtraVisit_ComesFirst_AndThePlannedOnesStillCome()
+        {
+            _flow.StartDay(4, new PlannedArrival[0]);
+            _flow.AddArrivals(_cops.Plan(new[] { Visit("planned") }, 50f, 50f));
+            _flow.Tick(10f, false);
+            _flow.AddArrivals(_cops.AddNow(new[] { Visit("extra") }, _flow.Elapsed));
+            Assert.AreEqual(2, _cops.PendingCount);
+
+            _flow.Tick(0.1f, false);
+            Assert.AreEqual(1, _flow.Customers.Count);
+            Assert.IsTrue(_cops.TryGetVisit(_flow.Customers[0].Id, out var first));
+            Assert.AreEqual("extra", first.DisguiseId);
+
+            _flow.Tick(45f, false);
+            Assert.IsTrue(_cops.TryGetVisit(_flow.Customers[1].Id, out var second));
+            Assert.AreEqual("planned", second.DisguiseId);
+        }
+
+        [Test]
+        public void LowerEveryonesMood_SkipsThoseLeaving()
+        {
+            CopAtCounter(Visit("student"));
+            var customer = _flow.Customers[0];
+            var before = customer.Mood;
+            _flow.LowerEveryonesMood(3f);
+            Assert.AreEqual(before - 3f, customer.Mood, 0.01f);
+            _flow.LowerEveryonesMood(500f);
+            Assert.AreEqual(0f, customer.Mood);
+        }
     }
 }

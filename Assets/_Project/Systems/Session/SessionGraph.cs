@@ -15,7 +15,11 @@ namespace MrWashee.Session
     public sealed class SessionGraph : IDisposable
     {
         private readonly DayPlanBook _plans;
+        private RandomEvents _randomEvents;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+
+        /// <summary>Host: kırılan eşyaların tamir bedeli (docs/13). İstemcide null.</summary>
+        private RepairPayment _repairs;
 
         public SessionGraph(EventBus bus, bool isHost, RunSeed seed, Treasury treasury, SuspicionMeter suspicion,
             DayCycleController days, DayPlanBook plans)
@@ -68,10 +72,11 @@ namespace MrWashee.Session
         /// Host için oturumu kurar. <paramref name="lastCompletedDay"/>: devam edilen oyunda kayıttaki günden bir önceki.
         /// </summary>
         /// <param name="bribeMultiplier">O anki oyuncu sayısının rüşvet tabanı çarpanı (Roles <c>ExtortionBase</c>); null = ×1.</param>
+        /// <param name="randomEvents">Günlere tohumdan eklenen olaylar (docs/30, öneri); null = yalnızca gün tanımındakiler.</param>
         /// <param name="copFrequency">O anki oyuncu sayısının olay sıklığı çarpanı (Roles <c>IncidentFrequency</c>); null = ×1.</param>
         public static SessionGraph CreateHost(EventBus bus, RunSeed seed, EconomyConfig economy, SuspicionConfig suspicion,
             DayPlanBook plans, PlayerId hostPlayer, int lastCompletedDay, Func<float> bribeMultiplier = null,
-            Func<float> copFrequency = null)
+            Func<float> copFrequency = null, RandomEvents randomEvents = null)
         {
             Require(economy, suspicion);
             var treasury = economy.CreateTreasury(bus, true);
@@ -84,6 +89,10 @@ namespace MrWashee.Session
                 new DayCycleController(bus, true, hostPlayer, lastCompletedDay), plans);
             graph.Police = police;
             graph.Cops = cops;
+            graph._randomEvents = randomEvents;
+            graph._repairs = new RepairPayment(bus, treasury);
+            // Yeni hesap "Devam" ile başlar: akşamki harcama ve sabahki rüşvet ertesi günün defterinde görünür.
+            graph._subscriptions.Add(bus.Subscribe<DayReportConfirmed>(_ => treasury.ResetLedger()));
             return graph;
         }
 
@@ -104,7 +113,8 @@ namespace MrWashee.Session
                 return false;
             }
 
-            Days.StartDay(_plans.PlanFor(Days.DayNumber + 1));
+            var plan = _plans.PlanFor(Days.DayNumber + 1);
+            Days.StartDay(_randomEvents != null ? _randomEvents.AddTo(plan, Seed) : plan);
             return true;
         }
 
@@ -145,6 +155,7 @@ namespace MrWashee.Session
             _subscriptions.Clear();
             Cops?.Dispose();
             Police?.Dispose();
+            _repairs?.Dispose();
             Suspicion.Dispose();
         }
 

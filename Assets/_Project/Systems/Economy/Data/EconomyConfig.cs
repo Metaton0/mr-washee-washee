@@ -15,7 +15,7 @@ namespace MrWashee.Economy
         [Min(0)] [SerializeField] private int _startingCleanMoney = 300;
 
         [Tooltip("Çamaşır yıkatma ücreti (₺ temiz / müşteri).")]
-        [Min(0)] [SerializeField] private int _laundryFee = 20;
+        [Min(0)] [SerializeField] private int _laundryFee = 12;
 
         [Tooltip("Masa geliri: oturan müşteri başına, 10 sn'de (₺ kirli).")]
         [Min(0)] [SerializeField] private int _tableIncomePerSeatPer10s = 3;

@@ -37,8 +37,8 @@ MonoBehaviour:
     yieldSeconds: 4.5
     stuckSeconds: 14
   _pedestrians:
-    count: 9
-    couples: 1
+    count: 14
+    couples: 2
     walkSpeed: {x: 0.95, y: 1.55}
     fleeSpeed: 3.1
     acceleration: 4
@@ -123,6 +123,14 @@ MonoBehaviour:
   - suit_clerk
   - tracksuit_youth
   - neighbour
+  - aunt
+  - mechanic
+  - jogger
+  - rocker
+  - office_woman
+  - hipster
+  - tourist
+  - curly_woman
   _phoneHand:
     Wrist: {x: 0.08, y: -0.36, z: 0.27}
     Fingers: {x: -0.35, y: 0.75, z: 0.55}
@@ -158,6 +166,21 @@ MonoBehaviour:
     _beatHeight: 0.05
     _beatSpeed: 1.6
     _nod: 4
+  _greetings:
+  - street.greet.line1
+  - street.greet.line2
+  - street.greet.line3
+  - street.greet.line4
+  - street.greet.line5
+  - street.greet.line6
+  - street.greet.line7
+  - street.greet.line8
+  _greetSeconds: 3.5
+  _aimRadius: 0.32
+  _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
+  _speechHeight: 2.25
+  _speechSize: 2.2
   _bodyPitch: 0.55
   _maxBodyPitch: 1.8
   _warmSeconds: 40

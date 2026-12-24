@@ -50,6 +50,7 @@ namespace MrWashee.Cctv
 
         private CctvDesk _desk;
         private IUpgradeState _upgrades;
+        private MrWashee.Venue.PowerController _power;
         private float _scanTimer;
         private readonly MrWashee.Networking.DeskSeat _seat = new MrWashee.Networking.DeskSeat();
         private bool _viewing;
@@ -331,7 +332,13 @@ namespace MrWashee.Cctv
                 }
             }
 
-            return _upgrades != null && _upgrades.Owns(UpgradeIds.Cctv);
+            if (_power == null && Time.frameCount % 30 == 0)
+            {
+                _power = FindAnyObjectByType<MrWashee.Venue.PowerController>();
+            }
+
+            // Elektrik kesikken ekran kapalıdır, oturan kalkar (docs/30, öneri).
+            return _upgrades != null && _upgrades.Owns(UpgradeIds.Cctv) && (_power == null || _power.IsOn);
         }
 
         private bool Allowed(PlayerId actor)

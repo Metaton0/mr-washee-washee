@@ -104,6 +104,17 @@ cycle.StartDay(day1.ToPlan());
 cycle.Tick(Time.deltaTime);
 ```
 
+## Rastgele olaylar (#191, docs/30, öneri)
+
+`RandomEvents.cs` (düz C#): günün planına tohumdan 0-2 olay ekler. Aynı tohum aynı günü verir (kayıttan devam edince değişmez), her yeni oyun başkadır; dünkü olay bugün gelmez, senaryolu olay yerinde kalır. `Data/RandomEventPool.asset`: olay id'si, en erken gün, ağırlık, şanslar, zaman aralığı, en az uzaklık. Kurulum `MrWashee/Kurulum/Rastgele Olaylar` (oturuma da bağlar). Id'ler `Shared/Events/RandomEventIds.cs`; etkiler ilgili sistemde:
+
+| Olay | Dinleyen |
+| --- | --- |
+| `event.power_cut` | Venue (`Power/`) → `PowerChanged` → Machines, Tables, Customers; CCTV `PowerController.IsOn`'a bakar |
+| `event.wedding`, `event.celebrity` | Customers (`CustomerFlowConfig._eventGuests`), Feedback (ses) |
+| `event.inspector`, `event.grocer_tip` | Suspicion (`CopDirector`) |
+| `event.machine_leak` | Machines |
+
 ## Henüz yapılmayanlar (başka görevler)
 
 - **Kayıt:** `DayNumber` ve aşamanın kayda yazılması docs/19 ile ayrı görev; kayıttan devam `lastCompletedDay` ile yapılır.
