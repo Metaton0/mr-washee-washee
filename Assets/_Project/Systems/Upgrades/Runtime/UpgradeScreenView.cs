@@ -13,7 +13,8 @@ namespace MrWashee.Upgrades
     /// <summary>
     /// Geliştirme ekranı (docs/21: hesap defterinden sonra). Host'ta her satırda "Satın al", istemcide "Host seçiyor".
     /// "Bitti" ekranı yalnızca bu oyuncuda kapatır (satış yeni gün başlayana kadar açık kalır). Açıkken fare serbest.
-    /// Rakam değiştirmez; metinler <c>UI</c> tablosundan. Öneri: greybox ekran üstü panel, görsel stil seçilince değişir.
+    /// Üstte sıradaki hedef ve mekanın ne kadarının yenilendiği; altta geliştirmeler, duvarlar ve eşya yenileme bir arada
+    /// (#191, öneri; duvar ve yenileme build modunda da durur). Rakam değiştirmez; metinler <c>UI</c> tablosundan. Öneri: greybox ekran üstü panel, görsel stil seçilince değişir.
     /// </summary>
     public sealed class UpgradeScreenView : MonoBehaviour
     {
@@ -29,6 +30,15 @@ namespace MrWashee.Upgrades
         [SerializeField] private Button _doneButton;
         [SerializeField] private GameObject _waitingForHost;
 
+        [Header("Sıradaki hedef (öneri, #191)")]
+        [SerializeField] private TMP_Text _goal;
+        [SerializeField] private RectTransform _goalFill;
+        [SerializeField] private TMP_Text _renewed;
+
+        private readonly List<BoardItem> _board = new List<BoardItem>();
+        private readonly List<System.Action> _rows = new List<System.Action>();
+        private readonly List<string> _notes = new List<string>();
+        private BuildController _build;
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private UpgradesController _controller;
         private int _dismissedDay;
@@ -66,13 +76,30 @@ namespace MrWashee.Upgrades
                 _controller.Changed += Refresh;
             }
 
+            WatchBuild(_controller != null ? FindFirstObjectByType<BuildController>() : null);
+
             Refresh();
         }
 
         public bool IsShown => _root != null && _root.activeSelf;
 
+        private void WatchBuild(BuildController build)
+        {
+            if (_build != null)
+            {
+                _build.Changed -= Refresh;
+            }
+
+            _build = build;
+            if (_build != null)
+            {
+                _build.Changed += Refresh;
+            }
+        }
+
         private void OnDestroy()
         {
+            WatchBuild(null);
             if (_controller != null)
             {
                 _controller.Changed -= Refresh;
@@ -132,28 +159,37 @@ namespace MrWashee.Upgrades
         {
             foreach (var go in _spawned)
             {
+                go.SetActive(false);
                 Destroy(go);
             }
 
             _spawned.Clear();
+            _board.Clear();
+            _rows.Clear();
+            _notes.Clear();
             var isHost = _controller.IsHost;
             var clean = _controller.Treasury != null ? _controller.Treasury.CleanBalance : 0;
-            _title.text = string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, "upgrades.title"), day);
-            _balance.text = string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, "upgrades.balance"), clean);
+            _title.text = Format("upgrades.title", day);
+            _balance.text = Format("upgrades.balance", clean);
 
-            var offers = _controller.GetVisibleOffers();
-            if (offers.Count == 0)
+            ShowOffers(clean);
+            if (_build != null)
             {
-                SpawnRow(Loc.Get(LocTables.UI, "upgrades.empty"), null, false);
+                ShowRooms(day, clean);
+                ShowTiers(day, clean);
             }
 
-            foreach (var offer in offers)
+            foreach (var i in UpgradeBoard.Order(_board))
             {
-                var text = string.Format(CultureInfo.InvariantCulture, Loc.Get(LocTables.UI, "upgrades.row"),
-                    Loc.Get(LocTables.UI, offer.NameKey), offer.Price);
-                SpawnRow(text, isHost ? offer : null, isHost && clean >= offer.Price);
+                _rows[i]();
             }
 
+            if (_spawned.Count == 0)
+            {
+                SpawnRow(Text("upgrades.empty"), string.Empty, null, false, null);
+            }
+
+            ShowGoal(clean);
             _status.text = _lastMessageKey != null ? Loc.Get(LocTables.UI, _lastMessageKey) : string.Empty;
             if (_waitingForHost != null)
             {
@@ -185,39 +221,175 @@ namespace MrWashee.Upgrades
             go.AddComponent<InputSystemUIInputModule>();
         }
 
-        private void SpawnRow(string text, UpgradeOffer buyable, bool canAfford)
+        // ---- Satırlar ----
+
+        private void ShowOffers(int clean)
+        {
+            foreach (var offer in _controller.GetVisibleOffers())
+            {
+                var needsRoom = offer.RequiresRoom.Length > 0 && _build != null && !_build.IsRoomOpen(offer.RequiresRoom);
+                var id = offer.Id;
+                ShowItem(Text(offer.NameKey), offer.Price, needsRoom ? BoardState.NeedsOther : UpgradeBoard.StateOf(true, offer.Price, clean), clean, string.Empty,
+                    needsRoom ? Format("upgrades.needs", RoomName(offer.RequiresRoom)) : null, "upgrades.buy_for", () => OnBuy(id));
+            }
+        }
+
+        private void ShowRooms(int day, int clean)
+        {
+            if (_build.Config == null)
+            {
+                return;
+            }
+
+            foreach (var room in _build.Config.RoomEntries)
+            {
+                if (room == null || _build.IsRoomOpen(room.id))
+                {
+                    continue;
+                }
+
+                var id = room.id;
+                var check = _build.CanOpenRoom(id);
+                var state = check == RoomResult.PreviousRoomFirst && day >= room.unlockDay ? BoardState.NeedsOther
+                    : UpgradeBoard.StateOf(day >= room.unlockDay, room.price, clean);
+                ShowItem(RoomName(id), room.price, state, clean, Text("build.room.warning"),
+                    day < room.unlockDay ? Format("build.room.locked", room.unlockDay) : Text("build.room.status.previousroomfirst"), "build.room.open", () =>
+                    {
+                        _lastMessageKey = "build.room.status." + _build.OpenRoom(id).ToString().ToLowerInvariant();
+                        Refresh();
+                    });
+            }
+        }
+
+        private void ShowTiers(int day, int clean)
+        {
+            var config = _build.TierConfig;
+            if (config == null)
+            {
+                return;
+            }
+
+            foreach (var entry in config.Entries)
+            {
+                // Alınmamış makine ve masa burada yer tutmaz; tam yenilenen de listeden çıkar.
+                if (entry == null || string.IsNullOrEmpty(entry.id) || !IsOwned(entry))
+                {
+                    continue;
+                }
+
+                var id = entry.id;
+                var tier = _build.TierOf(id);
+                if (tier >= VenueTiers.MaxTier)
+                {
+                    continue;
+                }
+
+                var price = _build.NextTierPrice(id);
+                ShowItem(Text(entry.nameKey), price, UpgradeBoard.StateOf(day >= entry.unlockDay, price, clean), clean,
+                    Text("tier.level." + tier) + " → " + Text("tier.level." + (tier + 1)), Format("build.room.locked", entry.unlockDay), "tier.upgrade", () =>
+                    {
+                        _lastMessageKey = "tier.status." + _build.UpgradeTier(id).ToString().ToLowerInvariant();
+                        Refresh();
+                    });
+            }
+        }
+
+        private bool IsOwned(ItemTierConfig.Entry entry) =>
+            string.IsNullOrEmpty(entry.requiresUpgrade) || _controller.Owns(entry.requiresUpgrade);
+
+        private void ShowItem(string name, int price, BoardState state, int clean, string info, string lockedInfo, string buttonKey, UnityEngine.Events.UnityAction buy)
+        {
+            _board.Add(new BoardItem(name, price, state));
+            var locked = state == BoardState.Locked || state == BoardState.NeedsOther;
+            var second = locked ? lockedInfo
+                : state == BoardState.TooExpensive ? Join(info, Format("upgrades.missing", price - clean)) : info;
+            var hasButton = _controller.IsHost && !locked;
+            _notes.Add(second);
+            _rows.Add(() => SpawnRow(hasButton ? name : Format("upgrades.row", name, price), second, hasButton ? Format(buttonKey, price) : null, state == BoardState.CanBuy, buy));
+        }
+
+        private void ShowGoal(int clean)
+        {
+            if (_goal == null || _goalFill == null)
+            {
+                return;
+            }
+
+            var has = UpgradeBoard.TryNextGoal(_board, out var goal);
+            if (has)
+            {
+                _goal.text = Format("upgrades.goal", goal.Name, Mathf.Max(0, clean), goal.Price);
+            }
+            else if (UpgradeBoard.TryNextLocked(_board, out goal))
+            {
+                has = true;
+                _goal.text = Format("upgrades.goal.locked", goal.Name, goal.Price, _notes[_board.IndexOf(goal)]);
+            }
+            else
+            {
+                _goal.text = Text("upgrades.goal.none");
+            }
+
+            _goalFill.anchorMax = new Vector2(has ? UpgradeBoard.Progress(clean, goal.Price) : 1f, 1f);
+            if (_renewed != null)
+            {
+                var tiers = new List<int>();
+                if (_build != null && _build.TierConfig != null)
+                {
+                    foreach (var entry in _build.TierConfig.Entries)
+                    {
+                        if (entry != null && IsOwned(entry))
+                        {
+                            tiers.Add(_build.TierOf(entry.id));
+                        }
+                    }
+                }
+
+                _renewed.text = tiers.Count > 0 ? Format("upgrades.renewed", UpgradeBoard.RenewedPercent(tiers)) : string.Empty;
+            }
+        }
+
+        private void SpawnRow(string name, string info, string button, bool canBuy, UnityEngine.Events.UnityAction buy)
         {
             var row = Instantiate(_rowTemplate, _content);
             row.SetActive(true);
             _spawned.Add(row);
-            var label = row.transform.Find("Label");
-            if (label != null && label.TryGetComponent<TMP_Text>(out var labelText))
-            {
-                labelText.text = text;
-            }
+            SetText(row.transform.Find("Label"), name);
+            SetText(row.transform.Find("Info"), info);
 
-            var buy = row.transform.Find("BuyButton");
-            if (buy == null)
+            var buyButton = row.transform.Find("BuyButton");
+            if (buyButton == null)
             {
                 return;
             }
 
-            buy.gameObject.SetActive(buyable != null);
-            if (buyable == null || !buy.TryGetComponent<Button>(out var button))
+            buyButton.gameObject.SetActive(button != null);
+            if (button == null || !buyButton.TryGetComponent<Button>(out var component))
             {
                 return;
             }
 
-            button.interactable = canAfford;
-            var buttonText = buy.GetComponentInChildren<TMP_Text>(true);
-            if (buttonText != null)
-            {
-                buttonText.text = Loc.Get(LocTables.UI, "upgrades.buy");
-            }
-
-            var id = buyable.Id;
-            button.onClick.AddListener(() => OnBuy(id));
+            component.interactable = canBuy;
+            SetText(buyButton.GetComponentInChildren<TMP_Text>(true).transform, button);
+            component.onClick.AddListener(buy);
         }
+
+        private static void SetText(Transform target, string text)
+        {
+            if (target != null && target.TryGetComponent<TMP_Text>(out var label))
+            {
+                label.text = text;
+            }
+        }
+
+        private static string RoomName(string roomId) =>
+            Text("build.room." + (roomId.StartsWith("room.", System.StringComparison.Ordinal) ? roomId.Substring("room.".Length) : roomId));
+
+        private static string Join(string a, string b) => string.IsNullOrEmpty(a) ? b : a + " · " + b;
+
+        private static string Text(string key) => Loc.Get(LocTables.UI, key);
+
+        private static string Format(string key, params object[] args) => string.Format(CultureInfo.InvariantCulture, Text(key), args);
 
         private void OnBuy(string id)
         {

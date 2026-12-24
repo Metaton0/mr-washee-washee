@@ -384,7 +384,7 @@ namespace MrWashee.Upgrades.Editor
         }
 
         /// <summary>Kaydırılan satır listesi (yenileme satırları panele sığmaz, #156). Satırların konduğu içeriği döner.</summary>
-        private static RectTransform BuildScroll(RectTransform panel, Vector2 position, Vector2 size)
+        internal static RectTransform BuildScroll(RectTransform panel, Vector2 position, Vector2 size)
         {
             const float BarWidth = 12f;
             var scrollRect = Rect("Scroll", panel, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
@@ -497,7 +497,7 @@ namespace MrWashee.Upgrades.Editor
 
         // ---- Metinler ----
 
-        private static void EnsureTexts(string tableName, string[][] rows)
+        internal static void EnsureTexts(string tableName, string[][] rows)
         {
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
             if (collection == null)

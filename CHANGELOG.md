@@ -15,6 +15,12 @@
 - Yol takip eden, ışıkta ve yaya önünde duran araçlar.
 - Müşterinin böreği elinde ayrı nesne.
 
+### Gelişme ve kalabalık (öneri)
+
+- Sıradaki müşteriye ve sokaktaki yayaya E ile laf atılır; cevap verirler, müşterinin keyfi biraz artar.
+- Dükkan ve sokak daha kalabalık; yıkatma ücreti buna göre 12 ₺.
+- Gün sonu geliştirme ekranı sıradaki hedefi, mekanın ne kadarının yenilendiğini ve satıştaki her şeyi tek listede gösterir.
+
 ### Arayüz
 
 - Duraklat menüsü (Esc). Oyun durmaz; "Ana menüye dön" oturumu kapatır.
@@ -30,6 +36,9 @@
 
 ### Düzeltmeler
 
+- Hızlı tıklanan yumruklar artık yutulmuyor; E'ye hedefe bakmadan hemen önce basmak da sayılıyor.
+- Boş makine ya da koltuk yoksa tezgahtaki düğme bunu yazıyor.
+- Yakından konuşan kişinin balonu ekrandan taşmıyor.
 - Steam lobisi kuran oyuncu kendi oyunundan atılmıyor: rol seçilebiliyor, oyun başlayınca siyah ekran gelmiyor.
 - Ana menüye dönüp ikinci kez lobi kurulabiliyor.
 - Lobide seçtiğin rol belirgin: kırmızı düğme ve "Sen" yazısı.

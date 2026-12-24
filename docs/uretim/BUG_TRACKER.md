@@ -78,6 +78,10 @@ Durumlar: **Test** = regresyon testi var ve geçiyor. **Oyunda** = Play'de de g�
 | --- | --- | --- | --- | --- |
 | H1 | Yüksek | Kırılan eşyanın tamir bedeli hiç alınmıyordu, hesapta "Tamir" satırı yoktu | `RepairPayment` oturumda kurulur | Test + Oyunda |
 | H2 | Yüksek | 2. günden sonra hesap önceki günleri de topluyordu | Defter her hesap onayında sıfırlanır | Test + Oyunda |
+| H3 | Yüksek | Hızlı tıklanan yumruklar yutuluyordu; önceki yumruk havadayken basılan tık kayboluyordu | Bir tık sırada bekler; bekleme süreleri kısaldı ([docs/13](../13-kavga-fizik.md)) | Test + Oyunda |
+| H4 | Yüksek | E geç algılanıyordu: yalnızca o karede hedefe bakılıyorsa sayılıyor, host da ağ adımını bekliyordu | E 0,2 sn geçerli kalır, nişan payı var, host beklemeden uygular (müşteri yönlendirme 90 → 40 ms) | Test + Oyunda |
+| H5 | Yüksek | Makineler doluyken "makineye" düğmesi basılınca sessiz kalıyordu; tuş çalışmıyor sanılıyordu | İpucu "Boş makine yok" / "Boş koltuk yok" olur | Test + Oyunda (makine) |
+| H6 | Düşük | Yakından konuşan kişinin balonu ekranın üstünden taşıyordu | Balon küçüldükçe başın üstüne iner | Test + Oyunda |
 
 ## Açık
 

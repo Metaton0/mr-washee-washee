@@ -38,6 +38,45 @@ namespace MrWashee.Upgrades.Editor
         // DayReportBook'un kullandığı TMP font (Shared/Localization/Fonts): Türkçe harfler var.
         private const string FontGuid = "5ce2f249f1caa164ca289e1d6b3f6b9f";
 
+        private static readonly string[][] ScreenTexts =
+        {
+            new[] { "upgrades.buy_for", "Satın al ({0} ₺)", "Buy (₺{0})" },
+            new[] { "upgrades.missing", "{0} ₺ eksik", "₺{0} short" },
+            new[] { "upgrades.needs", "Önce: {0}", "First: {0}" },
+            new[] { "upgrades.goal", "Sıradaki hedef: {0} · {1} / {2} ₺", "Next goal: {0} · ₺{1} / {2}" },
+            new[] { "upgrades.goal.locked", "Sırada: {0} · {1} ₺ · {2}", "Up next: {0} · ₺{1} · {2}" },
+            new[] { "upgrades.goal.none", "Her şeye paran yetiyor!", "You can afford everything!" },
+            new[] { "upgrades.renewed", "Mekanın %{0} kadarı yenilendi", "{0}% of the venue refurbished" }
+        };
+
+        /// <summary>Yalnızca gün sonu ekranını yeniden kurar; dekor yerlerine dokunmaz.</summary>
+        [MenuItem("MrWashee/Kurulum/Upgrades (yalnızca ekran)")]
+        public static void RunScreen()
+        {
+            var scene = OpenVenue();
+            var logic = FindOrCreate(scene, LogicName);
+            RebuildScreen(logic, GetOrAdd<UpgradesController>(logic));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[UpgradesSetup] Ekran tamam: {ScreenName} ({ScenePath}). Renkler için Menüler (yalnızca mekan ekranları).");
+        }
+
+        private static void RebuildScreen(GameObject logic, UpgradesController controller)
+        {
+            // Ekran her seferinde baştan kurulur (elle değiştirilmez, greybox).
+            var old = logic.transform.Find(ScreenName);
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+
+            var so = new SerializedObject(controller);
+            so.FindProperty("_view").objectReferenceValue = BuildScreen(logic.transform, AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(FontGuid)));
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BuildSetup.EnsureTexts(LocTables.UI, ScreenTexts);
+        }
+
         [MenuItem("MrWashee/Kurulum/Upgrades")]
         public static void Run()
         {
@@ -49,23 +88,14 @@ namespace MrWashee.Upgrades.Editor
                 return;
             }
 
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(FontGuid));
             var logic = FindOrCreate(scene, LogicName);
             GetOrAdd<NetworkObject>(logic);
             var controller = GetOrAdd<UpgradesController>(logic);
 
-            // Ekran her seferinde baştan kurulur (elle değiştirilmez, greybox).
-            var old = logic.transform.Find(ScreenName);
-            if (old != null)
-            {
-                Object.DestroyImmediate(old.gameObject);
-            }
-
-            var view = BuildScreen(logic.transform, font);
+            RebuildScreen(logic, controller);
 
             var so = new SerializedObject(controller);
             so.FindProperty("_catalog").objectReferenceValue = catalog;
-            so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_decor").objectReferenceValue = AssetDatabase.LoadAssetAtPath<DecorConfig>(DecorConfigPath);
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -209,47 +239,75 @@ namespace MrWashee.Upgrades.Editor
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
 
-            var root = MakePanel("Root", canvasGo.transform, new Vector2(900, 720), new Color(0.08f, 0.07f, 0.06f, 0.94f));
+            var root = MakePanel("Root", canvasGo.transform, new Vector2(980, 900), new Color(0.08f, 0.07f, 0.06f, 0.94f));
             var title = MakeText("Title", root, font, 44, TextAlignmentOptions.Center);
-            Place(title.rectTransform, new Vector2(0, 300), new Vector2(820, 70));
+            Place(title.rectTransform, new Vector2(0, 400), new Vector2(900, 60));
 
             var balance = MakeText("Balance", root, font, 30, TextAlignmentOptions.Center);
-            Place(balance.rectTransform, new Vector2(0, 235), new Vector2(820, 44));
+            Place(balance.rectTransform, new Vector2(0, 350), new Vector2(900, 40));
 
-            var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup)).GetComponent<RectTransform>();
-            content.SetParent(root, false);
-            Place(content, new Vector2(0, 20), new Vector2(820, 360));
-            var layout = content.GetComponent<VerticalLayoutGroup>();
-            layout.spacing = 12;
+            // Sıradaki hedef: yazı ve dolan çubuk.
+            var goal = MakeText("Goal", root, font, 26, TextAlignmentOptions.Center);
+            Place(goal.rectTransform, new Vector2(0, 302), new Vector2(900, 36));
+            goal.enableAutoSizing = true;
+            goal.fontSizeMin = 18;
+            goal.fontSizeMax = 26;
+            goal.textWrappingMode = TextWrappingModes.NoWrap;
+            var track = MakePanel("GoalTrack", root, new Vector2(860, 18), new Color(0.35f, 0.28f, 0.2f, 0.45f));
+            Place(track, new Vector2(0, 274), new Vector2(860, 18));
+            var fill = MakePanel("GoalFill", track, Vector2.zero, new Color(0.3f, 0.6f, 0.32f));
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(0f, 1f);
+            fill.offsetMin = fill.offsetMax = Vector2.zero;
+            var renewed = MakeText("Renewed", root, font, 22, TextAlignmentOptions.Center);
+            Place(renewed.rectTransform, new Vector2(0, 244), new Vector2(900, 30));
+
+            var content = BuildSetup.BuildScroll(root, new Vector2(50, -228), new Vector2(880, 500));
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlHeight = false;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var row = new GameObject("RowTemplate", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
-            row.SetParent(content, false);
-            row.sizeDelta = new Vector2(820, 64);
-            row.GetComponent<LayoutElement>().preferredHeight = 64;
-            var label = MakeText("Label", row, font, 32, TextAlignmentOptions.MidlineLeft);
-            label.rectTransform.anchorMin = new Vector2(0, 0);
+            var row = MakePanel("RowTemplate", content, new Vector2(860, 66), new Color(0.2f, 0.15f, 0.1f));
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 66;
+            var label = MakeText("Label", row, font, 27, TextAlignmentOptions.MidlineLeft);
+            label.rectTransform.anchorMin = new Vector2(0, 0.4f);
             label.rectTransform.anchorMax = new Vector2(0.68f, 1);
-            label.rectTransform.offsetMin = new Vector2(10, 0);
+            label.rectTransform.offsetMin = new Vector2(14, 0);
             label.rectTransform.offsetMax = Vector2.zero;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 18;
+            label.fontSizeMax = 27;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var info = MakeText("Info", row, font, 19, TextAlignmentOptions.MidlineLeft);
+            info.rectTransform.anchorMin = Vector2.zero;
+            info.rectTransform.anchorMax = new Vector2(0.68f, 0.42f);
+            info.rectTransform.offsetMin = new Vector2(14, 2);
+            info.rectTransform.offsetMax = Vector2.zero;
+            info.textWrappingMode = TextWrappingModes.NoWrap;
             var buy = MakeButton("BuyButton", row, font, new Color(0.25f, 0.55f, 0.3f));
             buy.anchorMin = new Vector2(0.7f, 0.1f);
-            buy.anchorMax = new Vector2(1f, 0.9f);
+            buy.anchorMax = new Vector2(0.99f, 0.9f);
             buy.offsetMin = Vector2.zero;
             buy.offsetMax = Vector2.zero;
+            var buyText = buy.GetComponentInChildren<TextMeshProUGUI>();
+            buyText.enableAutoSizing = true;
+            buyText.fontSizeMin = 16;
+            buyText.fontSizeMax = 24;
+            buyText.textWrappingMode = TextWrappingModes.NoWrap;
             row.gameObject.SetActive(false);
 
             var status = MakeText("Status", root, font, 28, TextAlignmentOptions.Center);
-            Place(status.rectTransform, new Vector2(0, -220), new Vector2(820, 44));
+            Place(status.rectTransform, new Vector2(0, -306), new Vector2(900, 40));
 
             var waiting = MakeText("WaitingForHost", root, font, 28, TextAlignmentOptions.Center);
-            Place(waiting.rectTransform, new Vector2(0, -270), new Vector2(820, 44));
+            Place(waiting.rectTransform, new Vector2(0, -346), new Vector2(900, 40));
 
             var done = MakeButton("DoneButton", root, font, new Color(0.35f, 0.3f, 0.25f));
-            Place(done, new Vector2(0, -320), new Vector2(260, 60));
+            Place(done, new Vector2(0, -402), new Vector2(260, 60));
 
             var view = canvasGo.AddComponent<UpgradeScreenView>();
             var so = new SerializedObject(view);
@@ -261,6 +319,9 @@ namespace MrWashee.Upgrades.Editor
             so.FindProperty("_status").objectReferenceValue = status;
             so.FindProperty("_doneButton").objectReferenceValue = done.GetComponent<Button>();
             so.FindProperty("_waitingForHost").objectReferenceValue = waiting.gameObject;
+            so.FindProperty("_goal").objectReferenceValue = goal;
+            so.FindProperty("_goalFill").objectReferenceValue = fill;
+            so.FindProperty("_renewed").objectReferenceValue = renewed;
             so.ApplyModifiedPropertiesWithoutUndo();
             root.gameObject.SetActive(false);
             return view;

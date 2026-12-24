@@ -27,8 +27,9 @@ Gün sonu geliştirme ekranı: temiz parayla mekanı büyütmek. Assembly: `MrWa
 | `Data/UpgradeDefinition.cs` + `Data/Upgrade_*.asset` | Bir geliştirme: `table_3` (400 ₺, 1. gün sonu), `laundry_machine` (350 ₺, 2. gün sonu), `cctv` (900 ₺, 4. gün sonu), `decor_lamp` (50 ₺), `decor_rug` (100 ₺), `decor_painting` (150 ₺) (dekorlar 1. gün sonu). |
 | `Data/UpgradeCatalog.cs` + `.asset` | Satıştakiler, ekran sırasıyla. |
 | `Runtime/UpgradesController.cs` | Oturuma bağlar (`Bind(bus, treasury, isHost, tables)`), etkiyi uygular, durumu `SyncVar` ile herkese yollar. `Shared.IUpgradeState`'i uygular. |
-| `Runtime/UpgradeScreenView.cs` | Greybox ekran üstü panel. Açıkken fare serbest. Sahnede EventSystem yoksa kurar. |
-| `Editor/UpgradesSetup.cs` | Unity kurulumu (aşağıda). |
+| `UpgradeBoard.cs` | Gün sonu ekranının hesabı (düz C#): satırın durumu (alınır / para yetmez / kilitli) ve sırası, sıradaki hedef, yenilenme yüzdesi. |
+| `Runtime/UpgradeScreenView.cs` | Ekran üstü panel: sıradaki hedef ve çubuğu, altında geliştirmeler + duvarlar + eşya yenileme (öneri, #191; son ikisi `BuildController`'dan, build modunda da durur). Açıkken fare serbest. Sahnede EventSystem yoksa kurar. |
+| `Editor/UpgradesSetup.cs` | Unity kurulumu (aşağıda). Yalnızca ekran: `MrWashee/Kurulum/Upgrades (yalnızca ekran)`, ardından renkler için `Menüler (yalnızca mekan ekranları)`. |
 | `Tests/` | EditMode: dükkan akışı, temiz para, kilit, etki uygulanamazsa para alınmaz, kayıt gidiş-dönüş, katalog fiyatları. |
 
 ## Etkiler

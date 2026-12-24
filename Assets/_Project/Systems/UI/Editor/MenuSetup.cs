@@ -426,14 +426,28 @@ namespace MrWashee.UI.Editor
                 EditorSceneManager.MarkSceneDirty(scene);
             }
 
-            // Geliştirme ve build ekranları sahnede durur (Upgrades kurulumu kurar); yalnızca renkleri burada.
+            StyleVenueScreens(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Upgrades ya da Build Modu kurulumundan sonra: ekranlar yeniden menülerin renklerini alır.</summary>
+        [MenuItem("MrWashee/Kurulum/Menüler (yalnızca mekan ekranları)")]
+        public static void RunVenueScreens()
+        {
+            var scene = EditorSceneManager.OpenScene(Scenes + "Venue.unity", OpenSceneMode.Single);
+            StyleVenueScreens(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Geliştirme ve build ekranları sahnede durur (Upgrades kurulumu kurar); yalnızca renkleri burada.</summary>
+        private static void StyleVenueScreens(Scene scene)
+        {
             foreach (var name in new[] { "Upgrades_Screen", "Build_Screen" })
             {
                 StylePanel(Find<Canvas>(scene, name));
             }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
         }
 
         private static void StylePanel(Canvas canvas)
