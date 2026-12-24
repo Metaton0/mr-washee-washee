@@ -23,6 +23,7 @@ namespace MrWashee.Machines
             public MachineStatus Status;
             public float Remaining;
             public int CustomerId;
+            public int WashFee;
 
             /// <summary>Dönen aklama yükünün numarası; 0 = aklama yok (çamaşır ya da boş).</summary>
             public int LoadId;
@@ -225,11 +226,12 @@ namespace MrWashee.Machines
             return false;
         }
 
-        private void StartWash(int index, int customerId)
+        private void StartWash(int index, int customerId, bool selfService = false)
         {
             _machines[index].Status = MachineStatus.Washing;
             _machines[index].Remaining = _rules.WashCycleSeconds;
             _machines[index].CustomerId = customerId;
+            _machines[index].WashFee = selfService ? _rules.SelfServiceFee : _rules.LaundryFee;
             _machines[index].LoadId = 0;
             RaiseSnapshot();
         }
@@ -402,9 +404,10 @@ namespace MrWashee.Machines
 
         private void OnCustomerRouted(CustomerRouted e)
         {
-            if (e.Destination == CustomerDestination.Machine)
+            if (e.Destination == CustomerDestination.Machine && e.SlotIndex >= 0 &&
+                e.SlotIndex < Count && IsFree(e.SlotIndex))
             {
-                TryStartWash(e.CustomerId, e.SlotIndex, out _);
+                StartWash(e.SlotIndex, e.CustomerId, e.SelfService);
             }
         }
 
@@ -436,9 +439,9 @@ namespace MrWashee.Machines
             }
             else
             {
-                if (_rules.LaundryFee > 0)
+                if (machine.WashFee > 0)
                 {
-                    _treasury.Earn(MoneyKind.Clean, _rules.LaundryFee, MoneyCategories.LaundryFee);
+                    _treasury.Earn(MoneyKind.Clean, machine.WashFee, MoneyCategories.LaundryFee);
                 }
 
                 _bus.Publish(new LaundryWashed(index, customerId));

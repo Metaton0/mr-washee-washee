@@ -20,7 +20,7 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 ## Sahnede (#26)
 
 - `Venue`'de `Machines` (`MachinesController`) ve `LaundryMachine_1..3` (`Prefabs/LaundryMachine.prefab`, çamaşırhanedeki ilk üç makinenin üstünde). Prefab: `NetworkObject` + `LaundryMachineInteractable` + makineden biraz büyük çarpıştırıcı (bakınca önce bu vurulur) + bozukken yanan kırmızı levha (`BrokenSign`). İpucu `machines.prompt.repair` ("E · Tamir et").
-- Oturum bağlayıcısı `Bind` eder ve makineleri Customers'a verir (`CustomerDirector.UseMachines`): bozuk ya da tamirdeki makineye müşteri gönderilmez, çalışan makine yoksa çamaşır müşterisi sırada bekler. Yıkama müşterinin gönderildiği makinede başlar (`CustomerRouted.SlotIndex`).
+- Oturum bağlayıcısı `Bind` eder ve makineleri Customers'a verir (`CustomerDirector.UseMachines`): dolu, bozuk ya da tamirdeki makineye müşteri gönderilmez, çalışan makine yoksa çamaşır müşterisi sırada bekler. Yıkama müşterinin gönderildiği makinede başlar (`CustomerRouted.SlotIndex`).
 
 ## Yeni çamaşır makinesi (#126)
 
@@ -31,7 +31,7 @@ docs/10: "Yeni çamaşır makinesi, 350 ₺, 2. gün sonu, +1 makine (çamaşır
 
 ## Olaylar
 
-Dinlenen (host): `DayStarted` (1. gün: ilk 2 makine bozuk), `CustomerRouted` (`Destination == Machine` → boş ve çalışan ilk makinede yıkama başlar).
+Dinlenen (host): `DayStarted` (1. gün: ilk 2 makine bozuk), `CustomerRouted` (`Destination == Machine` → yalnızca ayrılan boş makinede yıkama başlar, yeri olmayan müşteri gelir getirmez. Self serviste `MachineConfig` ücret payı uygulanır (docs/10)).
 
 Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, CustomerId }`, `MachineBroke { MachineIndex }`, `MachineRepaired { MachineIndex, RepairedBy }`, `LaunderLoadFinished { MachineIndex, LoadId }`.
 

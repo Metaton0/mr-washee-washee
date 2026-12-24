@@ -144,7 +144,8 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 
 ## Sokak ve ön cephe (#159)
 
-- Kapıdan ve vitrinden artık sokak görünür: yol, kaldırım, karşı binalar, komşular, arabalar, ağaç, lamba; dükkanın kapısı, vitrin çerçevesi, tabelası, üst katları. `Editor/StreetSetup.cs`, menü `MrWashee/Kurulum/Sokak ve Cephe`.
+- Dükkanın ön cephesi: kapı, vitrin çerçevesi, tabela, üst katlar. `Editor/StreetSetup.cs`, menü `MrWashee/Kurulum/Sokak ve Cephe`.
+- Mahalle, trafik ve yayalar (#191) ayrı sistemdedir: [Street](../Street/README.md), menü `MrWashee/Kurulum/Canlı Sokak`. `Sokak ve Cephe` yeniden çalışırsa ardından `Canlı Sokak` ve `Cihaz Modelleri` çalıştırılır.
 - `Laundromat.prefab` altında `Street_Scenery` (yalnızca görünüş) ve `Street_Limits` (sokağın uçlarında görünmez duvar; oyuncu boşluğa düşmez). `VenueLayoutSetup` yeniden çalışırsa bu menü de çalıştırılır.
 - `ShopWindow` camlarını duvardaki boşluğa oturtur (yerleşim #141'de değişmiş, camlar 0,5 m kayık kalmıştı).
 

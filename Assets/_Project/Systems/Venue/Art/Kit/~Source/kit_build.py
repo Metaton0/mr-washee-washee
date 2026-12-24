@@ -150,6 +150,34 @@ canvas = M(
     color2=(0.85, 0.55, 0.35),
 )
 
+# ---------------- Eşya işçiliği malzemeleri (#191)
+# "plaster" deseni damar yönünde uzatılınca (UV_K) sakin, ince ahşap damarı verir; fotoğraflı "wood" açık renkte kaba çizgi yapıyordu.
+grain_honey = M("Kit_GrainHoney", (0.91, 0.66, 0.40), rough=0.5, kind="plaster", color2=(0.74, 0.47, 0.25))
+grain_oak = M("Kit_GrainOak", (0.62, 0.37, 0.20), rough=0.5, kind="plaster", color2=(0.42, 0.22, 0.11))
+enamel_old = M("Kit_EnamelOld", (0.95, 0.90, 0.74), rough=0.45, kind="plaster", color2=(0.87, 0.76, 0.53))
+plastic_aged = M("Kit_PlasticAged", (0.91, 0.87, 0.79), rough=0.55, kind="plaster", color2=(0.79, 0.71, 0.59))
+karton = M("Kit_Carton", (0.80, 0.60, 0.40), rough=0.85, kind="plaster", color2=(0.70, 0.50, 0.32))
+stoneware = M("Kit_Stoneware", (0.99, 0.94, 0.83), rough=0.3, kind="plaster", color2=(0.92, 0.82, 0.66))
+mw.UV_K.update({
+    "Kit_GrainHoney": (7.0, 0.8, True), "Kit_GrainOak": (8.0, 0.9, True), "Kit_WoodDark": (1.7, 1.0, True),
+    "Kit_WoodLight": (2.2, 1.0, True), "Kit_WoodPanel": (2.2, 1.0, True), "Kit_EnamelOld": (0.9, 0.9, None),
+    "Kit_PlasticAged": (1.6, 1.6, None), "Kit_Carton": (3.0, 3.0, None), "Kit_Stoneware": (22.0, 22.0, None), "Kit_Cardboard": (16.0, 16.0, None),
+    "Kit_Chipboard": (7.0, 7.0, None), "Kit_Rust": (5.0, 5.0, None), "Kit_Cork": (3.0, 3.0, None), "Kit_Velvet": (0.35, 0.35, None),
+    "Kit_FeltRich": (1.0, 1.0, None), "Kit_FeltCheap": (1.0, 1.0, None), "Kit_ClothWhite": (6.0, 6.0, None),
+    "Kit_ClothPink": (3.0, 3.0, None), "Kit_ClothYellow": (3.0, 3.0, None), "Kit_ClothStripe": (2.0, 2.0, None),
+})
+# Damar/ölçek düzenli UV alan eşyalar (fonksiyon adı).
+ISCILIK = set("""_w _d washer_old dryer_old washer_plain dryer_plain counter counter_old counter_plain table_plastic table_wood
+table_cozy table_rim chair_folding chair_wood chair_cozy dev_chips bar_glass bar_drink dev_card dev_deck dev_plate dev_borek dev_borek_paper dev_money
+dev_carton dev_package pendant casino_lamp bare_bulb fluorescent chandelier wall_sconce painting wall_clock corkboard poster_sun
+bunting plant hanging_plant palm velvet_rope drink_cart leak_bucket bar_stool bar_pendant trash_bin laundromat_island""".split())
+# Yaprak biçimleri: (boyca konum, en oranı, kenarın geri kayması)
+OVAL = ((0, 0.0, 0), (0.16, 0.62, 0), (0.38, 1.0, 0), (0.62, 0.88, 0), (0.84, 0.48, 0), (1, 0.0, 0))
+KALP = ((0, 0.0, 0), (0.06, 0.62, -0.14), (0.24, 1.0, -0.06), (0.48, 0.86, 0), (0.74, 0.50, 0), (1, 0.0, 0))
+SERIT = ((0, 0.25, 0), (0.35, 1.0, 0), (1, 0.0, 0))
+# ---------------- /Eşya işçiliği malzemeleri (#191)
+
+
 ASSETS = []
 
 
@@ -171,116 +199,145 @@ def drop(objs):
 ACCENTS = {"Mint": mint, "Sky": sky, "Butter": butter, "Pink": pink}
 
 
-def machine(dryer, acc, inside, body=None):
-    body = body or white
-    p = []
-    Wd, D, Hh = 0.64, 0.64, 0.9
-    x, y, z0 = 0.0, 0.0, 0.0
-    fy = y - D / 2
-    p.append(B("body", (x, y, Hh / 2), (Wd, D, Hh), body, bevel=0.05, segs=4))
-    p.append(B("kick", (x, fy + 0.004, 0.05), (Wd - 0.1, 0.01, 0.06), acc, bevel=0.01))
-    p.append(
-        B("panel", (x, fy - 0.01, Hh - 0.09), (Wd - 0.1, 0.04, 0.13), acc, bevel=0.02)
-    )
-    for k in range(2):
-        p.append(
-            mw.cyl(
-                "knob",
-                (x + 0.13 + k * 0.08, fy - 0.04, Hh - 0.09),
-                0.026,
-                0.03,
-                white,
-                rot=(90, 0, 0),
-                verts=20,
-                bevel=0.008,
-            )
-        )
-    p.append(
-        B(
-            "coin",
-            (x - 0.15, fy - 0.035, Hh - 0.09),
-            (0.1, 0.02, 0.08),
-            chrome,
-            bevel=0.01,
-        )
-    )
-    p.append(
-        B(
-            "slot",
-            (x - 0.15, fy - 0.046, Hh - 0.075),
-            (0.035, 0.004, 0.01),
-            rubber,
-            bevel=0,
-        )
-    )
-    p.append(
-        B("led", (x, fy - 0.034, Hh - 0.09), (0.05, 0.004, 0.025), rubber, bevel=0)
-    )
-    dz = 0.42 if not dryer else 0.45
-    Rr = 0.2 if not dryer else 0.22
-    p.append(mw.torus("ring", (x, fy - 0.03, dz), Rr, 0.035, chrome, rot=(90, 0, 0)))
-    p.append(
-        mw.cyl(
-            "gasket",
-            (x, fy - 0.005, dz),
-            Rr + 0.015,
-            0.02,
-            acc,
-            rot=(90, 0, 0),
-            verts=32,
-        )
-    )
-    p.append(
-        mw.cyl(
-            "drum", (x, fy + 0.02, dz), Rr - 0.02, 0.02, drum, rot=(90, 0, 0), verts=32
-        )
-    )
-    p.append(
-        B(
-            "handle",
-            (x + Rr + 0.025, fy - 0.05, dz),
-            (0.03, 0.035, 0.11),
-            chrome,
-            bevel=0.012,
-        )
-    )
-    p.append(
-        mw.cyl(
-            "glass",
-            (x, fy - 0.02, dz),
-            Rr - 0.015,
-            0.012,
-            glass,
-            rot=(90, 0, 0),
-            verts=32,
-        )
-    )
-    if not dryer:
-        p.append(
-            mw.sphere(
-                "inside", (x - 0.03, fy + 0.06, dz - 0.07), (0.28, 0.08, 0.16), inside
-            )
-        )
-        p.append(
-            B(
-                "drawer",
-                (x - 0.15, fy - 0.012, Hh - 0.22),
-                (0.24, 0.025, 0.07),
-                white,
-                bevel=0.012,
-            )
-        )
+def laundry(x, y, z, w, h, mats, seed):
+    """Kapağın arkasındaki çamaşır: kıvrımlı, üst üste binen topaklar."""
+    rnd, p = random.Random(seed), []
+    for k, (u, v, s_) in enumerate(((-0.27, 0.02, 0.62), (0.26, -0.04, 0.60), (0.0, 0.30, 0.56), (0.02, -0.18, 0.66))):
+        n, m_, vs, fs = 12, 7, [], []
+        sd = seed + k * 3.1
+        rx = rnd.uniform(-0.5, 0.5)
+        for i in range(m_ + 1):
+            t = math.pi * i / m_
+            for j in range(n):
+                a = 2 * math.pi * j / n
+                d = Vector((math.sin(t) * math.cos(a), -math.cos(t), math.sin(t) * math.sin(a)))
+                fold = 1 + 0.20 * math.sin(5 * (d.x * math.cos(rx) + d.z * math.sin(rx)) + sd) + 0.15 * mw.fbm(d, 2.2, sd)
+                vs.append((x + (u + d.x * s_ * 0.5 * fold) * w, y + (0.012 * (k == 3)) * -1 + d.y * 0.055 * fold, z + (v + d.z * s_ * 0.42 * fold) * h))
+        for i in range(m_):
+            for j in range(n):
+                fs.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+        p.append(mw.raw("cloth", vs, fs, mats[k % len(mats)], 180, fix=True))
+    return p
+
+
+def makine_kapak(p, dz, Ro, ring, trim, inner, dark, glass_, soft_ring):
+    """Kapak: profilli halka, iç bilezik, bombeli cam; arkada delikli tambur."""
+    f = (0, -0.32, dz)
+    n = 36
+    if soft_ring:
+        prof = [(Ro - 0.002, -0.004), (Ro, 0.012), (Ro - 0.006, 0.027), (Ro - 0.021, 0.036), (Ro - 0.040, 0.034), (Ro - 0.053, 0.022), (Ro - 0.056, 0.006)]
+        p.append(mw.spin("trim", f, [(Ro + 0.009, -0.004), (Ro + 0.009, 0.006), (Ro + 0.005, 0.010), (Ro - 0.002, 0.010)], trim, n, "y"))
     else:
-        for k in range(4):
-            p.append(
-                B(
-                    "vent",
-                    (x, fy - 0.004, 0.12 + k * 0.03),
-                    (0.3, 0.006, 0.01),
-                    acc,
-                    bevel=0,
-                )
-            )
+        prof = [(Ro, -0.004), (Ro, 0.018), (Ro - 0.004, 0.023), (Ro - 0.030, 0.030), (Ro - 0.036, 0.029), (Ro - 0.040, 0.022), (Ro - 0.056, 0.006)]
+    p.append(mw.spin("ring", f, prof, ring, n, "y", ang=50 if soft_ring else 28))
+    ri = Ro - 0.056
+    p.append(mw.spin("lip", f, [(ri + 0.004, 0.008), (ri - 0.003, 0.015), (ri - 0.010, 0.010), (ri - 0.011, -0.010)], trim, n, "y", ang=60))
+    p.append(mw.spin("glass", f, [(ri - 0.009, 0.006), (ri * 0.72, 0.017), (ri * 0.36, 0.023), (0, 0.025)], glass_, 24, "y", ang=80))
+    # Tambur içi
+    p.append(mw.spin("tub", f, [(ri - 0.006, 0.004), (ri + 0.012, -0.030), (ri + 0.012, -0.235), (ri - 0.012, -0.255), (0, -0.262)], inner, 24, "y", ang=50))
+    return ri
+
+
+def delikler(p, dz, ri, m, dense=True):
+    for r, c in ((0.030, 6), (0.062, 12), (0.094, 18), (0.126, 24))[: 4 if dense else 2]:
+        for k in range(c):
+            a = 2 * math.pi * k / c + r * 9
+            p.append(mw.disc("del", (r * math.cos(a), -0.32 + 0.2555, dz + r * math.sin(a)), 0.0085, m, 5, "y"))
+    for q in range(3):
+        a = math.radians(90 + 120 * q)
+        o = mw.rr("kanat", (0, 0, 0), [(0.052, 0.19, 0.012, 0), (0.026, 0.18, 0.012, 0.030), (0.012, 0.17, 0.005, 0.034)], steel if m is rust else chrome, s=1)
+        o.rotation_euler = (0, math.radians(120 * q), 0)
+        o.location = (-(ri + 0.014) * math.sin(math.radians(120 * q)), -0.32 + 0.14, dz - (ri + 0.014) * math.cos(math.radians(120 * q)))
+        p.append(o)
+
+
+def dugme(p, x, z, y, m, mark, tick, ang, r=0.027, tilt=0.0):
+    """Çevrilen düğme: etekli gövde, parmak çıkıntısı, çevresinde derece çizgileri."""
+    p.append(mw.spin("knob", (x, y, z), [(r + 0.004, 0), (r + 0.004, 0.004), (r, 0.007), (r * 0.94, 0.016), (r * 0.82, 0.020), (0, 0.020)], m, 18, "y", rot=(tilt, 0, 0), ang=40))
+    p.append(mw.cb("fin", (x, y - 0.021, z), (r * 0.42, 0.012, r * 1.75), m, 0.003, rot=(tilt, ang, 0)))
+    c, s_ = math.sin(math.radians(ang)), math.cos(math.radians(ang))
+    p.append(mw.tile("mark", (x + c * r * 0.5, y - 0.0275, z + s_ * r * 0.5), 0.0035, r * 0.75, mark, rot=(tilt, ang, 0)))
+    for k in range(7):
+        a = math.radians(-120 + 40 * k)
+        p.append(mw.tile("tick", (x + math.sin(a) * (r + 0.013), y - 0.0006, z + math.cos(a) * (r + 0.013)), 0.0028, 0.0075 if k % 3 == 0 else 0.005, tick, rot=(0, math.degrees(a), 0)))
+
+
+def makine_kol(p, x, dz, m, y=-0.3565):
+    """Kapak kolu: iki yuvada dik tutamak."""
+    p.append(mw.rr("handle", (x, y, dz), [(0.020, 0.104, 0.010, 0.006), (0.027, 0.112, 0.0134, 0.014), (0.027, 0.112, 0.0134, 0.024), (0.018, 0.102, 0.009, 0.0300)], m, s=3, axis="y"))
+    for s_ in (-1, 1):
+        p.append(mw.cb("post", (x, y + 0.002, dz + s_ * 0.042), (0.031, 0.044, 0.020), m, 0.005))
+
+
+def izgara(p, z, w, h, frame, slot, n=4):
+    """Kurutucunun hava ızgarası: yuvarlak çerçeve, içinde eğik lameller."""
+    p.append(mw.sweep("vframe", mw.rrect(w, h, 0.014, 3), [(-0.004, -0.004), (-0.004, 0.006), (0.0, 0.009), (0.006, 0.007), (0.008, -0.004)], frame, plane="xz", loc=(0, -0.32, z)))
+    p.append(mw.puck("vback", (0, -0.32, z), w - 0.004, h - 0.004, 0.0012, 0.012, slot, 0.0004, 2, "y", steps=1))
+    for k in range(n):
+        p.append(mw.cb("vent", (0, -0.3235, z + (k - (n - 1) / 2) * (h - 0.012) / n), (w - 0.012, 0.005, (h - 0.012) / n * 0.52), frame, 0.0018, rot=(24, 0, 0)))
+
+
+def machine(dryer, acc, inside, body=None, level=3):
+    """Çamaşır (altta) / kurutma (üstte) makinesi, 0,64 x 0,64 x 0,90 m. level 3: yuvarlak gövde, renkli halka ve kuşak;
+    level 2: köşeli sac kasa, ayrı üst tabla, çelik halka. Yıkamada deterjan çekmecesi, kurutucuda alt ızgara ayırt eder."""
+    body = body or white
+    p, W, H, f = [], 0.64, 0.9, -0.32
+    cozy = level == 3
+    dz, Ro = (0.435, 0.222) if not dryer else (0.468, 0.226)
+    ri = Ro - 0.056
+    metal = chrome if cozy else steel
+    dark = rubber
+    if cozy:
+        R0, tp = 0.085, [(0.058 * (1 - math.cos(a)), 0.058 * math.sin(a)) for a in (math.pi / 2 * k / 4 for k in range(5))]
+        rings = [(W - 0.006, W - 0.006, R0, 0.09)] + [(W - 0.006 - 2 * i, W - 0.006 - 2 * i, R0 - i * 0.7, H - 0.058 + h) for i, h in tp]
+        o = mw.rr("body", (0, 0, 0), rings, body, s=5, ang=60)
+        o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], body, 36, "y"))
+        p.append(o)
+        # Renkli etek kuşağı
+        p.append(mw.rr("skirt", (0, 0, 0), [(W - 0.05, W - 0.05, R0 - 0.02, 0.030), (W - 0.014, W - 0.014, R0, 0.034), (W, W, R0 + 0.003, 0.044), (W, W, R0 + 0.003, 0.094), (W - 0.010, W - 0.010, R0, 0.101)], acc, s=5, caps=(True, False)))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p.append(mw.spin("foot", (sx * 0.235, sy * 0.235, 0), [(0.030, 0), (0.034, 0.004), (0.034, 0.014), (0.022, 0.020), (0.018, 0.034)], metal, 12))
+        pw, ph, pz = 0.530, 0.118, 0.795
+        p.append(mw.puck("panel", (0, f + 0.0032, pz), pw, ph, 0.0145, 0.022, acc, 0.005, 3, "y"))
+        py = f + 0.0032 - 0.0145
+    else:
+        o = mw.gbox("body", (0, 0, (0.040 + 0.852) / 2), (W, W, 0.812), body, 0.012, 2)
+        o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], body, 36, "y"))
+        p.append(o)
+        p.append(mw.gbox("lid", (0, 0, 0.8785), (W, W, 0.043), body, 0.012, 2))
+        p.append(mw.cb("seam", (0, 0, 0.8545), (W - 0.016, W - 0.016, 0.010), dark, 0))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p.append(mw.spin("foot", (sx * 0.262, sy * 0.262, 0), [(0.030, 0), (0.030, 0.026), (0.018, 0.030), (0.018, 0.042)], dark, 10))
+        pw, ph, pz = 0.606, 0.112, 0.786
+        p.append(mw.puck("panel", (0, f, pz), pw, ph, 0.007, 0.007, body, 0.003, 2, "y", steps=1))
+        py = f - 0.007
+    if not dryer:
+        # Deterjan çekmecesi: panelin solunda, oyuk tutamaklı ayrı kapak
+        dx, dw = (-0.158, 0.186) if cozy else (-0.196, 0.196)
+        p.append(mw.puck("drawer", (dx, py, pz), dw, ph - 0.024, 0.009, 0.014 if cozy else 0.006, acc if cozy else body, 0.004, 3, "y"))
+        p.append(mw.puck("grip", (dx, py - 0.0085, pz), dw * 0.56, 0.030, 0.0012, 0.010, metal, 0.0005, 2, "y", steps=1))
+        p.append(mw.rr("pull", (dx, py - 0.0085, pz + 0.009), [(dw * 0.60, 0.012, 0.005, 0), (dw * 0.60, 0.014, 0.006, 0.010), (dw * 0.56, 0.008, 0.004, 0.0145)], white if cozy else body, s=2, axis="y"))
+        if not cozy:
+            p.append(mw.tile("split", (dx + dw / 2 + 0.012, py - 0.0006, pz), 0.0035, ph - 0.012, dark))
+    else:
+        # Kurutucuda çekmece yok: düz panelde program ışıkları ve filtre kapağı dikişi
+        for k in range(3):
+            p.append(mw.spin("led", (-0.215 + 0.034 * k, py, pz), [(0.0075, 0), (0.0075, 0.003), (0.0045, 0.005), (0, 0.005)], metal, 10, "y"))
+    kx = (0.095, 0.195) if cozy else (0.120, 0.226)
+    for k, x in enumerate(kx):
+        dugme(p, x, pz, py, white if cozy else metal, metal if cozy else dark, white if cozy else dark, (-35, 40)[k])
+    p.append(mw.spin("led", (kx[0] - 0.062, py, pz), [(0.006, 0), (0.006, 0.003), (0.0035, 0.0045), (0, 0.0045)], metal, 10, "y"))
+    makine_kapak(p, dz, Ro, acc if cozy else metal, metal, metal, dark, glass, cozy)
+    makine_kol(p, Ro + 0.004, dz, metal)
+    # Menteşe
+    p.append(mw.cb("hinge", (-Ro + 0.004, f - 0.012, dz), (0.020, 0.026, 0.070), metal, 0.006))
+    if not dryer:
+        p += laundry(0, f + 0.070, dz - ri * 0.30, ri * 1.75, ri * 1.45, (inside, white, inside, acc if cozy else white), 3)
+    else:
+        delikler(p, dz, ri, dark)
+        izgara(p, 0.158 if cozy else 0.130, 0.40 if cozy else 0.44, 0.088, acc if cozy else body, dark)
     return p
 
 
@@ -297,62 +354,91 @@ for _i, (_n, _a) in enumerate(ACCENTS.items()):
 
 
 # ---------------- Tezgah (2,6 m; gerçek tezgahın ölçüsü) ----------------
+def bant(p, loc, L, w, m, rot, seed=0, n=8, plane="y"):
+    """Düz yüzeye yapışmış bant: buruşuk, uçları yırtık."""
+    vs, fs = [], []
+    for k in range(n + 1):
+        u = (k / n - 0.5) * L
+        for v in (-1, 0, 1):
+            e = 0.12 * w * (1 + v * (k == n) - v * (k == 0)) * mw.fbm((v * 2.3, k, seed), 1.7, 2) * 4 if k in (0, n) else 0
+            x, y, h = u + e, v * w / 2 * (1 + 0.04 * math.sin(k * 2.1 + v + seed)), 0.0016 + 0.0012 * math.sin(k * 2.7 + v * 1.3 + seed)
+            vs.append((x, -h, y) if plane == "y" else (x, y, h))
+    for k in range(n):
+        for v in range(2):
+            fs.append((k * 3 + v, (k + 1) * 3 + v, (k + 1) * 3 + v + 1, k * 3 + v + 1))
+    p.append(mw.raw("tape", vs, fs, m, 25, loc, rot))
+
+
+def kupa(p, x, y, z, m, r=0.042, h=0.098, yaw=30):
+    """Küçük kulplu kupa (tezgâh süsü)."""
+    p.append(mw.spin("mug", (x, y, z), [(0, 0.0), (r * 0.86, 0), (r * 0.95, 0.004), (r, 0.016), (r, h - 0.003), (r - 0.0015, h), (r - 0.005, h), (r - 0.006, h - 0.006), (r - 0.007, 0.010), (0, 0.008)], m, 18, ang=50))
+    o = mw.rod("mughandle", [(r - 0.003, 0, h * 0.80), (r + 0.020, 0, h * 0.82), (r + 0.030, 0, h * 0.55), (r + 0.020, 0, h * 0.26), (r - 0.003, 0, h * 0.22)], 0.0055, m, n=6, sub=2, caps=False)
+    o.location, o.rotation_euler = (x, y, z), (0, 0, math.radians(yaw))
+    p.append(o)
+
+
+def zil(p, x, y, z, base):
+    """Tezgâh zili: basamaklı taban, kubbe, düğme."""
+    p.append(mw.spin("bell_b", (x, y, z), [(0.056, 0), (0.056, 0.010), (0.051, 0.016), (0.044, 0.018), (0, 0.018)], base, 20))
+    p.append(mw.spin("bell", (x, y, z + 0.020), [(0.046, 0), (0.048, 0.002), (0.046, 0.012), (0.036, 0.030), (0.020, 0.040), (0.007, 0.043), (0.005, 0.045), (0.005, 0.054), (0.010, 0.056), (0.010, 0.061), (0, 0.0635)], chrome, 20, ang=45))
+
+
 @asset
 def counter():
+    # Cozy: çerçeveli altı meşe pano, yuvarlak köşe dikmeleri, kalın laminat tabla, mercan süpürgelik. Çalışan tarafı da panolu.
     L, D, H = 2.6, 0.7, 1.06
-    p = [B("c_body", (0, 0, H / 2), (L, D, H), woodl, bevel=0.02)]
-    n = 6
-    for k in range(n):
-        x = -L / 2 + (k + 0.5) * L / n
-        p.append(
-            B(
-                "c_panel",
-                (x, -D / 2 - 0.01, 0.55),
-                (L / n - 0.06, 0.02, 0.8),
-                wood_panel,
-                bevel=0.01,
-            )
-        )
-    p.append(B("c_kick", (0, -D / 2 - 0.02, 0.05), (L, 0.04, 0.1), coral, bevel=0.01))
-    p.append(
-        B(
-            "c_top",
-            (0, -0.03, H + 0.0275),
-            (L + 0.15, D + 0.15, 0.055),
-            lam,
-            bevel=0.022,
-        )
-    )
-    # uçlarda süs: zil, kupa, bozuk para kavanozu (ortası oyun düğmelerine boş kalır)
-    p.append(mw.cyl("bell_b", (-1.15, -0.15, H + 0.065), 0.05, 0.02, rubber, verts=24))
-    p.append(mw.sphere("bell", (-1.15, -0.15, H + 0.085), (0.09, 0.09, 0.07), chrome))
-    p.append(
-        mw.cyl("mug", (-1.0, 0.12, H + 0.105), 0.045, 0.1, butter, verts=20, bevel=0.01)
-    )
-    p.append(
-        mw.cyl("jar", (1.15, -0.1, H + 0.13), 0.06, 0.15, glass, verts=24, bevel=0.01)
-    )
-    p.append(
-        mw.cyl(
-            "jar_lid",
-            (1.15, -0.1, H + 0.215),
-            0.062,
-            0.02,
-            coral,
-            verts=24,
-            bevel=0.004,
-        )
-    )
-    p.append(
-        B(
-            "ledger",
-            (1.0, 0.15, H + 0.07),
-            (0.32, 0.24, 0.03),
-            sky,
-            bevel=0.008,
-            rot=(0, 0, 8),
-        )
-    )
+    p = [mw.cb("c_core", (0, 0, 0.58), (L - 0.06, D - 0.06, 0.94), grain_honey, 0)]
+    p.append(mw.rr("c_kick", (0, 0, 0), [(L - 0.03, D - 0.03, 0.05, 0), (L - 0.03, D - 0.03, 0.05, 0.094), (L - 0.045, D - 0.045, 0.045, 0.104)], coral, s=3, caps=(True, False)))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append(mw.rr("c_post", (sx * (L / 2 - 0.05), sy * (D / 2 - 0.05), 0), [(0.1, 0.1, 0.046, 0.102), (0.1, 0.1, 0.046, H)], grain_honey, s=3, caps=(False, False)))
+
+    def cephe(n, sy):
+        w = (L - 0.2) / n
+        y = sy * (D / 2 - 0.018)
+        for z, h in ((0.155, 0.10), (1.012, 0.096)):
+            p.append(mw.cb("c_rail", (0, y, z), (L - 0.18, 0.030, h), grain_honey, 0.004))
+        for k in range(1, n):
+            p.append(mw.cb("c_stile", (-L / 2 + 0.1 + k * w, y, 0.585), (0.074, 0.028, 0.775), grain_honey, 0.004))
+        for k in range(n):
+            a = -L / 2 + 0.1 + k * w + (0.037 if k else 0.0)
+            b = -L / 2 + 0.1 + (k + 1) * w - (0.037 if k < n - 1 else 0.0)
+            pano((a + b) / 2, y, b - a, sy)
+
+    def pano(x, y, w, sy, side=False):
+        h, z = 0.76, 0.584
+        o = mw.sweep("c_mould", mw.mitre([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]), [(0.001, -0.012), (0.001, 0.015), (-0.006, 0.0205), (-0.013, 0.016), (-0.019, 0.007), (-0.026, 0.003), (-0.026, -0.012)], grain_honey, plane="xz")
+        f = mw.cb("c_field", (0, 0, 0), (w - 0.105, 0.016, h - 0.105), grain_honey, 0.0075)
+        for q in (o, f):
+            q.location = (x, y, z)
+            q.rotation_euler = (0, 0, side if side else (0 if sy < 0 else math.pi))
+            p.append(q)
+
+    cephe(6, -1)
+    cephe(3, 1)
+    for sx in (-1, 1):
+        x = sx * (L / 2 - 0.018)
+        for z, h in ((0.155, 0.10), (1.012, 0.096)):
+            p.append(mw.cb("c_rail", (x, 0, z), (0.030, D - 0.18, h), grain_honey, 0.004))
+        pano(x, 0, D - 0.2, 1, side=sx * math.pi / 2)
+    W2, D2 = L + 0.15, D + 0.15
+    p.append(mw.rr("c_top", (0, -0.03, H), [(W2 - 0.024, D2 - 0.024, 0.060, 0), (W2 - 0.006, D2 - 0.006, 0.069, 0.005), (W2, D2, 0.072, 0.016), (W2, D2, 0.072, 0.036), (W2 - 0.006, D2 - 0.006, 0.069, 0.047), (W2 - 0.020, D2 - 0.020, 0.062, 0.0535), (W2 - 0.044, D2 - 0.044, 0.050, 0.055)], lam, s=5, ang=60))
+    # uçlarda süs: zil, kupa, bozuk para kavanozu, defter (ortası oyun düğmelerine boş kalır)
+    T = H + 0.055
+    zil(p, -1.15, -0.15, T, coral)
+    kupa(p, -1.0, 0.12, T, butter, yaw=-30)
+    p.append(mw.spin("jar", (1.15, -0.1, T), [(0.050, 0), (0.058, 0.004), (0.061, 0.014), (0.061, 0.118), (0.054, 0.134), (0.048, 0.140), (0.048, 0.150)], glass, 20, ang=60))
+    p.append(mw.spin("jar_lid", (1.15, -0.1, T + 0.146), [(0.050, 0), (0.053, 0.002), (0.053, 0.018), (0.050, 0.022), (0, 0.024)], chrome, 20))
+    random.seed(6)
+    p.append(mw.spin("pile", (1.15, -0.1, T + 0.003), [(0.046, 0), (0.054, 0.010), (0.055, 0.045), (0.040, 0.060), (0, 0.068)], butter, 14))
+    for q in range(22):
+        a, up = q * 2.4, q >= 15
+        r, h = (0.012 + 0.011 * (q % 3), 0.0665 - 0.0035 * (q % 3)) if up else (0.0555, 0.010 + 0.012 * (q % 5))
+        rot = (random.uniform(-14, 14), random.uniform(-14, 14), 0) if up else (90, 0, math.degrees(a) + 90)
+        p.append(mw.spin("coin", (1.15 + r * math.cos(a), -0.1 + r * math.sin(a), T + h + 0.010), [(0.0125, 0), (0.0125, 0.003), (0, 0.003)], chrome if q % 3 else butter, 10, rot=rot))
+    p.append(mw.cb("ledger", (1.0, 0.18, T + 0.004), (0.30, 0.215, 0.005), coral, 0.0018, rot=(0, 0, 8)))
+    p.append(mw.cb("pages", (1.002, 0.18, T + 0.0155), (0.288, 0.203, 0.020), lam, 0.0012, rot=(0, 0, 8)))
+    p.append(mw.cb("cover", (1.0, 0.18, T + 0.0275), (0.30, 0.215, 0.005), coral, 0.0018, rot=(0, 0, 8)))
     return "Counter", p
 
 
@@ -591,57 +677,71 @@ def lost_box():
 
 
 # ---------------- Saksı bitki ----------------
+def saksi(p, r, h, m, toprak, n=24):
+    """Bileziği ve iç duvarı olan saksı."""
+    p.append(mw.spin("pot", (0, 0, 0), [(0, 0.0), (r * 0.70, 0), (r * 0.73, 0.008), (r * 0.90, h * 0.76), (r * 0.91, h * 0.79), (r * 0.985, h * 0.80), (r, h * 0.83), (r, h * 0.97), (r * 0.975, h), (r * 0.93, h), (r * 0.91, h * 0.98), (r * 0.89, h * 0.90)], m, n, ang=40))
+    o = mw.spin("soil", (0, 0, 0), [(r * 0.90, h * 0.915), (r * 0.6, h * 0.93), (r * 0.25, h * 0.95), (0, h * 0.955)], toprak, 14, ang=60)
+    p.append(o)
+
+
 @asset
 def plant():
+    # Deve tabanı benzeri saksı bitkisi: yaylanan saplar, kalp yapraklar, bilezikli toprak saksı.
     rnd = random.Random(7)
-    p = [mw.cyl("pot", (0, 0, 0.2), 0.2, 0.4, terracotta, verts=24, bevel=0.02)]
-    p.append(mw.cyl("soil", (0, 0, 0.39), 0.18, 0.02, card, verts=24))
-    for k in range(18):
-        a = math.radians(k * 137.5)
-        r = 0.1 + 0.18 * rnd.random()
-        z = 0.6 + 0.75 * rnd.random()
-        o = mw.sphere(
-            "leaf", (math.cos(a) * r, math.sin(a) * r, z), (0.28, 0.12, 0.04), leaf
-        )
-        o.rotation_euler = (
-            math.radians(rnd.uniform(-35, 35)),
-            math.radians(rnd.uniform(20, 50)),
-            a,
-        )
-        bpy.ops.object.select_all(action="DESELECT")
-        o.select_set(True)
-        bpy.context.view_layer.objects.active = o
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
-        p.append(o)
-        p.append(
-            mw.cyl(
-                "stem",
-                (math.cos(a) * r * 0.5, math.sin(a) * r * 0.5, (0.4 + z) / 2),
-                0.008,
-                z - 0.4,
-                leaf,
-                verts=6,
-            )
-        )
-    return "PottedPlant", p
+    p, tac = [], []
+    saksi(p, 0.2, 0.4, terracotta, card)
+    vs, fs = [], []
+    for k in range(22):
+        yaw = k * 137.5
+        u = (k + 0.5) / 22
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        out, z = 0.23 - 0.17 * u + 0.03 * rnd.random(), 0.52 + 0.74 * u ** 0.85
+        b = 0.035 + 0.05 * (1 - u)
+        tac.append(mw.rod("stem", [(b * c, b * s, 0.37), ((b + out * 0.25) * c, (b + out * 0.25) * s, 0.37 + (z - 0.37) * 0.55), ((b + out) * c * 0.8, (b + out) * s * 0.8, z)], [0.0085, 0.0070, 0.0050], leaf, n=5, sub=3, caps=False))
+        L = 0.36 - 0.10 * u + rnd.uniform(-0.02, 0.02)
+        yaprak(vs, fs, ((b + out) * c * 0.8, (b + out) * s * 0.8, z), yaw + rnd.uniform(-22, 22), 8 + 40 * u, L, L * 0.78, KALP, 58, 0.18, rnd.uniform(-22, 22))
+    tac.append(mw.raw("leaves", vs, fs, leaf, 70))
+    sigdir(tac, (-0.3268, -0.365), (0.3433, 0.2415), 0.40, 1.3864)
+    return "PottedPlant", p + tac
 
 
 @asset
 def hanging_plant():
-    # köken tavanda; aşağı sarkar
-    p = [mw.cyl("cord", (0, 0, -0.3), 0.004, 0.6, white, verts=6)]
-    p.append(mw.cyl("pot", (0, 0, -0.69), 0.14, 0.18, white, verts=20, bevel=0.01))
-    for k in range(10):
-        a = math.radians(k * 36)
-        p.append(
-            mw.sphere(
-                "vine",
-                (math.cos(a) * 0.15, math.sin(a) * 0.15, -0.85 - 0.12 * (k % 3)),
-                (0.08, 0.08, 0.35),
-                leaf,
-            )
-        )
-    return "HangingPlant", p
+    # Köken tavanda; üç ipli askıda saksı, kenarından sarkan sarmaşık.
+    rnd = random.Random(4)
+    p, tac = [], []
+    p.append(mw.spin("rose", (0, 0, 0), [(0.004, -0.020), (0.016, -0.016), (0.022, -0.004), (0.022, 0)], white, 12))
+    p.append(mw.rod("cord", [(0, 0, -0.015), (0, 0, -0.34)], 0.004, white, n=6))
+    p.append(mw.spin("knot", (0, 0, -0.34), [(0, -0.012), (0.009, -0.006), (0.009, 0.006), (0, 0.012)], white, 8, ang=80))
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        c, s = math.cos(a), math.sin(a)
+        p.append(mw.rod("cord", [(0, 0, -0.34), (0.146 * c, 0.146 * s, -0.61), (0.128 * c, 0.128 * s, -0.70), (0.070 * c, 0.070 * s, -0.795), (0, 0, -0.812)], 0.0030, white, n=5))
+    p.append(mw.spin("pot", (0, 0, 0), [(0, -0.790), (0.078, -0.790), (0.090, -0.782), (0.122, -0.690), (0.132, -0.640), (0.140, -0.636), (0.140, -0.606), (0.134, -0.600), (0.127, -0.606), (0.124, -0.630)], white, 24, ang=45))
+    p.append(mw.spin("soil", (0, 0, 0), [(0.126, -0.622), (0, -0.612)], leaf, 12))
+    vs, fs = [], []
+    for k in range(9):
+        a0 = 40 * k + rnd.uniform(-8, 8)
+        L = (0.62, 0.36, 0.50, 0.28, 0.58, 0.33, 0.46, 0.30, 0.54)[k]
+        a = math.radians(a0)
+        pts = [(0.07 * math.cos(a), 0.07 * math.sin(a), -0.615), (0.125 * math.cos(a), 0.125 * math.sin(a), -0.580)]
+        m = 4
+        for q in range(1, m + 1):
+            b = a + 0.10 * math.sin(q * 1.9 + k)
+            r = 0.158 + 0.008 * math.sin(q * 2.3 + k)
+            pts.append((r * math.cos(b), r * math.sin(b), -0.60 - L * q / m))
+        cv = mw.curve(pts, 2)
+        tac.append(mw.rod("vine", cv, 0.0028, leaf, n=3, caps=False))
+        for i, v in enumerate(cv[2::2] if L < 0.4 else cv[3:]):
+            yan = 70 if i % 2 else -70
+            yaprak(vs, fs, v, a0 + yan * rnd.uniform(0.5, 1), -8, rnd.uniform(0.052, 0.072), 0.055, KALP, 62, 0.25, rnd.uniform(-20, 20))
+    for k in range(14):
+        a = math.radians(k * 137.5)
+        r = 0.02 + 0.075 * (k / 14)
+        yaprak(vs, fs, (r * math.cos(a), r * math.sin(a), -0.612), math.degrees(a), 70 - 40 * k / 14, 0.105, 0.070, KALP, 75, 0.25)
+    tac.append(mw.raw("leaves", vs, fs, leaf, 70))
+    sigdir(tac, (-0.19, -0.1827), (0.19, 0.1827), -0.60, -1.265)
+    return "HangingPlant", p + tac
 
 
 # ---------------- Duvar rafı + deterjan şişeleri ----------------
@@ -751,119 +851,227 @@ def ceiling_fan():
 
 @asset
 def fluorescent():
-    p = [B("fix", (0, 0, -0.03), (1.3, 0.26, 0.06), white, bevel=0.02)]
+    # Trapez reflektörlü armatür: uç kapakları, duylar ve iki tüp.
+    lamba = bpy.data.materials["Kit_EmitTube"]
+    d = [(-0.130, 0.0), (-0.130, -0.010), (-0.088, -0.050), (-0.030, -0.053), (0.0, -0.040), (0.030, -0.053), (0.088, -0.050), (0.130, -0.010), (0.130, 0.0)]
+    p = [mw.sweep("fix", mw.mitre([(-0.628, 0), (0.628, 0)], False), d, white, closed=False, ang=20)]
+    for sx in (-1, 1):
+        p.append(mw.sweep("cap", mw.mitre(sorted([(sx * 0.650, 0), (sx * 0.624, 0)]), False), [(-0.130, 0), (-0.130, -0.014), (-0.094, -0.056), (0.094, -0.056), (0.130, -0.014), (0.130, 0)], white, closed=False, ang=20))
+        for dy in (-0.05, 0.05):
+            p.append(mw.cb("sock", (sx * 0.617, dy, -0.069), (0.016, 0.034, 0.040), white, 0.004))
+            p.append(mw.spin("ferrule", (sx * 0.609, dy, -0.075), [(0.0182, 0), (0.0182, 0.024), (0.0168, 0.026)], chrome, 12, rot=(0, -90 * sx, 0)))
     for dy in (-0.05, 0.05):
-        p.append(
-            mw.cyl("tube", (0, dy, -0.075), 0.018, 1.2, tube, rot=(0, 90, 0), verts=12)
-        )
+        p.append(mw.rod("tube", [(-0.590, dy, -0.075), (0.590, dy, -0.075)], 0.0172, lamba, n=12, caps=False))
+    p.append(mw.rod("chain", [(0.45, 0.0, -0.045), (0.45, 0.0, -0.090)], 0.0016, chrome, n=4))
     return "FluorescentLight", p
+
+
+def sigdir(objs, lo, hi, z0, zt):
+    """Parçaları verilen kutuya oturtur: x/y merkezden iki yana ayrı, z z0'dan zt'ye doğru ölçeklenir (bitki tacı)."""
+    vs = [v for o in objs for v in o.data.vertices]
+    k = [(lo[i] / min(v.co[i] for v in vs), hi[i] / max(v.co[i] for v in vs)) for i in (0, 1)]
+    e = max if zt > z0 else min
+    kz = (zt - z0) / (e(v.co.z for v in vs) - z0)
+    for v in vs:
+        v.co.x *= k[0][v.co.x > 0]
+        v.co.y *= k[1][v.co.y > 0]
+        if (v.co.z - z0) * (zt - z0) > 0:
+            v.co.z = z0 + (v.co.z - z0) * kz
+    for o in objs:
+        mw.soft(o, 70)
+
+
+def yaprak(vs, fs, base, yaw, pitch, L, W, shape=OVAL, droop=60.0, fold=0.25, roll=0.0):
+    """İki yüzlü yaprak ekler: orta damarda V katlı, ucu sarkar. Açılar derece."""
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    x = z = t0 = 0.0
+    rows, kal = [], []
+    for t, w, back in shape:
+        a = math.radians(pitch - droop * (t + t0) / 2)
+        x, z, t0 = x + (t - t0) * L * math.cos(a), z + (t - t0) * L * math.sin(a), t
+        row, nrm = [], (-math.sin(a) * c, -math.sin(a) * s, math.cos(a))
+        for sd in (-1, 0, 1):
+            y, u = sd * w * W / 2, abs(sd) * w * W / 2 * fold
+            y, u = y * cr - u * sr, y * sr + u * cr
+            xx = x + (back * L * abs(sd)) * math.cos(a) - u * math.sin(a)
+            zz = z + (back * L * abs(sd)) * math.sin(a) + u * math.cos(a)
+            row.append((base[0] + xx * c - y * s, base[1] + xx * s + y * c, base[2] + zz))
+        rows.append(row)
+        kal.append(nrm)
+    for side in (0, 1):
+        k = len(vs)
+        for r, nn in zip(rows, kal):
+            vs += [tuple(p[i] - 0.0012 * side * nn[i] for i in range(3)) for p in r]
+        for i in range(len(rows) - 1):
+            for j in (0, 1):
+                f = [k + i * 3 + j, k + (i + 1) * 3 + j, k + (i + 1) * 3 + j + 1, k + i * 3 + j + 1]
+                q = []
+                for v in f:
+                    if all((Vector(vs[v]) - Vector(vs[u])).length > 1e-6 for u in q):
+                        q.append(v)
+                fs.append(tuple(q[::-1] if side else q))
+
+
+def ampul(p, x, y, top, r, h, m, n=12):
+    """Armut biçimli ampul: boynu yukarıda, z=top."""
+    zc = top - h + r
+    prof = [(r * math.cos(math.radians(a)), zc + r * math.sin(math.radians(a))) for a in (-90, -62, -34, -6, 22, 46)]
+    p.append(mw.spin("bulb", (x, y, 0), prof + [(r * 0.40, top - (h - 2 * r) * 0.3 if h > 2 * r else top - 0.01), (r * 0.36, top)], m, n, ang=80))
+
+
+def abajur(p, dis, m, ic, n=28, kal=0.004):
+    """Çift yüzlü abajur: dis kesiti kenardan tepeye; iç yüz ayrı malzeme."""
+    p.append(mw.spin("shade", (0, 0, 0), dis, m, n, ang=45))
+    p.append(mw.spin("inner", (0, 0, 0), [(max(0.0, r - kal), z - kal * 0.4) for r, z in reversed(dis)] + [dis[0]], ic, n, ang=60))
 
 
 @asset
 def pendant():
-    p = [mw.cyl("cord", (0, 0, -0.35), 0.005, 0.7, white, verts=6)]
-    p.append(mw.sphere("shade", (0, 0, -0.75), (0.34, 0.34, 0.2), butter, segs=24))
-    p.append(mw.sphere("bulb", (0, 0, -0.83), (0.1, 0.1, 0.08), warm))
+    # Kubbe abajurlu sarkıt; içi beyaz emaye, ampul görünür.
+    p = [mw.spin("rose", (0, 0, 0), [(0.010, -0.032), (0.030, -0.026), (0.046, -0.010), (0.046, 0)], white, 18)]
+    p.append(mw.rod("cord", [(0, 0, -0.03), (0, 0, -0.645)], 0.004, white, n=6))
+    p.append(mw.spin("neck", (0, 0, 0), [(0.036, -0.690), (0.036, -0.676), (0.029, -0.672), (0.029, -0.654), (0.022, -0.648), (0.018, -0.632), (0.006, -0.626), (0, -0.626)], white, 16))
+    abajur(p, [(0.166, -0.846), (0.170, -0.842), (0.169, -0.834), (0.163, -0.812), (0.146, -0.770), (0.116, -0.728), (0.076, -0.700), (0.036, -0.688), (0.0, -0.688)], butter, white)
+    ampul(p, 0, 0, -0.745, 0.046, 0.125, warm, 14)
+    p.append(mw.spin("sock", (0, 0, 0), [(0.020, -0.752), (0.022, -0.692)], white, 12))
     return "PendantLamp", p
 
 
 @asset
 def casino_lamp():
-    # bilardo tipi yeşil abajur, masaların üstüne
-    p = [mw.cyl("cord", (0, 0, -0.45), 0.006, 0.9, rubber, verts=6)]
-    p.append(
-        mw.cyl("shade", (0, 0, -0.98), 0.3, 0.16, shade_green, verts=28, bevel=0.01)
-    )
-    p.append(mw.cyl("rim", (0, 0, -1.065), 0.305, 0.02, brass, verts=28))
-    p.append(mw.sphere("bulb", (0, 0, -1.04), (0.16, 0.16, 0.08), warm))
+    # Bilardo tipi yeşil abajur, masaların üstüne: basık kubbe, pirinç başlık ve kenar.
+    p = [mw.spin("rose", (0, 0, 0), [(0.012, -0.036), (0.036, -0.028), (0.052, -0.010), (0.052, 0)], brass, 18)]
+    p.append(mw.rod("cord", [(0, 0, -0.03), (0, 0, -0.84)], 0.006, rubber, n=6))
+    p.append(mw.spin("cap", (0, 0, 0), [(0.072, -0.912), (0.072, -0.900), (0.058, -0.892), (0.046, -0.886), (0.046, -0.872), (0.036, -0.864), (0.028, -0.850), (0.028, -0.834), (0.012, -0.826), (0, -0.826)], brass, 20))
+    abajur(p, [(0.300, -1.066), (0.300, -1.058), (0.292, -1.036), (0.264, -0.994), (0.216, -0.954), (0.150, -0.924), (0.070, -0.908), (0.0, -0.906)], shade_green, white, 32)
+    p.append(mw.spin("rim", (0, 0, 0), [(0.292, -1.066), (0.294, -1.076), (0.300, -1.080), (0.305, -1.074), (0.305, -1.064), (0.299, -1.056)], brass, 32, ang=60))
+    p.append(mw.spin("sock", (0, 0, 0), [(0.026, -0.975), (0.028, -0.912)], brass, 12))
+    ampul(p, 0, 0, -0.965, 0.052, 0.108, warm, 14)
     return "CasinoLamp", p
 
 
 @asset
 def wall_sconce():
-    p = [B("plate", (0, -0.015, 0), (0.12, 0.03, 0.2), brass, bevel=0.01)]
-    p.append(
-        mw.cyl("arm", (0, -0.09, 0.0), 0.012, 0.14, brass, rot=(90, 0, 0), verts=8)
-    )
-    p.append(
-        mw.cyl("shade", (0, -0.17, 0.08), 0.08, 0.14, velvet, verts=20, bevel=0.005)
-    )
-    p.append(mw.sphere("bulb", (0, -0.17, 0.04), (0.07, 0.07, 0.07), warm))
+    # Pirinç madalyon, S kol, kadife konik abajur; iki ucu açık, ampul görünür.
+    p = [mw.rr("plate", (0, 0, 0), [(0.120, 0.200, 0.058, 0), (0.120, 0.200, 0.058, 0.008), (0.112, 0.192, 0.054, 0.012), (0.094, 0.174, 0.045, 0.013), (0.086, 0.166, 0.041, 0.020), (0.060, 0.140, 0.028, 0.024)], brass, s=5, axis="y", caps=(False, True))]
+    p.append(mw.spin("boss", (0, -0.022, -0.030), [(0.022, 0), (0.022, 0.004), (0.014, 0.010), (0, 0.012)], brass, 14, "y"))
+    p.append(mw.rod("arm", [(0, -0.028, -0.030), (0, -0.075, -0.052), (0, -0.130, -0.062), (0, -0.166, -0.040), (0, -0.170, -0.008)], 0.0065, brass, n=8, sub=3, caps=False))
+    p.append(mw.spin("cup", (0, -0.17, 0), [(0.007, -0.022), (0.014, -0.012), (0.026, -0.004), (0.027, 0.0), (0.014, 0.002), (0.014, 0.030), (0, 0.030)], brass, 14))
+    d = [(0.080, 0.012), (0.056, 0.148)]
+    p.append(mw.spin("shade", (0, -0.17, 0), d, velvet, 24))
+    p.append(mw.spin("inner", (0, -0.17, 0), [(0.0545, 0.148), (0.0785, 0.012)], velvet, 24))
+    for r, z in ((0.0785, 0.012), (0.0548, 0.146)):
+        p.append(mw.spin("band", (0, -0.17, z), [(r - 0.002, -0.001), (r + 0.0014, -0.001), (r + 0.0008, 0.0045), (r - 0.003, 0.0040), (r - 0.002, -0.001)], brass, 24))
+    prof = [(0.013, 0.030), (0.020, 0.045), (0.0265, 0.064), (0.0265, 0.080), (0.018, 0.098), (0.008, 0.108), (0, 0.110)]
+    p.append(mw.spin("bulb", (0, -0.17, 0), prof, warm, 12, ang=80))
     return "WallSconce", p
 
 
 # ---------------- Duvar süsleri ----------------
 @asset
 def wall_clock():
-    p = [
-        mw.cyl(
-            "clock",
-            (0, -0.025, 0),
-            0.18,
-            0.05,
-            butter,
-            rot=(90, 0, 0),
-            verts=40,
-            bevel=0.01,
-        )
-    ]
-    p.append(
-        mw.cyl("face", (0, -0.052, 0), 0.15, 0.01, paper, rot=(90, 0, 0), verts=40)
-    )
-    p.append(B("hand1", (0, -0.06, 0.04), (0.014, 0.004, 0.09), rubber, bevel=0))
-    p.append(
-        B(
-            "hand2",
-            (0.04, -0.06, 0.0),
-            (0.11, 0.004, 0.012),
-            rubber,
-            bevel=0,
-            rot=(0, 30, 0),
-        )
-    )
+    # Bombeli kasa, krem kadran, dakika çizgileri (rakam yok), mercan saniye ibresi.
+    p = [mw.spin("case", (0, 0, 0), [(0.168, 0), (0.177, 0.010), (0.180, 0.026), (0.177, 0.042), (0.169, 0.053), (0.160, 0.055), (0.152, 0.050), (0.149, 0.040)], butter, 40, "y", ang=60)]
+    p.append(mw.spin("face", (0, 0, 0), [(0.150, 0.0405), (0, 0.0405)], paper, 40, "y"))
+    for k in range(60):
+        a = math.radians(6 * k)
+        L, w = (0.024, 0.0070) if k % 5 == 0 else (0.009, 0.0022)
+        r = 0.140 - L / 2
+        p.append(mw.tile("tick", (r * math.sin(a), -0.0412, r * math.cos(a)), w, L, rubber, rot=(0, 6 * k, 0)))
+
+    def ibre(name, deg, L, w, h, m, arka=0.020):
+        pts = [(-w * 0.5, -arka), (w * 0.5, -arka), (w * 0.62, L * 0.55), (0.0, L), (-w * 0.62, L * 0.55)]
+        p.append(mw.slab(name, pts, 0.0024, m, 0.0006, "y", (0, h, 0), (0, deg, 0)))
+
+    ibre("hand1", 300, 0.082, 0.0125, -0.0440, rubber)
+    ibre("hand2", 48, 0.122, 0.0090, -0.0480, rubber)
+    ibre("hand3", 190, 0.130, 0.0030, -0.0520, coral, 0.034)
+    p.append(mw.spin("pin", (0, 0, 0), [(0.0095, 0.0410), (0.0095, 0.0585), (0.0070, 0.0615), (0, 0.0620)], coral, 14, "y"))
     return "WallClock", p
 
 
 @asset
 def corkboard():
-    rnd = random.Random(3)
-    p = [B("frame", (0, -0.01, 0), (0.76, 0.02, 0.56), white, bevel=0.008)]
-    p.append(B("cork", (0, -0.025, 0), (0.7, 0.012, 0.5), cork, bevel=0))
-    for k in range(7):
-        x = -0.25 + (k % 4) * 0.17 + rnd.uniform(-0.03, 0.03)
-        z = -0.13 + (k // 4) * 0.24 + rnd.uniform(-0.03, 0.03)
-        p.append(
-            B(
-                "note",
-                (x, -0.033, z),
-                (0.12, 0.004, 0.15),
-                [paper, butter, pink, sky][k % 4],
-                bevel=0,
-                rot=(0, rnd.uniform(-10, 10), 0),
-            )
-        )
-        p.append(
-            mw.cyl(
-                "pin",
-                (x, -0.038, z + 0.06),
-                0.009,
-                0.01,
-                coral,
-                rot=(90, 0, 0),
-                verts=10,
-            )
-        )
+    # Meşe çerçeveli mantar pano: köşesi kıvrık notlar, makbuz, fotoğraf, raptiyeler.
+    W, H = 0.76, 0.56
+    p = [mw.sweep("frame", mw.mitre([(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2), (-W / 2, H / 2)]), [(0, 0), (0, 0.016), (-0.004, 0.022), (-0.012, 0.025), (-0.024, 0.024), (-0.030, 0.018), (-0.032, 0)], grain_honey, plane="xz")]
+    p.append(mw.tile("cork", (0, -0.0140, 0), W - 0.05, H - 0.05, cork))
+    notlar = [(-0.262, 0.115, 0.115, 0.145, paper, -5, 1), (-0.118, 0.135, 0.100, 0.100, butter, 6, 2), (0.020, 0.105, 0.130, 0.165, paper, 3, 3), (0.215, 0.130, 0.175, 0.125, coral, -4, 4), (-0.240, -0.115, 0.150, 0.110, butter, 4, 5), (-0.060, -0.125, 0.085, 0.180, paper, -3, 1), (0.085, -0.135, 0.100, 0.100, coral, 7, 0), (0.245, -0.110, 0.120, 0.150, paper, -6, 3)]
+    for x, z, w, h, m, rot, tur in notlar:
+        n, vs, fs = 5, [], []
+        for i in range(n + 1):
+            for j in range(4):
+                u, v = j / 3, i / n
+                kiv = 0.010 * max(0, 1 - v * 2.2) ** 2 * (0.35 + 0.65 * u) + 0.0012 * math.sin(3 * v + 2 * u)
+                vs.append(((u - 0.5) * w, -0.0012 - max(0, kiv), (v - 0.5) * h))
+        fs = [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(n) for j in range(3)]
+        loc = (x, -0.0145, z)
+        p.append(mw.raw("note", vs, fs, m, 60, loc, (0, rot, 0)))
+        p.append(mw.raw("note_b", [(a, b + 0.0006, c) for a, b, c in vs], [f[::-1] for f in fs], m, 60, loc, (0, rot, 0)))
+        a = math.radians(rot)
+
+        def koy(o, u, v):
+            o.location = (x + u * math.cos(a) + v * math.sin(a), -0.0172, z - u * math.sin(a) + v * math.cos(a))
+            o.rotation_euler = (0, a, 0)
+            p.append(o)
+
+        if tur in (1, 3):
+            for k in range(4):
+                L = w * (0.68, 0.72, 0.55, 0.40)[k]
+                koy(mw.tile("line", (0, 0, 0), L, 0.0040, coral if tur == 3 and k == 0 else grain_honey), -(w * 0.72 - L) / 2, h * (0.20 - 0.085 * k))
+        if tur == 2:
+            koy(mw.slab("heart", [(0.020 * 0.0625 * 16 * math.sin(t) ** 3, 0.00125 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in (-2 * math.pi * k / 18 for k in range(18))], 0.0004, coral, 0, "y", bottom=False), 0, -0.004)
+        if tur in (4, 5):
+            koy(mw.tile("photo", (0, 0, 0), w * 0.82, h * 0.46, paper), 0, h * 0.09)
+        tepe = (x + math.sin(a) * h * 0.40, -0.0165, z + math.cos(a) * h * 0.40)
+        p.append(mw.spin("pin", tepe, [(0.0045, 0), (0.0045, 0.006), (0.0095, 0.009), (0.0095, 0.012), (0.0060, 0.0145), (0, 0.0150)], coral if m != coral else butter, 10, "y"))
+    p.append(mw.spin("pinmax", (0.330, -0.0140, 0.225), [(0.0045, 0), (0.0045, 0.018), (0.0100, 0.022), (0.0100, 0.026), (0.0060, 0.0285), (0, 0.0290)], butter, 10, "y"))
     return "Corkboard", p
 
 
 @asset
 def poster_sun():
-    p = [B("frame", (0, -0.005, 0), (0.6, 0.01, 0.83), white, bevel=0)]
-    p.append(B("bg", (0, -0.012, 0), (0.55, 0.006, 0.78), sky, bevel=0))
-    p.append(
-        mw.cyl("sun", (0, -0.017, 0.15), 0.16, 0.006, butter, rot=(90, 0, 0), verts=32)
-    )
-    p.append(B("hill", (0, -0.018, -0.25), (0.55, 0.006, 0.28), mint, bevel=0))
+    # Çerçeveli afiş: ışınlı güneş, bulutlar, kat kat tepeler ve ipte çamaşır (yazı yok).
+    W, H = 0.6, 0.83
+    p = [mw.sweep("frame", mw.mitre([(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2), (-W / 2, H / 2)]), [(0, 0), (0, 0.016), (-0.003, 0.0205), (-0.016, 0.0205), (-0.021, 0.016), (-0.021, 0)], white, plane="xz")]
+    w, h, y = 0.565, 0.795, -0.0080
+    p.append(mw.tile("bg", (0, y, 0), w, h, sky))
+
+    def kat(pts, m, k):
+        p.append(mw.slab("art", pts, 0.0008, m, 0, "y", (0, y - 0.0008 * k, 0), bottom=False))
+
+    cx, cz = 0.0, 0.115
+    for k in range(16):
+        a, d = 2 * math.pi * k / 16, 0.075
+        r1 = 0.232 if k % 2 else 0.202
+        kat([(cx + 0.150 * math.cos(a - d), cz + 0.150 * math.sin(a - d)), (cx + 0.150 * math.cos(a + d), cz + 0.150 * math.sin(a + d)), (cx + r1 * math.cos(a), cz + r1 * math.sin(a))], butter, 1)
+    kat([(cx + 0.128 * math.cos(2 * math.pi * k / 32), cz + 0.128 * math.sin(2 * math.pi * k / 32)) for k in range(32)], butter, 1)
+    for bx, bz, s_ in ((-0.170, 0.300, 1.0), (0.185, 0.235, 0.8), (-0.205, 0.010, 0.7)):
+        q = [(bx + s_ * u, bz + s_ * v) for u, v in ((-0.075, 0), (0.075, 0), (0.082, 0.014), (0.068, 0.030), (0.046, 0.030), (0.030, 0.052), (0.0, 0.056), (-0.022, 0.040), (-0.040, 0.042), (-0.060, 0.030), (-0.078, 0.022))]
+        kat(q, white, 3)
+
+    def tepe(z0, a1, f, ph, m, k):
+        ust = [(w / 2 - w * i / 14, z0 + a1 * math.sin(f * i / 14 + ph)) for i in range(15)]
+        kat([(-w / 2, -h / 2), (w / 2, -h / 2)] + ust, m, k)
+
+    tepe(-0.120, 0.034, 5.2, 0.4, white, 4)
+    tepe(-0.135, 0.034, 5.2, 0.4, mint, 5)
+    tepe(-0.225, 0.028, 4.4, 2.6, white, 6)
+    tepe(-0.238, 0.028, 4.4, 2.6, butter, 7)
+    # Çamaşır ipi
+    for x in (-0.215, 0.215):
+        kat([(x - 0.006, -0.350), (x + 0.006, -0.350), (x + 0.006, -0.160), (x - 0.006, -0.160)], white, 8)
+    ip = lambda x: -0.176 - 0.030 * (1 - (x / 0.215) ** 2)
+    for i in range(8):
+        a, b = -0.215 + 0.43 * i / 8, -0.215 + 0.43 * (i + 1) / 8
+        kat([(a, ip(a) - 0.0022), (b, ip(b) - 0.0022), (b, ip(b) + 0.0022), (a, ip(a) + 0.0022)], white, 8)
+    for x, g, m in ((-0.140, 0.062, coral), (0.0, 0.080, white), (0.140, 0.062, coral)):
+        t = ip(x)
+        if m is white:
+            kat([(x - g / 2, t - 0.095), (x + g / 2, t - 0.095), (x + g / 2, t), (x - g / 2, t)], m, 9)
+        else:
+            kat([(x - 0.022, t - 0.090), (x + 0.022, t - 0.090), (x + 0.022, t - 0.036), (x + 0.038, t - 0.046), (x + 0.048, t - 0.026), (x + 0.022, t), (x + 0.008, t), (x, t - 0.010), (x - 0.008, t), (x - 0.022, t), (x - 0.048, t - 0.026), (x - 0.038, t - 0.046), (x - 0.022, t - 0.036)], m, 9)
     return "PosterSun", p
 
 
@@ -897,23 +1105,16 @@ def price_board():
 
 @asset
 def bunting():
-    # 4 m boyunca flama; köken ipin ortası, ip y=0'da
-    p = [mw.cyl("string", (0, 0, 0), 0.003, 4.0, white, rot=(0, 90, 0), verts=6)]
+    # 4 m boyunca flama; köken ipin ortası, ip y=0'da. İp iki sarkım yapar, flamalar ipe katlanıp dikilidir.
+    ip = lambda x: -0.088 * (1 - (2 * abs(abs(x) / 2 - 0.5)) ** 2)
+    p = [mw.rod("string", [(-2 + 4 * k / 24, 0, ip(-2 + 4 * k / 24)) for k in range(25)], 0.0028, coral, n=4)]
     cols = [coral, butter, mint, sky, pink]
     for k in range(17):
         x = -1.92 + k * 0.24
-        z = -0.08 * math.sin(math.pi * ((k % 8) / 7.0))
-        p.append(
-            mw.cone(
-                "flag",
-                (x, 0, z - 0.06),
-                0.08,
-                0.004,
-                cols[k % 5],
-                rot=(90, 180, 0),
-                verts=3,
-            )
-        )
+        e = math.degrees(math.atan2(ip(x + 0.05) - ip(x - 0.05), 0.1))
+        q = [(-0.070, 0.005), (-0.0705, -0.012), (-0.036, -0.074), (-0.010, -0.126), (0.0, -0.130), (0.010, -0.126), (0.036, -0.074), (0.0705, -0.012), (0.070, 0.005)]
+        p.append(mw.slab("flag", q, 0.0026, cols[k % 5], 0.0006, "y", (x, 0.0013, ip(x)), (0, -e, 0)))
+        p.append(mw.slab("hem", [(-0.0715, -0.012), (0.0715, -0.012), (0.071, 0.0052), (-0.071, 0.0052)], 0.0058, cols[k % 5], 0.0012, "y", (x, 0.0029, ip(x)), (0, -e, 0)))
     return "Bunting", p
 
 
@@ -1019,9 +1220,17 @@ def water_cooler():
 
 @asset
 def trash_bin():
-    p = [mw.cyl("bin", (0, 0, 0.21), 0.14, 0.42, white, verts=28, bevel=0.01)]
-    p.append(mw.cyl("lid", (0, 0, 0.435), 0.145, 0.04, coral, verts=28, bevel=0.012))
-    p.append(B("pedal", (0, -0.15, 0.03), (0.1, 0.05, 0.02), rubber, bevel=0.005))
+    # Pedallı çöp kovası: hafif konik gövde, kauçuk taban, bombeli mercan kapak, menteşe.
+    p = [mw.spin("foot", (0, 0, 0), [(0.128, 0), (0.133, 0.004), (0.133, 0.024), (0.129, 0.028)], rubber, 28)]
+    p.append(mw.spin("bin", (0, 0, 0), [(0.128, 0.026), (0.130, 0.032), (0.136, 0.330), (0.139, 0.334), (0.139, 0.344), (0.1365, 0.348), (0.138, 0.398)], white, 28))
+    p.append(mw.spin("lid", (0, 0, 0), [(0.139, 0.392), (0.144, 0.394), (0.145, 0.399), (0.145, 0.416), (0.140, 0.427), (0.120, 0.438), (0.080, 0.4465), (0.034, 0.450), (0.030, 0.4545), (0.024, 0.455), (0, 0.4535)], coral, 28, ang=45))
+    p.append(mw.rr("pedal", (0, 0, 0), [(0.056, 0.060, 0.012, 0.016, 0, -0.144), (0.060, 0.062, 0.014, 0.019, 0, -0.144), (0.060, 0.062, 0.014, 0.025, 0, -0.144), (0.054, 0.056, 0.012, 0.028, 0, -0.144)], rubber, s=2))
+    for k in range(3):
+        p.append(mw.cb("grip", (0, -0.150 - 0.008 * k, 0.0288), (0.040, 0.003, 0.0024), white, 0.0008))
+    p.append(mw.cb("hinge", (0, 0.136, 0.388), (0.060, 0.014, 0.036), rubber, 0.003))
+    for s_ in (-1, 1):
+        o = mw.rod("sap", [(s_ * 0.137, -0.040, 0.300), (s_ * 0.1425, -0.028, 0.292), (s_ * 0.1425, 0.028, 0.292), (s_ * 0.137, 0.040, 0.300)], 0.0035, rubber, n=5)
+        p.append(o)
     return "TrashBin", p
 
 
@@ -1163,52 +1372,82 @@ def laundry_sacks():
 
 @asset
 def painting():
-    p = [B("frame", (0, -0.02, 0), (0.8, 0.04, 0.6), frame_gold, bevel=0.012)]
-    p.append(B("canvas", (0, -0.042, 0), (0.68, 0.006, 0.48), canvas, bevel=0))
+    # Oymalı altın çerçeve; içinde paspartu ve gün batımında kıyı şehri (katmanlı kâğıt kesme).
+    W, H = 0.8, 0.6
+    fr = mw.mitre([(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2), (-W / 2, H / 2)])
+    p = [mw.sweep("frame", fr, [(0, 0), (0, 0.020), (-0.007, 0.030), (-0.014, 0.0305), (-0.018, 0.026), (-0.026, 0.040), (-0.034, 0.0445), (-0.043, 0.040), (-0.049, 0.028), (-0.054, 0.0265), (-0.058, 0.031), (-0.063, 0.031), (-0.067, 0.022), (-0.067, 0.0)], frame_gold, plane="xz", ang=45)]
+    y = -0.0185
+    p.append(mw.tile("mat", (0, y, 0), 0.68, 0.48, paper))
+    w, h = 0.52, 0.33
+    p.append(mw.sweep("bead", mw.mitre([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]), [(0.006, 0), (0.006, 0.0025), (0.0, 0.0035), (0.0, 0)], frame_gold, plane="xz", at=0.0185))
+
+    def kat(pts, m, k):
+        p.append(mw.slab("art", pts, 0.0007, m, 0, "y", (0, y - 0.0005 * k, 0), bottom=False))
+
+    su = -0.055
+    kat([(0.085 + 0.052 * math.cos(math.radians(a)), su + 0.010 + 0.052 * math.sin(math.radians(a))) for a in range(-10, 200, 15)], coral, 1)
+    kat([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, su), (-w / 2, su)], paint_blue, 2)
+    # Uzak tepeler, evler, saat kulesi
+    kat([(-w / 2, su), (w / 2, su), (w / 2, su + 0.020), (0.20, su + 0.030), (0.15, su + 0.012), (0.02, su + 0.010), (-0.05, su + 0.022), (-w / 2, su + 0.030)], paint_blue, 3)
+    ev = [(-w / 2, su), (-0.020, su), (-0.020, su + 0.022), (-0.045, su + 0.040), (-0.070, su + 0.022), (-0.070, su + 0.050), (-0.100, su + 0.050), (-0.100, su + 0.100), (-0.106, su + 0.100), (-0.120, su + 0.142), (-0.134, su + 0.100), (-0.140, su + 0.100), (-0.140, su + 0.040), (-0.165, su + 0.062), (-0.190, su + 0.040), (-0.190, su + 0.066), (-0.225, su + 0.066), (-0.225, su + 0.050), (-w / 2, su + 0.050)]
+    kat(ev, ink, 4)
+    kat([(0.215, su), (w / 2, su), (w / 2, su + 0.060), (0.238, su + 0.074), (0.215, su + 0.060)], ink, 4)
+    # Köprü: üç kemerli
+    for k in range(3):
+        a, b = -0.02 + k * 0.0783, -0.02 + (k + 1) * 0.0783
+        arc = [(b - 0.008 - (b - a - 0.016) * t / 8, su - 0.012 + 0.030 * math.sin(math.pi * t / 8)) for t in range(9)]
+        kat([(a, su - 0.012), (a, su + 0.026), (b, su + 0.026), (b, su - 0.012)][::-1] and [(b, su - 0.012), (b, su + 0.027), (a, su + 0.027), (a, su - 0.012)] + arc[::-1], ink, 5)
+    for x, z, L in ((0.085, -0.082, 0.080), (0.070, -0.098, 0.052), (0.098, -0.114, 0.066), (0.082, -0.130, 0.030)):
+        p.append(mw.tile("glint", (x, y - 0.0022, z), L, 0.0042, coral))
+    for x, z, L in ((-0.17, -0.090, 0.10), (-0.10, -0.118, 0.07), (-0.20, -0.138, 0.06), (0.20, -0.125, 0.07)):
+        p.append(mw.tile("wave", (x, y - 0.0022, z), L, 0.0030, paper))
+    # Kayık
+    kat([(-0.075, -0.122), (-0.020, -0.122), (-0.006, -0.106), (-0.090, -0.106)], ink, 6)
+    kat([(-0.046, -0.101), (-0.012, -0.101), (-0.046, -0.040)], paper, 6)
+    kat([(-0.052, -0.101), (-0.052, -0.054), (-0.074, -0.101)], coral, 6)
     return "Painting", p
 
 
 @asset
 def palm():
+    # Areka palmiyesi: pirinç saksı, boğumlu gövde, tüysü (şerit yaprakçıklı) dallar.
     rnd = random.Random(12)
-    p = [mw.cyl("pot", (0, 0, 0.25), 0.24, 0.5, brass, verts=24, bevel=0.02)]
-    p.append(mw.cyl("trunk", (0, 0, 0.9), 0.035, 0.9, wood_dark, verts=10))
+    p, tac = [], []
+    saksi(p, 0.24, 0.5, brass, wood_dark, 28)
+    prof = []
     for k in range(9):
-        a = math.radians(k * 40)
-        o = mw.sphere(
-            "frond",
-            (math.cos(a) * 0.35, math.sin(a) * 0.35, 1.3),
-            (0.75, 0.16, 0.03),
-            leaf,
-        )
-        o.rotation_euler = (0, math.radians(25 + rnd.uniform(-8, 8)), a)
-        bpy.ops.object.select_all(action="DESELECT")
-        o.select_set(True)
-        bpy.context.view_layer.objects.active = o
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
-        p.append(o)
-    return "PalmPlant", p
+        z, r = 0.46 + 0.082 * k, 0.040 - 0.0016 * k
+        prof += [(r * 0.86, z), (r * 1.08, z + 0.066)]
+    p.append(mw.spin("trunk", (0, 0, 0), prof, wood_dark, 10, ang=30))
+    vs, fs = [], []
+    for k in range(10):
+        yaw, u = k * 137.5, (k + 0.5) / 10
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        L, a0 = 0.78 - 0.10 * u, 38 + 40 * u
+        x, z, pts = 0.012, 1.17, []
+        n = 10
+        for i in range(n + 1):
+            pts.append((x * c, x * s, z))
+            a = math.radians(a0 - 98 * (i / n) ** 1.1)
+            x, z = x + L / n * math.cos(a), z + L / n * math.sin(a)
+        tac.append(mw.rod("rachis", pts, [0.0075 - 0.0055 * i / n for i in range(n + 1)], leaf, n=3, caps=False))
+        for i in range(2, n + 1):
+            t = i / n
+            ll = 0.235 * math.sin(math.pi * (0.18 + 0.74 * t)) + 0.02
+            for sd in (-1, 1):
+                yaprak(vs, fs, pts[i], yaw + sd * (66 - 36 * t), 18 - 40 * t + rnd.uniform(-6, 6), ll, 0.036, SERIT, 55, 0.2, sd * 20)
+        yaprak(vs, fs, pts[-1], yaw, -58, 0.13, 0.034, SERIT, 30, 0.2)
+    tac.append(mw.raw("leaves", vs, fs, leaf, 70))
+    sigdir(tac, (-0.6656, -0.6646), (0.691, 0.6718), 1.17, 1.4873)
+    return "PalmPlant", p + tac
 
 
 @asset
 def table_rim():
-    # gazino masasının çuhasına ahşap kenar (masa 1,6 x 0,9); köken masa üstü
-    L, D, t = 1.6, 0.9, 0.05
-    p = []
-    for s in (-1, 1):
-        p.append(
-            B(
-                "rl",
-                (0, s * (D / 2 + t / 2), 0.0),
-                (L + 2 * t, t, 0.05),
-                wood_dark,
-                bevel=0.015,
-            )
-        )
-        p.append(
-            B("rs", (s * (L / 2 + t / 2), 0, 0.0), (t, D, 0.05), wood_dark, bevel=0.015)
-        )
-    return "CasinoTableRim", p
+    # gazino masasının çuhasına ahşap kenar (masa 1,6 x 0,9); köken masa üstü. Dış köşe yuvarlak, iç köşe masaya oturur.
+    path = mw.rrect(1.7, 1.0, 0.055, 5)
+    sec = [(-0.010, -0.025), (-0.001, -0.018), (0.0, -0.010), (-0.005, -0.003), (-0.001, 0.004), (-0.002, 0.012), (-0.011, 0.022), (-0.024, 0.025), (-0.038, 0.022), (-0.048, 0.012), (-0.050, 0.0), (-0.050, -0.025)]
+    return "CasinoTableRim", [mw.sweep("rim", path, sec, wood_dark, ang=50)]
 
 
 # ---------------- Eşya seviyeleri (#156, docs/26 §6): köhne (1) ve düzgün (2) varyantlar ----------------
@@ -1233,17 +1472,108 @@ def _broken_sign(fy, z):
 
 
 def old_machine(dryer):
-    p = machine(dryer, rust, cloth_w if not dryer else None, body=old_white)
-    fy = -0.32
-    dz = 0.42 if not dryer else 0.45
-    # çapraz bant ve "ARIZALI" kağıdı, pas lekeleri, yamuk ayak
-    p.append(B("tape1", (0, fy - 0.05, dz), (0.5, 0.006, 0.05), tape, bevel=0, rot=(0, 35, 0)))
-    p.append(B("tape2", (0, fy - 0.052, dz), (0.5, 0.006, 0.05), tape, bevel=0, rot=(0, -35, 0)))
+    """Köhne: aynı sac kasa ama ezilmiş, paslanmış, bantlanmış; bir ayağı takozda, bir düğmesi kopuk."""
+    p, W, f = [], 0.64, -0.32
+    dz, Ro = (0.425, 0.222) if not dryer else (0.460, 0.226)
+    ri = Ro - 0.056
+    sd = 4.0 if not dryer else 11.0
+    dents = [((-0.32, -0.16, 0.62), (0.20, 0.10, 0.17), (0.046, 0, 0)), ((-0.32, -0.06, 0.40), (0.20, 0.14, 0.09), (0.034, 0, 0)), ((0.32, 0.05, 0.30), (0.2, 0.13, 0.11), (-0.024, 0, 0)),
+             ((0.25, -0.32, 0.22), (0.075, 0.10, 0.075), (0, 0.022, 0)), ((-0.30, -0.30, 0.17), (0.07, 0.07, 0.06), (0.012, 0.012, 0)), ((-0.23, -0.32, 0.69), (0.08, 0.1, 0.05), (0, 0.009, 0))]
+
+    def ezik(c):
+        d = Vector()
+        for q, s_, v in dents:
+            e = sum(((c[i] - q[i]) / s_[i]) ** 2 for i in range(3))
+            if e < 1:
+                # Dibi keskin çukur: kıvrılmış sac
+                d += Vector(v) * (1 - e) ** 0.8
+        return c + d
+
+    o = mw.gbox("body", (0, 0, 0), (W, W, 0.812), enamel_old, 0.012, 1, (9, 9, 12))
+    for v in o.data.vertices:
+        v.co = ezik(v.co + Vector((0, 0, 0.446)))
+    o = mw.hole(o, mw.spin("cut", (0, f, dz), [(0, -0.29), (ri + 0.006, -0.29), (ri + 0.006, 0.05), (0, 0.05)], enamel_old, 24, "y"))
+
+    def pas(c):
+        kose = max(0, max(abs(c.x), abs(c.y)) + min(abs(c.x), abs(c.y)) - 0.575) * 6
+        alt = max(0, 0.20 - c.z) * 3.4
+        n = mw.fbm(c, 13, sd, 2)
+        return n * 1.0 + kose + alt - 0.48
+
+    o = mw.wear(o, pas, rust)
+    p.append(o)
+    lid = mw.gbox("lid", (0, 0, 0), (W, W, 0.043), enamel_old, 0.012, 1, (5, 5, 0))
+    for v in lid.data.vertices:
+        c = v.co
+        k = max(0, 1 - ((c.x - 0.26) ** 2 + (c.y + 0.28) ** 2) / 0.012)
+        v.co = Vector((c.x, c.y, c.z + 0.8785 - 0.016 * k))
+    p.append(mw.wear(lid, lambda c: mw.fbm(c, 9, sd + 3, 2) + max(0, max(abs(c.x), abs(c.y)) - 0.29) * 14 - 0.80, rust))
+    p.append(mw.cb("seam", (0, 0, 0.8545), (W - 0.016, W - 0.016, 0.010), rust, 0))
+    for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        up = 0.020 if (sx, sy) == (-1, -1) else 0
+        p.append(mw.spin("foot", (sx * 0.262, sy * 0.262, up), [(0.030, 0), (0.030, 0.026 - up * 0.5), (0.018, 0.030 - up * 0.5), (0.018, 0.046 - up)], steel, 8))
+    # Takoz: katlanmış mukavva
+    for k in range(3):
+        p.append(mw.cb("shim", (-0.258 + 0.006 * k, -0.262 - 0.004 * k, 0.0034 + 0.0068 * k), (0.115 - 0.008 * k, 0.095, 0.0062), rust, 0.0016, rot=(0, 0, 12 - 7 * k)))
+    pw, ph, pz = 0.606, 0.112, 0.786
+    p.append(mw.puck("panel", (0, f, pz), pw, ph, 0.007, 0.007, enamel_old, 0.003, 2, "y", steps=1))
+    py = f - 0.007
+    dugme(p, 0.120, pz, py, steel, rust, rust, -60)
+    if dryer:
+        dugme(p, 0.226, pz, py, steel, rust, rust, 25)
+    else:
+        # Kopan düğmenin mili
+        p.append(mw.spin("shaft", (0.226, py, pz), [(0.022, 0), (0.022, 0.0012), (0.007, 0.0012), (0.007, 0.016), (0, 0.016)], rust, 10, "y"))
     if not dryer:
-        p += _broken_sign(fy, 0.72)
-    for k, (rx, rz, w) in enumerate([(-0.24, 0.12, 0.09), (0.22, 0.2, 0.06), (-0.2, 0.62, 0.05)]):
-        p.append(B("rust_spot", (rx, fy - 0.001, rz), (w, 0.004, w * 0.7), rust, bevel=0))
-    p.append(B("foot_shim", (0.26, -0.26, 0.01), (0.08, 0.06, 0.02), card, bevel=0))
+        # Çekmece yamuk, tam kapanmıyor
+        dx, dw = -0.196, 0.196
+        p.append(mw.puck("dback", (dx, py, pz), dw - 0.006, ph - 0.030, 0.001, 0.006, rust, 0.0004, 2, "y", steps=1))
+        p.append(mw.puck("drawer", (dx, py - 0.004, pz), dw, ph - 0.026, 0.012, 0.006, enamel_old, 0.004, 2, "y", rot=(0, 2.6, 0), steps=1))
+        p.append(mw.puck("grip", (dx, py - 0.0155, pz), dw * 0.56, 0.030, 0.0012, 0.010, rust, 0.0005, 2, "y", rot=(0, 2.6, 0), steps=1))
+        p.append(mw.rr("pull", (dx, py - 0.0155, pz + 0.009), [(dw * 0.60, 0.012, 0.005, 0), (dw * 0.60, 0.014, 0.006, 0.010), (dw * 0.56, 0.008, 0.004, 0.0145)], enamel_old, s=1, axis="y", rot=(0, 2.6, 0)))
+    makine_kapak(p, dz, Ro, steel, steel, steel, rust, glass, False)
+    ring = next(o for o in p if o.name.startswith("ring"))
+    ring.data.transform(mw.Matrix.Translation(ring.location))
+    ring.location = (0, 0, 0)
+    mw.wear(ring, lambda c: mw.fbm(c, 17, sd + 9, 2) - 0.24, rust)
+    makine_kol(p, Ro + 0.004, dz, steel)
+    p.append(mw.cb("hinge", (-Ro + 0.004, f - 0.012, dz), (0.020, 0.026, 0.070), rust, 0.006))
+    if not dryer:
+        p += laundry(0, f + 0.070, dz - ri * 0.30, ri * 1.75, ri * 1.45, (enamel_old, tape, rust, enamel_old), 8)
+    else:
+        delikler(p, dz, ri, rust, dense=False)
+        izgara(p, 0.130, 0.44, 0.088, enamel_old, rust)
+    # Çapraz bant: kapağın bombesini izler, uçları yırtık, ortası buruşuk
+    for q, (a, y0) in enumerate(((38, -0.3515), (-36, -0.3535))):
+        L, w, n = 0.45, 0.050, 9
+        vs, fs = [], []
+        for k in range(n + 1):
+            u = (k / n - 0.5) * L
+            r = abs(u)
+            dip = 0.0 if r < Ro - 0.012 else 0.018 * min(1, (r - Ro + 0.012) / 0.012)
+            dip -= 0.0016 * math.sin(k * 2.4 + q)
+            for v in (-1, 0, 1):
+                e = 0.010 * mw.fbm((v * 3, k, q), 1.3, 2) if k in (0, n) else 0
+                vs.append((u + e, y0 + dip + 0.0010 * abs(v), v * w / 2 * (1 + 0.05 * math.sin(k * 1.9 + v))))
+        for k in range(n):
+            for v in range(2):
+                fs.append((k * 3 + v, (k + 1) * 3 + v, (k + 1) * 3 + v + 1, k * 3 + v + 1))
+        p.append(mw.raw("tape", vs, fs, tape, 25, (0, 0, dz), (0, a, 0)))
+    if not dryer:
+        # Boş kâğıt: iki bantla tutturulmuş, köşesi kıvrık (yazı yerelleştirme kuralı gereği yok)
+        vs, fs, nx, nz = [], [], 5, 4
+        for j in range(nz + 1):
+            for i in range(nx + 1):
+                u, v = i / nx, j / nz
+                curl = max(0, (1 - v) + u - 1.35) ** 1.5 * 0.05
+                vs.append(((u - 0.5) * 0.170 - curl * 0.6, -curl - 0.002 * math.sin(u * 5), (v - 0.5) * 0.125 + curl * 0.7))
+        for j in range(nz):
+            for i in range(nx):
+                a = j * (nx + 1) + i
+                fs.append((a, a + 1, a + nx + 2, a + nx + 1))
+        p.append(mw.raw("note", vs, fs, enamel_old, 40, (-0.195, f - 0.0325, 0.640), (0, -9, 0)))
+        p.append(mw.cb("ntape", (-0.250, f - 0.0350, 0.697), (0.062, 0.0012, 0.024), tape, 0, rot=(0, -38, 0)))
+        p.append(mw.cb("ntape2", (-0.128, f - 0.0350, 0.690), (0.058, 0.0012, 0.022), tape, 0, rot=(0, 34, 0)))
     return p
 
 
@@ -1259,86 +1589,229 @@ def dryer_old():
 
 @asset
 def washer_plain():
-    return "Washer_Plain", machine(False, steel, cloth_w, body=white)
+    return "Washer_Plain", machine(False, steel, cloth_s, body=white, level=2)
 
 
 @asset
 def dryer_plain():
-    return "Dryer_Plain", machine(True, steel, None, body=white)
+    return "Dryer_Plain", machine(True, steel, None, body=white, level=2)
 
 
 # Masa ve sandalye: CasinoTable / Chair prefab'larının ölçüsü (masa 1,6 × 0,9, üst 0,78; sandalye oturak 0,45, arkalık +Y).
+def boru_ayak(p, x, y, top, m, cap, r=0.0145, dx=0.0, dy=0.0):
+    p.append(mw.rod("leg", [(x + dx, y + dy, 0.006), (x, y, top)], r, m, n=8))
+    p.append(mw.spin("cap", (x + dx, y + dy, 0), [(r + 0.004, 0), (r + 0.005, 0.004), (r + 0.004, 0.034), (r, 0.038)], cap, 10))
+
+
 @asset
 def table_plastic():
-    p = [B("top", (0, 0, 0.74), (1.5, 0.85, 0.04), plastic_w, bevel=0.03, segs=4)]
-    for sx in (-0.65, 0.65):
-        for sy in (-0.33, 0.33):
-            p.append(mw.cyl("leg", (sx, sy, 0.36), 0.025, 0.72, plastic_g, verts=16))
-    p.append(B("stain", (0.3, 0.1, 0.761), (0.22, 0.16, 0.002), card, bevel=0))
+    # Köhne: şişirme plastik katlanır masa; çatlak, bardak izi, aşınmış kenar, çapraz destekli boru ayak.
+    o = mw.rr("top", (0, 0, 0), [(1.44, 0.79, 0.045, 0.720), (1.488, 0.838, 0.062, 0.724), (1.50, 0.85, 0.066, 0.734), (1.50, 0.85, 0.066, 0.748), (1.488, 0.838, 0.062, 0.757), (1.462, 0.812, 0.050, 0.760)], plastic_aged, s=5, ang=60)
+    p = [o]
+    # Kenar aşınması
+    random.seed(3)
+    for k in range(9):
+        t, w = random.uniform(-0.62, 0.62), random.uniform(0.012, 0.035)
+        pts = [(t + w * math.cos(a) * random.uniform(0.7, 1.2), 0.0075 * math.sin(a) * random.uniform(0.6, 1.2)) for a in (2 * math.pi * q / 8 for q in range(8))]
+        p.append(mw.raw("chip", [(x, -0.4253, 0.741 + z) for x, z in pts], [tuple(range(8))], chipboard))
+
+    def catlak(pts, w):
+        q = mw.mitre(pts, closed=False)
+        n = len(q)
+        ws = [w * (1 - 0.8 * abs(2 * i / (n - 1) - 0.7)) for i in range(n)]
+        vs = [(x + s_ * nx * g, y + s_ * ny * g, 0.7606) for (x, y, nx, ny), g in zip(q, ws) for s_ in (1, -1)]
+        p.append(mw.raw("crack", vs, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)], rust, 35, fix=False))
+
+    catlak([(0.728, -0.23), (0.66, -0.20), (0.62, -0.14), (0.55, -0.13), (0.50, -0.06), (0.43, -0.05)], 0.0022)
+    catlak([(0.62, -0.14), (0.585, -0.19), (0.52, -0.205)], 0.0014)
+    catlak([(-0.728, 0.12), (-0.67, 0.15), (-0.64, 0.21), (-0.57, 0.22)], 0.0020)
+    catlak([(-0.35, -0.20), (-0.22, -0.13), (-0.10, -0.15), (0.02, -0.08)], 0.0010)
+    catlak([(-0.05, 0.28), (0.08, 0.20), (0.16, 0.22)], 0.0009)
+    for x, y, r in ((0.30, 0.10, 0.052), (0.352, 0.135, 0.050), (-0.42, 0.02, 0.048)):
+        p.append(mw.spin("stain", (x, y, 0.7605), [(r, 0), (r - 0.007, 0.0004)], chipboard, 20))
+    blob = [(0.02 + 0.075 * math.cos(a) * (1 + 0.35 * math.sin(3 * a + 1)), 0.05 + 0.055 * math.sin(a) * (1 + 0.3 * math.cos(2 * a))) for a in (2 * math.pi * k / 18 for k in range(18))]
+    p.append(mw.raw("blob", [(x, y, 0.7604) for x, y in blob], [tuple(range(18))], chipboard))
+    p.append(mw.cb("pan", (0, 0, 0.716), (1.36, 0.70, 0.010), steel, 0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            boru_ayak(p, sx * 0.65, sy * 0.33, 0.722, steel, rubber, 0.0150)
+            p.append(mw.rod("brace", [(sx * 0.65, sy * 0.33, 0.515), (sx * 0.43, sy * 0.33, 0.712)], 0.0075, steel, n=6))
+            p.append(mw.cb("clamp", (sx * 0.65, sy * 0.33, 0.515), (0.038, 0.038, 0.026), rust if (sx, sy) == (1, -1) else steel, 0.005))
+        p.append(mw.rod("cross", [(sx * 0.65, -0.33, 0.150), (sx * 0.65, 0.33, 0.150)], 0.0095, steel, n=6))
     return "CasinoTable_Plastic", p
+
+
+def kabuk(name, xs, alt, ust, yf, t, m, ang=50):
+    """Enine kavisli levha (sırtlık): x boyunca kesit; alt/ust/yf x'in fonksiyonu."""
+    vs, fs, c = [], [], 8
+    for x in xs:
+        a, b, y = alt(x), ust(x), yf(x)
+        e = min(t * 0.35, (b - a) * 0.3)
+        vs += [(x, y - t / 2, a + e), (x, y - t / 2, b - e), (x, y - t / 2 + e, b), (x, y + t / 2 - e, b), (x, y + t / 2, b - e), (x, y + t / 2, a + e), (x, y + t / 2 - e, a), (x, y - t / 2 + e, a)]
+    for i in range(len(xs) - 1):
+        for j in range(c):
+            fs.append((i * c + j, i * c + (j + 1) % c, (i + 1) * c + (j + 1) % c, (i + 1) * c + j))
+    fs += [tuple(range(c)), tuple(range(len(vs) - 1, len(vs) - c - 1, -1))]
+    return mw.raw(name, vs, fs, m, ang, fix=True)
 
 
 @asset
 def chair_folding():
-    p = [B("seat", (0, 0, 0.45), (0.42, 0.4, 0.03), plastic_g, bevel=0.01)]
-    for sx in (-0.19, 0.19):
-        p.append(B("legf", (sx, -0.12, 0.22), (0.025, 0.025, 0.46), steel, bevel=0, rot=(12, 0, 0)))
-        p.append(B("legb", (sx, 0.14, 0.46), (0.025, 0.025, 0.92), steel, bevel=0, rot=(-8, 0, 0)))
-    p.append(B("back", (0, 0.2, 0.78), (0.4, 0.03, 0.2), plastic_g, bevel=0.01))
+    # Köhne: X makaslı boru iskelet, bombeli plastik oturak ve kavisli sırtlık, çatlak ve pas.
+    p = [mw.rr("seat", (0, -0.020, 0), [(0.352, 0.330, 0.050, 0.434), (0.368, 0.352, 0.060, 0.438), (0.374, 0.358, 0.062, 0.448), (0.368, 0.352, 0.060, 0.460), (0.345, 0.330, 0.050, 0.465), (0.26, 0.25, 0.05, 0.4615)], plastic_aged, s=4, ang=60)]
+    xs = [-0.196, -0.1945, -0.189, -0.179, -0.164, -0.144, -0.120, -0.060, 0.0, 0.060, 0.120, 0.144, 0.164, 0.179, 0.189, 0.1945, 0.196]
+
+    def ust(x):
+        u = max(0, abs(x) - 0.120) / 0.076
+        return 0.908 - 0.075 * (1 - math.sqrt(max(0, 1 - u * u)))
+
+    p.append(kabuk("back", xs, lambda x: 0.700 - 0.030 * (abs(x) / 0.196) ** 2 + 0.012 * (abs(x) > 0.193), ust, lambda x: 0.205 - 0.030 * (abs(x) / 0.196) ** 2, 0.017, plastic_aged))
+    for sx in (-1, 1):
+        # Uzun boru: ön ayaktan sırtlığa; kısa boru: arka ayaktan oturak önüne
+        p.append(mw.rod("legf", [(sx * 0.196, -0.180, 0.008), (sx * 0.193, 0.075, 0.560), (sx * 0.186, 0.165, 0.760), (sx * 0.170, 0.186, 0.845)], 0.0115, steel, n=8, sub=2))
+        p.append(mw.rod("legb", [(sx * 0.168, 0.186, 0.008), (sx * 0.172, -0.120, 0.446)], 0.0105, steel, n=8))
+        for x, y in ((sx * 0.196, -0.180), (sx * 0.168, 0.186)):
+            p.append(mw.spin("cap", (x, y, 0), [(0.0145, 0), (0.0155, 0.004), (0.0150, 0.028), (0.0120, 0.032)], rubber, 8))
+        p.append(mw.cb("link", (sx * 0.190, 0.045, 0.475), (0.006, 0.024, 0.115), steel, 0.002, rot=(-20, 0, 0)))
+        for y, z in ((0.0225, 0.429), (0.066, 0.527)):
+            p.append(mw.spin("rivet", (sx * 0.193, y, z), [(0.0075, 0), (0.006, 0.006), (0, 0.007)], rust, 8, rot=(0, 90 * sx, 0)))
+    p.append(mw.rod("barf", [(-0.196, -0.130, 0.116), (0.196, -0.130, 0.116)], 0.0075, steel, n=6))
+    p.append(mw.rod("barb", [(-0.168, 0.105, 0.124), (0.168, 0.105, 0.124)], 0.0075, steel, n=6))
+    for pts in ([(-0.14, 0.02), (-0.09, 0.05), (-0.07, 0.10), (-0.02, 0.11)], [(0.16, -0.10), (0.11, -0.08), (0.08, -0.03), (0.10, 0.02)]):
+        q = mw.mitre(pts, closed=False)
+        vs = [(x + s_ * nx * g, y + s_ * ny * g, 0.4657) for (x, y, nx, ny), g in zip(q, (0.0018, 0.0016, 0.0012, 0.0004)) for s_ in (1, -1)]
+        p.append(mw.raw("crack", vs, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(3)], rust))
+
     return "Chair_Folding", p
 
 
 @asset
 def table_wood():
-    p = [
-        B("top", (0, 0, 0.75), (1.6, 0.9, 0.05), wood_panel, bevel=0.015),
-        B("felt", (0, 0, 0.778), (1.44, 0.74, 0.006), felt_cheap, bevel=0),
-        B("apron", (0, 0, 0.68), (1.5, 0.8, 0.08), wood_panel, bevel=0.01),
-    ]
-    for sx in (-0.7, 0.7):
-        for sy in (-0.35, 0.35):
-            p.append(B("leg", (sx, sy, 0.34), (0.07, 0.07, 0.68), wood_panel, bevel=0.01))
+    # Düzgün: masif çerçeveli düz ahşap masa, gömme ince keçe, kare ayaklar.
+    L, D = 1.6, 0.9
+    p = [mw.sweep("top", mw.mitre([(-L / 2, -D / 2), (L / 2, -D / 2), (L / 2, D / 2), (-L / 2, D / 2)]), [(0, 0.733), (0, 0.767), (-0.008, 0.775), (-0.077, 0.775), (-0.082, 0.770), (-0.082, 0.725), (-0.008, 0.725)], grain_oak)]
+    p.append(mw.cb("board", (0, 0, 0.738), (L - 0.12, D - 0.12, 0.020), grain_oak, 0))
+    p.append(mw.puck("felt", (0, 0, 0.760), L - 0.158, D - 0.158, 0.021, 0.006, felt_cheap, 0.004, 1, steps=2))
+    for sy in (-1, 1):
+        p.append(mw.cb("apron", (0, sy * 0.368, 0.682), (1.36, 0.024, 0.088), grain_oak, 0.004))
+    for sx in (-1, 1):
+        p.append(mw.cb("apron", (sx * 0.718, 0, 0.682), (0.024, 0.66, 0.088), grain_oak, 0.004))
+        for sy in (-1, 1):
+            p.append(mw.rr("leg", (sx * 0.715, sy * 0.365, 0), [(0.048, 0.048, 0.005, 0), (0.054, 0.054, 0.007, 0.006), (0.072, 0.072, 0.008, 0.62), (0.072, 0.072, 0.008, 0.728)], grain_oak, s=1))
+            # Kavela başları
+            p.append(mw.disc("peg", (sx * 0.715, sy * 0.4018, 0.690), 0.0085, wood_dark, 10, "y", rot=(0, 0, 0 if sy < 0 else 180)))
     return "CasinoTable_Wood", p
+
+
+def yay(name, L, sec, m, bow, z, y=0.0, n=6):
+    """X boyunca, ortası arkaya (+Y) kavisli çıta."""
+    pts = [(-L / 2 + L * k / n, y + bow * (1 - (2 * k / n - 1) ** 2)) for k in range(n + 1)]
+    return mw.sweep(name, mw.mitre(pts, closed=False), sec, m, closed=False, at=z)
+
+
+def cita_kesit(t, h, e=0.004):
+    return [(t / 2, -h / 2 + e), (t / 2, h / 2 - e), (t / 2 - e, h / 2), (-t / 2 + e, h / 2), (-t / 2, h / 2 - e), (-t / 2, -h / 2 + e), (-t / 2 + e, -h / 2), (t / 2 - e, -h / 2)]
 
 
 @asset
 def chair_wood():
-    p = [B("seat", (0, 0, 0.45), (0.44, 0.42, 0.045), wood_panel, bevel=0.012)]
-    for sx in (-0.18, 0.18):
-        for sy in (-0.17, 0.17):
-            p.append(B("leg", (sx, sy, 0.21), (0.04, 0.04, 0.42), wood_panel, bevel=0.006))
-    for sx in (-0.18, 0.18):
-        p.append(B("post", (sx, 0.19, 0.7), (0.04, 0.04, 0.5), wood_panel, bevel=0.006))
-    p.append(B("rail", (0, 0.19, 0.88), (0.4, 0.035, 0.1), wood_panel, bevel=0.01))
-    p.append(B("rail2", (0, 0.19, 0.66), (0.4, 0.03, 0.05), wood_panel, bevel=0.008))
+    # Düzgün: sade masif sandalye; oyuk oturak, arkaya kaykık dikmeler, üç dikey çıta, H kayıt.
+    p = [mw.rr("seat", (0, 0, 0), [(0.420, 0.400, 0.022, 0.4300), (0.436, 0.416, 0.028, 0.4335), (0.440, 0.420, 0.030, 0.4420), (0.440, 0.420, 0.030, 0.4610), (0.434, 0.414, 0.028, 0.4690), (0.418, 0.398, 0.024, 0.4725), (0.30, 0.28, 0.06, 0.4690)], grain_oak, s=3, ang=55)]
+    for sx in (-1, 1):
+        p.append(mw.rr("legf", (0, 0, 0), [(0.030, 0.030, 0.004, 0, sx * 0.186, -0.180), (0.033, 0.033, 0.005, 0.005, sx * 0.186, -0.180), (0.042, 0.042, 0.006, 0.36, sx * 0.180, -0.172), (0.042, 0.042, 0.006, 0.432, sx * 0.180, -0.172)], grain_oak, s=1))
+        rear = [(0.030, 0.030, 0.004, 0, 0.192), (0.034, 0.034, 0.005, 0.005, 0.191), (0.040, 0.042, 0.006, 0.26, 0.176), (0.040, 0.043, 0.006, 0.45, 0.170), (0.040, 0.040, 0.006, 0.64, 0.174), (0.038, 0.036, 0.006, 0.80, 0.182), (0.036, 0.034, 0.006, 0.935, 0.191), (0.026, 0.024, 0.006, 0.950, 0.192)]
+        p.append(mw.rr("legb", (0, 0, 0), [(a, b, r, z, sx * 0.182, y) for a, b, r, z, y in rear], grain_oak, s=1))
+        p.append(mw.cb("strs", (sx * 0.184, -0.002, 0.185), (0.020, 0.325, 0.028), grain_oak, 0.004))
+        p.append(mw.cb("aprs", (sx * 0.183, 0.0, 0.402), (0.020, 0.310, 0.052), grain_oak, 0.003))
+    p.append(mw.cb("strc", (0, -0.002, 0.185), (0.352, 0.022, 0.026), grain_oak, 0.004))
+    p.append(mw.cb("aprf", (0, -0.176, 0.402), (0.326, 0.020, 0.052), grain_oak, 0.003))
+    p.append(yay("crest", 0.334, cita_kesit(0.022, 0.092, 0.005), grain_oak, 0.012, 0.878, 0.184))
+    p.append(yay("rail", 0.334, cita_kesit(0.020, 0.044), grain_oak, 0.010, 0.600, 0.172))
+    for x in (-0.082, 0, 0.082):
+        b = 0.010 * (1 - (x / 0.167) ** 2)
+        p.append(mw.rr("slat", (0, 0, 0), [(0.032, 0.013, 0.003, 0.618, x, 0.172 + b), (0.032, 0.013, 0.003, 0.836, x, 0.184 + b)], grain_oak, s=1))
     return "Chair_Wood", p
 
 
 @asset
 def counter_old():
+    # Köhne: kabarmış laminat, sağ ön köşesi kırılıp yongası çıkmış tabla, rutubet lekeli gövde, bant, teneke kupa, defter.
     L, D, H = 2.6, 0.7, 1.06
-    p = [
-        B("c_body", (0, 0, H / 2), (L, D, H), chipboard, bevel=0.005),
-        B("c_top", (0.05, -0.02, H + 0.02), (L - 0.1, D + 0.06, 0.04), chipboard, bevel=0.004),
-        B("chip", (L / 2 - 0.08, -D / 2 - 0.01, H - 0.05), (0.12, 0.03, 0.1), rust, bevel=0),
-        B("tape", (-0.6, -D / 2 - 0.006, 0.7), (0.5, 0.004, 0.05), tape, bevel=0, rot=(0, 6, 0)),
-        B("kick", (0, -D / 2 - 0.01, 0.04), (L, 0.02, 0.08), rubber, bevel=0),
-        mw.cyl("mug", (-1.0, 0.12, H + 0.09), 0.045, 0.1, old_white, verts=16),
-    ]
-    p += [B("ledger", (1.0, 0.15, H + 0.05), (0.3, 0.22, 0.02), card, bevel=0, rot=(0, 0, -6))]
+    o = mw.gbox("c_body", (0, 0, 0), (L, D, 0.98), plastic_aged, 0.006, 1, (24, 6, 11))
+    for v in o.data.vertices:
+        v.co.z += 0.57
+
+    def yipranma(c):
+        kose = max(0, 1 - (L / 2 - abs(c.x) + D / 2 - abs(c.y)) / 0.030) * 0.9
+        nem = max(0, 0.36 - c.z) * 2.5
+        kirik = max(0, 1 - math.hypot(c.x - 1.30, c.z - 1.06) / 0.13) * 1.6 if c.y < 0 else 0
+        return 1.15 * mw.fbm(c, 8, 6.0, 3) + nem + kose + kirik - 0.66
+
+    p = [mw.wear(o, yipranma, chipboard)]
+    p.append(mw.cb("kick", (0, 0.004, 0.045), (L - 0.05, D - 0.05, 0.09), rust, 0.004))
+    # Tabla: yonga çekirdek (iki basamaklı kırık) + üstünde ince laminat + ön kenar bandı
+    a, b, y0, y1 = -1.20, 1.30, -0.40, 0.36
+    alt = [(a + 0.004, y0 + 0.004), (1.150, y0 + 0.004), (1.165, -0.368), (1.215, -0.352), (1.228, -0.300), (1.272, -0.282), (1.280, -0.232), (b - 0.004, -0.215), (b - 0.004, y1 - 0.004), (a + 0.004, y1 - 0.004)]
+    ust = [(a + 0.004, y0 + 0.004), (1.075, y0 + 0.004), (1.092, -0.372), (1.120, -0.362), (1.118, -0.325), (1.170, -0.305), (1.182, -0.258), (1.232, -0.240), (1.248, -0.185), (b - 0.004, -0.165), (b - 0.004, y1 - 0.004), (a + 0.004, y1 - 0.004)]
+    deri = [(a, y0), (1.010, y0), (1.030, -0.366), (1.018, -0.345), (1.078, -0.322), (1.074, -0.290), (1.134, -0.270), (1.140, -0.215), (1.190, -0.205), (1.212, -0.150), (b, -0.112), (b, y1), (a, y1)]
+    p.append(mw.slab("core1", alt, 0.016, chipboard, 0.002, loc=(0, 0, H)))
+    p.append(mw.slab("core2", ust, 0.018, chipboard, 0.003, loc=(0, 0, H + 0.015)))
+    skin = mw.slab("skin", deri, 0.0065, plastic_aged, 0.0015, loc=(0, 0, H + 0.0335))
+    p.append(skin)
+    # Kırığın kenarında kalkmış laminat dili
+    p.append(mw.raw("lift", [(1.010, y0, 0), (1.030, -0.366, 0), (0.900, y0, 0.0), (1.055, -0.425 + 0.02, 0.016)], [(2, 0, 3), (2, 3, 1)], plastic_aged, 80, (0, 0, H + 0.0402)))
+    zig = [(a, 0), (0.985, 0), (0.978, 0.008), (1.002, 0.015), (0.990, 0.023), (1.010, 0.0335), (a, 0.0335)]
+    p.append(mw.slab("band", zig, 0.0022, plastic_aged, 0, "y", (0, y0 + 0.0022, H)))
+    p.append(mw.cb("band2", (a + 0.001, (y0 + y1) / 2, H + 0.0168), (0.0025, y1 - y0, 0.0335), plastic_aged, 0))
+    p.append(mw.cb("band3", (b - 0.001, 0.125, H + 0.0168), (0.0025, 0.47, 0.0335), plastic_aged, 0))
+    random.seed(12)
+    for k in range(16):
+        t = random.random()
+        x, y = 1.09 + 0.17 * t + random.uniform(-0.012, 0.02), -0.375 + 0.17 * t + random.uniform(-0.012, 0.02)
+        s_ = random.uniform(0.012, 0.030)
+        p.append(mw.cb("crumb", (x, y, H + random.uniform(0.014, 0.024)), (s_, s_ * 0.6, s_ * 0.35), chipboard, 0.002, rot=[random.uniform(-35, 35), random.uniform(-35, 35), random.uniform(0, 180)]))
+    bant(p, (0.46, -D / 2 - 0.0005, 0.72), 0.50, 0.056, tape, (0, -6, 0), 1, 9)
+    bant(p, (0.50, -D / 2 - 0.0015, 0.69), 0.20, 0.050, tape, (0, 52, 0), 2, 5)
+    bant(p, (-0.55, y0 + 0.21, H + 0.0400), 0.34, 0.050, tape, (0, 0, 84), 3, 7, plane="z")
+    for x, z in ((-1.255, 0.93), (1.245, 0.80), (-1.255, 0.42), (1.245, 0.38)):
+        p.append(mw.spin("screw", (x, -D / 2, z), [(0.0095, 0), (0.0085, 0.0025), (0, 0.003)], tape, 8, "y"))
+    # Çay bardağı izleri
+    for x, y, r in ((-0.80, -0.16, 0.046), (-0.75, -0.10, 0.044)):
+        p.append(mw.spin("iz", (x, y, H + 0.0402), [(r, 0), (r - 0.0055, 0.0003)], chipboard, 20))
+    T = H + 0.04
+    kupa(p, -1.0, 0.12, T, plastic_aged, 0.044, 0.100, -35)
+    p.append(mw.spin("mugrim", (-1.0, 0.12, T + 0.0965), [(0.0446, 0), (0.0446, 0.0025), (0.042, 0.0036), (0.0385, 0.0025)], rust, 18))
+    p.append(mw.cb("ledger", (1.0, 0.15, T + 0.003), (0.30, 0.22, 0.005), rust, 0.0015, rot=(0, 0, -6)))
+    p.append(mw.cb("pages", (1.002, 0.15, T + 0.0155), (0.288, 0.208, 0.020), chipboard, 0.0012, rot=(0, 0, -6)))
+    p.append(mw.cb("cover", (0.999, 0.151, T + 0.0285), (0.30, 0.22, 0.005), rust, 0.0015, rot=(0.6, -0.8, -7.5)))
+    p.append(mw.cb("label", (1.0, 0.18, T + 0.0320), (0.11, 0.055, 0.0010), plastic_aged, 0, rot=(0.6, -0.8, -7.5)))
     return "Counter_Old", p
 
 
 @asset
 def counter_plain():
+    # Düzgün: mavi boyalı gövde (köşelerde boyası aşınmış), masif ahşap tabla, siyah süpürgelik, zil.
     L, D, H = 2.6, 0.7, 1.06
-    p = [
-        B("c_body", (0, 0, H / 2), (L, D, H), paint_blue, bevel=0.015),
-        B("c_top", (0, -0.03, H + 0.025), (L + 0.08, D + 0.1, 0.05), woodl, bevel=0.015),
-        B("kick", (0, -D / 2 - 0.015, 0.05), (L, 0.03, 0.1), rubber, bevel=0.005),
-        mw.cyl("bell_b", (-1.15, -0.15, H + 0.06), 0.05, 0.02, rubber, verts=24),
-        mw.sphere("bell", (-1.15, -0.15, H + 0.08), (0.09, 0.09, 0.07), chrome),
-    ]
+    o = mw.gbox("c_body", (0, 0, 0), (L, D, 0.96), paint_blue, 0.012, 2, (11, 3, 13))
+    for v in o.data.vertices:
+        v.co.z += 0.58
+
+    def soyuk(c):
+        k = (L / 2 - abs(c.x)) + (D / 2 - abs(c.y))
+        return (1 - k / 0.016) * 0.55 + 1.1 * mw.fbm(c, 11, 3.0, 3) - 0.24 if k < 0.03 else -1
+
+    p = [mw.wear(o, soyuk, grain_honey)]
+    p.append(mw.cb("kick", (0, 0, 0.05), (L - 0.05, D - 0.05, 0.10), rubber, 0.005))
+    for y in (-1, 1):
+        for x in (-L / 6, L / 6):
+            p.append(mw.cb("joint", (x, y * D / 2, 0.58), (0.004, 0.0014, 0.93), rubber, 0))
+    # Tabla: yan yana üç tahta, kenarı yuvarlak
+    W2, D2 = L + 0.08, D + 0.10
+    for k in range(3):
+        d = D2 / 3
+        p.append(mw.cb("c_top", (0, -0.03 + (k - 1) * d, H + 0.025), (W2, d - 0.0006, 0.05), grain_honey, 0.0025))
+    p.append(mw.cb("c_edge", (0, -0.03, H + 0.025), (W2 + 0.0, D2 + 0.0, 0.036), grain_honey, 0.004))
+    zil(p, -1.15, -0.15, H + 0.05, rubber)
     return "Counter_Plain", p
 
 
@@ -1346,40 +1819,73 @@ def counter_plain():
 felt_rich = M("Kit_FeltRich", (0.10, 0.38, 0.24), rough=0.9, noise=0.15, kind="fabric", color2=(0.08, 0.30, 0.19))
 
 
+def torna_ayak(p, x, y, h, wood, metal, r=0.05, n=14, blok=0.10):
+    """Torna işi ayak: pirinç pabuç, incelen gövde, bilezikler, üstte kare blok."""
+    k, z = r / 0.05, h - blok
+    p.append(mw.spin("foot", (x, y, 0), [(0.024 * k, 0), (0.028 * k, 0.003), (0.0315 * k, 0.048), (0.036 * k, 0.052), (0.036 * k, 0.060), (0.028 * k, 0.064)], metal, n))
+    prof = [(0.028, 0.062), (0.0345, 0.080), (0.0345, 0.090), (0.029, 0.100), (0.036, 0.135), (0.047, 0.74), (0.050, 0.80), (0.046, 0.845), (0.034, 0.862), (0.034, 0.880), (0.048, 0.905), (0.0495, 0.930), (0.044, 0.955), (0.036, 0.965), (0.036, 0.980), (0.046, 0.992), (0.046, 1.0)]
+    p.append(mw.spin("leg", (x, y, 0), [(a * k, b if b < 0.14 else 0.135 + (b - 0.135) / 0.865 * (z - 0.135)) for a, b in prof], wood, n, ang=40))
+    p.append(mw.spin("leg_ring", (x, y, 0.135 + (0.871 - 0.135) / 0.865 * (z - 0.135)), [(0.034 * k, -0.007), (0.040 * k, -0.005), (0.040 * k, 0.005), (0.034 * k, 0.007)], metal, n))
+    p.append(mw.rr("block", (x, y, 0), [(0.098 * k, 0.098 * k, 0.010 * k, z), (0.104 * k, 0.104 * k, 0.012 * k, z + 0.006), (0.104 * k, 0.104 * k, 0.012 * k, h)], wood, s=1))
+
+
 @asset
 def table_cozy():
+    # Cozy: yuvarlak köşeli profilli ceviz kenar, pirinç fitil, gömme çuha, torna ayak, pirinç pabuç.
     L, D, H = 1.6, 0.9, 0.78
-    p = [
-        B("top", (0, 0, H - 0.04), (L, D, 0.06), wood_dark, bevel=0.02, segs=4),
-        B("felt", (0, 0, H - 0.008), (L - 0.16, D - 0.16, 0.006), felt_rich, bevel=0.002),
-        B("apron", (0, 0, H - 0.11), (L - 0.12, D - 0.12, 0.1), wood_dark, bevel=0.012),
-    ]
+    path = mw.rrect(L, D, 0.115, 6)
+    # Kenar profili: alt damla, oluk, yuvarlak bilezik, içe inen sırt
+    kenar = [(-0.016, 0.700), (-0.002, 0.708), (0.0, 0.722), (-0.007, 0.733), (-0.012, 0.738), (-0.005, 0.745), (0.0, 0.757), (0.0, 0.783), (-0.009, 0.800), (-0.025, 0.8085), (-0.040, 0.8065), (-0.055, 0.796), (-0.064, 0.778), (-0.064, 0.700)]
+    p = [mw.sweep("rim", path, kenar, wood_dark, ang=50)]
+    p.append(mw.sweep("inlay", path, [(-0.0635, 0.765), (-0.0635, 0.7815), (-0.0665, 0.7825), (-0.0700, 0.7815), (-0.0700, 0.765)], brass))
+    p.append(mw.puck("felt", (0, 0, 0.755), L - 0.139, D - 0.139, 0.020, 0.046, felt_rich, 0.003, 5, steps=1))
+    p.append(mw.puck("board", (0, 0, 0.705), L - 0.10, D - 0.10, 0.020, 0.066, wood_dark, 0.001, 3, steps=1))
+    for sy in (-1, 1):
+        p.append(mw.cb("apron", (0, sy * 0.352, 0.652), (1.30, 0.026, 0.110), wood_dark, 0.004))
+        p.append(mw.cb("bead", (0, sy * 0.3665, 0.606), (1.27, 0.008, 0.007), brass, 0.002))
     for sx in (-1, 1):
-        p.append(B("rim_l", (0, sx * (D / 2 - 0.035), H + 0.012), (L - 0.02, 0.06, 0.035), wood_dark, bevel=0.016))
-        p.append(B("rim_s", (sx * (L / 2 - 0.035), 0, H + 0.012), (0.06, D - 0.02, 0.035), wood_dark, bevel=0.016))
-    for sx in (-0.68, 0.68):
-        for sy in (-0.33, 0.33):
-            p.append(mw.cyl("leg", (sx, sy, 0.34), 0.04, 0.64, wood_dark, verts=16, bevel=0.01))
-            p.append(mw.cyl("leg_ring", (sx, sy, 0.6), 0.047, 0.03, brass, verts=16, bevel=0.005))
-            p.append(mw.cyl("foot", (sx, sy, 0.02), 0.045, 0.04, brass, verts=16, bevel=0.008))
-    p.append(B("brass_strip", (0, -D / 2 + 0.004, H - 0.075), (L - 0.1, 0.006, 0.012), brass, bevel=0))
+        p.append(mw.cb("apron", (sx * 0.702, 0, 0.652), (0.026, 0.62, 0.110), wood_dark, 0.004))
+        p.append(mw.cb("bead", (sx * 0.7165, 0, 0.606), (0.008, 0.59, 0.007), brass, 0.002))
+        for sy in (-1, 1):
+            torna_ayak(p, sx * 0.685, sy * 0.335, 0.712, wood_dark, brass, 0.056)
     return "CasinoTable_Cozy", p
 
 
 @asset
 def chair_cozy():
-    p = [
-        B("seat", (0, 0, 0.44), (0.46, 0.44, 0.05), wood_dark, bevel=0.014),
-        B("cushion", (0, -0.01, 0.485), (0.42, 0.38, 0.05), velvet, bevel=0.022, segs=4),
-    ]
-    for sx in (-0.19, 0.19):
-        for sy in (-0.17, 0.17):
-            p.append(mw.cyl("leg", (sx, sy, 0.21), 0.022, 0.42, wood_dark, verts=12, bevel=0.005))
-            p.append(mw.cyl("foot", (sx, sy, 0.015), 0.025, 0.03, brass, verts=12))
-    for sx in (-0.19, 0.19):
-        p.append(B("post", (sx, 0.2, 0.72), (0.04, 0.04, 0.56), wood_dark, bevel=0.008))
-    p.append(B("back_pad", (0, 0.205, 0.75), (0.34, 0.04, 0.3), velvet, bevel=0.018, segs=4))
-    p.append(B("crest", (0, 0.2, 0.98), (0.46, 0.05, 0.06), wood_dark, bevel=0.02))
+    # Cozy: kamburlu tepeli ceviz çerçeve, kabarık kadife sırt ve oturak, fitil, torna ön ayak, pirinç pabuç.
+    p = [mw.rr("seat", (0, 0, 0), [(0.430, 0.410, 0.045, 0.402), (0.452, 0.432, 0.052, 0.408), (0.460, 0.440, 0.056, 0.420), (0.452, 0.432, 0.052, 0.431), (0.458, 0.438, 0.055, 0.440), (0.456, 0.436, 0.054, 0.452), (0.440, 0.420, 0.048, 0.459)], wood_dark, s=4, ang=50)]
+    p.append(mw.rr("cushion", (0, -0.012, 0), [(0.420, 0.372, 0.050, 0.455), (0.436, 0.388, 0.058, 0.463), (0.442, 0.394, 0.062, 0.476), (0.434, 0.386, 0.060, 0.491), (0.404, 0.356, 0.060, 0.5025), (0.320, 0.272, 0.070, 0.5085), (0.150, 0.110, 0.050, 0.5100)], velvet, s=4, ang=80))
+    p.append(mw.sweep("piping", mw.rrect(0.442, 0.394, 0.062, 4), [(0.0052 * math.cos(a), 0.0052 * math.sin(a)) for a in (2 * math.pi * k / 5 for k in range(5))], velvet, at=0.4620, loc=(0, -0.012, 0), ang=180))
+    half = [(0, 0.570), (0.110, 0.570), (0.158, 0.574), (0.176, 0.600), (0.184, 0.680), (0.197, 0.790), (0.208, 0.880), (0.202, 0.925), (0.172, 0.945), (0.130, 0.952), (0.090, 0.970), (0.045, 0.988)]
+    key = half + [(0, 0.993)] + [(-x, z) for x, z in reversed(half[1:])]
+    out = [(q.x, q.y) for q in mw.curve([(x, z, 0) for x, z in key], 2, True)]
+    path = mw.mitre(out)
+
+    def egim(o, dy=0.0):
+        # Sırt hafif arkaya yatık
+        for v in o.data.vertices:
+            v.co.y += 0.186 + dy + (v.co.z - 0.57) * 0.045
+        return mw.soft(o, 50)
+
+    sec = [(0.017, -0.010), (0.017, 0.010), (0.010, 0.0175), (0.002, 0.0145), (-0.006, 0.0175), (-0.016, 0.012), (-0.018, -0.012), (0.008, -0.0165)]
+    p.append(egim(mw.sweep("frame", path, sec, wood_dark, plane="xz")))
+    cz = 0.785
+    for s_ in (-1, 1):
+        vs, fs, n = [], [], len(path)
+        for k, h in ((0.95, 0.004), (0.93, 0.016), (0.86, 0.024), (0.66, 0.030), (0.33, 0.033)):
+            vs += [(x * k, -s_ * -h * -1 if s_ > 0 else h * 0.55, cz + (z - cz) * k) for x, z, _, _ in path]
+        vs.append((0, -0.034 if s_ > 0 else 0.034 * 0.55, cz))
+        for i in range(4):
+            fs += [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for j in range(n)]
+        fs += [(4 * n + j, 4 * n + (j + 1) % n, 5 * n) for j in range(n)]
+        p.append(egim(mw.raw("back_pad", vs, [f if s_ > 0 else f[::-1] for f in fs], velvet, 80)))
+    for sx in (-1, 1):
+        torna_ayak(p, sx * 0.185, -0.172, 0.408, wood_dark, brass, 0.029, 10, 0.055)
+        rear = [(0.026, 0.028, 0.004, 0.050, 0.200), (0.034, 0.036, 0.005, 0.22, 0.182), (0.040, 0.040, 0.006, 0.43, 0.176), (0.036, 0.034, 0.006, 0.52, 0.180), (0.030, 0.028, 0.006, 0.640, 0.188)]
+        p.append(mw.rr("post", (0, 0, 0), [(a, b, r, z, sx * (0.186 - 0.012 * (z > 0.5)), y) for a, b, r, z, y in rear], wood_dark, s=1))
+        p.append(mw.rr("foot", (0, 0, 0), [(0.026, 0.028, 0.005, 0, sx * 0.186, 0.205), (0.031, 0.033, 0.006, 0.048, sx * 0.186, 0.2005), (0.034, 0.036, 0.006, 0.050, sx * 0.186, 0.2005), (0.034, 0.036, 0.006, 0.058, sx * 0.186, 0.200), (0.028, 0.030, 0.005, 0.061, sx * 0.186, 0.200)], brass, s=1))
+
     return "Chair_Cozy", p
 
 
@@ -1391,26 +1897,55 @@ puddle = M("Kit_DirtyWater", (0.30, 0.27, 0.20), rough=0.08)
 
 @asset
 def bare_bulb():
-    p = [
-        mw.cyl("rose", (0, 0, -0.015), 0.05, 0.03, old_white, verts=20, bevel=0.006),
-        mw.cyl("cable", (0, 0, -0.5), 0.006, 0.95, rubber, verts=8),
-        mw.cyl("tape", (0.0, 0, -0.62), 0.011, 0.06, tape, verts=10),
-        mw.cyl("socket", (0, 0, -1.0), 0.024, 0.08, rubber, verts=16, bevel=0.005),
-        mw.sphere("bulb", (0, 0, -1.085), (0.085, 0.085, 0.105), bulb_on),
-    ]
+    # Köhne: burulmuş kablo, bantlı ek, bakalit duy, çıplak ampul.
+    p = [mw.spin("rose", (0, 0, 0), [(0.012, -0.030), (0.034, -0.028), (0.046, -0.020), (0.050, -0.008), (0.050, 0)], old_white, 18)]
+    for s_ in (0, 1):
+        pts = []
+        for k in range(29):
+            a, z = k * 1.25 + s_ * math.pi, -0.025 - 0.945 * k / 28
+            pts.append((0.0034 * math.cos(a), 0.0034 * math.sin(a), z))
+        p.append(mw.rod("cable", pts, 0.0036, rubber, n=5, caps=False))
+    p.append(mw.spin("tape", (0.0, 0, -0.62), [(0.0085, -0.034), (0.0115, -0.030), (0.0105, -0.008), (0.0125, 0.004), (0.0110, 0.028), (0.0080, 0.032)], tape, 9))
+    p.append(mw.spin("socket", (0, 0, 0), [(0.0, -1.040), (0.0235, -1.040), (0.0245, -1.034), (0.0245, -1.012), (0.0215, -1.009), (0.0215, -1.004), (0.0245, -1.001), (0.0245, -0.984), (0.018, -0.968), (0.010, -0.955), (0, -0.953)], rubber, 14))
+    ampul(p, 0, 0, -1.034, 0.0415, 0.1035, bulb_on, 16)
     return "BareBulb", p
 
 
 @asset
 def leak_bucket():
-    p = []
-    for k in range(6):
-        p.append(mw.cyl("side", (0, 0, 0.025 + k * 0.045), 0.115 + k * 0.007, 0.047, bucket_m, verts=28))
-    p.append(mw.torus("lip", (0, 0, 0.275), 0.152, 0.008, bucket_m))
-    p.append(mw.cyl("water", (0, 0, 0.272), 0.143, 0.006, puddle, verts=28))
-    p.append(mw.torus("handle", (0, 0.02, 0.285), 0.15, 0.005, rubber, rot=(12, 0, 0)))
-    p.append(mw.cyl("puddle", (0.12, -0.08, 0.002), 0.3, 0.003, puddle, verts=32))
-    p.append(mw.cyl("puddle2", (-0.16, -0.17, 0.002), 0.17, 0.003, puddle, verts=28))
+    # Damlayan tavanın altına konan boğumlu çinko kova: kıvrık ağız, kulak, tel sap, içinde ve yerde su.
+    prof = [(0, 0.006), (0.104, 0.006), (0.108, 0.002), (0.113, 0.004), (0.115, 0.014), (0.1145, 0.022)]
+    for z, k in ((0.070, 1), (0.120, 1), (0.215, 1)):
+        r = 0.115 + (z - 0.02) * 0.140
+        prof += [(r - 0.0015, z - 0.009), (r + 0.0035, z - 0.004), (r + 0.0035, z + 0.004), (r - 0.0010, z + 0.009)]
+    prof += [(0.1500, 0.266), (0.1560, 0.268), (0.1600, 0.275), (0.1570, 0.282), (0.1500, 0.283), (0.1465, 0.276), (0.1430, 0.246)]
+    p = [mw.spin("bucket", (0, 0, 0), prof, bucket_m, 28, ang=50)]
+    p.append(mw.spin("water", (0, 0, 0), [(0.1450, 0.258), (0.050, 0.258), (0.044, 0.2600), (0.038, 0.258), (0.022, 0.258), (0.016, 0.2605), (0.0, 0.2570)], puddle, 24, ang=70))
+    for s_ in (-1, 1):
+        p.append(mw.puck("ear", (s_ * 0.150, 0, 0.236), 0.040, 0.046, 0.006, 0.012, bucket_m, 0.002, 2, "y", (0, 0, 90 * s_), steps=1))
+        p.append(mw.spin("rivet", (s_ * 0.1555, 0, 0.226), [(0.0050, 0), (0.0040, 0.0022), (0, 0.0028)], bucket_m, 8, "y", (0, 0, 90 * s_)))
+    yay_ = [(0.160 * math.cos(t), -0.168 * math.sin(t), 0.246 + 0.0702 * math.sin(t)) for t in (math.pi * k / 14 for k in range(15))]
+    p.append(mw.rod("handle", yay_, 0.0032, bucket_m, n=6))
+    p.append(mw.rod("grip", yay_[6:9], 0.0080, rubber, n=8))
+
+    def su(cx, cy, r, sd, n=56):
+        pts = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            q = r * (1 + 0.16 * math.sin(2 * a + sd) + 0.09 * math.sin(3 * a + 2 * sd) + 0.05 * math.sin(5 * a))
+            pts.append((cx + q * math.cos(a), cy + q * math.sin(a)))
+        return pts
+
+    pts = su(0.09, -0.07, 0.27, 0.6)
+    x0, x1, y0, y1 = min(a for a, _ in pts), max(a for a, _ in pts), min(b for _, b in pts), max(b for _, b in pts)
+    pts = [(-0.20 + 0.62 * (a - x0) / (x1 - x0), -0.38 + 0.60 * (b - y0) / (y1 - y0)) for a, b in pts]
+    p.append(mw.slab("puddle", pts, 0.0032, puddle, 0.0045, loc=(0, 0, 0.0005), bottom=False, ang=80))
+    for cx, cy, r, sd in ((-0.265, -0.180, 0.052, 1.5), (-0.225, 0.090, 0.024, 0.3), (0.300, 0.175, 0.018, 2.0), (-0.190, -0.300, 0.017, 1.0)):
+        q = su(cx, cy, r, sd, 14)
+        if r > 0.05:
+            d = -0.33 - min(a for a, _ in q)
+            q = [(a + d, b) for a, b in q]
+        p.append(mw.slab("drop", q, 0.0030, puddle, 0.0035, loc=(0, 0, 0.0005), bottom=False, ang=80))
     return "LeakBucket", p
 
 
@@ -1450,24 +1985,34 @@ def tube(name, pts, r, m, closed=False):
 
 @asset
 def chandelier():
-    p = [
-        mw.cyl("rose", (0, 0, -0.02), 0.09, 0.04, brass, verts=28, bevel=0.01),
-        mw.cyl("stem", (0, 0, -0.27), 0.012, 0.5, brass, verts=12),
-        mw.sphere("ball", (0, 0, -0.5), (0.12, 0.12, 0.12), brass),
-        mw.torus("ring", (0, 0, -0.62), 0.42, 0.014, brass),
-        mw.torus("ring_low", (0, 0, -0.72), 0.2, 0.011, brass),
-        mw.sphere("drop", (0, 0, -0.84), (0.09, 0.09, 0.12), crystal),
-    ]
+    # Gazino avizesi: torna gövde, S kollar, mum çanakları, boncuk dizileri ve kesme kristaller.
+    p = [mw.spin("rose", (0, 0, 0), [(0.014, -0.052), (0.030, -0.048), (0.040, -0.034), (0.072, -0.026), (0.086, -0.014), (0.090, -0.006), (0.090, 0)], brass, 24, ang=50)]
+    p.append(mw.spin("stem", (0, 0, 0), [(0, -0.700), (0.012, -0.692), (0.022, -0.672), (0.014, -0.652), (0.030, -0.640), (0.060, -0.610), (0.064, -0.580), (0.044, -0.556), (0.024, -0.546), (0.034, -0.530), (0.050, -0.505), (0.046, -0.478), (0.022, -0.452), (0.016, -0.440), (0.028, -0.426), (0.028, -0.414), (0.013, -0.402), (0.011, -0.300), (0.022, -0.286), (0.022, -0.274), (0.011, -0.260), (0.011, -0.050)], brass, 18, ang=60))
+    for r, z, t in ((0.418, -0.622, 0.0105), (0.200, -0.722, 0.0085)):
+        p.append(mw.spin("ring", (0, 0, z), [(r + t * math.cos(a), t * 1.5 * math.sin(a)) for a in (2 * math.pi * k / 6 for k in range(7))], brass, 40, ang=80))
+
+    def kristal(x, y, z, r, h, n=6):
+        # Kesme damla: üstte kısa, altta uzun piramit; yüzler keskin
+        p.append(mw.spin("drop", (x, y, z), [(0, -h * 0.62), (r, 0), (r * 0.45, h * 0.30), (0, h * 0.38)], crystal, n, ang=10))
+
+    kristal(0, 0, -0.808, 0.046, 0.148, 8)
+    p.append(mw.rod("wire", [(0, 0, -0.70), (0, 0, -0.76)], 0.003, brass, n=4))
     for k in range(8):
         a = k * math.pi / 4
         c, s = math.cos(a), math.sin(a)
-        p.append(tube("arm", [(c * 0.04, s * 0.04, -0.5), (c * 0.2, s * 0.2, -0.47), (c * 0.34, s * 0.34, -0.54), (c * 0.42, s * 0.42, -0.62)], 0.007, brass))
-        p.append(mw.cyl("cup", (c * 0.42, s * 0.42, -0.595), 0.03, 0.03, brass, verts=16, bevel=0.005))
-        p.append(mw.cyl("candle", (c * 0.42, s * 0.42, -0.545), 0.012, 0.08, old_white, verts=12))
-        p.append(mw.sphere("flame", (c * 0.42, s * 0.42, -0.48), (0.034, 0.034, 0.06), warm, segs=12))
-        b = a + math.pi / 8
-        p.append(mw.sphere("tear", (math.cos(b) * 0.42, math.sin(b) * 0.42, -0.675), (0.032, 0.032, 0.06), crystal, segs=10))
-        p.append(mw.sphere("tear_low", (c * 0.2, s * 0.2, -0.765), (0.028, 0.028, 0.055), crystal, segs=10))
+        arm = [(0.045, -0.500), (0.120, -0.462), (0.200, -0.480), (0.270, -0.560), (0.350, -0.632), (0.408, -0.626), (0.420, -0.602)]
+        p.append(mw.rod("arm", [(c * r, s * r, z) for r, z in arm], [0.0090, 0.0075, 0.0070, 0.0070, 0.0070, 0.0070, 0.0075], brass, n=6, sub=2, caps=False))
+        p.append(mw.spin("cup", (c * 0.42, s * 0.42, 0), [(0.007, -0.612), (0.012, -0.602), (0.028, -0.594), (0.030, -0.588), (0.027, -0.586), (0.014, -0.590), (0.015, -0.574), (0.012, -0.572)], brass, 12, ang=50))
+        p.append(mw.spin("candle", (c * 0.42, s * 0.42, 0), [(0.0112, -0.582), (0.0112, -0.514), (0.0085, -0.508), (0, -0.508)], old_white, 8))
+        p.append(mw.spin("flame", (c * 0.42, s * 0.42, 0), [(0.006, -0.510), (0.0155, -0.496), (0.0155, -0.482), (0.008, -0.462), (0, -0.446)], warm, 8, ang=80))
+        kristal(c * 0.42, s * 0.42, -0.664, 0.0135, 0.058)
+        kristal(c * 0.2, s * 0.2, -0.762, 0.0125, 0.056)
+        b = a + math.pi / 4
+        for q in range(1, 8):
+            # Kollar arası boncuk dizisi
+            t = q / 8
+            x, y = 0.42 * (c * (1 - t) + math.cos(b) * t), 0.42 * (s * (1 - t) + math.sin(b) * t)
+            p.append(mw.spin("bead", (x, y, -0.640 - 0.16 * t * (1 - t) * 1.6), [(0, -0.0085), (0.0085, 0), (0, 0.0085)], crystal, 5, ang=10))
     return "Chandelier", p
 
 
@@ -1505,51 +2050,74 @@ def neon_suits():
 
 @asset
 def velvet_rope():
+    # Kadife ip ve iki pirinç dikme: kademeli taban, bilezikler, topuz, kancalı uçlar.
     p = []
     for sx in (-0.6, 0.6):
-        p.append(mw.cyl("base", (sx, 0, 0.015), 0.15, 0.03, brass, verts=32, bevel=0.01))
-        p.append(mw.cyl("base2", (sx, 0, 0.04), 0.06, 0.03, brass, verts=24, bevel=0.01))
-        p.append(mw.cyl("pole", (sx, 0, 0.48), 0.02, 0.9, brass, verts=20))
-        p.append(mw.cyl("collar", (sx, 0, 0.88), 0.032, 0.05, brass, verts=20, bevel=0.006))
-        p.append(mw.sphere("knob", (sx, 0, 0.96), (0.075, 0.075, 0.075), brass))
-        p.append(mw.cyl("hook", (sx * 0.94, 0, 0.87), 0.024, 0.05, brass, rot=(0, 90, 0), verts=16, bevel=0.005))
-    p.append(tube("rope", [(x / 12 * 0.55, 0, 0.62 + 0.25 * (x / 12) ** 2) for x in range(-12, 13)], 0.022, velvet))
+        p.append(mw.spin("post", (sx, 0, 0), [(0.147, 0), (0.150, 0.004), (0.150, 0.014), (0.143, 0.021), (0.120, 0.027), (0.070, 0.034), (0.052, 0.040), (0.046, 0.052), (0.034, 0.062), (0.026, 0.082), (0.0200, 0.100), (0.0200, 0.800), (0.027, 0.806), (0.027, 0.816), (0.0225, 0.822), (0.0225, 0.836), (0.034, 0.842), (0.036, 0.850), (0.036, 0.886), (0.034, 0.894), (0.024, 0.900), (0.017, 0.912), (0.017, 0.920), (0.030, 0.930), (0.0375, 0.948), (0.0385, 0.962), (0.034, 0.980), (0.020, 0.9935), (0, 0.9975)], brass, 24, ang=42))
+        g = -1 if sx > 0 else 1
+        p.append(mw.rod("hook", [(sx + g * 0.034, 0, 0.868), (sx + g * 0.052, 0, 0.872), (sx + g * 0.060, 0, 0.862), (sx + g * 0.054, 0, 0.850), (sx + g * 0.044, 0, 0.852)], 0.0050, brass, n=6, sub=2))
+    pts = [(x / 10 * 0.52, 0, 0.60 + 0.235 * (x / 10) ** 2) for x in range(-10, 11)]
+    p.append(mw.rod("rope", pts, 0.0225, velvet, n=12, sub=0))
+    for s_ in (-1, 1):
+        a, b = Vector(pts[0 if s_ < 0 else -1]), Vector(pts[1 if s_ < 0 else -2])
+        d = (a - b).normalized()
+        q = [a - d * 0.030, a - d * 0.028, a + d * 0.004, a + d * 0.014, a + d * 0.022, a + d * 0.026]
+        p.append(mw.rod("ferrule", q, [0.0235, 0.0265, 0.0265, 0.0200, 0.0090, 0.0060], brass, n=12))
     return "VelvetRope", p
 
 
 @asset
 def drink_cart():
+    # Pirinç içki arabası: köşesi yuvarlak tepsiler, küpeşte, tekerler, şişeler, kesme bardaklar, buz kovası.
     p = []
     for z in (0.28, 0.78):
-        p.append(B("shelf", (0, 0, z), (0.8, 0.42, 0.025), wood_dark, bevel=0.006))
-        for sy in (-0.215, 0.215):
-            p.append(mw.cyl("rail", (0, sy, z + 0.06), 0.008, 0.8, brass, rot=(0, 90, 0), verts=12))
-    for sx in (-0.4, 0.4):
-        for sy in (-0.215, 0.215):
-            p.append(mw.cyl("leg", (sx, sy, 0.5), 0.011, 0.84, brass, verts=14))
-            p.append(mw.sphere("cap", (sx, sy, 0.925), (0.034, 0.034, 0.034), brass, segs=12))
-            p.append(mw.cyl("wheel", (sx, sy, 0.045), 0.045, 0.022, rubber, rot=(90, 0, 0), verts=20, bevel=0.004))
-        p.append(mw.cyl("side", (sx, 0, 0.84), 0.008, 0.43, brass, rot=(90, 0, 0), verts=12))
+        path = mw.rrect(0.836, 0.446, 0.045, 4)
+        p.append(mw.puck("shelf", (0, 0, z - 0.0125), 0.826, 0.436, 0.025, 0.042, wood_dark, 0.002, 4, steps=1, bottom=True))
+        p.append(mw.sweep("edge", path, [(0.004, -0.016), (0.004, 0.014), (-0.002, 0.017), (-0.006, 0.014), (-0.006, -0.016)], brass, at=z))
+        p.append(mw.rod("rail", [(x, y, z + 0.062) for x, y, _, _ in mw.rrect(0.830, 0.440, 0.045, 3)], 0.0055, brass, n=6, closed=True))
+        for x in (-0.2, 0.0, 0.2):
+            for sy in (-0.220, 0.220):
+                p.append(mw.rod("pin", [(x, sy, z + 0.010), (x, sy, z + 0.062)], 0.0042, brass, n=5, caps=False))
+    for sx in (-0.405, 0.405):
+        for sy in (-0.210, 0.210):
+            p.append(mw.spin("leg", (sx, sy, 0), [(0.0, 0.082), (0.015, 0.084), (0.015, 0.096), (0.0115, 0.102), (0.0115, 0.255), (0.016, 0.260), (0.016, 0.300), (0.0115, 0.305), (0.0115, 0.755), (0.016, 0.760), (0.016, 0.800), (0.0115, 0.805), (0.0115, 0.898), (0.0075, 0.905), (0.0150, 0.915), (0.0165, 0.926), (0.0110, 0.938), (0, 0.942)], brass, 10, ang=45))
+            p.append(mw.spin("wheel", (sx, sy, 0.045), [(0.030, -0.011), (0.041, -0.011), (0.045, -0.007), (0.045, 0.007), (0.041, 0.011), (0.030, 0.011)], wood_dark, 18, "y"))
+            p.append(mw.spin("rim", (sx, sy, 0.045), [(0, -0.009), (0.031, -0.009), (0.031, 0.009), (0.012, 0.009), (0.010, 0.014), (0, 0.015)], brass, 14, "y"))
+            for g in (-1, 1):
+                p.append(mw.cb("fork", (sx, sy + g * 0.0165, 0.066), (0.013, 0.003, 0.050), brass, 0.001))
+            p.append(mw.cb("yoke", (sx, sy, 0.088), (0.015, 0.036, 0.006), brass, 0.0015))
+    # İtme kolu
+    p.append(mw.rod("handle", [(0.405, -0.150, 0.842), (0.432, -0.135, 0.880), (0.437, -0.080, 0.890), (0.437, 0.080, 0.890), (0.432, 0.135, 0.880), (0.405, 0.150, 0.842)], 0.0075, brass, n=8, sub=2))
 
-    def bottle(x, y, z, m, h=0.2, r=0.036):
-        p.append(mw.cyl("body", (x, y, z + h / 2), r, h, m, verts=20, bevel=0.01))
-        p.append(mw.cyl("neck", (x, y, z + h + 0.045), r * 0.36, 0.09, m, verts=14))
-        p.append(mw.cyl("cork", (x, y, z + h + 0.1), r * 0.42, 0.025, brass, verts=14))
-        p.append(mw.cyl("label", (x, y, z + h * 0.45), r + 0.001, h * 0.4, old_white, verts=20))
+    def bottle(x, y, z, m, h=0.2, r=0.036, omuz=0.045):
+        t = h + 0.09
+        p.append(mw.spin("bottle", (x, y, z), [(0, 0), (r * 0.88, 0), (r, 0.006), (r, h * 0.20), (r, h - omuz * 0.4), (r * 0.80, h), (r * 0.44, h + omuz * 0.5), (r * 0.36, h + omuz), (r * 0.36, t - 0.012), (r * 0.44, t - 0.010), (r * 0.44, t), (0, t)], m, 14, ang=50))
+        p.append(mw.spin("cork", (x, y, z + t - 0.002), [(r * 0.40, 0), (r * 0.46, 0.006), (r * 0.46, 0.019), (r * 0.34, 0.0245), (0, 0.0245)], brass, 10))
+        p.append(mw.spin("label", (x, y, z), [(r, h * 0.26), (r + 0.0007, h * 0.265), (r + 0.0007, h * 0.68), (r, h * 0.685)], crystal, 14))
+        p.append(mw.spin("stripe", (x, y, z), [(r + 0.0006, h * 0.56), (r + 0.0012, h * 0.565), (r + 0.0012, h * 0.60), (r + 0.0006, h * 0.605)], brass, 14))
 
-    top = 0.793
+    top, alt = 0.7925, 0.2925
     bottle(-0.3, 0.09, top, bottle_a)
-    bottle(-0.2, 0.12, top, bottle_g, 0.23, 0.033)
-    bottle(-0.1, 0.09, top, bottle_a, 0.17, 0.042)
-    bottle(-0.28, 0.05, 0.293, bottle_g, 0.23, 0.033)
-    bottle(-0.16, 0.05, 0.293, bottle_a)
-    bottle(-0.04, 0.05, 0.293, bottle_g, 0.2)
-    p.append(mw.cyl("bucket", (0.22, 0.06, top + 0.075), 0.085, 0.15, brass, verts=28, bevel=0.01))
-    for k, (x, y) in enumerate(((0.2, 0.05), (0.26, 0.04), (0.22, 0.1))):
-        p.append(B("ice", (x, y, top + 0.155), (0.045, 0.045, 0.045), crystal, bevel=0.006, rot=(20 * k, 30, 15 * k)))
+    bottle(-0.2, 0.12, top, bottle_g, 0.2325, 0.033)
+    bottle(-0.1, 0.09, top, bottle_a, 0.15, 0.044, 0.03)
+    bottle(-0.28, 0.05, alt, bottle_g, 0.23, 0.033)
+    bottle(-0.16, 0.05, alt, bottle_a)
+    bottle(-0.04, 0.05, alt, bottle_g, 0.2)
+    # Buz kovası: kulplu, içi boş, buzlu
+    p.append(mw.spin("bucket", (0.22, 0.06, top), [(0, 0), (0.060, 0), (0.064, 0.005), (0.070, 0.045), (0.073, 0.047), (0.073, 0.053), (0.071, 0.055), (0.081, 0.140), (0.086, 0.146), (0.086, 0.152), (0.080, 0.154), (0.075, 0.148), (0.071, 0.110)], brass, 24, ang=45))
+    p.append(mw.spin("ice_bed", (0.22, 0.06, top), [(0.073, 0.118), (0, 0.130)], crystal, 12))
+    for s_ in (-1, 1):
+        p.append(mw.rod("ear", [(0.22 + s_ * 0.080, 0.06, top + 0.125), (0.22 + s_ * 0.100, 0.06, top + 0.118), (0.22 + s_ * 0.098, 0.06, top + 0.085), (0.22 + s_ * 0.076, 0.06, top + 0.080)], 0.0045, brass, n=6, sub=2, caps=False))
+    for k, (x, y) in enumerate(((0.195, 0.045), (0.25, 0.04), (0.225, 0.092), (0.18, 0.085))):
+        p.append(mw.cb("ice", (x, y, top + 0.142 + 0.004 * (k % 2)), (0.040, 0.040, 0.040), crystal, 0.005, rot=(20 * k, 30, 15 * k)))
+    # Kesme kristal bardaklar; içinde içki
     for x in (-0.22, -0.08, 0.06):
-        p.append(mw.cyl("glass", (x, -0.1, top + 0.045), 0.03, 0.09, crystal, verts=20, bevel=0.004))
-        p.append(mw.cyl("drink", (x, -0.1, top + 0.092), 0.025, 0.004, bottle_a, verts=20))
+        p.append(mw.spin("glass", (x, -0.1, top), [(0, 0), (0.024, 0), (0.026, 0.006), (0.0285, 0.050), (0.0300, 0.056), (0.0310, 0.090), (0.0290, 0.090), (0.0278, 0.066)], crystal, 10, ang=25))
+        p.append(mw.spin("drink", (x, -0.1, top), [(0.0282, 0.070), (0, 0.070)], bottle_a, 10))
+    # Alt rafta tepside iki ters bardak ve havlu
+    p.append(mw.spin("tray", (0.20, 0.0, alt), [(0.120, 0), (0.128, 0.004), (0.130, 0.014), (0.126, 0.015), (0.120, 0.006), (0, 0.005)], brass, 24, ang=50))
+    for x, y in ((0.155, 0.03), (0.235, 0.045), (0.205, -0.045)):
+        p.append(mw.spin("glass2", (x, y, alt + 0.005), [(0.0310, 0), (0.0300, 0.036), (0.0285, 0.042), (0.0260, 0.080), (0.0240, 0.086), (0, 0.086)], crystal, 10, ang=25))
     return "DrinkCart", p
 
 
@@ -1729,13 +2297,29 @@ def dev_cctv():
 
 @asset
 def dev_package():
-    p = [B("box", (0, 0, 0), (0.6, 0.45, 0.4), card, bevel=0.008)]
-    p.append(B("tape", (0, 0, 0.0015), (0.608, 0.06, 0.404), butter, bevel=0.002))
-    p.append(B("seam", (0, 0, 0.2025), (0.6, 0.004, 0.002), wood_dark, bevel=0.0005))
-    p.append(B("label", (0.15, -0.228, 0.03), (0.18, 0.004, 0.13), paper, bevel=0.001))
-    for k in range(5):
-        p.append(B("bar", (0.09 + k * 0.022, -0.231, 0.0), (0.004 + 0.004 * (k % 3), 0.002, 0.04), dark, bevel=0.0005))
-    p.append(B("stamp", (-0.18, -0.228, 0.08), (0.09, 0.004, 0.09), coral, bevel=0.001, rot=(0, 8, 0)))
+    # 0,6 x 0,45 x 0,4 sipariş paketi, köken ortada
+    f = -0.225
+    p = koli(0.602, 0.45, 0.403, butter, 9)
+    p.append(mw.puck("label", (0.140, f, 0.030), 0.20, 0.145, 0.0014, 0.007, paper, bev=0.0005, s=2, axis="y", steps=1))
+    p.append(mw.tile("head", (0.140, f - 0.0016, 0.087), 0.176, 0.014, coral))
+    for u, v, a in ((-0.030, 0.062, 0.116), (-0.040, 0.050, 0.096), (-0.034, 0.038, 0.108)):
+        p.append(mw.tile("txt", (0.140 + u, f - 0.0016, 0.030 + v - 0.012), a, 0.0055, ink))
+    for k in range(17):
+        p.append(mw.tile("bar", (0.140 - 0.080 + k * 0.0100, f - 0.0016, -0.012), 0.0024 + 0.0026 * ((k * 5) % 3), 0.036, ink))
+    # Kırılır mührü: yuvarlak halka içinde yıldız
+    o = mw.sweep("stamp", mw.rrect(0.094, 0.094, 0.047, 5), [(-0.0045, 0), (-0.0045, 0.0009), (0.0045, 0.0009), (0.0045, 0)], coral, plane="xz")
+    o.location, o.rotation_euler = (-0.190, f, 0.075), (0, math.radians(8), 0)
+    p.append(o)
+    st = [((0.030 if k % 2 == 0 else 0.0125) * math.sin(-k * math.pi / 5), (0.030 if k % 2 == 0 else 0.0125) * math.cos(-k * math.pi / 5)) for k in range(10)]
+    p.append(mw.slab("star", st, 0.0009, coral, 0, "y", (-0.190, f, 0.075), (0, 8, 0), bottom=False))
+    # Sicim: iki tur ve düğüm
+    for x in (-0.062, -0.052):
+        path = [(-0.2275, -0.2015 + 0.006), (0.2275, -0.2015 + 0.006), (0.2275, 0.2025), (-0.2275, 0.2025)]
+        p.append(mw.rod("twine", [(x, a, b) for a, b in path], 0.0024, paper, n=5, closed=True))
+    p.append(mw.sphere("knot", (-0.057, -0.2285, 0.06), (0.018, 0.009, 0.014), paper, segs=8))
+    for s_ in (-1, 1):
+        p.append(mw.rod("bow", [(-0.057, -0.2290, 0.060), (-0.057 + s_ * 0.022, -0.2300, 0.078), (-0.057 + s_ * 0.040, -0.2295, 0.066), (-0.057 + s_ * 0.022, -0.2300, 0.054), (-0.057, -0.2290, 0.060)], 0.0021, paper, n=5, sub=3))
+        p.append(mw.rod("end", [(-0.057, -0.2290, 0.060), (-0.057 + s_ * 0.012, -0.2295, 0.030), (-0.057 + s_ * 0.020, -0.2285, 0.006)], 0.0021, paper, n=5, sub=2))
     return "Dev_Package", p
 
 
@@ -1776,11 +2360,33 @@ def dev_bottle():
     return "Dev_Bottle", p
 
 
-def chip(p, x, y, z, m, seed):
-    p.append(mw.cyl("chip", (x, y, z), 0.02, 0.0085, m, verts=28, bevel=0.0015))
-    for k in range(6):
-        a = k * math.pi / 3 + seed
-        p.append(B("edge", (x + 0.0185 * math.cos(a), y + 0.0185 * math.sin(a), z), (0.0042, 0.007, 0.0089), white, bevel=0.0006, rot=(0, 0, math.degrees(a)), segs=1))
+def chip(p, x, y, z, m, seed, top=True):
+    """Kil fiş: yuvarlak kenar, yana ve üste dönen sekiz krem leke; en üsttekinde iç halka oluğu."""
+    R_, H, spot = 0.0206, 0.0087, 9.0
+    ang, sp = [], []
+    for k in range(8):
+        c = k * 45
+        for a, s_ in ((c - spot, True), (c, True), (c + spot, False), (c + 22.5, False)):
+            ang.append(math.radians(a) + seed)
+            sp.append(s_)
+    prof = [(R_ - 0.0011, 0.0), (R_, 0.0013), (R_, H - 0.0015), (R_ - 0.0012, H)]
+    spots = 3
+    if top:
+        prof += [(0.0150, H), (0.0146, H - 0.0006), (0.0139, H - 0.0006), (0.0135, H - 0.0001)]
+        spots = 4
+    else:
+        prof.append((R_ - 0.0042, H))
+    n = len(ang)
+    vs = [(r * math.cos(a), r * math.sin(a), h) for r, h in prof for a in ang]
+    fs, fm = [], []
+    for i in range(len(prof) - 1):
+        for j in range(n):
+            fs.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+            fm.append(1 if sp[j] and i < spots + (0 if top else 1) else 0)
+    if top:
+        fs.append(tuple(range((len(prof) - 1) * n, len(prof) * n)))
+        fm.append(0)
+    p.append(mw.raw("chip", vs, fs, [m, cream], 40, (x, y, z - H / 2 - 0.0001), fm=fm))
 
 
 @asset
@@ -1789,55 +2395,205 @@ def dev_chips():
     random.seed(2)
     for i, (x, y, n, m) in enumerate(((0, 0, 6, chip_r), (0.045, 0.012, 4, chip_b), (0.018, -0.042, 3, chip_g))):
         for k in range(n):
-            chip(p, x + random.uniform(-0.0015, 0.0015), y + random.uniform(-0.0015, 0.0015), 0.0045 + k * 0.0088, m, random.uniform(0, 1))
+            chip(p, x + random.uniform(-0.0012, 0.0012), y + random.uniform(-0.0012, 0.0012), 0.0045 + k * 0.0088, m, random.uniform(0, 1), top=k == n - 1)
     return "Dev_Chips", p
+
+
+def pip(name, x, y, z, s, m, kind, up=True):
+    """Kart işareti (kupa ya da karo): 0,25 mm kabartma, yazı yok."""
+    if kind == "karo":
+        pts = [(0, -1.25), (0.33, -0.55), (0.9, 0), (0.33, 0.55), (0, 1.25), (-0.33, 0.55), (-0.9, 0), (-0.33, -0.55)]
+    else:
+        pts = []
+        for k in range(16):
+            t = -2 * math.pi * (k + 0.5) / 16 + math.pi
+            pts.append((math.sin(t) ** 3, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 15))
+        pts = pts if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) > 0 else pts[::-1]
+    o = mw.slab(name, [(a * s, b * s) for a, b in pts], 0.00025, m, 0, bottom=False)
+    o.location = (x, y, z)
+    if not up:
+        o.rotation_euler = (math.pi, 0, 0)
+    return o
+
+
+def card_back(p, x, y, z, w, h, m, rot=0.0):
+    """Kart sırtı: ince çerçeve ve baklava örgü; örgü araları renkli, çizgiler kağıt renginde."""
+    c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+
+    def at(o, dx=0.0, dy=0.0):
+        o.location = (x + dx * c - dy * s_, y + dx * s_ + dy * c, z)
+        o.rotation_euler = (0, 0, math.radians(rot))
+        p.append(o)
+
+    sec = [(-0.0006, 0.0), (-0.0006, 0.0003), (0.0006, 0.0003), (0.0006, 0.0)]
+    at(mw.sweep("line", mw.rrect(w, h, 0.003, 2), [(a * 1.3, b) for a, b in sec], m))
+    iw, ih, nx, ny = w - 0.006, h - 0.006, 4, 6
+    gx, gy = iw / nx, ih / ny
+    for j in range(-ny, ny + 1):
+        for i in range(-nx, nx + 1):
+            if (i + j) % 2:
+                continue
+            cx, cy = i * gx / 2, j * gy / 2
+            q = [(cx + a * gx * 0.43, cy + b * gy * 0.43) for a, b in ((0, -1), (1, 0), (0, 1), (-1, 0))]
+            q = [(min(iw / 2, max(-iw / 2, a)), min(ih / 2, max(-ih / 2, b))) for a, b in q]
+            q = [v for k, v in enumerate(q) if v != q[k - 1]]
+            if len(q) > 2 and abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1]))) > 1e-7:
+                at(mw.raw("dia", [(a, b, 0.00025) for a, b in q], [tuple(range(len(q)))], m))
 
 
 @asset
 def dev_deck():
-    p = [B("deck", (0, 0, 0.009), (0.062, 0.088, 0.018), paper, bevel=0.002)]
-    p.append(B("back", (0, 0, 0.0186), (0.056, 0.082, 0.0012), chip_r, bevel=0.0005))
-    p.append(B("dia", (0, 0, 0.0195), (0.022, 0.022, 0.0008), white, bevel=0.0003, rot=(0, 0, 45)))
-    p.append(B("loose", (0.03, -0.045, 0.001), (0.062, 0.088, 0.0012), paper, bevel=0.0004, rot=(0, 0, 24)))
-    p.append(B("pip", (0.03, -0.045, 0.002), (0.018, 0.018, 0.0008), chip_r, bevel=0.0003, rot=(0, 0, 69)))
+    # Deste: kenarı kart kart okunan, hafif kaymış yığın; yanında yüzü açık tek kart.
+    p, H, n = [], 0.0185, 4
+    random.seed(5)
+    vs, fs = [], []
+    path = mw.rrect(0.062, 0.088, 0.0045, 3)
+    c = len(path)
+    rows = []
+    for k in range(n):
+        dx, dy = random.uniform(-0.0008, 0.0008), random.uniform(-0.0008, 0.0008)
+        a, b = k * H / n, (k + 1) * H / n
+        rows += [(dx, dy, -0.0006, a), (dx, dy, 0, a + 0.0006), (dx, dy, 0, b - 0.0006), (dx, dy, -0.0006, b)]
+    for dx, dy, off, h in rows:
+        vs += [(x + dx + nx * off, y + dy + ny * off, h) for x, y, nx, ny in path]
+    fs = [(k * c + j, k * c + (j + 1) % c, (k + 1) * c + (j + 1) % c, (k + 1) * c + j) for k in range(len(rows) - 1) for j in range(c)]
+    fs.append(tuple(range((len(rows) - 1) * c, len(rows) * c)))
+    p.append(mw.raw("deck", vs, fs, paper, 30))
+    card_back(p, rows[-1][0], rows[-1][1], H, 0.055, 0.081, chip_r)
+    p.append(mw.puck("loose", (0.030, -0.045, 0), 0.062, 0.088, 0.0013, 0.0045, paper, bev=0.0004, s=3, rot=(0, 0, 24), steps=1))
+    a = math.radians(24)
+    for u, v, s_, k in ((0, 0, 0.0125, "kupa"), (-0.0225, 0.034, 0.0040, "kupa"), (0.0225, -0.034, 0.0040, "kupa")):
+        o = pip("pip", 0.030 + u * math.cos(a) - v * math.sin(a), -0.045 + u * math.sin(a) + v * math.cos(a), 0.0013, s_, chip_r, k)
+        o.rotation_euler = (0, 0, a + (math.pi if v < -0.01 else 0))
+        p.append(o)
+    p.append(mw.cb("dia", (0, 0, H + 0.0005), (0.017, 0.017, 0.0010), paper, 0.0003, rot=(0, 0, 45)))
+    p.append(mw.cb("dia2", (0, 0, H + 0.0010), (0.010, 0.010, 0.0008), chip_r, 0.0002, rot=(0, 0, 45)))
     return "Dev_CardDeck", p
 
 
 @asset
 def dev_plate():
-    # Obur misafirin tabağı: börekler, peçete, çay
-    p = [mw.cyl("plate", (0, 0, 0.007), 0.115, 0.014, white, verts=40, bevel=0.005), mw.torus("rim", (0, 0, 0.014), 0.106, 0.007, sky)]
+    # Obur misafirin tabağı: seramik tabak (bordo halka), susamlı börekler, katlı peçete, çay.
+    prof = [(0.066, 0.0), (0.072, 0.0015), (0.098, 0.0085), (0.1135, 0.0135), (0.1150, 0.0160), (0.1125, 0.0175), (0.098, 0.0140), (0.074, 0.0085), (0.066, 0.0070), (0, 0.0070)]
+    p = [mw.spin("plate", (0, 0, 0), prof, stoneware, 36, ang=50)]
+    p.append(mw.spin("band", (0, 0, 0.0008), [(0.1050, 0.01580), (0.1010, 0.01475)], chip_r, 36))
     random.seed(8)
-    for k in range(7):
-        a = k * 0.95
-        r = 0.055 if k < 6 else 0
-        p.append(B("borek", (r * math.cos(a), r * math.sin(a), 0.032 + (0.03 if k == 6 else 0)), (0.075, 0.042, 0.03), pastry, bevel=0.012, rot=(0, 0, math.degrees(a) + 90), segs=4))
-    p.append(B("nap", (-0.17, -0.02, 0.004), (0.09, 0.12, 0.006), cloth_w, bevel=0.002, rot=(0, 0, 8)))
-    p.append(mw.cyl("saucer", (0.17, 0.03, 0.005), 0.045, 0.008, white, verts=28, bevel=0.003))
-    p.append(mw.cyl("tea", (0.17, 0.03, 0.045), 0.023, 0.072, coral, verts=24, bevel=0.006))
-    p.append(mw.cyl("teatop", (0.17, 0.03, 0.082), 0.02, 0.004, wood_dark, verts=24))
+
+    def borek(x, y, z, rot, tilt=0.0):
+        L, w, h = 0.076, 0.040, 0.030
+        rings = []
+        for k in range(8):
+            t = k / 7 * 2 - 1
+            s_ = max(0.30, (1 - abs(t) ** 3.2) ** 0.5)
+            rings.append((h * s_ * (1 + 0.05 * (k % 2)), w * s_ * (1 + 0.04 * ((k + 1) % 2)), 0.5 * min(h, w) * s_ * 0.95, t * L / 2))
+        o = mw.rr("borek", (0, 0, 0), rings, pastry, s=2, ang=60)
+        o.rotation_euler = (math.radians(tilt), math.radians(90), math.radians(rot))
+        o.location = (x, y, z)
+        p.append(o)
+        c, s2 = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        for q in range(4):
+            u, v = random.uniform(-0.024, 0.024), random.uniform(-0.009, 0.009)
+            p.append(mw.raw("susam", [(-0.0026, 0, 0), (0, -0.0014, 0.0005), (0.0026, 0, 0), (0, 0.0014, 0.0005), (0, 0, 0.0016)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], stoneware, 80, (x + u * c - v * s2, y + u * s2 + v * c, z + 0.0146), (0, 0, random.uniform(0, 180))))
+
+    for k in range(6):
+        a = math.radians(k * 60 + 8)
+        borek(0.056 * math.cos(a), 0.056 * math.sin(a), 0.0225, k * 60 + 98)
+    borek(0.004, -0.002, 0.0505, 28)
+    p.append(mw.puck("nap", (-0.171, -0.020, 0), 0.090, 0.120, 0.0032, 0.004, cloth_w, bev=0.0012, s=2, rot=(0, 0, 8), steps=1))
+    p.append(mw.puck("nap2", (-0.1735, -0.018, 0.0030), 0.080, 0.112, 0.0030, 0.004, cloth_w, bev=0.0012, s=2, rot=(0, 0, 5), steps=1))
+    p.append(mw.spin("saucer", (0.17, 0.03, 0), [(0.024, 0), (0.030, 0.0012), (0.0425, 0.0062), (0.0450, 0.0080), (0.0425, 0.0088), (0.030, 0.0050), (0, 0.0046)], stoneware, 24, ang=50))
+    p.append(mw.spin("sband", (0.17, 0.03, 0.0006), [(0.0400, 0.0080), (0.0378, 0.0073)], chip_r, 24))
+    tea = [(0, 0.0046), (0.0150, 0.0046), (0.0185, 0.0075), (0.0215, 0.022), (0.0185, 0.045), (0.0205, 0.070), (0.0232, 0.0835), (0.0224, 0.0840), (0.0195, 0.070)]
+    p.append(mw.spin("tea", (0.17, 0.03, 0), tea, chip_r, 20, ang=60))
+    p.append(mw.disc("teatop", (0.17, 0.03, 0.0735), 0.0203, wood_dark, 20))
     return "Dev_Plate", p
+
+
+@asset
+def dev_borek():
+    # Oburun elindeki kol böreği: köken alt ucu, 0,15 m; ısırdıkça kısalır (Unity y ölçeği), kağıdı ayrı model.
+    rings = []
+    for k in range(15):
+        t = k / 14
+        e = max(0.45, min(1, math.sin(math.pi * min(1, max(0, t * 0.94 + 0.03))) * 3.2))
+        r = 0.0225 * e * (1 + 0.045 * (k % 2))
+        rings.append((2 * r, 2 * r * 0.92, r * 0.90, 0.004 + t * 0.146))
+    p = [mw.rr("borek", (0, 0, 0), rings, pastry, s=3, ang=70)]
+    random.seed(4)
+    for q in range(16):
+        a, z = random.uniform(0, 360), random.uniform(0.07, 0.138)
+        c, s2 = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.append(mw.raw("susam", [(-0.0026, 0, 0), (0, -0.0014, 0.0005), (0.0026, 0, 0), (0, 0.0014, 0.0005), (0, 0, 0.0016)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], stoneware, 80, (0.0222 * c, 0.0212 * s2, z), (90, 0, a + 90)))
+    return "Dev_Borek", p
+
+
+@asset
+def dev_borek_paper():
+    # Böreğin alt yarısını saran yağlı kağıt: ağzı dalgalı, bir köşesi kıvrık.
+    v, f, n = [], [], 28
+    for i, (r, z) in enumerate(((0.0215, 0.0), (0.0250, 0.012), (0.0258, 0.045), (0.0268, 0.080), (0.0292, 0.092))):
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            wave = (0.0016 * math.sin(a * 5 + i) + 0.0010 * math.sin(a * 9)) * (0.3 + i * 0.25)
+            top = (0.010 * math.sin(a * 2 + 0.6) + 0.004 * math.sin(a * 5)) if i == 4 else 0
+            v.append(((r + wave) * math.cos(a), (r + wave) * math.sin(a), z + top))
+    for i in range(4):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            f += [(a, b, b + n, a + n), (a + n, b + n, b, a)]
+    f.append(tuple(range(n))[::-1])
+    return "Dev_BorekPaper", [mw.raw("kagit", v, f, paper, 60)]
 
 
 @asset
 def dev_card():
     # Tek kart: üst yüz desenli arka, alt yüz sayı tarafı (kart açılınca 180 döner)
-    p = [B("card", (0, 0, 0), (0.09, 0.128, 0.0024), paper, bevel=0.0008)]
-    p.append(B("back", (0, 0, 0.0014), (0.08, 0.118, 0.0008), chip_b, bevel=0.0003))
-    p.append(B("dia", (0, 0, 0.0019), (0.034, 0.034, 0.0006), white, bevel=0.0002, rot=(0, 0, 45)))
-    for x, y, s in ((0, 0, 0.028), (-0.03, 0.045, 0.011), (0.03, -0.045, 0.011)):
-        p.append(B("pip", (x, y, -0.0014), (s, s, 0.0008), chip_r, bevel=0.0002, rot=(0, 0, 45)))
+    p = [mw.puck("card", (0, 0, -0.0012), 0.09, 0.128, 0.0024, 0.0062, paper, bev=0.0007, s=4, steps=1, bottom=True)]
+    card_back(p, 0, 0, 0.0012, 0.080, 0.118, chip_b)
+    p.append(mw.cb("dia", (0, 0, 0.0016), (0.024, 0.024, 0.0010), paper, 0.0003, rot=(0, 0, 45)))
+    p.append(mw.cb("dia2", (0, 0, 0.0019), (0.015, 0.015, 0.0008), chip_b, 0.0003, rot=(0, 0, 45)))
+    for x, y, s_ in ((0, 0, 0.0195), (-0.033, 0.050, 0.0062), (0.033, -0.050, 0.0062)):
+        p.append(pip("pip", x, y, -0.0012, s_, chip_r, "karo", up=False))
+    o = mw.sweep("fline", mw.rrect(0.060, 0.098, 0.004, 2), [(-0.0004, 0.0), (-0.0004, 0.0003), (0.0004, 0.0003), (0.0004, 0.0)], chip_r)
+    o.location, o.rotation_euler = (0, 0, -0.0012), (math.pi, 0, 0)
+    p.append(o)
     return "Dev_Card", p
 
 
 @asset
 def dev_money():
-    # Sepetteki para: bantlı desteler
+    # Sepetteki para: kağıt bantlı, kenarı tabaka tabaka desteler
     p = []
     random.seed(11)
-    for x, y, z, a in ((-0.12, -0.06, 0.02, 8), (0.05, -0.07, 0.02, -12), (0.13, 0.06, 0.02, 80), (-0.06, 0.07, 0.02, -4), (0.0, 0.0, 0.06, 25), (-0.11, 0.03, 0.06, 95), (0.1, -0.01, 0.06, -20)):
-        p.append(B("wad", (x, y, z), (0.16, 0.075, 0.036), money, bevel=0.004, rot=(0, 0, a)))
-        p.append(B("band", (x, y, z), (0.022, 0.078, 0.039), paper, bevel=0.002, rot=(0, 0, a)))
+    for i, (x, y, z, a) in enumerate(((-0.12, -0.06, 0.02, 8), (0.05, -0.07, 0.02, -12), (0.13, 0.06, 0.02, 80), (-0.06, 0.07, 0.02, -4), (0.0, 0.0, 0.06, 25), (-0.11, 0.03, 0.06, 95), (0.1, -0.01, 0.06, -20))):
+        L, W, H, n = 0.158, 0.0735, 0.0365, 5
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        path = [(-L / 2, -W / 2), (L / 2, -W / 2), (L / 2, W / 2), (-L / 2, W / 2)]
+        rows = []
+        for k in range(n):
+            dx, dy = (random.uniform(-0.0022, 0.0022), random.uniform(-0.0012, 0.0012))
+            b, t = k * H / n, (k + 1) * H / n
+            rows += [(dx, dy, 0.0011, b), (dx, dy, 0, b + 0.0014), (dx, dy, 0, t - 0.0014), (dx, dy, 0.0011, t)]
+        vs = [(px * (1 - 2 * o / L) + dx, py * (1 - 2 * o / W) + dy, h - H / 2) for dx, dy, o, h in rows for px, py in path]
+        # Uçlar hafif kabarık: bant ortayı sıkıyor
+        vs = [(vx, vy, vz * (1 + 0.05 * (abs(vx) > 0.05))) for vx, vy, vz in vs]
+        fs = [(k * 4 + j, k * 4 + (j + 1) % 4, (k + 1) * 4 + (j + 1) % 4, (k + 1) * 4 + j) for k in range(len(rows) - 1) for j in range(4)] + [(3, 2, 1, 0), tuple(range(len(vs) - 4, len(vs)))]
+        p.append(mw.raw("wad", vs, fs, money, 25, (x, y, z), (0, 0, a)))
+        p.append(mw.cb("band", (x, y, z), (0.024, 0.0775, 0.0392), paper, 0.0022, rot=(0, 0, a)))
+        # Üst banknotun baskısı: çerçeve ve iki madalyon
+        top = z + H / 2 * 1.05 + 0.0002
+        o = mw.sweep("frame", mw.mitre([(-0.070, -0.028), (0.070, -0.028), (0.070, 0.028), (-0.070, 0.028)]), [(-0.0012, 0), (-0.0012, 0.0006), (0.0012, 0.0006), (0.0012, 0)], chip_g)
+        o.location, o.rotation_euler = (x + rows[-1][0] * ca, y + rows[-1][0] * sa, top), (0, 0, math.radians(a))
+        p.append(o)
+        for u in (-0.040, 0.040):
+            d = mw.disc("med", (x + u * ca, y + u * sa, top + 0.0005), 0.0145, chip_g, 14)
+            d.scale = (0.8, 1.0, 1)
+            d.rotation_euler = (0, 0, math.radians(a))
+            p.append(d)
+            d = mw.disc("med2", (x + u * ca, y + u * sa, top + 0.0009), 0.0095, money, 12)
+            d.scale = (0.8, 1.0, 1)
+            d.rotation_euler = (0, 0, math.radians(a))
+            p.append(d)
     return "Dev_Money", p
 
 
@@ -1892,13 +2648,57 @@ def dev_crate():
     return "Dev_Crate", p
 
 
+def koli(w, d, h, tp, seed):
+    """Oluklu mukavva koli: kapakları yarıktan ayrık, ağız çizgisi görünen, bandı ucundan yırtık gövde. Köken ortada."""
+    random.seed(seed)
+    p = [mw.gbox("box", (0, 0, 0), (w, d, h - 0.004), karton, r=0.007, steps=1, cuts=(3, 3, 3))]
+
+    def sag(c):
+        # Taşınmış koli: yüzler hafif şişkin, köşeler ezik
+        u, v, t = c.x / (w / 2), c.y / (d / 2), c.z / (h / 2)
+        k = 1 - 0.010 * (abs(u) * abs(v) * abs(t)) ** 3
+        return Vector((c.x * k, c.y * k, c.z * k))
+
+    mw.warp(p[0], sag)
+    g = 0.0035
+    for sy in (-1, 1):
+        p.append(mw.cb("flap", (0, sy * (d / 4 + g / 4 - 0.001), h / 2 - 0.0012), (w - 0.012, d / 2 - g - 0.006, 0.0038), karton, 0.0014))
+    # Bant: üstte boydan boya, yanlarda aşağı kıvrılıp zikzak biter
+    bw, drop = 0.058, 0.105
+    p.append(mw.cb("tape", (0, 0, h / 2 + 0.0008), (w + 0.0012, bw, 0.0012), tp, 0.0004))
+    for sx in (-1, 1):
+        zig = [(-bw / 2, 0), (-bw / 2, -drop)]
+        for k in range(1, 6):
+            zig.append((-bw / 2 + bw * k / 6, -drop + (0.007 if k % 2 else -0.002) + random.uniform(-0.002, 0.002)))
+        zig += [(bw / 2, -drop + 0.004), (bw / 2, 0)]
+        p.append(mw.raw("tapeend", [(sx * (w / 2 + 0.0009), y * sx, h / 2 + 0.0012 + z) for y, z in zig], [tuple(range(len(zig)))], tp))
+    return p
+
+
 @asset
 def dev_carton():
     # 0,5 m karton koli, köken ortada
-    p = [B("box", (0, 0, 0), (0.5, 0.5, 0.5), card, bevel=0.008), B("tape", (0, 0, 0.001), (0.506, 0.06, 0.503), butter, bevel=0.002)]
-    p.append(B("label", (0.1, -0.253, 0.08), (0.17, 0.004, 0.12), paper, bevel=0.001))
-    p.append(B("arrow", (-0.14, -0.253, -0.1), (0.02, 0.004, 0.12), coral, bevel=0.001))
-    p.append(B("arrowh", (-0.14, -0.253, -0.04), (0.05, 0.004, 0.05), coral, bevel=0.001, rot=(0, 45, 0)))
+    w = 0.5
+    f = -w / 2
+    p = koli(0.502, 0.500, 0.503, butter, 3)
+    p.append(mw.puck("label", (0.100, f, 0.080), 0.17, 0.12, 0.0014, 0.006, paper, bev=0.0005, s=2, axis="y", steps=1))
+    for k, (u, v, a, b) in enumerate(((-0.028, 0.034, 0.080, 0.012), (-0.008, 0.012, 0.120, 0.005), (-0.018, 0.000, 0.100, 0.005), (-0.030, -0.012, 0.076, 0.005))):
+        p.append(mw.tile("txt", (0.100 + u, f - 0.0016, 0.080 + v), a, b, ink))
+    for k in range(11):
+        p.append(mw.tile("bar", (0.100 - 0.066 + k * 0.0085, f - 0.0016, 0.080 - 0.038), 0.0022 + 0.0022 * ((k * 7) % 3), 0.022, ink))
+    # "Bu taraf yukarı" okları ve yer çizgisi, bardak işareti
+    for x in (-0.165, -0.115):
+        p.append(mw.slab("arrow", [(x - 0.007, -0.165), (x + 0.007, -0.165), (x + 0.007, -0.105), (x + 0.021, -0.105), (x, -0.075), (x - 0.021, -0.105), (x - 0.007, -0.105)], 0.0008, coral, 0, "y", (0, f - 0.0002, 0), bottom=False))
+    p.append(mw.tile("line", (-0.140, f - 0.0010, -0.178), 0.085, 0.007, coral))
+    # Taşıma deliği: kabartma çerçeve ve koyu yarık
+    for sx in (-1, 1):
+        pts = mw.rrect(0.096, 0.030, 0.015, 3)
+        o = mw.sweep("grip", pts, [(-0.0035, 0), (-0.0035, 0.0012), (0.0035, 0.0012), (0.0035, 0)], karton, plane="xz")
+        o.location, o.rotation_euler = (sx * (w / 2 + 0.0016), 0.0, 0.055), (0, 0, math.radians(90 * sx))
+        p.append(o)
+        o = mw.raw("griphole", [(x, -0.0006, y) for x, y, _, _ in pts], [tuple(range(len(pts)))], ink)
+        o.location, o.rotation_euler = (sx * (w / 2 + 0.0016), 0.0, 0.055), (0, 0, math.radians(90 * sx))
+        p.append(o)
     return "Dev_Carton", p
 
 
@@ -2814,21 +3614,34 @@ def bar_front():
 
 @asset
 def bar_stool():
-    # Bar taburesi, oturak 0,76 m; oturak hafif yamuk.
-    p = [mw.cyl("base", (0, 0, 0.018), 0.20, 0.036, chrome, verts=32, bevel=0.012), mw.sphere("hub", (0, 0, 0.04), (0.16, 0.16, 0.07), chrome, segs=20)]
-    p.append(mw.cyl("post", (0, 0, 0.36), 0.026, 0.66, chrome, verts=18))
-    p.append(mw.cyl("collar", (0, 0, 0.52), 0.036, 0.10, brass, verts=18, bevel=0.006))
-    p.append(mw.torus("ring", (0, 0, 0.27), 0.155, 0.012, brass, rot=(0, 0, 0)))
+    # Bar taburesi, oturak 0,76 m; oturak hafif yamuk. Kademeli taban, perçinli pirinç çember, fitilli minder.
+    p = [mw.spin("base", (0, 0, 0), [(0.196, 0), (0.200, 0.004), (0.200, 0.014), (0.192, 0.022), (0.150, 0.029), (0.086, 0.038), (0.060, 0.050), (0.044, 0.070), (0.034, 0.090), (0.0265, 0.100), (0.0265, 0.455), (0.031, 0.458)], chrome, 32, ang=42)]
+    p.append(mw.spin("collar", (0, 0, 0), [(0.026, 0.448), (0.036, 0.452), (0.037, 0.460), (0.033, 0.468), (0.033, 0.552), (0.037, 0.560), (0.036, 0.568), (0.024, 0.574)], brass, 18, ang=42))
+    p.append(mw.spin("post2", (0, 0, 0), [(0.020, 0.570), (0.020, 0.655), (0.060, 0.668), (0.075, 0.690)], chrome, 16))
+    p.append(mw.rod("ring", [(0.160 * math.cos(2 * math.pi * k / 28), 0.160 * math.sin(2 * math.pi * k / 28), 0.27) for k in range(28)], 0.0115, brass, n=8, closed=True))
+    p.append(mw.spin("ringhub", (0, 0, 0.27), [(0.026, -0.022), (0.034, -0.018), (0.034, 0.018), (0.026, 0.022)], brass, 16))
     for t in (0, 120, 240):
         a = math.radians(t)
-        p.append(mw.cyl("spoke", (0.077 * math.cos(a), 0.077 * math.sin(a), 0.27), 0.008, 0.155, brass, rot=(0, 90, t), verts=8))
-    tilt = (2.5, -3, 0)
-    p.append(mw.cyl("pan", (0, 0, 0.69), 0.165, 0.03, chrome, rot=tilt, verts=32, bevel=0.006))
-    p.append(mw.cyl("seat", (0, 0, 0.735), 0.19, 0.085, bar_velvet, rot=tilt, verts=36, bevel=0.034))
-    p.append(mw.torus("pipe", (0, 0, 0.703), 0.186, 0.009, brass, rot=tilt))
-    p.append(mw.sphere("btn", (0, 0, 0.777), (0.034, 0.034, 0.012), brass, segs=12))
-    p.append(B("patch", (0.09, -0.07, 0.779), (0.07, 0.05, 0.003), tape, bevel=0.001, rot=(2.5, -3, 28)))
-    return "Bar_Stool", p
+        p.append(mw.rod("spoke", [(0.030 * math.cos(a), 0.030 * math.sin(a), 0.27), (0.152 * math.cos(a), 0.152 * math.sin(a), 0.27)], 0.0075, brass, n=6, caps=False))
+    seat = []
+    seat.append(mw.spin("pan", (0, 0, 0.735), [(0, -0.060), (0.150, -0.060), (0.168, -0.052), (0.176, -0.048), (0.178, -0.044), (0.178, -0.024), (0.174, -0.020)], brass, 32, ang=42))
+    for k in range(12):
+        a = 30 * k
+        o = mw.spin("rivet", (0, 0, 0.735), [(0.0055, 0.1775), (0.0040, 0.1805), (0, 0.1812)], brass, 6, "y")
+        for v in o.data.vertices:
+            v.co.z -= 0.034
+        o.data.transform(mw.Matrix.Rotation(math.radians(a), 4, "Z"))
+        seat.append(o)
+    seat.append(mw.spin("cushion", (0, 0, 0.735), [(0.170, -0.022), (0.184, -0.014), (0.1895, 0.0), (0.1885, 0.014), (0.1845, 0.0215), (0.1805, 0.0235), (0.181, 0.0275), (0.172, 0.0345), (0.145, 0.0395), (0.090, 0.0418), (0.030, 0.0395), (0.0, 0.0370)], bar_velvet, 36, ang=80))
+    seat.append(mw.rod("piping", [(0.1840 * math.cos(2 * math.pi * k / 36), 0.1840 * math.sin(2 * math.pi * k / 36), 0.735 + 0.0245) for k in range(36)], 0.0038, bar_velvet, n=5, closed=True))
+    seat.append(mw.spin("btn", (0, 0, 0.735), [(0.016, 0.0375), (0.0165, 0.0415), (0.010, 0.0460), (0, 0.0475)], brass, 12, ang=60))
+    q = [(0.035 * a, 0.024 * b) for a, b in ((-1, -1), (0.4, -1.05), (1, -0.9), (1.02, 0.2), (0.95, 1), (-0.3, 0.95), (-1.05, 1.02))]
+    seat.append(mw.slab("patch", q, 0.0026, tape, 0.0008, loc=(0.092, -0.070, 0.7752), rot=(1.5, 1.5, 28)))
+    tilt = mw.Matrix.Translation((0, 0, 0.735)) @ mw.Matrix.Rotation(math.radians(-3), 4, "Y") @ mw.Matrix.Rotation(math.radians(2.5), 4, "X") @ mw.Matrix.Translation((0, 0, -0.735))
+    for o in seat:
+        bpy.context.view_layer.update()
+        o.matrix_world = tilt @ o.matrix_world
+    return "Bar_Stool", p + seat
 
 
 @asset
@@ -2855,38 +3668,60 @@ def bar_neon_duck():
 
 @asset
 def bar_pendant():
-    # Tavandan sarkan lamba: abajuru makine tamburu. Köken tavan bağlantısı, 0,85 m aşağı.
-    p = [mw.cyl("rose", (0, 0, -0.012), 0.05, 0.024, brass, verts=20, bevel=0.006), mw.cyl("cord", (0, 0, -0.31), 0.006, 0.60, rubber, verts=8)]
-    p.append(mw.cyl("neck", (0, 0, -0.61), 0.03, 0.06, brass, verts=18, bevel=0.006))
-    p.append(lathe("shade", 0, 0, -0.84, [(0.150, 0), (0.158, 0.006), (0.150, 0.12), (0.110, 0.18), (0.035, 0.20)], brass, 28))
-    p.append(mw.torus("lip", (0, 0, -0.84), 0.152, 0.008, chrome, rot=(0, 0, 0)))
-    p.append(mw.sphere("bulb", (0, 0, -0.845), (0.13, 0.13, 0.10), warm, segs=14))
+    # Tavandan sarkan lamba: abajuru makine tamburu (delikleri ışır). Köken tavan bağlantısı, 0,85 m aşağı.
+    p = [mw.spin("rose", (0, 0, 0), [(0.010, -0.034), (0.030, -0.028), (0.046, -0.014), (0.050, -0.008), (0.050, 0)], brass, 18)]
+    p.append(mw.rod("cord", [(0, 0, -0.03), (0, 0, -0.585)], 0.0055, rubber, n=6))
+    p.append(mw.spin("neck", (0, 0, 0), [(0.056, -0.662), (0.056, -0.650), (0.044, -0.644), (0.034, -0.636), (0.034, -0.612), (0.027, -0.604), (0.027, -0.590), (0.012, -0.580), (0, -0.580)], brass, 18))
+    abajur(p, [(0.153, -0.838), (0.153, -0.722), (0.156, -0.718), (0.156, -0.708), (0.150, -0.702), (0.128, -0.680), (0.092, -0.664), (0.050, -0.656), (0.0, -0.656)], brass, chrome, 28)
+    p.append(mw.spin("lip", (0, 0, 0), [(0.148, -0.838), (0.150, -0.846), (0.156, -0.848), (0.160, -0.842), (0.160, -0.834), (0.155, -0.828)], chrome, 28, ang=60))
+    for row in range(3):
+        for k in range(14):
+            # Tambur delikleri, düz yüzlerin ortasında
+            a = 360 / 28 * (2 * k + 0.5 + (row % 2))
+            o = mw.disc("hole", (0, 0, 0), 0.0068, warm, 6, "y")
+            for v in o.data.vertices:
+                v.co.y -= 0.153 * math.cos(math.pi / 28) + 0.0006
+                v.co.z += -0.812 + 0.034 * row
+            o.data.transform(mw.Matrix.Rotation(math.radians(a), 4, "Z"))
+            p.append(o)
+    p.append(mw.spin("sock", (0, 0, 0), [(0.024, -0.765), (0.026, -0.662)], chrome, 12))
+    ampul(p, 0, 0, -0.757, 0.062, 0.138, warm, 14)
     return "Bar_Pendant", p
 
 
 @asset
 def bar_glass():
-    # Kulplu bardak, 0,145 m; köken taban ortası. İçkisi ayrı model (Bar_Drink): boşaldıkça kısalır.
-    p = [lathe("wall", 0, 0, 0, [(0.040, 0), (0.044, 0.006), (0.042, 0.016), (0.044, 0.135), (0.046, 0.145)], glass, 20)]
-    p.append(mw.torus("rim", (0, 0, 0.143), 0.045, 0.0028, white, rot=(0, 0, 0)))
-    p.append(mw.cyl("base", (0, 0, 0.006), 0.044, 0.012, white, verts=20, bevel=0.003))
-    p.append(pipe("handle", [(-0.042, 0, 0.118), (-0.085, 0, 0.120), (-0.092, 0, 0.075), (-0.080, 0, 0.035), (-0.042, 0, 0.032)], 0.0075, white))
+    # Kalın çeperli seramik kupa, 0,146 m; köken taban ortası, kulp -X. İçkisi ayrı model (Bar_Drink): boşaldıkça kısalır.
+    prof = [(0, 0.0022), (0.0335, 0.0022), (0.0350, 0), (0.0385, 0), (0.0425, 0.0045), (0.0446, 0.013), (0.0460, 0.06), (0.0474, 0.132),
+            (0.0478, 0.1395), (0.0473, 0.1438), (0.0452, 0.1457), (0.0428, 0.1448), (0.0414, 0.1410), (0.0408, 0.130), (0.0388, 0.024), (0.0345, 0.0125), (0, 0.0115)]
+    p = [mw.spin("wall", (0, 0, 0), prof, stoneware, 32, ang=60)]
+    pts = [(-0.0440, 0, 0.1180), (-0.0560, 0, 0.1240), (-0.0780, 0, 0.1210), (-0.0905, 0, 0.1010), (-0.0890, 0, 0.0740), (-0.0760, 0, 0.0500), (-0.0580, 0, 0.0380), (-0.0430, 0, 0.0350)]
+    p.append(mw.rod("handle", pts, [0.0105, 0.0082, 0.0074, 0.0070, 0.0070, 0.0072, 0.0082, 0.0110], stoneware, n=10, sub=3, caps=False, flat=(1.25, 0.95)))
     return "Bar_Glass", p
 
 
 @asset
 def bar_drink():
-    # Bardağın içi: köpüklü. Köken bardağın tabanı; y ölçeğiyle azalır.
+    # Kupanın içi: üstte ağızdan hafif taşan köpük. Köken kupanın tabanı; y ölçeğiyle azalır.
     beer = M("Kit_Beer", (0.98, 0.66, 0.14), rough=0.15)
     foam = M("Kit_Foam", (1.0, 0.97, 0.88), rough=0.9)
-    p = [mw.cyl("beer", (0, 0, 0.062), 0.0462, 0.10, beer, verts=24  # camdan biraz geniş: buğulu cam rengini örtmesin
-             )]
-    p.append(mw.cyl("foam", (0, 0, 0.124), 0.0470, 0.026, foam, verts=24, bevel=0.006))
-    random.seed(4)
-    for k in range(7):
-        a = k * 0.9
-        r = 0.026 if k < 6 else 0
-        p.append(mw.sphere("bub", (r * math.cos(a), r * math.sin(a), 0.138), (0.030, 0.030, 0.022 + 0.008 * random.random()), foam, segs=8))
+    p = [mw.spin("beer", (0, 0, 0), [(0, 0.012), (0.0340, 0.0125), (0.0386, 0.024), (0.0404, 0.120), (0.0404, 0.1335), (0, 0.1345)], beer, 24, ang=50)]
+    # Köpük: kenarda kabarık, ağızdan hafif taşan yastık
+    n, rows = 24, [(0.0408, 0.1300), (0.0404, 0.1375), (0.0380, 0.1440), (0.0310, 0.1490), (0.0200, 0.1515), (0.0095, 0.1522)]
+    vs, fs = [], []
+    for i, (r, h) in enumerate(rows):
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            q = mw.fbm((math.cos(a) * r, math.sin(a) * r, 0), 75, 3.0, 2)
+            vs.append((r * math.cos(a), r * math.sin(a), h + (0.0016 * q if i > 1 else 0)))
+    vs.append((0, 0, 0.1512))
+    for i in range(len(rows) - 1):
+        for j in range(n):
+            fs.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+    fs += [((len(rows) - 1) * n + j, (len(rows) - 1) * n + (j + 1) % n, len(vs) - 1) for j in range(n)]
+    p.append(mw.raw("foam", vs, fs, foam, 80))
+    for k, (x, y, r) in enumerate(((0.014, 0.017, 0.0105), (-0.019, 0.010, 0.0085), (0.021, -0.012, 0.0090), (-0.007, -0.022, 0.0110), (-0.002, 0.002, 0.0070))):
+        p.append(mw.sphere("bub", (x, y, 0.1475), (2 * r, 2 * r, 0.0100), foam, segs=10))
     return "Bar_Drink", p
 
 
@@ -3149,25 +3984,41 @@ isle_cushion = M("Kit_IsleCushion", (0.90, 0.42, 0.36), rough=0.6)
 def laundromat_island():
     # Bekleme adası: ortasında çamaşır taşan eski tambur, tepesinde nöbetçi ördek, çevresinde yuvarlak minder.
     # Çap 1,7 m (kilim 2,7 m), yükseklik 1,6 m. Köken zemin.
-    p = [mw.cyl("rug", (0, 0, 0.005), 1.35, 0.010, bohca, verts=56)]
-    p.append(mw.cyl("rug2", (0, 0, 0.007), 1.20, 0.012, cloth_w, verts=56))
-    p.append(lathe("base", 0, 0, 0.0, [(0.74, 0), (0.74, 0.10), (0.78, 0.12), (0.78, 0.30)], wood_panel, n=48))
-    p.append(mw.torus("kick", (0, 0, 0.115), 0.775, 0.012, brass))
-    p.append(lathe("seat", 0, 0, 0.28, [(0.78, 0), (0.84, 0.03), (0.855, 0.09), (0.83, 0.15), (0.76, 0.175), (0.42, 0.16)], isle_cushion, n=48))
+    p = [mw.spin("rug", (0, 0, 0), [(1.344, 0), (1.350, 0.004), (1.344, 0.010), (1.196, 0.011)], bohca, 56)]
+    p.append(mw.spin("rug2", (0, 0, 0), [(1.200, 0.010), (1.196, 0.0145), (1.186, 0.0145), (1.182, 0.012), (0.70, 0.012)], cloth_w, 56))
+    # Meşe kaide: süpürgelik, dikmeler, gömme panolar
+    p.append(mw.spin("base", (0, 0, 0), [(0.765, 0.0), (0.770, 0.004), (0.770, 0.070), (0.760, 0.080), (0.742, 0.082), (0.742, 0.268), (0.770, 0.270), (0.770, 0.300)], grain_honey, 48))
+    p.append(mw.spin("kick", (0, 0, 0.082), [(0.756, -0.004), (0.768, -0.002), (0.772, 0.004), (0.768, 0.010), (0.744, 0.012)], brass, 48, ang=60))
+    for k in range(16):
+        a = 22.5 * k
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.append(mw.cb("stile", (0.750 * c, 0.750 * s, 0.180), (0.034, 0.050, 0.178), grain_honey, 0.005, rot=(0, 0, a)))
+    # Minder: dilimli döşeme
+    o = mw.spin("seat", (0, 0, 0.28), [(0.770, 0), (0.815, 0.006), (0.842, 0.030), (0.855, 0.075), (0.850, 0.112), (0.828, 0.148), (0.780, 0.168), (0.700, 0.174), (0.560, 0.172), (0.440, 0.162), (0.400, 0.150)], isle_cushion, 64, ang=80)
+    for v in o.data.vertices:
+        r, a = math.hypot(v.co.x, v.co.y), math.atan2(v.co.y, v.co.x)
+        d = (1 - abs(math.sin(4 * (a - math.radians(22.5))))) ** 5 * min(1, max(0, (r - 0.445) / 0.1))
+        if v.co.z > 0.02:
+            v.co.x, v.co.y = v.co.x * (1 - 0.016 * d * (r > 0.8)), v.co.y * (1 - 0.016 * d * (r > 0.8))
+            v.co.z -= 0.016 * d * min(1, max(0, (v.co.z - 0.10) / 0.06))
+    p.append(mw.soft(o, 80))
+    p.append(mw.rod("piping", [(0.848 * math.cos(2 * math.pi * k / 48), 0.848 * math.sin(2 * math.pi * k / 48), 0.318) for k in range(48)], 0.0075, cloth_w, n=5, closed=True))
     for k in range(8):
-        a = math.radians(k * 45 + 22.5)
-        c_, s_ = math.cos(a), math.sin(a)
-        p.append(pipe("seam", [(0.44 * c_, 0.44 * s_, 0.445), (0.62 * c_, 0.62 * s_, 0.452), (0.77 * c_, 0.77 * s_, 0.452), (0.856 * c_, 0.856 * s_, 0.37)], 0.007, butter, res=1))
         b = math.radians(k * 45)
-        p.append(mw.sphere("btn", (0.62 * math.cos(b), 0.62 * math.sin(b), 0.452), (0.045, 0.045, 0.02), butter, segs=10))
+        p.append(mw.spin("btn", (0.62 * math.cos(b), 0.62 * math.sin(b), 0.450), [(0.021, 0), (0.019, 0.006), (0.010, 0.0095), (0, 0.0105)], duck_y, 10, ang=60))
     # Tambur: sırt dayanağı
-    p.append(lathe("drum", 0, 0, 0.42, [(0.40, 0), (0.40, 0.60), (0.43, 0.63), (0.43, 0.67), (0.36, 0.67), (0.35, 0.56)], drum, n=40))
-    for z in (0.52, 0.94):
-        p.append(mw.torus("rib", (0, 0, z), 0.402, 0.012, chrome))
-    for row in range(3):
-        for k in range(14):
-            a = 2 * math.pi * (k + 0.5 * (row % 2)) / 14
-            p.append(mw.sphere("hole", (0.400 * math.cos(a), 0.400 * math.sin(a), 0.62 + row * 0.11), (0.034, 0.034, 0.034), rubber, segs=6))
+    p.append(mw.spin("drum", (0, 0, 0.42), [(0.402, 0), (0.402, 0.066), (0.412, 0.074), (0.412, 0.086), (0.402, 0.094), (0.402, 0.500), (0.412, 0.508), (0.412, 0.520), (0.402, 0.528), (0.402, 0.594), (0.420, 0.608), (0.430, 0.622), (0.430, 0.662), (0.422, 0.670), (0.368, 0.670), (0.360, 0.660), (0.352, 0.560)], drum, 40, ang=42))
+    for z in (0.500, 0.934):
+        p.append(mw.spin("rib", (0, 0, z), [(0.411, -0.007), (0.417, -0.005), (0.417, 0.005), (0.411, 0.007)], brass, 40))
+    for row in range(4):
+        for k in range(20):
+            a = 360 / 40 * (2 * k + 0.5 + (row % 2))
+            o = mw.disc("hole", (0, 0, 0), 0.0165, rubber, 10, "y")
+            for v in o.data.vertices:
+                v.co.y -= 0.402 * math.cos(math.pi / 40) + 0.0008
+                v.co.z += 0.570 + row * 0.098
+            o.data.transform(mw.Matrix.Rotation(math.radians(a), 4, "Z"))
+            p.append(o)
     # Taşan çamaşır
     core = mw.sphere("core", (0, 0, 1.06), (0.70, 0.70, 0.34), white, segs=24)
     wall = mw.cyl("wall", (0, 0, 0.75), 0.45, 0.68, white, verts=32)
@@ -3177,19 +4028,47 @@ def laundromat_island():
         cl.append(c)
     R.remove_colliders()
     drop([core, wall])
+    # Üstteki bezler alttakinin içinden çıkmasın: çizgili bezin dış yüzüne oturtulur
+    from mathutils.bvhtree import BVHTree
+
+    bpy.context.view_layer.update()
+    for o in cl:
+        mw.apply_mods(o)
+    orta = Vector((0, 0, 0.90))
+    alt = BVHTree.FromPolygons([cl[0].matrix_world @ v.co for v in cl[0].data.vertices], [f.vertices[:] for f in cl[0].data.polygons])
+    for k, o in enumerate(cl[1:]):
+        mi, dis = o.matrix_world.inverted(), [(o.matrix_world.to_3x3() @ v.normal).dot(o.matrix_world @ v.co - orta) > 0 for v in o.data.vertices]
+        for v, d in zip(o.data.vertices, dis):
+            g = o.matrix_world @ v.co
+            yon = (g - orta).normalized()
+            hit = alt.ray_cast(orta + yon * 1.2, -yon)[0]
+            if hit:
+                r = (hit - orta).length + 0.006 + 0.003 * k + (0.006 if d else 0)
+                v.co = mi @ (orta + yon * max(r, min((g - orta).length, r + 0.012)))
     p += cl
     # Nöbetçi ördek: ön -Y
     z, q = 1.235, 2.0
-    p.append(mw.sphere("d_body", (0, 0.02, z + 0.075), (0.135 * q, 0.17 * q, 0.105 * q), duck_y, segs=24))
-    p.append(mw.sphere("d_head", (0, -0.09, z + 0.225), (0.088 * q, 0.09 * q, 0.086 * q), duck_y, segs=22))
-    p.append(mw.cone("d_tail", (0, 0.20, z + 0.12), 0.034 * q, 0.07 * q, duck_y, rot=(-52, 0, 0), verts=14))
-    p.append(mw.sphere("d_beak", (0, -0.196, z + 0.21), (0.052 * q, 0.05 * q, 0.022 * q), duck_o, segs=14))
+
+    def govde(v):
+        # Göğüs dolgun, kuyruk kalkık
+        t = max(0, v.y / (0.085 * q))
+        return Vector((v.x * (1 - 0.45 * t * t), v.y * (1 + 0.10 * t), v.z + 0.075 * t ** 2.2 - 0.10 * t * max(0, v.z)))
+
+    o = mw.sphere("d_body", (0, 0, 0), (0.135 * q, 0.17 * q, 0.105 * q), duck_y, segs=22)
+    mw.warp(o, govde).location = (0, 0.02, z + 0.075)
+    p.append(o)
+    p.append(mw.sphere("d_head", (0, -0.09, z + 0.225), (0.088 * q, 0.09 * q, 0.086 * q), duck_y, segs=20))
     for s_ in (-1, 1):
-        p.append(mw.sphere("d_wing", (s_ * 0.118, 0.05, z + 0.075), (0.034 * q, 0.10 * q, 0.056 * q), duck_y, segs=14))
-        p.append(mw.sphere("d_eye", (s_ * 0.054, -0.156, z + 0.257), (0.04, 0.028, 0.048), white, segs=10))
+        o = mw.sphere("d_beak", (0, 0, 0), (0.054 * q, 0.056 * q, 0.014 * q), duck_o, segs=12)
+        mw.warp(o, lambda v: Vector((v.x, v.y, v.z + s_ * 0.004 + 2.2 * max(0, -v.y - 0.02) ** 2 * (1 if s_ > 0 else -0.6)))).location = (0, -0.192, z + 0.208)
+        p.append(o)
+        o = mw.sphere("d_wing", (0, 0, 0), (0.030 * q, 0.10 * q, 0.060 * q), duck_y, segs=14)
+        mw.warp(o, lambda v: Vector((v.x, v.y, v.z + 0.9 * max(0, v.y) ** 1.6))).location = (s_ * 0.120, 0.045, z + 0.075)
+        p.append(o)
+        p.append(mw.sphere("d_eye", (s_ * 0.054, -0.156, z + 0.257), (0.04, 0.028, 0.048), cloth_w, segs=10))
         p.append(mw.sphere("d_pupil", (s_ * 0.052, -0.170, z + 0.255), (0.022, 0.016, 0.026), rubber, segs=8))
-    # Minderde unutulanlar: katlı havlular ve tek çorap
-    p += folded(0.60, -0.20, 0.45, 0.24, 0.20, (cloth_w, mint, cloth_p), 9)
+    # Minderde unutulanlar: katlı havlular
+    p += folded(0.60, -0.20, 0.45, 0.24, 0.20, (cloth_w, cloth_s, cloth_p), 9)
     return "Laundromat_Island", p
 
 
@@ -3231,7 +4110,7 @@ def main():
             drop([o for o in parts if o.name in bpy.data.objects])
             continue
         o = mw.join(name, parts)
-        mw.uv_meters(o)
+        (mw.uv_pro if fn.__name__ in ISCILIK else mw.uv_meters)(o)
         mw.export_fbx(o, os.path.join(OUT, name + ".fbx"))
         done.append(name)
         print("KIT", name, len(o.data.polygons), [round(v, 2) for v in o.dimensions])

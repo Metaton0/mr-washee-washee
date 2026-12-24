@@ -43,6 +43,8 @@ namespace MrWashee.Machines.Tests
 
             _bus.Publish(new CustomerRouted(1, "laundry", CustomerDestination.Machine, false, 0));
             Assert.IsTrue(_machines.IsLaundering(0), "Müşteri aklama yapan makineye alınmaz.");
+            Assert.IsTrue(_machines.IsFree(1), "Ayrılmamış makinede kendiliğinden yıkama başlamaz.");
+            _bus.Publish(new CustomerRouted(1, "laundry", CustomerDestination.Machine, false, 1));
             Assert.AreEqual(MachineStatus.Washing, _machines.GetStatus(1), "Müşteri boş makineye geçer.");
         }
 

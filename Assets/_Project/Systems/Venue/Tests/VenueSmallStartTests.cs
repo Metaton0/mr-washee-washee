@@ -158,6 +158,8 @@ namespace MrWashee.Venue.Tests
             Assert.AreEqual(PlayerHeight, player.height, 0.001f);
         }
 
+        private const float FloorTop = 0.02f;
+
         [Test]
         public void NoDecor_CrossesTheLeftWall()
         {
@@ -171,6 +173,11 @@ namespace MrWashee.Venue.Tests
                 }
 
                 var b = r.bounds;
+                if (b.max.y < FloorTop)
+                {
+                    continue; // Sokağın zemini binanın da altından geçer; duvar onun üstünde başlar.
+                }
+
                 foreach (var wall in walls)
                 {
                     var inside = wall;

@@ -9,8 +9,9 @@ namespace MrWashee.Machines
     public sealed class MachineRules
     {
         /// <param name="maxMachines">Geliştirmeyle ulaşılabilecek en fazla makine; 0 = <paramref name="machineCount"/> (ekleme yok).</param>
+        /// <param name="selfServiceFeeScale">Self serviste normal ücretin alınacak payı (0-1).</param>
         public MachineRules(int machineCount, int brokenOnFirstDay, float washCycleSeconds, float breakChancePerCycle, float repairSeconds, int laundryFee,
-            int maxMachines = 0)
+            int maxMachines = 0, float selfServiceFeeScale = MachineConfig.DefaultSelfServiceFeeScale)
         {
             if (machineCount < 1)
             {
@@ -47,6 +48,11 @@ namespace MrWashee.Machines
                 throw new ArgumentOutOfRangeException(nameof(maxMachines), "En fazla makine negatif olamaz.");
             }
 
+            if (!(selfServiceFeeScale >= 0f && selfServiceFeeScale <= 1f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(selfServiceFeeScale));
+            }
+
             MachineCount = machineCount;
             MaxMachines = Math.Max(machineCount, maxMachines);
             BrokenOnFirstDay = brokenOnFirstDay;
@@ -54,6 +60,7 @@ namespace MrWashee.Machines
             BreakChancePerCycle = breakChancePerCycle;
             RepairSeconds = repairSeconds;
             LaundryFee = laundryFee;
+            SelfServiceFee = (int)Math.Round(laundryFee * (double)selfServiceFeeScale, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>Başlangıçta kurulu makine sayısı.</summary>
@@ -73,5 +80,8 @@ namespace MrWashee.Machines
 
         /// <summary>Yıkama başına temiz ücret (₺). <c>EconomyConfig.LaundryFee</c>'den gelir.</summary>
         public int LaundryFee { get; }
+
+        /// <summary>Self servis yıkama başına temiz ücret.</summary>
+        public int SelfServiceFee { get; }
     }
 }

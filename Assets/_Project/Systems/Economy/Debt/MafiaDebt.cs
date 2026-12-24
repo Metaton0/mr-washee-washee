@@ -130,12 +130,12 @@ namespace MrWashee.Economy
                 paid = 0;
             }
 
-            _bus.Publish(new DebtSettled(day, due, paid));
             var remaining = due - paid;
             DueIndex++;
             if (remaining <= 0)
             {
                 Carry = 0;
+                _bus.Publish(new DebtSettled(day, due, paid));
                 return;
             }
 
@@ -144,6 +144,7 @@ namespace MrWashee.Economy
             {
                 Lost = true;
                 Carry = 0;
+                _bus.Publish(new DebtSettled(day, due, paid));
                 _bus.Publish(new MafiaTookOver(day, due, paid));
                 return;
             }
@@ -151,6 +152,7 @@ namespace MrWashee.Economy
             Carry = (int)Math.Round(remaining * (double)_rules.UnpaidMultiplier, MidpointRounding.AwayFromZero);
             Penalty = _random.Next(2) == 0 ? MafiaPenaltyKind.RoomLocked : MafiaPenaltyKind.MachineSeized;
             PenaltyUntilDay = day + _rules.PenaltyDays;
+            _bus.Publish(new DebtSettled(day, due, paid));
             _bus.Publish(new MafiaPenaltyStarted(Penalty, PenaltyUntilDay));
         }
 

@@ -87,6 +87,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_Carton
+    second: {fileID: 2100000, guid: b9ef1bdab69681d43b820fd21c37efae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_ChipBlue
     second: {fileID: 2100000, guid: 54486083934783242a04c3c4235a0ede, type: 2}
   - first:
@@ -267,6 +272,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EnamelOld
+    second: {fileID: 2100000, guid: 1aa735f2fd648f44a9736e31da7039da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_ExtAsphalt
     second: {fileID: 2100000, guid: f46c483eaae29d44b9a6c717fdd39307, type: 2}
   - first:
@@ -352,6 +362,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_GrainHoney
+    second: {fileID: 2100000, guid: 82d0043fa8a11f440a5469b9632b58e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GrainOak
+    second: {fileID: 2100000, guid: 3f896acc50156f84ab8000617dceea27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Ink
     second: {fileID: 2100000, guid: 364b6cd5f6dcd39458b1455f57ef9978, type: 2}
   - first:
@@ -417,6 +437,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_PlasticAged
+    second: {fileID: 2100000, guid: d0eb86e26598324488cb914850d490e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_PlasticGrey
     second: {fileID: 2100000, guid: a0e23595a570447469fead6febb7f104, type: 2}
   - first:
@@ -474,6 +499,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Steel
     second: {fileID: 2100000, guid: cc76347d78b4b1c48b145c1c0cd017ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Stoneware
+    second: {fileID: 2100000, guid: 2e2dee91c63814e40b9d928e486e4b81, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

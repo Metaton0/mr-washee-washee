@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_BagCanvas
+    second: {fileID: 2100000, guid: 2f0de3b233b5f458abd8806bd0e45ee1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BarAmber
     second: {fileID: 2100000, guid: 8b4603bb6a3cb7a42bc434ca5efa9a72, type: 2}
   - first:
@@ -42,6 +47,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_BootBlack
+    second: {fileID: 2100000, guid: d3851710b2d554f47a525e0ea0a832d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BottleAmber
     second: {fileID: 2100000, guid: 172af201eb7e6f04d8dfe17c05f522d5, type: 2}
   - first:
@@ -74,6 +84,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Cardboard
     second: {fileID: 2100000, guid: e1196a498de0e9045876f3039c40fbfc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Carton
+    second: {fileID: 2100000, guid: b9ef1bdab69681d43b820fd21c37efae, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -257,6 +272,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EnamelOld
+    second: {fileID: 2100000, guid: 1aa735f2fd648f44a9736e31da7039da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_ExtAsphalt
     second: {fileID: 2100000, guid: f46c483eaae29d44b9a6c717fdd39307, type: 2}
   - first:
@@ -342,8 +362,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_GrainHoney
+    second: {fileID: 2100000, guid: 82d0043fa8a11f440a5469b9632b58e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GrainOak
+    second: {fileID: 2100000, guid: 3f896acc50156f84ab8000617dceea27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Ink
     second: {fileID: 2100000, guid: 364b6cd5f6dcd39458b1455f57ef9978, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_IsleCushion
+    second: {fileID: 2100000, guid: bc51e1c1728e7482ead57b9b7d3aa035, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -402,6 +437,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_PlasticAged
+    second: {fileID: 2100000, guid: d0eb86e26598324488cb914850d490e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_PlasticGrey
     second: {fileID: 2100000, guid: a0e23595a570447469fead6febb7f104, type: 2}
   - first:
@@ -442,8 +482,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_SlotCream
+    second: {fileID: 2100000, guid: 50d38d376d5a3d744b54dceecb82b588, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SlotFelt
+    second: {fileID: 2100000, guid: 85e11d9380b0bf24f8f613da1383b6fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_SlotRed
+    second: {fileID: 2100000, guid: 7ea7206a3805a1e4a95bd0e5593a42d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_Steel
     second: {fileID: 2100000, guid: cc76347d78b4b1c48b145c1c0cd017ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Stoneware
+    second: {fileID: 2100000, guid: 2e2dee91c63814e40b9d928e486e4b81, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

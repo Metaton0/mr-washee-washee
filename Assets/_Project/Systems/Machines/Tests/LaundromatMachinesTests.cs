@@ -42,8 +42,30 @@ namespace MrWashee.Machines.Tests
         private LaundromatMachines Host(float breakChance = 0f) =>
             _machines = new LaundromatMachines(Rules(breakChance), _bus, _treasury, isAuthority: true, new Random(1));
 
-        private void Route(int customerId) =>
-            _bus.Publish(new CustomerRouted(customerId, "laundry", CustomerDestination.Machine, selfService: false));
+        private void Route(int customerId, int slot = 0) =>
+            _bus.Publish(new CustomerRouted(customerId, "laundry", CustomerDestination.Machine, selfService: false, slot));
+
+        [Test]
+        public void MisroutedCustomer_NoSlot_NoWashOrFee()
+        {
+            var machines = Host();
+            _bus.Publish(new CustomerRouted(7, "regular", CustomerDestination.Machine, false));
+            machines.Tick(Wash);
+            Assert.IsEmpty(_washed);
+            Assert.AreEqual(StartMoney, _treasury.CleanBalance);
+        }
+
+        [Test]
+        public void SelfService_HalfFeeOnlyForThatWash()
+        {
+            var machines = Host();
+            _bus.Publish(new CustomerRouted(7, "laundry", CustomerDestination.Machine, true, 0));
+            machines.Tick(Wash);
+            Assert.AreEqual(StartMoney + Fee / 2, _treasury.CleanBalance);
+            Route(8);
+            machines.Tick(Wash);
+            Assert.AreEqual(StartMoney + Fee / 2 + Fee, _treasury.CleanBalance);
+        }
 
         [Test]
         public void DayOne_StartsWithTwoBrokenMachines()
@@ -75,7 +97,7 @@ namespace MrWashee.Machines.Tests
             var machines = Host();
             _bus.Publish(new DayStarted(1));
 
-            Route(7);
+            Route(7, 2);
             Assert.AreEqual(MachineStatus.Washing, machines.GetStatus(2));
 
             machines.Tick(Wash - 1f);
@@ -106,7 +128,7 @@ namespace MrWashee.Machines.Tests
         {
             var machines = Host();
             _bus.Publish(new DayStarted(1));
-            Route(1); // tek çalışan makine dolar
+            Route(1, 2); // tek çalışan makine dolar
 
             Route(2); // kalan iki makine bozuk
             machines.Tick(Wash);
@@ -120,7 +142,7 @@ namespace MrWashee.Machines.Tests
         {
             var machines = Host();
             _bus.Publish(new DayStarted(1));
-            Route(1);
+            Route(1, 2);
 
             Assert.IsTrue(machines.TryStartRepair(0, new PlayerId(5)));
             Assert.AreEqual(MachineStatus.Repairing, machines.GetStatus(0));
@@ -237,7 +259,7 @@ namespace MrWashee.Machines.Tests
             {
                 for (var i = 0; i < 40; i++)
                 {
-                    bus.Publish(new CustomerRouted(i, "laundry", CustomerDestination.Machine, false));
+                    machines.TryStartWash(i, out _);
                     machines.Tick(Wash);
                     for (var m = 0; m < machines.Count; m++)
                     {
