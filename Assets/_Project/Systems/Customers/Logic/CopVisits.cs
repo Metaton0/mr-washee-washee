@@ -98,6 +98,31 @@ namespace MrWashee.Customers
             return arrivals;
         }
 
+        /// <summary>Gün sürerken eklenen plan dışı ziyaret (rastgele olay): sıradaki ilk polis odur, bekleyenler silinmez.</summary>
+        public IReadOnlyList<PlannedArrival> AddNow(IReadOnlyList<CopVisitSpec> visits, float time)
+        {
+            var arrivals = new List<PlannedArrival>();
+            if (visits == null || visits.Count == 0)
+            {
+                return arrivals;
+            }
+
+            var waiting = _pending.ToArray();
+            _pending.Clear();
+            foreach (var visit in visits)
+            {
+                _pending.Enqueue(visit);
+                arrivals.Add(new PlannedArrival(time, TypeId));
+            }
+
+            foreach (var visit in waiting)
+            {
+                _pending.Enqueue(visit);
+            }
+
+            return arrivals;
+        }
+
         public bool TryGetVisit(int customerId, out CopVisitSpec visit) => _active.TryGetValue(customerId, out visit);
 
         public bool IsCop(int customerId) => _active.ContainsKey(customerId);

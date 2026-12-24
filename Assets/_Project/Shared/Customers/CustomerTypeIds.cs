@@ -18,6 +18,12 @@ namespace MrWashee.Shared
         /// <summary>Obur misafir (şifreyi bilir; az oynar, sürekli yer içer). Öneri, #159.</summary>
         public const string Glutton = "glutton";
 
+        /// <summary>Düğünden gelen (şifreyi bilir). Rastgele olay, docs/30, öneri.</summary>
+        public const string Wedding = "wedding";
+
+        /// <summary>Ünlü konuk (şifreyi bilir; masası çok kazandırır). Rastgele olay, docs/30, öneri.</summary>
+        public const string Celebrity = "celebrity";
+
         /// <summary>Sivil polis.</summary>
         public const string Cop = "cop";
     }

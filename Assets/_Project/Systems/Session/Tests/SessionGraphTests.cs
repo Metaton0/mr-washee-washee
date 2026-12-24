@@ -456,5 +456,21 @@ namespace MrWashee.Session.Tests
             Assert.IsTrue(graph.RequestEndDay(Host));
             Assert.AreEqual(HeadlineKeys.GangLost, tracker.Last.HeadlineKey);
         }
+
+        [Test]
+        public void RandomEvents_AreAddedToTheDay_AndTheScriptedOneStays()
+        {
+            var random = new RandomEvents(new[] { new RandomEventOption("event.test", 2, 1f) }, new[] { 1f }, 0.1f, 0.3f, 20f);
+            _graph = SessionGraph.CreateHost(_bus, new RunSeed(42), _economy, _suspicion, Plans(), Host, 2, randomEvents: random);
+            // Olay her gün üst üste gelmez: 2. günde çıktıysa 3. günde yoktur; 4. günde yine vardır.
+            Assert.IsTrue(_graph.StartNextDay());
+            for (var i = 0; i < 600; i++)
+            {
+                _graph.Tick(1f);
+            }
+
+            Assert.IsTrue(_events.OfType<DayEventTriggered>().Any(e => e.EventId == "gang_arrives"));
+            Assert.AreEqual(random.PickFor(3, new RunSeed(42)).Count, _events.OfType<DayEventTriggered>().Count(e => e.EventId == "event.test"));
+        }
     }
 }

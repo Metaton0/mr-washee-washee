@@ -10,7 +10,7 @@ CCTV monitörü: hile tespitçisi masaları kameradan izler, hileciyi işaretler
 - Hile tespitçisi (rol boşsa herkes) monitöre **E** ile oturur; o oyuncunun ekranı kameraya geçer. Bir seferde bir kişi.
 - **1 / 2 / 3** ya da **A / D**: kamera. **Sol tık**: tıklanan kişiyi işaretle. **E / Esc**: kalk. Esc aynı karede oturumdan çıkarmaz. Beden yerinde kalır.
 - Host, açık kameranın gördüğü işaretleri tarar (`CheatingController.ScanCamera`). İşaret son **6 sn** içinde kameradan görüldüyse işaretleme tutar: kişi **20 sn** başının üstünde parlar ve o sürede **masadaki herhangi bir oyuncu** E ile yakalayabilir (Tables, `TableCheating.TryMark`). Masuma ya da görülmemiş işarete bir şey olmaz.
-- Oturan oyuncu oyundan çıkarsa monitör boşalır.
+- Oturan oyuncu oyundan çıkarsa monitör boşalır. Elektrik kesikken (docs/30, öneri) ekran kapalıdır, oturan kalkar.
 
 > **Öneri:** Kameranın işareti görme mesafesi 9 m, yarı açısı 35° (docs/11'de yok). `CctvConfig`'te.
 > **Öneri:** Kamerada bulanık görüntü ve masa altı telefonun daha net görünmesi (docs/11) görsel stil seçilince.

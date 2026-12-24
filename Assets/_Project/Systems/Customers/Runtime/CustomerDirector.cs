@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FishNet;
 using FishNet.Managing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using MrWashee.Venue;
 using UnityEngine;
@@ -57,6 +58,9 @@ namespace MrWashee.Customers
         private IDisposable _drinkServed;
         private IDisposable _alarmStarted;
         private IDisposable _alarmEnded;
+        private IDisposable _powerChanged;
+        private bool _dark;
+        private float _darkTimer;
         private IDisposable _propBroken;
         private CustomerFlow _flow;
         private CustomerSpots _spots;
@@ -196,10 +200,11 @@ namespace MrWashee.Customers
             _seed = seed ?? _seed;
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
-            _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
+            _dayEvent = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
             _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
             _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
+            _powerChanged = _bus.Subscribe<PowerChanged>(OnPowerChanged);
             _propBroken = _bus.Subscribe<PropBroken>(OnPropBroken);
             _testDayTimer = -1f;
             _flow = null; // Yeni yol: akış bir sonraki karede bu yolla kurulur.
@@ -241,6 +246,7 @@ namespace MrWashee.Customers
         {
             _tour?.Stop();
             _alarm = false;
+            _dark = false;
             _flow?.EndDay();
             _carriers?.EndDay();
             _cops?.EndDay();
@@ -255,6 +261,13 @@ namespace MrWashee.Customers
         /// </summary>
         public void PlanCops(int dayNumber, IReadOnlyList<CopVisitSpec> visits)
         {
+            if (_flow != null && _cops != null && _flow.DayRunning && _flow.DayNumber == dayNumber && _copPlanDay == dayNumber && _copPlan == null)
+            {
+                // Günün planı uygulanmıştı: bu, gün içinde gelen plan dışı ziyaret (rastgele olay, docs/30).
+                _flow.AddArrivals(_cops.AddNow(visits, _flow.Elapsed));
+                return;
+            }
+
             _copPlanDay = dayNumber;
             _copPlan = visits ?? Array.Empty<CopVisitSpec>();
             _testCopTimer = -1f;
@@ -311,7 +324,7 @@ namespace MrWashee.Customers
             _bus = new EventBus();
             _dayStarted = _bus.Subscribe<DayStarted>(e => StartDay(e.DayNumber));
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
-            _dayEvent = _bus.Subscribe<DayEventTriggered>(e => _carriers?.OnDayEvent(e.DayNumber, e.EventId));
+            _dayEvent = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
         }
 
@@ -347,10 +360,12 @@ namespace MrWashee.Customers
             _drinkServed?.Dispose();
             _alarmStarted?.Dispose();
             _alarmEnded?.Dispose();
+            _powerChanged?.Dispose();
             _propBroken?.Dispose();
             _propBroken = null;
             _alarmStarted = null;
             _alarmEnded = null;
+            _powerChanged = null;
             _drinkServed = null;
             _dayStarted = null;
             _dayEnded = null;
@@ -388,6 +403,7 @@ namespace MrWashee.Customers
             DriveInspection(deltaTime);
             DriveTableLines(deltaTime);
             DriveTalk(deltaTime);
+            DriveDark(deltaTime);
         }
 
         private bool TryCreateFlow()
@@ -444,6 +460,15 @@ namespace MrWashee.Customers
                 {
                     _types[type.Id] = type;
                     specs.Add(type.ToSpec());
+                }
+            }
+
+            foreach (var guests in _config.Guests)
+            {
+                if (guests.Type != null && !_types.ContainsKey(guests.Type.Id))
+                {
+                    _types[guests.Type.Id] = guests.Type;
+                    specs.Add(guests.Type.ToSpec());
                 }
             }
 
@@ -521,7 +546,7 @@ namespace MrWashee.Customers
             _types.TryGetValue(customer.Type.Id, out var type);
             var color = type != null ? type.GreyboxColor : Color.white;
             var look = type != null && !string.IsNullOrEmpty(type.LookId) ? type.LookId
-                : agent.Looks != null ? agent.Looks.EverydayLook(customer.Id) : string.Empty;
+                : agent.Looks != null ? agent.Looks.EverydayLook(customer.Id, _seed.Value) : string.Empty;
             if (agent.Looks != null && (type == null || string.IsNullOrEmpty(type.LookId)))
             {
                 // Tipin rengi kimin şifreli olduğunu ele verirdi; sıradan müşteri karışık renk giyer.
@@ -532,7 +557,7 @@ namespace MrWashee.Customers
             {
                 // Kılık yalnızca görünüş: rengi kılıktan, işaretler ayrıca çizilir.
                 color = _config.DisguiseColorFor(visit.DisguiseId, color);
-                look = visit.DisguiseId;
+                look = CharacterSet.Key(visit.DisguiseId, customer.Id); // Aynı kılık hep aynı renkte gelse polis tanınırdı.
                 agent.SetCopSigns(string.Join(",", visit.SignIds));
                 _copBehaviour[customer.Id] = new CopBehaviour();
                 if (visit.Inspects)
@@ -549,6 +574,61 @@ namespace MrWashee.Customers
             if (agent.TryGetComponent<CustomerTalk>(out var talk))
             {
                 talk.Bind(OnTalk);
+            }
+        }
+
+        // ---- Rastgele olaylar (docs/30, öneri) ----
+
+        private void OnDayEvent(DayEventTriggered e)
+        {
+            _carriers?.OnDayEvent(e.DayNumber, e.EventId);
+            if (_flow == null || !_flow.DayRunning)
+            {
+                return;
+            }
+
+            var scaling = _config.PlayerScaling != null ? _config.PlayerScaling.For(PlayerCount()).CustomerFlow : 1f;
+            foreach (var guests in _config.Guests)
+            {
+                if (guests.Type != null && string.Equals(guests.EventId, e.EventId, StringComparison.Ordinal))
+                {
+                    var count = guests.Scaled ? ArrivalPlanner.ScaledCount(guests.Count, scaling) : guests.Count;
+                    _flow.AddArrivals(ArrivalPlanner.Group(guests.Type.Id, count, _flow.Elapsed, guests.Seconds));
+                }
+            }
+        }
+
+        private void OnPowerChanged(PowerChanged e)
+        {
+            _dark = !e.IsOn;
+            _darkTimer = 0f;
+            if (!_dark || _flow == null || _config.SmallTalk == null || _config.DarkLines.Length == 0)
+            {
+                return;
+            }
+
+            foreach (var customer in _flow.Customers)
+            {
+                if (_talkRandom.NextDouble() < _config.DarkSpeakers && _agents.TryGetValue(customer.Id, out var agent) && agent != null
+                    && TopicOf(customer, agent) != TalkTopic.None)
+                {
+                    agent.Say(_config.DarkLines[_talk.Begin(customer.Id, _config.DarkLines.Length, _config.SmallTalk.LineSeconds, _talkRandom, out _)]);
+                }
+            }
+        }
+
+        private void DriveDark(float deltaTime)
+        {
+            if (!_dark || _config.DarkMoodSeconds <= 0f)
+            {
+                return;
+            }
+
+            _darkTimer += deltaTime;
+            while (_darkTimer >= _config.DarkMoodSeconds)
+            {
+                _darkTimer -= _config.DarkMoodSeconds;
+                _flow.LowerEveryonesMood(_config.DarkMoodLoss);
             }
         }
 
@@ -816,7 +896,7 @@ namespace MrWashee.Customers
             var position = _spots.Street;
             var agent = Instantiate(_config.CustomerPrefab, position, Quaternion.identity);
             UnitySceneManager.MoveGameObjectToScene(agent.gameObject, gameObject.scene);
-            agent.SetLook(agent.Looks != null ? agent.Looks.EverydayLook(carrier.Id) : string.Empty);
+            agent.SetLook(agent.Looks != null ? agent.Looks.EverydayLook(carrier.Id, _seed.Value) : string.Empty);
             agent.Setup(carrier.Id, _config.CarrierColor, _config.CarrierWalkSpeed, BasketCarriers.TypeId);
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);

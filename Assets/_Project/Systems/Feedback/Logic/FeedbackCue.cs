@@ -23,7 +23,13 @@ namespace MrWashee.Feedback
         CatPurred = 17,
 
         /// <summary>Bir oyuncu günü bitirmek istiyor, host'un onayı bekleniyor (#176).</summary>
-        DayEndAsked = 18
+        DayEndAsked = 18,
+
+        /// <summary>Düğün kafilesi kapıda: kornalar (docs/30).</summary>
+        WeddingArrived = 19,
+
+        /// <summary>Ünlü konuk kapıda: kalabalık bağırır (docs/30).</summary>
+        CelebrityArrived = 20
     }
 
     /// <summary>Sinyalin nerede gösterileceği: numara neyin numarası.</summary>

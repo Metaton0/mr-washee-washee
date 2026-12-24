@@ -1187,6 +1187,10 @@ MonoBehaviour:
     m_Key: upgrades.goal.locked
     m_Metadata:
       m_Items: []
+  - m_Id: 3649832626397184
+    m_Key: venue.prompt.fuse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4096,6 +4096,44 @@ def ceiling_airer():
     return "CeilingAirer", p
 
 
+fuse_red = mw.emit("Kit_EmitFuse", (1.0, 0.10, 0.04), 2.5)
+
+
+@asset
+def fuse_box():
+    # Duvara asılı eski sigorta kutusu (docs/30): 0,46 x 0,14 x 0,62 m, arka yüz y=0, köken alt orta. Şalter ayrı model.
+    p = [B("back", (0, -0.045, 0.31), (0.46, 0.09, 0.62), steel, bevel=0.018)]
+    p.append(B("face", (0, -0.094, 0.31), (0.39, 0.012, 0.54), rubber, bevel=0.006))
+    p.append(B("plate", (0, -0.103, 0.38), (0.16, 0.010, 0.30), steel, bevel=0.005))
+    for x in (-0.055, 0.055):
+        p.append(B("cheek", (x, -0.120, 0.38), (0.022, 0.040, 0.12), steel, bevel=0.005))
+    for z, m in ((0.52, mint), (0.24, coral)):
+        p.append(B("tag", (0, -0.110, z), (0.09, 0.006, 0.026), m, bevel=0.002))
+    for i in range(6):
+        x = (-1, 1)[i % 2] * 0.140
+        z = 0.44 - (i // 2) * 0.115
+        p.append(mw.cyl("seat", (x, -0.106, z), 0.034, 0.022, white, rot=(90, 0, 0), verts=20, bevel=0.004))
+        p.append(mw.cyl("fuse", (x, -0.124, z), 0.019, 0.020, brass, rot=(90, 0, 0), verts=16, bevel=0.003))
+    p.append(mw.cyl("lampbase", (0, -0.112, 0.125), 0.036, 0.020, chrome, rot=(90, 0, 0), verts=24, bevel=0.004))
+    p.append(mw.sphere("lamp", (0, -0.124, 0.125), (0.050, 0.034, 0.050), fuse_red, segs=20))
+    for x in (-0.12, 0.12):
+        p.append(mw.cyl("conduit", (x, -0.045, 0.92), 0.018, 0.62, steel, verts=14))
+        p.append(mw.cyl("nut", (x, -0.045, 0.635), 0.027, 0.030, brass, verts=6))
+    for x in (-0.195, 0.195):
+        for z in (0.045, 0.575):
+            p.append(mw.cyl("screw", (x, -0.092, z), 0.010, 0.006, brass, rot=(90, 0, 0), verts=10))
+    return "Power_FuseBox", p
+
+
+@asset
+def fuse_lever():
+    # Kutunun şalteri: köken dönme ekseni, kol öne bakar.
+    p = [mw.cyl("axle", (0, 0, 0), 0.016, 0.10, steel, rot=(0, 90, 0), verts=16, bevel=0.003)]
+    p.append(B("arm", (0, -0.070, 0), (0.028, 0.14, 0.018), steel, bevel=0.005))
+    p.append(mw.cyl("grip", (0, -0.150, 0), 0.022, 0.13, coral, rot=(0, 90, 0), verts=20, bevel=0.008))
+    return "Power_FuseLever", p
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     done = []

@@ -58,5 +58,16 @@ namespace MrWashee.Customers.Tests
             Assert.Throws<ArgumentNullException>(() => ArrivalPlanner.Build(null, 1f, 0f, 1f, new Random(1)));
             Assert.Throws<ArgumentNullException>(() => ArrivalPlanner.Build(Day1, 1f, 0f, 1f, null));
         }
+
+        [Test]
+        public void Group_SpreadsPeopleOverItsSeconds()
+        {
+            var group = ArrivalPlanner.Group("wedding", 5, 100f, 12f);
+            Assert.AreEqual(5, group.Count);
+            Assert.AreEqual(100f, group[0].Time);
+            Assert.AreEqual(112f, group[4].Time, 0.001f);
+            Assert.AreEqual(1, ArrivalPlanner.Group("celebrity", 1, 40f, 12f).Count);
+            Assert.IsEmpty(ArrivalPlanner.Group("x", 0, 0f, 1f));
+        }
     }
 }

@@ -562,6 +562,20 @@
       "durum": "hazir"
     },
     {
+      "id": "power_fuse_box",
+      "ad": "Sigorta kutusu",
+      "oda": "depo",
+      "olcu": "0,46 × 0,19 × 1,23 m (borularıyla)",
+      "etkilesim": "Elektrik kesilince E: şalteri kaldırır, ışık geri gelir (öneri, docs/30)",
+      "gun": 2,
+      "prefab": "Systems/Venue/Prefabs/Power.prefab",
+      "yerlesim": "mekan",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "alarm_duck",
       "ad": "Gizli zil (plastik ördek)",
       "oda": "camasirhane",
@@ -984,6 +998,15 @@
     "Systems/Characters/Prefabs/CH_student.prefab",
     "Systems/Characters/Prefabs/CH_suit_clerk.prefab",
     "Systems/Characters/Prefabs/CH_thief.prefab",
-    "Systems/Characters/Prefabs/CH_tracksuit_youth.prefab"
+    "Systems/Characters/Prefabs/CH_tracksuit_youth.prefab",
+    "Systems/Characters/Prefabs/CH_aunt.prefab",
+    "Systems/Characters/Prefabs/CH_mechanic.prefab",
+    "Systems/Characters/Prefabs/CH_jogger.prefab",
+    "Systems/Characters/Prefabs/CH_rocker.prefab",
+    "Systems/Characters/Prefabs/CH_office_woman.prefab",
+    "Systems/Characters/Prefabs/CH_hipster.prefab",
+    "Systems/Characters/Prefabs/CH_tourist.prefab",
+    "Systems/Characters/Prefabs/CH_curly_woman.prefab",
+    "Systems/Characters/Prefabs/CH_diva.prefab"
   ]
 }

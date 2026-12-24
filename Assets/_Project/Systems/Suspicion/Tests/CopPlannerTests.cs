@@ -157,5 +157,42 @@ namespace MrWashee.Suspicion.Tests
                 Object.DestroyImmediate(config);
             }
         }
+
+        [Test]
+        public void RandomEvents_SendAnExtraCop_InspectorLooksInTheBack()
+        {
+            var bus = new EventBus();
+            var planned = new List<CopVisitsPlanned>();
+            using (var meter = new SuspicionMeter(TestRules.Docs(), bus, isAuthority: true))
+            using (new CopDirector(Rules(), meter, bus, new RunSeed(1)))
+            {
+                bus.Publish(new DayStarted(5));
+                bus.Subscribe<CopVisitsPlanned>(planned.Add);
+                bus.Publish(new DayEventTriggered(5, RandomEventIds.Inspector));
+                bus.Publish(new DayEventTriggered(5, RandomEventIds.GrocerTip));
+                bus.Publish(new DayEventTriggered(5, RandomEventIds.Wedding));
+            }
+
+            Assert.AreEqual(2, planned.Count);
+            Assert.IsTrue(planned[0].Visits.Single().Inspects);
+            Assert.IsFalse(planned[1].Visits.Single().Inspects);
+            Assert.IsTrue(planned.All(p => p.Visits[0].SignIds.Count > 0 && !p.Visits[0].KnowsPassword));
+        }
+
+        [Test]
+        public void RandomEvents_BeforeThePoliceStory_SendNobody()
+        {
+            var bus = new EventBus();
+            var planned = new List<CopVisitsPlanned>();
+            using (var meter = new SuspicionMeter(TestRules.Docs(), bus, isAuthority: true))
+            using (new CopDirector(Rules(), meter, bus, new RunSeed(1)))
+            {
+                bus.Publish(new DayStarted(2));
+                bus.Subscribe<CopVisitsPlanned>(planned.Add);
+                bus.Publish(new DayEventTriggered(2, RandomEventIds.Inspector));
+            }
+
+            Assert.IsEmpty(planned);
+        }
     }
 }

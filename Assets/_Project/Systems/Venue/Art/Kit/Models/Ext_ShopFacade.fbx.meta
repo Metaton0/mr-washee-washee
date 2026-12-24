@@ -217,6 +217,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EmitFuse
+    second: {fileID: 2100000, guid: 57ff98d2abe2b274bb50bc3dd0434193, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_EmitGreen
     second: {fileID: 2100000, guid: c47afcc2c78d3634baa7adc5ff490c0f, type: 2}
   - first:

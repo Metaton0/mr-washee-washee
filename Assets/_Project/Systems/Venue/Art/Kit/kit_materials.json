@@ -799,6 +799,25 @@
       "emission": 5.0
     },
     {
+      "name": "Kit_EmitFuse",
+      "color": [
+        1.0,
+        0.1,
+        0.04
+      ],
+      "color2": [
+        1.0,
+        0.1,
+        0.04
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 2.5
+    },
+    {
       "name": "Kit_EmitGreen",
       "color": [
         0.35,

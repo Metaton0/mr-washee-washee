@@ -1206,6 +1206,10 @@ MonoBehaviour:
     m_Localized: "S\u0131rada: {0} \xB7 {1} \u20BA \xB7 {2}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3649832626397184
+    m_Localized: "Sigortay\u0131 kald\u0131r"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

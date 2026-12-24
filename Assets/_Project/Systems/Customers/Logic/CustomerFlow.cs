@@ -384,6 +384,18 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Mekandaki herkesin keyfi düşer (ör. elektrik yok); gidenlere dokunmaz.</summary>
+        public void LowerEveryonesMood(float amount)
+        {
+            foreach (var customer in _customers)
+            {
+                if (customer.State != CustomerState.Leaving && customer.State != CustomerState.Gone)
+                {
+                    customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
+                }
+            }
+        }
+
         /// <summary>Müşterinin keyfini artırır (ör. onunla konuşuldu); en fazla 100.</summary>
         public void Cheer(int customerId, float amount)
         {

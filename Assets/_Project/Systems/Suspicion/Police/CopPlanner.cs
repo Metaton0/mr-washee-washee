@@ -157,6 +157,13 @@ namespace MrWashee.Suspicion
             return visits;
         }
 
+        /// <summary>Plan dışı tek ziyaret (rastgele olay): şifreyi bilmez, işaretleri vardır.</summary>
+        public static CopVisit Extra(CopRules rules, CopRoster roster, bool inspects, Random random)
+        {
+            var disguise = roster.DisguiseIds.Count > 0 ? roster.DisguiseIds[random.Next(roster.DisguiseIds.Count)] : string.Empty;
+            return new CopVisit(disguise, Pick(roster.ValidSignIds, rules.SignsPerCop, random), false, false, inspects);
+        }
+
         /// <summary>Listeden tekrarsız <paramref name="count"/> öğe seçer (kısmi Fisher-Yates), liste sırası korunmaz.</summary>
         internal static string[] Pick(IReadOnlyList<string> source, int count, Random random)
         {

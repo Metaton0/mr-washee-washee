@@ -519,5 +519,36 @@ namespace MrWashee.Tables.Tests
             cheating.GetActiveSigns(list);
             CollectionAssert.AreEqual(new[] { 1 }, list);
         }
+
+        [Test]
+        public void PowerCut_RollsAgainForEveryoneSeated()
+        {
+            var withCut = 0;
+            var without = 0;
+            for (var seed = 0; seed < 200; seed++)
+            {
+                SetUp();
+                var cheating = Create(Rules(chance: 0.2f), seed);
+                _bus.Publish(new DayStarted(3));
+                Seat(1);
+                without += cheating.IsCheater(1) ? 1 : 0;
+                _bus.Publish(new PowerChanged(false));
+                withCut += cheating.IsCheater(1) ? 1 : 0;
+                _bus.Publish(new PowerChanged(true));
+                TearDown();
+            }
+
+            Assert.Greater(withCut, without);
+        }
+
+        [Test]
+        public void PowerCut_BeforeCheatersExist_ChangesNothing()
+        {
+            var cheating = Create(Rules(chance: 1f));
+            _bus.Publish(new DayStarted(2));
+            Seat(1);
+            _bus.Publish(new PowerChanged(false));
+            Assert.IsFalse(cheating.IsCheater(1));
+        }
     }
 }

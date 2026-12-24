@@ -80,6 +80,7 @@ namespace MrWashee.Tables
             _subscriptions.Add(bus.Subscribe<DayStarted>(OnDayStarted));
             _subscriptions.Add(bus.Subscribe<DayEnded>(OnDayEnded));
             _subscriptions.Add(bus.Subscribe<DayEventTriggered>(OnDayEvent));
+            _subscriptions.Add(bus.Subscribe<PowerChanged>(OnPowerChanged));
         }
 
         /// <summary>Bu oyunda kullanılan yöntemler (tohumla seçilmiş).</summary>
@@ -419,6 +420,31 @@ namespace MrWashee.Tables
                 return;
             }
 
+            RollForCheater(customerId, table);
+        }
+
+        /// <summary>Elektrik gitti (docs/30, öneri): masadaki herkes için zar bir kez daha atılır, yani bu anda hile sıklığı iki katıdır.</summary>
+        private void OnPowerChanged(PowerChanged e)
+        {
+            if (e.IsOn || !_dayOpen)
+            {
+                return;
+            }
+
+            for (var t = 0; t < _tables.TableCount; t++)
+            {
+                foreach (var (customerId, typeId) in _tables.GetSeatedCustomers(t))
+                {
+                    if (IsEligible(customerId, typeId))
+                    {
+                        RollForCheater(customerId, t);
+                    }
+                }
+            }
+        }
+
+        private void RollForCheater(int customerId, int table)
+        {
             if (_day < _rules.FirstRandomDay)
             {
                 return;

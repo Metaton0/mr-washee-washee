@@ -43,6 +43,7 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - **Görüş:** host her 0,1 sn'de işareti açık hilecilere bakar; suçlayabilen bir oyuncunun gözü **6 m** içinden ve bakış yönünün **20°** içinden görüyorsa "gördü" kaydı düşer.
 - **Suçlama** (`CheatSuspect`, E): yalnızca hile tespitçisi (ya da yerine geçen barmen); rol boşsa herkes (docs/10). Gördükten sonra **4 sn** içinde → yakalandı: +50 ₺ kirli (`caught_cheater_bounty`), `CheaterCaught`. Görmeden → inkar, işaret aralığı ×2. Masum → `SuspicionIncident(FalseCheatAccusation)` (+2 şüphe, Suspicion). Her sonuç `CheatAccused` ile yayınlanır.
 - **Gün sonu:** yakalanmayan her hileci (kaçanlar dahil) **150 ₺** ceza → `Extract(…, uncaught_cheater_penalty)`, defterde Kesintiler'de görünür. `UncaughtCheatersCounted(gün, adet, ödenen)` bilgi olarak yayınlanır.
+- > **Öneri (docs/30, #191):** Elektrik gidince (`PowerChanged`) masadaki herkes için hile zarı bir kez daha atılır. Ünlü konuğun masa payı 3 (`_playShares`).
 - > **Öneri:** Görüş açısı 20° (docs/11'de "bakarken" yazıyor, açı yok).
 - > **Öneri:** Senaryolu (öğretici) hilecinin işaret aralığı ×0,5 (docs/11: "işareti sık gösterir").
 - > **Öneri:** Fiş çalma masada oyuncu varken işaret aralığı ×2 (docs/11: "daha az yapar").

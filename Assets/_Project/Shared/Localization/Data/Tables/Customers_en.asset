@@ -278,6 +278,74 @@ MonoBehaviour:
     m_Localized: I'm writing a complaint. Once I find a pen.
     m_Metadata:
       m_Items: []
+  - m_Id: 3649842432679936
+    m_Localized: Straight from the wedding, we need {0}! All that dancing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314752
+    m_Localized: The bride said "{0}". No idea why, but I'm saying it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314753
+    m_Localized: We cashed in the gifts. Where's the {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314754
+    m_Localized: To the groom!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314755
+    m_Localized: Dancing's over, bring the cards!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314756
+    m_Localized: I'm betting a gold coin. Is that fine?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314757
+    m_Localized: Don't tell my mother-in-law.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314758
+    m_Localized: Darling, {0}. No photos, please.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314759
+    m_Localized: "I was told to say {0}\u2026 You recognise me? No you don't."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314760
+    m_Localized: I don't lose, darling. I forget.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314761
+    m_Localized: The light should come from the left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314762
+    m_Localized: This hand goes in my memoirs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314763
+    m_Localized: What happened, did the power go out?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314764
+    m_Localized: Must be the breaker. The box is usually out back, in the storeroom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314765
+    m_Localized: One of my socks is still in there!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314766
+    m_Localized: Who stepped on my foot?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314767
+    m_Localized: Did you forget to pay the bill?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

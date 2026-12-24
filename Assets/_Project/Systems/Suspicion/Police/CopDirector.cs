@@ -17,6 +17,7 @@ namespace MrWashee.Suspicion
         private readonly RunSeed _seed;
         private readonly Func<float> _frequencyMultiplier;
         private readonly IDisposable _subscription;
+        private readonly IDisposable _events;
 
         public CopDirector(CopRules rules, SuspicionMeter meter, EventBus bus, RunSeed seed, Func<float> frequencyMultiplier = null)
         {
@@ -32,12 +33,33 @@ namespace MrWashee.Suspicion
             _frequencyMultiplier = frequencyMultiplier ?? (() => 1f);
             _roster = CopRoster.Create(rules, seed);
             _subscription = _bus.Subscribe<DayStarted>(OnDayStarted);
+            _events = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
         }
 
         /// <summary>Bu oyunun kılık ve geçerli işaretleri.</summary>
         public CopRoster Roster => _roster;
 
-        public void Dispose() => _subscription.Dispose();
+        public void Dispose()
+        {
+            _subscription.Dispose();
+            _events.Dispose();
+        }
+
+        /// <summary>
+        /// Rastgele olaylar (docs/30, öneri): habersiz denetçi arkaya da bakar; bakkalın ihbarı plan dışı bir polis getirir.
+        /// Gün sürerken yeni bir <see cref="CopVisitsPlanned"/> ile gelir, günün planına eklenir.
+        /// </summary>
+        private void OnDayEvent(DayEventTriggered e)
+        {
+            var inspects = string.Equals(e.EventId, RandomEventIds.Inspector, StringComparison.Ordinal);
+            if (e.DayNumber < _rules.FirstDay || (!inspects && !string.Equals(e.EventId, RandomEventIds.GrocerTip, StringComparison.Ordinal)))
+            {
+                return;
+            }
+
+            var random = _seed.CreateRandom("Suspicion/cops/" + e.EventId + "/day" + e.DayNumber);
+            _bus.Publish(new CopVisitsPlanned(e.DayNumber, new[] { CopPlanner.Extra(_rules, _roster, inspects, random) }));
+        }
 
         private void OnDayStarted(DayStarted e)
         {

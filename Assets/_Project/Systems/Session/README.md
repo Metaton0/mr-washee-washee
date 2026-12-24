@@ -34,7 +34,7 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 
 ## Gün akışı
 
-1. Gün düğmesi (`DayButton`, çamaşırhanede tezgâhın yanında) — E: günü başlat. Host `DayStarted(N)` yayınlar, müşteriler gelir, gün olayları (`DayEventTriggered`) `SessionConfig`'teki gün tanımlarından zamanında tetiklenir.
+1. Gün düğmesi (`DayButton`, çamaşırhanede tezgâhın yanında) — E: günü başlat. Host `DayStarted(N)` yayınlar, müşteriler gelir, gün olayları (`DayEventTriggered`) `SessionConfig`'teki gün tanımlarından zamanında tetiklenir; üstüne tohumdan çekilen rastgele olaylar eklenir (`SessionConfig._randomEvents`, [DayCycle](../DayCycle/README.md)).
 2. Aynı düğme — E: "Günü bitir". Host basarsa gün biter; istemci basarsa host'un da basması (onay) beklenir (docs/03).
 3. `DayEnded` → hesap defteri iki oyuncuda da açılır (`DayReportController`). Host "Devam" → `DayReportConfirmed` → kayıt; ancak bundan sonra yeni gün açılabilir. Onay bilgisi son gün görüntüsünde kalır. Geç katılan oyuncuda defter yeniden açılmaz.
 

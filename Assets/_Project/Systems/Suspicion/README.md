@@ -32,6 +32,7 @@ Dinlenen (yalnızca host'ta):
 | Olay                                  | Yayıncı                          | Etki                                                                                   |
 | ------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
 | `DayStarted`                          | DayCycle                         | Gün ≥ 2 ise gece düşüşü (−5); müşteri düşüş sayacı sıfırlanır; görünürlük güncellenir. |
+| `DayEventTriggered` | DayCycle | `event.inspector` arkaya da bakan bir polis, `event.grocer_tip` plan dışı bir polis gönderir (docs/30, öneri): gün içinde ek `CopVisitsPlanned`. |
 | `BrawlHappened { Scale, LocationId }` | Fighting / Gang                  | `Major` → +25. `Small` şüphe değiştirmez (docs/10'da yok).                             |
 | `ThrownOut { NpcId }`                 | Fighting                         | +2 (sokakta olay).                                                                     |
 | `SuspicionIncident { Kind }`          | Police, Laundry, Cheating, Door… | Miktar `SuspicionConfig`'ten (docs/10 tablosu). `Renovation` (Upgrades build modu, duvar yıkma, #143): +10 (docs/10 Faz 2 öneri). |

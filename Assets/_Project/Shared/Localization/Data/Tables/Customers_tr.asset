@@ -279,6 +279,76 @@ MonoBehaviour:
     m_Localized: "\u015Eikayet yazaca\u011F\u0131m. Kalem bulunca."
     m_Metadata:
       m_Items: []
+  - m_Id: 3649842432679936
+    m_Localized: "D\xFC\u011F\xFCnden geliyoruz, {0} laz\u0131m! Oyna oyna kurudu
+      bo\u011Faz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314752
+    m_Localized: "Gelin dedi ki \"{0}\". Ben anlamad\u0131m ama s\xF6yl\xFCyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314753
+    m_Localized: "Tak\u0131lar\u0131 bozdurduk, {0} nerede?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314754
+    m_Localized: "Damad\u0131n \u015Ferefine!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314755
+    m_Localized: "Halay bitti, ka\u011F\u0131tlar gelsin!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314756
+    m_Localized: "\xC7eyrek alt\u0131n oynuyorum, olur mu?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314757
+    m_Localized: "Kaynanam duymas\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314758
+    m_Localized: "Can\u0131m, {0}. Foto\u011Fraf yok l\xFCtfen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314759
+    m_Localized: "{0} diyecektim\u2026 Beni tan\u0131d\u0131n m\u0131? Tan\u0131mad\u0131n
+      say."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314760
+    m_Localized: "Ben kaybetmem, can\u0131m. Unuturum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314761
+    m_Localized: "I\u015F\u0131k biraz soldan gelsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314762
+    m_Localized: "Bu eli an\u0131lar\u0131ma yazaca\u011F\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314763
+    m_Localized: Ne oldu, elektrik mi gitti?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314764
+    m_Localized: "Sigorta atm\u0131\u015Ft\u0131r. Kutusu arkada, depoda olur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314765
+    m_Localized: "\xC7orab\u0131m\u0131n teki i\xE7eride kald\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314766
+    m_Localized: "Kim bast\u0131 aya\u011F\u0131ma?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3649842554314767
+    m_Localized: "Faturay\u0131 \xF6demediniz mi?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

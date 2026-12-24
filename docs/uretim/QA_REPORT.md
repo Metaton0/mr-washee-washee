@@ -55,6 +55,17 @@ Aynı kamera yolu, Windows build, 1920×1080, PC kalite ayarı, gün başlamış
 - Temiz build açıldı: ana menü 25 saniye boyunca yanıt verdi, günlüğünde hata yok.
 - Oyun içi rota (oturum, gün, dükkan, gazino, sokak) aynı koddan alınan ölçüm build'inde denendi. O build'de fazladan yalnızca ölçüm bileşeni vardı.
 
+## Rastgele olaylar ve kalabalık (2026-12-24)
+
+Windows build'inde, 1. günde olaylar elle çağrılarak denendi:
+
+- **Düğün ve ünlü konuk:** 5 düğün misafiri (tek oyuncuyla), 1 ünlü ve hayranları geldi. 11 kişinin 11'i farklı yüzdü.
+- **Elektrik kesintisi:** İçerisi karardı. Depodaki sigorta E ile açıldı; dokunulmayınca 59-60 sn'de kendiliğinden geldi.
+- **Gün içinde gelen polis:** Plana eklenen iki polis de dükkana girdi.
+- **Makine arızası:** Olay hatasız çalıştı; hangi makinenin bozulduğu EditMode testiyle denetlendi, oyunda gözle bakılmadı.
+
+Denenmedi: olayların ikinci bilgisayardaki görünüşü ve 2-5. günlerin baştan sona elle oynanması.
+
 ## Bilinen
 
 - Oyun penceresi oturum açıkken kapatılırsa günlüğe Steam eklentisinden "Steamworks is not initialized" düşer. Kapanış sırasında olur, oyunu etkilemez. Aynı anda "SelectedLocale is null" satırları da düşebilir: dil sistemi ekranlardan önce kapanıyor.

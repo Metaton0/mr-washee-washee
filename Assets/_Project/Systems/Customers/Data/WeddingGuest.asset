@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637eb3e6487176b4086151eb52859f07, type: 3}
+  m_Name: WeddingGuest
+  m_EditorClassIdentifier: MrWashee.Customers::MrWashee.Customers.CustomerTypeDefinition
+  _id: wedding
+  _destination: 1
+  _baseMood: 85
+  _waitMoodLossPer10s: 5
+  _serviceSecondsMin: 110
+  _serviceSecondsMax: 150
+  _insistChance: 0
+  _walkSpeed: 1.3
+  _lookId: 
+  _tableMoodLossPer10s: 3
+  _tableLineKeys:
+  - wedding.table.line1
+  - wedding.table.line2
+  - wedding.table.line3
+  - wedding.table.line4
+  _tableLineInterval: {x: 9, y: 16}
+  _tableLineSeconds: 4
+  _greyboxColor: {r: 0.35, g: 0.6, b: 0.95, a: 1}

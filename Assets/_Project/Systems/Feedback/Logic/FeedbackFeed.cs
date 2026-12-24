@@ -70,6 +70,17 @@ namespace MrWashee.Feedback
             On<DayEndAsked>(bus, _ => Show(FeedbackCue.DayEndAsked, FeedbackPlace.Counter));
             On<CheaterCaught>(bus, e => Show(FeedbackCue.CheaterCaught, FeedbackPlace.Customer, e.CustomerId));
             On<DrinkServed>(bus, e => Show(FeedbackCue.DrinkServed, FeedbackPlace.Customer, e.CustomerId));
+            On<DayEventTriggered>(bus, e =>
+            {
+                if (e.EventId == RandomEventIds.Wedding)
+                {
+                    Show(FeedbackCue.WeddingArrived, FeedbackPlace.Door);
+                }
+                else if (e.EventId == RandomEventIds.Celebrity)
+                {
+                    Show(FeedbackCue.CelebrityArrived, FeedbackPlace.Door);
+                }
+            });
             On<CatPetted>(bus, _ => Show(FeedbackCue.CatPurred, FeedbackPlace.Cat));
         }
 

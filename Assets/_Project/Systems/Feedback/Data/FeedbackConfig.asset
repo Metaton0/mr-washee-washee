@@ -103,6 +103,16 @@ MonoBehaviour:
     Burst: 0
     Count: 0
     Height: 0.4
+  - Cue: 19
+    Sound: wedding
+    Burst: 5
+    Count: 16
+    Height: 2
+  - Cue: 20
+    Sound: fans
+    Burst: 1
+    Count: 16
+    Height: 2
   _mergeSeconds: 0.35
   _clean: {r: 0.45, g: 0.95, b: 0.5, a: 1}
   _dirty: {r: 1, g: 0.78, b: 0.3, a: 1}

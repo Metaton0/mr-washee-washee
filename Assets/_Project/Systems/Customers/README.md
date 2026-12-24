@@ -63,7 +63,9 @@ Baz mutluluk artışı (#134): `CustomerDirector.UseMoodBonus(IVenueMoodBonus)` 
 
 `CustomerRouted.SlotIndex`: makineye giden için makine sırası (`MachineSlot_1..`, 0'dan), gazinoya giden için koltuk sırası, masa masa (`TableSlot_1..` sırasıyla, masa başına `CustomerFlowConfig` koltuk sayısı: `masa * koltukSayısı + koltuk`). Tables (#14) koltuğu buradan alır, kendi seçmez.
 
-Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri), `persistent` (ısrarcı), `glutton` (obur misafir, öneri #159).
+Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), `regular` (şifreli eski müşteri), `persistent` (ısrarcı), `glutton` (obur misafir, öneri #159), `wedding` ve `celebrity` (rastgele olay misafirleri, öneri #191).
+
+> **Öneri (#191, docs/30): rastgele olaylar.** `CustomerFlowConfig._eventGuests`: gün olayı gelince kapıya kim, kaç kişi, kaç saniyede gelir. `PowerChanged` ile ışık gidince ayaktakiler söylenir (`_darkLines`), herkesin keyfi yavaşça düşer. Gün sürerken gelen ikinci `CopVisitsPlanned` plana eklenir, bekleyen polisi silmez. Kurulum: `MrWashee/Kurulum/Olay Misafirleri`.
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
