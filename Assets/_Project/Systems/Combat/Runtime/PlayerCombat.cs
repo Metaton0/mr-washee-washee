@@ -404,20 +404,24 @@ namespace MrWashee.Combat
 
             // Dolum süresini istemci söyler: son kabul edilen vuruştan beri geçenden uzun olamaz.
             heldSeconds = CombatRules.ClampHeld(heldSeconds, Time.time - _lastServerAttack, _config.HostCooldownTolerance);
-            var isPerson = target.TryGetComponent<CombatBody>(out _) || target.TryGetComponent<PlayerMovement>(out _);
-            if (!isPerson && !CanHitProp(target, item))
+
+            // Bildirilen eşya gerçekten bu oyuncunun elinde mi? Değilse yok sayılır (görüş denetimi de ona güvenmez).
+            if (item != null && (!item.IsSpawned || item.HolderClientId != Owner.ClientId))
+            {
+                item = null;
+            }
+
+            if (kind == HitKind.Item && (item == null || !item.IsMeleeWeapon))
+            {
+                kind = HitKind.Punch;
+            }
+
+            if (!CanHit(target, item))
             {
                 return;
             }
 
             _lastServerAttack = Time.time;
-
-            // Eşyayla vuruş: eşya gerçekten bu oyuncunun elinde mi?
-            if (kind == HitKind.Item && (item == null || !item.IsSpawned || item.HolderClientId != Owner.ClientId || !item.IsMeleeWeapon))
-            {
-                kind = HitKind.Punch;
-                item = null;
-            }
 
             var direction = CombatRules.Flat(_movement.LookDirection);
             var body = target.GetComponent<CombatBody>();
@@ -448,8 +452,8 @@ namespace MrWashee.Combat
             }
         }
 
-        /// <summary>Host: hedef gerçekten vurulabilir bir eşya mı ve oyuncu onu görüyor mu? (İstemcinin seçimine güvenilmez.)</summary>
-        private bool CanHitProp(NetworkObject target, GrabbableBody item)
+        /// <summary>Host: hedef gerçekten vurulabilir mi ve en az bir yeri oyuncunun gözünden görünüyor mu? (İstemcinin seçimine güvenilmez.)</summary>
+        private bool CanHit(NetworkObject target, GrabbableBody item)
         {
             var ignore = item != null ? item.transform : null;
             var eye = _movement.EyePosition;

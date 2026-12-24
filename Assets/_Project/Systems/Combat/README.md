@@ -40,7 +40,7 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 - Tutma/fırlatma `Player`'ın `GrabbableBody`'si (pelvisteki), yani eşyalarla aynı kurallar.
 
 - Eşyaya vuruş: hedef `IHittable` (Shared; `BreakableProp` uygular) ya da serbest bir `GrabbableBody`. Hasarı host `IHittable.ServerHit` ile verir, savurmayı `GrabbableBody.ServerPush` yapar. Ses `PlayerCombat.PropHitShown`'dan gelir (her makinede).
-- Host istemciye güvenmez: menzil, bekleme süresi, eşyanın vurulabilir ve görünür olması host'ta yeniden denetlenir. Dolum süresi son vuruştan beri geçen süreyle sınırlanır.
+- Host istemciye güvenmez: menzil, bekleme süresi, elindeki eşya, hedefin vurulabilir ve görünür olması host'ta yeniden denetlenir. Dolum süresi son vuruştan beri geçen süreyle sınırlanır.
 - Hedef seçimi: yumruk kalın bir ışındır; kenardaki duvara ya da tezgaha sürtünmesi vuruşu yutmaz, yalnızca gözle hedef arasına giren engel keser.
 
 ## Olaylar
