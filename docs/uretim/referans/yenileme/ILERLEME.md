@@ -30,7 +30,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 15. Duvar panoları ve tabelalar
 - [x] 16. Askı, ip ve flamalar
 - [x] 17. Tavan çamaşır askısı
-- [ ] 18. Tavan vantilatörü
+- [x] 18. Tavan vantilatörü
 - [ ] 19. Çamaşırhane lambaları
 - [ ] 20. Bitkiler
 
