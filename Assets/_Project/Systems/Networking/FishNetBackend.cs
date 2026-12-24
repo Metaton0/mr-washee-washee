@@ -68,7 +68,7 @@ namespace MrWashee.Networking
 
         /// <summary>Host: bu bağlantı host'un kendi istemcisi mi?</summary>
         public bool IsLocalClient(int connectionId) =>
-            _manager.ServerManager.Clients.TryGetValue(connectionId, out var connection) && connection.IsLocalClient;
+            _manager.ServerManager.Clients.TryGetValue(connectionId, out var connection) && IsHostOwn(connection);
 
         /// <summary>Host: bağlantının platform (Steam) kimliği.</summary>
         public bool TryGetPlatformId(int connectionId, out ulong platformId) =>
@@ -110,7 +110,7 @@ namespace MrWashee.Networking
                     return; // OnClientLoadedStartScenes'te sayılır.
                 }
 
-                if (connection.IsLocalClient || !TryGetKey(connection, _keyByConnectionId, out var key))
+                if (IsHostOwn(connection) || !TryGetKey(connection, _keyByConnectionId, out var key))
                 {
                     return;
                 }
@@ -140,6 +140,9 @@ namespace MrWashee.Networking
 
             HostConnectionLost?.Invoke();
         }
+
+        private bool IsHostOwn(NetworkConnection connection) =>
+            HostClientRules.IsHostOwn(connection.ClientId, connection.IsLocalClient, _keyByConnectionId);
 
         private static bool TryGetKey(NetworkConnection connection, bool byConnectionId, out ulong key)
         {

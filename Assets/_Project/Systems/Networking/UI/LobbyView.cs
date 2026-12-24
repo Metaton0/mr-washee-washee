@@ -89,12 +89,13 @@ namespace MrWashee.Networking
             SetStatus("lobby.status.players", members, max);
         }
 
-        /// <summary>"Oyunu başlat" düğmesi: yalnızca host'ta görünür.</summary>
-        public void SetStartAvailable(bool available)
+        /// <summary>"Oyunu başlat" düğmesi: yalnızca host'ta görünür, host'un kendi bağlantısı hazır olunca basılır.</summary>
+        public void SetStartAvailable(bool visible, bool ready = true)
         {
             if (_startButton != null)
             {
-                _startButton.gameObject.SetActive(available);
+                _startButton.gameObject.SetActive(visible);
+                _startButton.interactable = ready;
             }
         }
 

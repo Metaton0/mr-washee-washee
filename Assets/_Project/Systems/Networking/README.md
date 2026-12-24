@@ -30,11 +30,12 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 | `Observing/NetworkLoadedSceneCondition.cs` + `Data/NetworkLoadedSceneCondition.asset` | `NetworkRoot` ve `LocalNetworkRoot`'taki `ObserverManager`'ın varsayılan koşulu: ağdan yüklenen sahnenin (`Venue`) nesneleri istemciye, istemci o sahneyi yükleyince gösterilir. Yerel açılan sahneler (lobi, doğrudan `Venue`) herkese açık. |
 | `Observing/NetworkLoadedScenes.cs` | Ağdan yüklenen sahne adları (`StartGame` işaretler, `LobbyController` kapanınca temizlenir). |
 | `FishNetBackend.cs`          | `INetworkBackend`'in FishNet uygulaması. Bağlantının Steam kimliğini FishySteamworks adresinden okur; host'un kendi istemcisini saymaz. |
+| `HostClientRules.cs`         | Host'un kendi istemcisini bağlantı başlarken tanır (FishySteamworks ona 32767 numarasını ayırır). FishNet'in `IsLocalClient`'ı o anda henüz `false` döner; bu kural olmadan oturum host'u "host kimliğiyle gelen yabancı" sanıp atar. Düz C#. |
 | `LobbyKeys.cs`, `LobbyInfo.cs`, `LobbyBrowser.cs` | Lobi veri anahtarları, lobi özeti, lobi listesi süzme (oyun/sürüm eşleşmesi, dolu lobiler elenir) ve `+connect_lobby` okuma. Düz C#. |
 | `Steam/SteamManager.cs`      | Steam API'sini başlatır (Steamworks.NET resmî örneği, değiştirilmedi, kamu malı). Sahnede bir tane durur. |
 | `Steam/SteamLobbyService.cs` | Steam lobisi: kur (yalnızca arkadaşlar), davet (Steam arayüzü), katıl, ara. `game`/`buildId` verisi lobiye yazılır, katılırken doğrulanır. |
 | `UI/LobbyController.cs`      | Akışı bağlar: Steam lobisi + FishNet + `SessionCoordinator`. Oturum olaylarını `Bus` (EventBus) üzerinden yayınlar. |
-| `GameStartRules.cs`          | "Oyunu başlat" kimde/ne zaman çalışır; oyundayken ESC kuralı. Düz C#. |
+| `GameStartRules.cs`          | "Oyunu başlat" kimde/ne zaman çalışır (host'un kendi istemcisi bağlanmadan çalışmaz); host'un istemcisi koptu mu; oyundayken ESC kuralı. Düz C#. |
 | `GameMenu.cs`                | Duraklat menüsü ile oturum arasındaki köprü (#191): menü varsa ESC oturumu kapatmaz, menüdeki "Ana menüye dön" `RequestLeave()` ile ister. |
 | `DeskSeat.cs`                | Sipariş ekranı ve kamerada kalkan oyuncunun ekranı, host onaylayana kadar kapalı kalır. Düz C#. |
 | `Data/SessionServicesConfig.cs` + `.asset` | Host oturumu açınca global doğan ağ servisleri. Varsayılan: Roles'un `RoleService.prefab`'ı. Yeni: `Assets > Create > MrWashee > Networking > Session Services Config`. |
@@ -67,6 +68,8 @@ Sürüm değişikliği: `versions.json` + [docs/17](../../../../docs/17-gelistir
 
 - Lobi panelinde yalnızca host'ta **"Oyunu başlat"** (`lobby.button.start`). `LobbyController.StartGame()` `Venue` sahnesini FishNet `SceneManager.LoadGlobalScenes` ile **global ve additive** (`ReplaceOption.None`) yükler: `Lobby` sahnesi, oturum, Steam lobisi ve `LobbyController` yaşamaya devam eder.
 - Her makinede yükleme bitince (`OnLoadEnd`) `Venue` aktif sahne olur, lobi ekranı (`LobbyView.SetVisible(false)`) ve lobi kamerası kapanır. Sonradan katılan oyuncuya FishNet global sahneyi kendisi yükler; aynı yoldan mekana girer.
+- Host'un kendi istemcisi koparsa oturum kapanır: oyundayken "Host bağlantısı koptu", lobideyken "Lobiye bağlanılamadı" görünür. Yoksa host oyuncusuz ve kamerasız siyah ekranda kalırdı.
+- `Lobby` sahnesi kapanınca `LobbyController` ağ yöneticisini de siler. `NetworkRoot` sahneler arası yaşar; kalırsa FishNet bir sonraki lobinin yöneticisini siler ve ikinci "Lobi kur" çalışmaz.
 - Oyuncu karakterlerini Player'ın `PlayerSpawner`'ı doğurur (Player README). Kimliği `LobbyController` verir: `ISessionDirectoryProvider` (Shared) olarak `Directory`.
 - Sipariş ekranı veya CCTV açıksa ESC o pencereyi kapatır. Lobi aynı karede bu tuşu işlemez. Diğer durumlarda ilk ESC fareyi bırakır (Player), fare serbestken ESC oturumdan çıkar ve ana menüye döner (eski davranış: tek sahne yükleme). Host koparsa lobi ekranı geri gelir ve "Host bağlantısı koptu" görünür.
 - Host oturumu açınca (`ServerManager` başladı) `SessionServicesConfig`'teki servisler global doğar (rol servisi; lobide rol seçimi bunun için).

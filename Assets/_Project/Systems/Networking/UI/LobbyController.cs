@@ -40,6 +40,7 @@ namespace MrWashee.Networking
         private IDisposable _hostLostSubscription;
         private FishNetSaveChannel _saveChannel;
         private bool _inGame;
+        private bool _ownClientLost;
         private LocalTestRole _localRole;
         private bool _cursorWasFree = true;
 
@@ -89,6 +90,13 @@ namespace MrWashee.Networking
 
         private void LateUpdate()
         {
+            if (_ownClientLost)
+            {
+                _ownClientLost = false;
+                OnOwnClientLost();
+                return;
+            }
+
             var keyboard = Keyboard.current;
             var cursorWasFree = _cursorWasFree;
             _cursorWasFree = Cursor.lockState != CursorLockMode.Locked;
@@ -140,6 +148,11 @@ namespace MrWashee.Networking
             _backend?.Dispose();
             _lobby?.Dispose();
             NetworkLoadedScenes.Clear();
+            if (_networkManager != null)
+            {
+                // Yönetici sahneler arası yaşar; kalırsa FishNet bir sonraki lobinin yöneticisini siler, lobi kurulamaz.
+                Destroy(_networkManager.gameObject);
+            }
         }
 
         private void OnHostClicked()
@@ -169,6 +182,7 @@ namespace MrWashee.Networking
             var transport = _networkManager.TransportManager.Transport;
             transport.SetClientAddress(hostSteamId.ToString());
             _networkManager.SceneManager.OnLoadEnd += OnSceneLoadEnd;
+            SubscribeOwnClient();
 
             if (_isHost)
             {
@@ -185,7 +199,7 @@ namespace MrWashee.Networking
 
             _networkManager.ClientManager.StartConnection();
             _view.ShowLobby(_isHost, _lobby.MemberCount, _rules.MaxPlayers);
-            _view.SetStartAvailable(_isHost);
+            _view.SetStartAvailable(_isHost, OwnClientReady);
         }
 
         /// <summary>
@@ -208,6 +222,7 @@ namespace MrWashee.Networking
             transport.SetClientAddress(_localTest.Address);
             transport.SetPort(_localTest.Port);
             _networkManager.SceneManager.OnLoadEnd += OnSceneLoadEnd;
+            SubscribeOwnClient();
 
             if (_isHost)
             {
@@ -252,7 +267,52 @@ namespace MrWashee.Networking
             Bus.Subscribe<PlayerJoined>(_ => OnMembersChanged());
             Bus.Subscribe<PlayerLeft>(_ => OnMembersChanged());
             _view.ShowLobby(_isHost, _isHost ? _session.PlayerCount : 1, _rules.MaxPlayers);
-            _view.SetStartAvailable(_isHost);
+            _view.SetStartAvailable(_isHost, OwnClientReady);
+        }
+
+        /// <summary>Bu makinenin istemcisi bağlandı ve doğrulandı mı? Rol seçmek ve mekana girmek buna bağlı.</summary>
+        private bool OwnClientReady => _networkManager.ClientManager.Started && _networkManager.ClientManager.Connection.IsAuthenticated;
+
+        private void SubscribeOwnClient()
+        {
+            _networkManager.ClientManager.OnAuthenticated += OnOwnClientReady;
+            _networkManager.ClientManager.OnClientConnectionState += OnOwnClientState;
+        }
+
+        private void OnOwnClientReady()
+        {
+            if (!_inGame)
+            {
+                _view.SetStartAvailable(_isHost);
+            }
+        }
+
+        private void OnOwnClientState(ClientConnectionStateArgs args)
+        {
+            // Taşıma katmanının olayı içinde kapatılmaz; LateUpdate'e bırakılır.
+            if (GameStartRules.IsOwnClientLost(_isHost, _session != null, args.ConnectionState == LocalConnectionState.Stopped))
+            {
+                _ownClientLost = true;
+            }
+        }
+
+        /// <summary>Host kendi oyunundan koptu: siyah ekranda bırakma, lobiye dön ve söyle.</summary>
+        private void OnOwnClientLost()
+        {
+            if (_session == null || !_networkManager.IsServerStarted)
+            {
+                return; // Oturum zaten kapatılıyor (ör. baskın ya da mafya ekranından ana menüye dönüş).
+            }
+
+            Debug.LogWarning("[LobbyController] Host'un kendi istemcisi koptu; oturum kapatılıyor.", this);
+            if (_inGame)
+            {
+                OnHostLost();
+                return;
+            }
+
+            Leave();
+            _view.ShowError(LobbyError.Failed);
         }
 
         /// <summary>
@@ -262,7 +322,7 @@ namespace MrWashee.Networking
         /// </summary>
         public void StartGame()
         {
-            if (!GameStartRules.CanStart(_isHost, _session != null && _networkManager.IsServerStarted, _inGame))
+            if (!GameStartRules.CanStart(_isHost, _session != null && _networkManager.IsServerStarted, OwnClientReady, _inGame))
             {
                 return;
             }
@@ -335,6 +395,12 @@ namespace MrWashee.Networking
             if (_networkManager.SceneManager != null)
             {
                 _networkManager.SceneManager.OnLoadEnd -= OnSceneLoadEnd;
+            }
+
+            if (_networkManager.ClientManager != null)
+            {
+                _networkManager.ClientManager.OnAuthenticated -= OnOwnClientReady;
+                _networkManager.ClientManager.OnClientConnectionState -= OnOwnClientState;
             }
 
             if (_networkManager.ServerManager != null)

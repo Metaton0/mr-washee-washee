@@ -3,9 +3,16 @@ namespace MrWashee.Networking
     /// <summary>Lobiden mekana geçişin kuralları. Düz C#.</summary>
     public static class GameStartRules
     {
-        /// <summary>"Oyunu başlat" yalnızca host'ta, oturum açıkken ve oyun henüz başlamamışken görünür ve çalışır.</summary>
-        public static bool CanStart(bool isHost, bool sessionOpen, bool alreadyStarted) =>
-            isHost && sessionOpen && !alreadyStarted;
+        /// <summary>
+        /// "Oyunu başlat" yalnızca host'ta, oturum açıkken, host'un kendi istemcisi de bağlıyken ve oyun henüz başlamamışken
+        /// çalışır. Kendi istemcisi bağlı olmayan host mekana oyuncusuz ve kamerasız girer (siyah ekran).
+        /// </summary>
+        public static bool CanStart(bool isHost, bool sessionOpen, bool ownClientReady, bool alreadyStarted) =>
+            isHost && sessionOpen && ownClientReady && !alreadyStarted;
+
+        /// <summary>Host'un kendi istemcisi, biz oturumu kapatmadan durduysa oturum oynanamaz.</summary>
+        public static bool IsOwnClientLost(bool isHost, bool sessionOpen, bool clientStopped) =>
+            isHost && sessionOpen && clientStopped;
 
         /// <summary>
         /// Aktif pencere ESC tuşunu almadıysa ilk basış fareyi bırakır (Player), fare zaten serbestken basılırsa oturumdan çıkılır.
