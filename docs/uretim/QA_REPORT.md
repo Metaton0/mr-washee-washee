@@ -4,7 +4,7 @@ Son güncelleme: 2026-12-24. Test bilgisayarı: i7-13700HX, RTX 4080 Laptop (12 
 
 ## Otomatik testler
 
-Bütün EditMode testleri: 1.844 testten 1.843'ü geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
+Bütün EditMode testleri: 1.846 testten 1.845'i geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
 
 ## Oyunda yapılan testler
 
@@ -57,7 +57,7 @@ Aynı kamera yolu, Windows build, 1920×1080, PC kalite ayarı, gün başlamış
 
 ## Bilinen
 
-- Oyun penceresi oturum açıkken kapatılırsa günlüğe Steam eklentisinden "Steamworks is not initialized" düşer. Kapanış sırasında olur, oyunu etkilemez.
+- Oyun penceresi oturum açıkken kapatılırsa günlüğe Steam eklentisinden "Steamworks is not initialized" düşer. Kapanış sırasında olur, oyunu etkilemez. Aynı anda "SelectedLocale is null" satırları da düşebilir: dil sistemi ekranlardan önce kapanıyor.
 - Elle alınan build'in yanına `steam_appid.txt` konmazsa Steam lobisi açılmaz ([24-test-ve-build.md](../24-test-ve-build.md)); CI bunu kendisi ekler.
 
 ## Denenmeyenler

@@ -17,6 +17,9 @@ namespace MrWashee.Session
         private readonly DayPlanBook _plans;
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
 
+        /// <summary>Host: kırılan eşyaların tamir bedeli (docs/13). İstemcide null.</summary>
+        private RepairPayment _repairs;
+
         public SessionGraph(EventBus bus, bool isHost, RunSeed seed, Treasury treasury, SuspicionMeter suspicion,
             DayCycleController days, DayPlanBook plans)
         {
@@ -84,6 +87,9 @@ namespace MrWashee.Session
                 new DayCycleController(bus, true, hostPlayer, lastCompletedDay), plans);
             graph.Police = police;
             graph.Cops = cops;
+            graph._repairs = new RepairPayment(bus, treasury);
+            // Yeni hesap "Devam" ile başlar: akşamki harcama ve sabahki rüşvet ertesi günün defterinde görünür.
+            graph._subscriptions.Add(bus.Subscribe<DayReportConfirmed>(_ => treasury.ResetLedger()));
             return graph;
         }
 
@@ -145,6 +151,7 @@ namespace MrWashee.Session
             _subscriptions.Clear();
             Cops?.Dispose();
             Police?.Dispose();
+            _repairs?.Dispose();
             Suspicion.Dispose();
         }
 

@@ -128,7 +128,7 @@ namespace MrWashee.Economy
             return lines;
         }
 
-        /// <summary>Yeni gün başlarken kalem satırlarını sıfırlar; bakiyeler korunur (host).</summary>
+        /// <summary>Gün sonu hesabı onaylanınca kalem satırlarını sıfırlar; bakiyeler korunur (host, <c>SessionGraph</c> çağırır).</summary>
         public void ResetLedger()
         {
             RequireAuthority();

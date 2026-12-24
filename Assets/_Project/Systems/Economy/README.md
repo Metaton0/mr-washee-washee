@@ -26,11 +26,11 @@ Kasa: kirli ve temiz para, gelir/gider kalemleri. Assembly: `MrWashee.Economy`. 
 - `Extract`: haraç, rüşvet, ceza gibi zorunlu kesinti. Para yetmezse ne varsa alınır, borç oluşmaz (docs/10). Gerçekte alınanı döner.
   > **Öneri:** Önce kirli, yetmezse temiz paradan düşer (docs/10'da "öneri" olarak işaretli).
 - Her değişim `MoneyChanged` yayınlar (`Shared`); `Extract` iki türden düştüyse iki olay yayınlar.
-- Kalem satırları tür bazlıdır: aynı kalem hem kirli hem temizden düşerse iki satır olur. `ResetLedger()` yeni gün başında satırları sıfırlar, bakiyeleri korur.
+- Kalem satırları tür bazlıdır: aynı kalem hem kirli hem temizden düşerse iki satır olur. `ResetLedger()` satırları sıfırlar, bakiyeleri korur; host "Devam"a basınca (`DayReportConfirmed`) `SessionGraph` çağırır. Böylece akşam yapılan geliştirme ertesi günün hesabında görünür.
 
 ## Tamir bedeli (#35 devamı)
 
-`RepairPayment(bus, treasury)` yalnızca **host'ta** kurulur. Props gün bitince `RepairBillReady(gün, toplam, adet)` yayınlar; `RepairPayment` toplamı `Extract(toplam, "repair")` ile kasadan alır. Hesap defterindeki "Tamir" satırı (Kesintiler bölümü) bu kayıttan gelir; UI hesap yapmaz. Defter `DayEnded` ile açıldıktan sonra gelen `MoneyChanged` onu yeniler, sıra sorun olmaz.
+`RepairPayment(bus, treasury)` yalnızca **host'ta** kurulur (`SessionGraph.CreateHost`). Props gün bitince `RepairBillReady(gün, toplam, adet)` yayınlar; `RepairPayment` toplamı `Extract(toplam, "repair")` ile kasadan alır. Hesap defterindeki "Tamir" satırı (Kesintiler bölümü) bu kayıttan gelir; UI hesap yapmaz. Defter `DayEnded` ile açıldıktan sonra gelen `MoneyChanged` onu yeniler, sıra sorun olmaz.
 
 > **Öneri:** Tamir zorunlu kesinti sayılır: haraç ve ceza gibi önce kirli, yetmezse temiz paradan düşer; para yetmezse ne varsa alınır, borç yok. Kirli/temiz sorusu docs/13'te açık.
 

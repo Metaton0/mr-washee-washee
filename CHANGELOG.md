@@ -35,6 +35,7 @@
 - Lobide seçtiğin rol belirgin: kırmızı düğme ve "Sen" yazısı.
 - Yumruk, itme ve sopa eşyaya da değiyor: sandalye ve şişe savrulur, sert vuruşta sandalye, cam ve masa kırılır.
 - Yumruk kenardaki duvara ya da tezgaha sürtününce boşa gitmiyor.
+- Gün sonu hesabı yalnızca o günü gösteriyor; kırılan eşyanın tamir bedeli kesiliyor ve hesapta görünüyor.
 - Gün sonu defteri ve gazetesi açıkken fare serbest kalıyor.
 - Tek kişilik oyunda mikrofon açılmıyor; takılan bir mikrofon sürücüsü oyunu donduramıyor.
 - Kupa artık elin ve bileğin içinden geçmiyor.

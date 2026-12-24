@@ -72,6 +72,13 @@ Durumlar: **Test** = regresyon testi var ve geçiyor. **Oyunda** = Play'de de g�
 | V2 | Yüksek | Yumruk kenardaki duvara, sütuna ya da tezgaha sürtününce arkasındaki hedefe vurulmuyordu | Yalnızca gözle hedef arasına giren engel keser; nişan alınan hedef önce gelir | Test + Oyunda (ayakta ve oturan müşteri) |
 | V3 | Orta | Kırılan sandalyenin görünmez gövdesi zeminin altına düşüyordu | Kırıkken gövde donmuş kalır | Oyunda |
 
+## Gün sonu hesabı
+
+| No | Öncelik | Sorun | Çözüm | Doğrulama |
+| --- | --- | --- | --- | --- |
+| H1 | Yüksek | Kırılan eşyanın tamir bedeli hiç alınmıyordu, hesapta "Tamir" satırı yoktu | `RepairPayment` oturumda kurulur | Test + Oyunda |
+| H2 | Yüksek | 2. günden sonra hesap önceki günleri de topluyordu | Defter her hesap onayında sıfırlanır | Test + Oyunda |
+
 ## Açık
 
 | Öncelik | Konu |
