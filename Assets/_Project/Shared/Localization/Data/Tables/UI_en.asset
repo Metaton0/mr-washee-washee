@@ -954,6 +954,206 @@ MonoBehaviour:
     m_Localized: Laundromat left section (knock down wall)
     m_Metadata:
       m_Items: []
+  - m_Id: 3484506141028352
+    m_Localized: MR. WASHEE WASHEE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264448
+    m_Localized: Laundry up front, casino out back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264449
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264450
+    m_Localized: Quick break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264451
+    m_Localized: The shop keeps running.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264452
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264453
+    m_Localized: Back to main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264454
+    m_Localized: This day is not saved; you continue from the last finished day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458752
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458753
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458754
+    m_Localized: How fast the camera turns with the mouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458755
+    m_Localized: Field of view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458756
+    m_Localized: Raise it if you feel motion sick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458757
+    m_Localized: Subtitle size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458758
+    m_Localized: Text size in speech bubbles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458759
+    m_Localized: Camera shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458760
+    m_Localized: 'Camera shake on punches and hits. 0: none.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458761
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458762
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458763
+    m_Localized: Ambience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458764
+    m_Localized: Voice chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458765
+    m_Localized: Push to talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458766
+    m_Localized: When off, your microphone is always open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458767
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458768
+    m_Localized: Keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458769
+    m_Localized: Click a key, then press the new one. Esc cancels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458770
+    m_Localized: "Press a key\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458771
+    m_Localized: Forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458772
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458773
+    m_Localized: Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458774
+    m_Localized: Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458775
+    m_Localized: Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458776
+    m_Localized: Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458777
+    m_Localized: Crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458778
+    m_Localized: Use / grab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458779
+    m_Localized: Notebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458780
+    m_Localized: Push to talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458781
+    m_Localized: Reset to defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458782
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458783
+    m_Localized: Today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458784
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458785
+    m_Localized: Yesterday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458786
+    m_Localized: Day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458787
+    m_Localized: The day has not started yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458788
+    m_Localized: 'Closing in: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458789
+    m_Localized: Doors are closed, the last guests are leaving.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458790
+    m_Localized: No notes yet. The old man will bring some.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458791
+    m_Localized: No finished day yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458792
+    m_Localized: You picked no role; lend a hand anywhere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458793
+    m_Localized: 'Page: mouse wheel'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

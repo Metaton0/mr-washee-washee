@@ -943,6 +943,206 @@ MonoBehaviour:
     m_Key: build.room.laundromat_left
     m_Metadata:
       m_Items: []
+  - m_Id: 3484506141028352
+    m_Key: menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264448
+    m_Key: menu.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264449
+    m_Key: menu.main.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264450
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264451
+    m_Key: pause.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264452
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264453
+    m_Key: pause.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506556264454
+    m_Key: pause.leave.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458752
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458753
+    m_Key: settings.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458754
+    m_Key: settings.look.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458755
+    m_Key: settings.fov
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458756
+    m_Key: settings.fov.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458757
+    m_Key: settings.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458758
+    m_Key: settings.subtitle.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458759
+    m_Key: settings.shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458760
+    m_Key: settings.shake.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458761
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458762
+    m_Key: settings.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458763
+    m_Key: settings.ambience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458764
+    m_Key: settings.voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458765
+    m_Key: settings.ptt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458766
+    m_Key: settings.ptt.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458767
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458768
+    m_Key: settings.keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458769
+    m_Key: settings.keys.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458770
+    m_Key: settings.keys.press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458771
+    m_Key: settings.key.forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458772
+    m_Key: settings.key.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458773
+    m_Key: settings.key.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458774
+    m_Key: settings.key.right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458775
+    m_Key: settings.key.run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458776
+    m_Key: settings.key.jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458777
+    m_Key: settings.key.crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458778
+    m_Key: settings.key.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458779
+    m_Key: settings.key.notebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458780
+    m_Key: settings.key.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458781
+    m_Key: settings.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458782
+    m_Key: settings.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458783
+    m_Key: notebook.title.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458784
+    m_Key: notebook.title.notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458785
+    m_Key: notebook.title.yesterday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458786
+    m_Key: notebook.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458787
+    m_Key: notebook.day.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458788
+    m_Key: notebook.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458789
+    m_Key: notebook.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458790
+    m_Key: notebook.notes.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458791
+    m_Key: notebook.yesterday.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458792
+    m_Key: notebook.role.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3484506560458793
+    m_Key: notebook.hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
