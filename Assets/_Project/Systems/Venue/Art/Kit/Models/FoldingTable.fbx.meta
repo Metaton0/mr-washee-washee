@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_B_FoldingTable
+    second: {fileID: 2100000, guid: d81a581cc8989f74897d2b30fa7655db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BagCanvas
     second: {fileID: 2100000, guid: 2f0de3b233b5f458abd8806bd0e45ee1, type: 2}
   - first:
@@ -359,6 +364,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Glass
     second: {fileID: 2100000, guid: 83e12435a141e7f408f919f5143bafea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GlassBlue
+    second: {fileID: 2100000, guid: 0133417277fa94547a0439a2a487abe0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
