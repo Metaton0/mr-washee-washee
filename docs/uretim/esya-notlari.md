@@ -79,3 +79,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 5 | `WaterCooler` | Boğumlu mavi damacana, içerlek musluk gözü, kırmızı/mavi musluk, ızgaralı tepsi, yan bardaklık, pirinç ayak | 2552 > 6034 |
 | 6 | `Audio_Radio` | Krem gövde, bordo alt kuşak, örgü hoparlör, ışıklı kadran, dikişli deri kulp, anten | 3724 > 3133 |
 | 7 | `Dev_Terminal` | Tombul krem monitör, mandallı klavye, spiral kablo; oyun ekranı aynı yerde, fare eklenmedi (kutu sınırı) | 8648 > 4780 |
+| 8 | `Dev_RouteButton`, `Dev_DayButton` | Pirinç yuvalı rota düğmesi ve otel zili; renk yuvası ve basma noktası aynı | 2148 > 1635, 2900 > 2820 |
