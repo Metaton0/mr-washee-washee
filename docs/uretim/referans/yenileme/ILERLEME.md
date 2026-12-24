@@ -23,7 +23,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 8. Tezgah düğmeleri
 - [x] 9. Katlama masası ve bohça
 - [x] 10. Çamaşır sepetleri
-- [ ] 11. Torbalar ve kutular
+- [x] 11. Torbalar ve kutular
 - [ ] 12. Tel çamaşır arabası
 - [ ] 13. Deterjan otomatı ve raf
 - [ ] 14. Çöp, kova, uyarı tabelası, paspas

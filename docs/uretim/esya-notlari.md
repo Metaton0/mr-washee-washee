@@ -82,3 +82,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 8 | `Dev_RouteButton`, `Dev_DayButton` | Pirinç yuvalı rota düğmesi ve otel zili; renk yuvası ve basma noktası aynı | 2148 > 1635, 2900 > 2820 |
 | 9 | `FoldingTable`, `ClothBundle` | Yuvarlak kenarlı ahşap tabla, alt raf, havlular; düğümlü pötikare bohça | 11172 > 5201, 17768 > 2043 |
 | 10 | `LaundryBasket_Butter`, `LaundryBasket_Mint`, `Dev_Basket`, `Dev_Money` | Yarıklı plastik sepet, kıvrık ağız, sarkan havlu; para tomarları banda sarılı, üstünde uydurma banknot | 26284 > 3841, 26284 > 3789, 5356 > 4386, 1932 > 646 |
+| 11 | `LaundrySacks`, `LostBox`, `BoxStack` | Büzgülü çuvallar, kayıp eşya kutusunda ayı, şemsiye, çorap, eldiven; boş renkli etiketli koliler | 1500 > 4949, 3936 > 3081, 600 > 1174 |
