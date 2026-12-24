@@ -195,6 +195,90 @@ MonoBehaviour:
     m_Localized: "Bu i\u015F burada bitmedi."
     m_Metadata:
       m_Items: []
+  - m_Id: 3621919327756288
+    m_Localized: "S\u0131ra bana gelene kadar \xE7oraplar kendi kendine y\u0131kan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111360
+    m_Localized: "Kolay gelsin usta. \u0130\u015Fler nas\u0131l?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111361
+    m_Localized: "Bizim mahallede senden ba\u015Fka \xE7ama\u015F\u0131rc\u0131 kalmad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111362
+    m_Localized: Kediyi sevebiliyor muyuz?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499968
+    m_Localized: "Buras\u0131 sabun kokuyor. Ba\u015Fka ne kokacakt\u0131 zaten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499969
+    m_Localized: "Ben burada k\xF6k sald\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499970
+    m_Localized: "Biri daha \xF6ne ge\xE7erse giderim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499971
+    m_Localized: "Acele etme. Beklerken emekli oldum nas\u0131lsa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499972
+    m_Localized: "Buradan de\u011Fil mi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499973
+    m_Localized: Tamam tamam, yolu buldum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499974
+    m_Localized: "Sonra konu\u015Fal\u0131m, ge\xE7 kald\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499975
+    m_Localized: "Bu makine benim g\xF6mle\u011Fi yemez in\u015Fallah."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499976
+    m_Localized: "Beyazlarla renklileri kar\u0131\u015Ft\u0131rd\u0131m. Olan oldu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499977
+    m_Localized: "D\xF6n\xFC\u015F\xFCn\xFC izlemek insan\u0131 dinlendiriyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499978
+    m_Localized: "K\u0131rk derece mi, altm\u0131\u015F m\u0131? Ben hep elliye veriyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499979
+    m_Localized: "Eline sa\u011Fl\u0131k, yine gelirim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499980
+    m_Localized: "Kom\u015Fulara s\xF6yleyece\u011Fim buray\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499981
+    m_Localized: "Hadi bana m\xFCsaade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499982
+    m_Localized: "Bir daha m\u0131? Zor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499983
+    m_Localized: "B\xF6yle esnafl\u0131k m\u0131 olur?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499984
+    m_Localized: "\u015Eikayet yazaca\u011F\u0131m. Kalem bulunca."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

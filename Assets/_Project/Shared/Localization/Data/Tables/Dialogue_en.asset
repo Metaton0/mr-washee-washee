@@ -19,15 +19,16 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 494775977064300
-    m_Localized: "Things around here run through us. Pay {0} \u20BA and nobody gets hurt. Think it over."
+    m_Localized: "Things around here run through us. Pay {0} \u20BA and nobody gets
+      hurt. Think it over."
     m_Metadata:
       m_Items: []
   - m_Id: 239607782404700
-    m_Localized: "So that's how it is. Get them!"
+    m_Localized: So that's how it is. Get them!
     m_Metadata:
       m_Items: []
   - m_Id: 197696760494393
-    m_Localized: "Smart business. See you next week."
+    m_Localized: Smart business. See you next week.
     m_Metadata:
       m_Items: []
   - m_Id: 127186806928275
@@ -35,7 +36,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 744459542415757
-    m_Localized: "This isn't over!"
+    m_Localized: This isn't over!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921546543104
+    m_Localized: Hey, neighbour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955136
+    m_Localized: Hi there, how's the shop doing?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955137
+    m_Localized: Your lights never go out at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955138
+    m_Localized: They say rain tonight. Don't hang laundry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921684955139
+    m_Localized: Someone left your place awfully cheerful. Must be the detergent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149440
+    m_Localized: In a hurry, I'll stop by on the way back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149441
+    m_Localized: This street used to be quieter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921689149442
+    m_Localized: Your cat was inspecting the pavement again.
     m_Metadata:
       m_Items: []
   references:

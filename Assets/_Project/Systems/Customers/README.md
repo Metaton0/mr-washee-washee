@@ -15,6 +15,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Logic/SeatSips.cs` | İçki alan müşterinin yudumları (#168): önündeki bardak yudum yudum azalır, yeni içki doldurur. İçki sayısı host'tan (`CustomerAgent.SetDrinks`), hareket `SeatMoves.Sip`. Yalnızca görünüş. |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
+| `Logic/SmallTalk.cs`, `Runtime/CustomerTalk.cs`, `Data/SmallTalkConfig` | Laf atma (öneri, #191): sıradaki ve bekleyen müşteriye E. Konu yalnızca görünen duruma bakar, tipi ele vermez; ilk konuşmada keyif bir kez artar. Host karar verir. Kurulum: menü `MrWashee/Kurulum/Konuşma`. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |
 | `Logic/CustomerSpots.cs` | Hedeflerin dünya konumu (Venue yer işaretlerinden): sıra (`queueRow` kişide bir geri kıvrılır), makine önü ve makinenin ön yüzü, koltuklar, masanın kenarında oturulacak yer, tezgahın üstü. |
 | `Logic/StandMoves.cs`, `Runtime/CustomerHands.cs` | Ayaktaki müşterinin elleri ve eşyası (#187): makinenin kapağında ve düğmesinde çalışır, sepeti tezgaha koyar, polisin çamaşırı, torbası ve botları üstündedir. `StandMoves` pozu hesaplar (düz C#), `CustomerHands` her makinede oynatır; ne yaptığı host'tan `SyncVar`. Yalnızca görünüş. |

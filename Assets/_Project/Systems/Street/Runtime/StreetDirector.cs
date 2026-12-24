@@ -11,7 +11,7 @@ namespace MrWashee.Street
     /// Canlı sokak (#191): trafik ve yayaları yürütür. Görünüş sistemi: her makinede yerel, ağa bir şey yollamaz, para ve
     /// şüpheye dokunmaz. Kamera mekanın derinindeyken uyur.
     /// </summary>
-    public sealed class StreetDirector : MonoBehaviour
+    public sealed class StreetDirector : MonoBehaviour, ILocalInteractionSource
     {
         /// <summary>Çamaşırhanedeki kavga kapıdan duyulur: herkes oraya döner.</summary>
         private static readonly Vector2 Door = new Vector2(0f, -0.4f);
@@ -70,13 +70,56 @@ namespace MrWashee.Street
             {
                 var walker = Instantiate(_config.Pedestrian, _moving, false);
                 walker.name = "Pedestrian_" + p.Id;
-                walker.Begin(_config);
+                walker.Begin(_config, p.Id, Greet);
                 walker.gameObject.SetActive(p.IsVisible);
                 _walkers.Add(walker);
             }
         }
 
-        private void OnDisable() => Unsubscribe();
+        private void OnEnable() => LocalInteractables.Add(this);
+
+        private void OnDisable()
+        {
+            LocalInteractables.Remove(this);
+            Unsubscribe();
+        }
+
+        // ---- Selamlaşma (öneri, #191) ----
+
+        /// <inheritdoc />
+        public bool TryFind(Vector3 origin, Vector3 direction, float range, out IInteractable target, out Vector3 point)
+        {
+            target = null;
+            point = default;
+            if (_config == null || _config.Greetings.Length == 0)
+            {
+                return false;
+            }
+
+            var best = float.PositiveInfinity;
+            foreach (var walker in _walkers)
+            {
+                if (walker.CanInteract(default) && PersonAim.TryHit(origin, direction, range, _config.AimRadius, walker.transform.position,
+                        walker.View.HeadLocal.y, out var miss, out var at) && miss < best)
+                {
+                    best = miss;
+                    target = walker;
+                    point = at;
+                }
+            }
+
+            return target != null;
+        }
+
+        private void Greet(StreetPedestrian walker)
+        {
+            walker.Say(_config.Greetings[UnityEngine.Random.Range(0, _config.Greetings.Length)], _config.GreetSeconds);
+            var viewer = Camera.main;
+            if (viewer != null)
+            {
+                _sim.Pedestrians.Greet(_sim.Pedestrians.People[walker.Index], StreetPeople.Flat(transform, viewer.transform.position), _config.GreetSeconds);
+            }
+        }
 
         private void Update()
         {

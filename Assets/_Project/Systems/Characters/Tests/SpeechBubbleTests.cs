@@ -64,6 +64,12 @@ namespace MrWashee.Characters.Tests
             Assert.AreEqual(0.2f, SpeechBubble.ScaleAt(0f, 3.2f, 0.2f), 1e-5f);
         }
 
+        [TestCase(1f, 0f)]
+        [TestCase(0.5f, 0.2f)]
+        [TestCase(0f, 0.4f)]
+        public void Drop_LowersTheSmallBubble(float scale, float expected) =>
+            Assert.AreEqual(expected, SpeechBubble.Drop(scale, 0.4f), 1e-5f);
+
         [Test]
         public void Outline_TurnsOneWay_EvenWhenTheTextIsTiny()
         {

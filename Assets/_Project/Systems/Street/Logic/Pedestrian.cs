@@ -27,7 +27,7 @@ namespace MrWashee.Street
     public sealed class PedestrianTuning
     {
         [Tooltip("Sokaktaki yaya (kapıların ardındakiler dahil).")]
-        [Range(0, 10)] public int count = 9;
+        [Range(0, 16)] public int count = 9;
 
         [Tooltip("Bunlardan kaçı ikişerli yürüyen, sohbet eden çift.")]
         [Range(0, 3)] public int couples = 1;

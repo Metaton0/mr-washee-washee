@@ -1,4 +1,5 @@
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using MrWashee.Shared;
 using UnityEngine;
 
@@ -21,9 +22,23 @@ namespace MrWashee.Entry
         [Tooltip("UI tablosu: entry.prompt.machine / entry.prompt.casino / entry.prompt.refuse.")]
         [SerializeField] private string _promptKey = "entry.prompt.machine";
 
+        [Tooltip("UI tablosu: orada boş yer yokken yazılır (#191). Boşsa ipucu değişmez.")]
+        [SerializeField] private string _fullPromptKey = string.Empty;
+
+        private readonly SyncVar<bool> _full = new SyncVar<bool>(false);
+
         public CustomerDestination Destination => _destination;
 
-        public string PromptKey => _promptKey;
+        /// <summary>Boş makine ya da koltuk yoksa bunu söyler; yoksa düğme basılınca sessiz kalıyordu.</summary>
+        public string PromptKey => _full.Value && !string.IsNullOrEmpty(_fullPromptKey) ? _fullPromptKey : _promptKey;
+
+        private void Update()
+        {
+            if (IsServerInitialized && _controller != null && _fullPromptKey.Length > 0)
+            {
+                _full.Value = !_controller.HasRoom(_destination);
+            }
+        }
 
         public bool CanInteract(PlayerId actor) => _controller != null && _controller.CanRoute(actor);
 

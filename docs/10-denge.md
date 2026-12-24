@@ -28,7 +28,7 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 | Değer | Başlangıç | SO alanı |
 |---|---|---|
 | Başlangıç sermayesi | 300 ₺ temiz (simülasyonla ayarlandı, 2026-12-17; eskiden 1.500) | `startingCleanMoney` |
-| Çamaşır yıkatma ücreti | 20 ₺ temiz / müşteri | `laundryFee` |
+| Çamaşır yıkatma ücreti | 12 ₺ temiz / müşteri (öneri, #191; eskiden 20) | `laundryFee` |
 | Masa geliri (oturan müşteri başına) | 3 ₺ kirli / 10 sn (= 18 ₺/dk; eskiden 5) | `tableIncomePerSeatPer10s` |
 | Masa başında oyuncu bonusu | +%50 (oyuncu masaya 2 m içinde ve masaya bakıyor) | `attendedTableBonus = 0.5` |
 | Bir masadaki koltuk | 4 | `TableDefinition.seats` |
@@ -246,12 +246,14 @@ Gün sütunları: gün sonu toplam kasa, parantezde temiz (geliştirmeler alınd
 | Oyuncu | Müşteri akışı | Hileci / polis / ısrarcı sıklığı | Haraç, rüşvet tabanı | Çeteci |
 |---|---|---|---|---|
 | 5 | ×1,0 | ×1,0 | ×1,0 | 3 |
-| 4 | ×0,95 | ×0,8 | ×0,9 | 3 |
-| 3 | ×0,85 | ×0,6 | ×0,8 | 2 |
-| 2 | ×0,75 | ×0,45 | ×0,65 | 2 |
-| 1 | ×0,6 | ×0,3 | ×0,5 | 1 |
+| 4 | ×1,0 | ×0,8 | ×0,9 | 3 |
+| 3 | ×0,9 | ×0,6 | ×0,8 | 2 |
+| 2 | ×0,85 | ×0,45 | ×0,65 | 2 |
+| 1 | ×0,8 | ×0,3 | ×0,5 | 1 |
 
 Müşteri akışı 2026-12-17'de simülasyonla yükseltildi (eskiden 0,5 / 0,65 / 0,8 / 0,9): az kişide boş rollerin bonusları da (içki, bakılan masa, kasa) eksik olduğu için gelir iki kat düşüyordu.
+
+> **Öneri (#191): daha kalabalık dükkan.** Müşteri akışı 1-4 kişide yükseldi (eskiden 0,6 / 0,75 / 0,85 / 0,95). Çamaşır müşterisi 1-5. gün 14 / 16 / 16 / 18 / 18 (eskiden 10 / 12 / 12 / 14 / 14; `CustomerArrivalConfig`); eski müşteri ve ısrarcı sayısı aynı. Tek kişi 1. günde ~12 yerine ~18 müşteri görür. Gelir aynı kalsın diye yıkatma ücreti 20 ₺ yerine 12 ₺. Simülasyonun bütün denge hedefleri tutuyor (100 koşu). Yukarıdaki sonuç tabloları bu değişiklikten önceye aittir.
 
 Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama baskı çok daha az). Senaryolu olaylar (2. gün ilk hileci, 3. gün çete, 4. gün polis, 5. gün sepet) her oyuncu sayısında olur.
 

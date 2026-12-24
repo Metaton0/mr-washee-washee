@@ -81,6 +81,10 @@ namespace MrWashee.Customers
         [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
         [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
 
+        [Header("Konuşma (öneri, #191)")]
+        [Tooltip("E ile müşteriyle konuşma. Boşsa konuşulmaz.")]
+        [SerializeField] private SmallTalkConfig _smallTalk;
+
         [Header("Sivil polis (docs/11; öneri)")]
         [Tooltip("Polisin müşteri tipi (id: cop). Doğru yeri makine: çamaşırını yıkatıp gider.")]
         [SerializeField] private CustomerTypeDefinition _copType;
@@ -141,6 +145,8 @@ namespace MrWashee.Customers
         public CustomerAgent CustomerPrefab => _customerPrefab;
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public SmallTalkConfig SmallTalk => _smallTalk;
 
         /// <summary>Günün açık kalma süresi: <see cref="DayDefinition"/>'dan, yoksa yedek değer.</summary>
         public float CurtainStandOff => _curtainStandOff;

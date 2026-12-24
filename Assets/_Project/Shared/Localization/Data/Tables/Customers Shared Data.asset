@@ -191,6 +191,90 @@ MonoBehaviour:
     m_Key: cop.inspect.caught
     m_Metadata:
       m_Items: []
+  - m_Id: 3621919327756288
+    m_Key: talk.waiting.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111360
+    m_Key: talk.waiting.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111361
+    m_Key: talk.waiting.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111362
+    m_Key: talk.waiting.line4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499968
+    m_Key: talk.waiting.line5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499969
+    m_Key: talk.impatient.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499970
+    m_Key: talk.impatient.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499971
+    m_Key: talk.impatient.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499972
+    m_Key: talk.walking.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499973
+    m_Key: talk.walking.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499974
+    m_Key: talk.walking.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499975
+    m_Key: talk.machine.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499976
+    m_Key: talk.machine.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499977
+    m_Key: talk.machine.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499978
+    m_Key: talk.machine.line4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499979
+    m_Key: talk.happy.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499980
+    m_Key: talk.happy.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499981
+    m_Key: talk.happy.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499982
+    m_Key: talk.upset.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499983
+    m_Key: talk.upset.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499984
+    m_Key: talk.upset.line3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

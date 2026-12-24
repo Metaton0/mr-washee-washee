@@ -67,6 +67,19 @@ namespace MrWashee.Entry.Tests
         }
 
         [Test]
+        public void Room_SaysWhenEveryMachineIsTaken()
+        {
+            var flow = Flow("laundry");
+            Assert.IsTrue(flow.HasRoom(CustomerDestination.Machine));
+            flow.MachineAvailable = index => index == 0; // Ötekiler bozuk ya da aklıyor.
+            FrontArrives(flow);
+            Assert.IsTrue(flow.Route(flow.Queue[0].Id, CustomerDestination.Machine));
+            Assert.IsFalse(flow.HasRoom(CustomerDestination.Machine));
+            Assert.IsTrue(flow.HasRoom(CustomerDestination.Casino));
+            Assert.IsTrue(flow.HasRoom(CustomerDestination.Outside));
+        }
+
+        [Test]
         public void SameSeed_GivesSamePassword()
         {
             for (var seed = 0; seed < 20; seed++)

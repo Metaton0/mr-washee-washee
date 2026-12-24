@@ -158,6 +158,25 @@ namespace MrWashee.Street
             }
         }
 
+        /// <summary>Oyuncu selam verdi: yürüyen durup ona döner, oturan ve karşıya geçen yalnızca bakar.</summary>
+        public void Greet(Pedestrian p, Vector2 at, float seconds)
+        {
+            if (!p.IsVisible || p.Fleeing)
+            {
+                return;
+            }
+
+            if (p.State == PedestrianState.Sit || p.State == PedestrianState.WaitToCross || p.OnCrossing)
+            {
+                p.Gaze = at;
+                p.GazeTimer = seconds;
+                return;
+            }
+
+            Startle(p, at);
+            p.Fright = seconds;
+        }
+
         private void Startle(Pedestrian p, Vector2 at)
         {
             p.After = p.State == PedestrianState.Startled ? p.After : p.State;

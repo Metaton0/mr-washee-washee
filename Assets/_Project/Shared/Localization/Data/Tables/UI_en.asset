@@ -1154,6 +1154,50 @@ MonoBehaviour:
     m_Localized: 'Page: mouse wheel'
     m_Metadata:
       m_Items: []
+  - m_Id: 3621920774791168
+    m_Localized: Talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621921148084224
+    m_Localized: Say hi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932405596160
+    m_Localized: "Buy (\u20BA{0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088576
+    m_Localized: "\u20BA{0} short"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088577
+    m_Localized: 'First: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088578
+    m_Localized: "Next goal: {0} \xB7 \u20BA{1} / {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088579
+    m_Localized: You can afford everything!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621932632088580
+    m_Localized: '{0}% of the venue refurbished'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626948948369408
+    m_Localized: No free machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3626949170667520
+    m_Localized: No free seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3628942979211264
+    m_Localized: "Up next: {0} \xB7 \u20BA{1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

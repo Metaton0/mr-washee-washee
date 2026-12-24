@@ -194,6 +194,90 @@ MonoBehaviour:
     m_Localized: This isn't over.
     m_Metadata:
       m_Items: []
+  - m_Id: 3621919327756288
+    m_Localized: By the time it's my turn, these socks will wash themselves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111360
+    m_Localized: Keep it up, boss. How's business?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111361
+    m_Localized: You're the last laundromat left around here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919508111362
+    m_Localized: Are we allowed to pet the cat?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499968
+    m_Localized: Smells like soap in here. What else would it smell like.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499969
+    m_Localized: I've grown roots standing here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499970
+    m_Localized: One more person cuts in and I'm gone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499971
+    m_Localized: No rush. I retired while waiting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499972
+    m_Localized: This way, right?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499973
+    m_Localized: Alright, alright, I found it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499974
+    m_Localized: Talk later, I'm late.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499975
+    m_Localized: Hope this thing doesn't eat my shirt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499976
+    m_Localized: I mixed whites with colours. What's done is done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499977
+    m_Localized: Watching it spin is kind of relaxing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499978
+    m_Localized: Forty degrees or sixty? I always go for fifty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499979
+    m_Localized: Nice work, I'll be back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499980
+    m_Localized: I'll tell the neighbours about this place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499981
+    m_Localized: Right, I'm off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499982
+    m_Localized: Come back? Doubt it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499983
+    m_Localized: Is this how you run a shop?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3621919516499984
+    m_Localized: I'm writing a complaint. Once I find a pen.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

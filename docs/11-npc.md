@@ -41,6 +41,8 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 
 **Şifre varyasyonları (öneri):** Eski müşteri şifreyi her seferinde düz söylemez, cümlenin içine koyar ("Bugün tavşan gibi koştum"). Israrcı ise benzer ama yanlış kelime kullanır ("Kedi…", "Tavuk…"). Çamaşırhaneci dinleyerek ayırır.
 
+> **Öneri (#191): laf atma.** Sıradaki ve bekleyen müşteriye E ile laf atılır; oyuncuya döner ve balonla cevap verir. Her müşterinin keyfi ilk konuşmada bir kez +8 artar (`SmallTalkConfig`). Sözler yalnızca herkesin gördüğü duruma bakar, tipini ele vermez: polis de ısrarcı da aynı sözleri söyler. Masada oturana E yine hile suçlamasıdır; tezgahtaki müşterinin sözü kapı sistemindedir. Sokaktaki yayaya E ile selam verilir; yalnızca süstür, etkisi yoktur.
+
 ## Sivil polis
 
 Onaylı: şüphe yükseldikçe çamaşırhane müşterisi kılığında gelir, çamaşırhaneci onları okuyabilmeli.

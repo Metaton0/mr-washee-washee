@@ -29,11 +29,11 @@ namespace MrWashee.Customers.Tests
             Assert.AreEqual(5f, spec.WaitMoodLossPer10s);
         }
 
-        [TestCase(1, 10, 6, 1)]
-        [TestCase(2, 12, 9, 2)]
-        [TestCase(3, 12, 10, 2)]
-        [TestCase(4, 14, 11, 3)]
-        [TestCase(5, 14, 12, 3)]
+        [TestCase(1, 14, 6, 1)]
+        [TestCase(2, 16, 9, 2)]
+        [TestCase(3, 16, 10, 2)]
+        [TestCase(4, 18, 11, 3)]
+        [TestCase(5, 18, 12, 3)]
         public void ArrivalConfig_MatchesDocs10Table(int day, int laundry, int regular, int persistent)
         {
             var config = AssetDatabase.LoadAssetAtPath<CustomerArrivalConfig>(Root + "Data/CustomerArrivalConfig.asset");
@@ -55,7 +55,7 @@ namespace MrWashee.Customers.Tests
         public void ArrivalConfig_RepeatsLastDayAfterTable()
         {
             var config = AssetDatabase.LoadAssetAtPath<CustomerArrivalConfig>(Root + "Data/CustomerArrivalConfig.asset");
-            Assert.AreEqual(14, config.CountsFor(9).Single(c => c.TypeId == "laundry").Count);
+            Assert.AreEqual(18, config.CountsFor(9).Single(c => c.TypeId == "laundry").Count);
         }
 
         [Test]

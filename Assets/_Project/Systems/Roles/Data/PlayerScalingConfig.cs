@@ -13,10 +13,10 @@ namespace MrWashee.Roles
         [Tooltip("Sıra: 1, 2, 3, 4, 5 oyuncu. docs/10 tablosu.")]
         [SerializeField] private PlayerScaling[] _byPlayerCount =
         {
-            new PlayerScaling(0.6f, 0.3f, 0.5f, 1),
-            new PlayerScaling(0.75f, 0.45f, 0.65f, 2),
-            new PlayerScaling(0.85f, 0.6f, 0.8f, 2),
-            new PlayerScaling(0.95f, 0.8f, 0.9f, 3),
+            new PlayerScaling(0.8f, 0.3f, 0.5f, 1),
+            new PlayerScaling(0.85f, 0.45f, 0.65f, 2),
+            new PlayerScaling(0.9f, 0.6f, 0.8f, 2),
+            new PlayerScaling(1f, 0.8f, 0.9f, 3),
             new PlayerScaling(1f, 1f, 1f, 3),
         };
 

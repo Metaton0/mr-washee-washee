@@ -63,6 +63,9 @@ namespace MrWashee.Customers
         private NavMeshDataInstance _navMesh;
         private RunSeed _seed;
         private IRoleService _roles;
+        private readonly SmallTalk _talk = new SmallTalk();
+        private readonly System.Random _talkRandom = new System.Random();
+        private readonly List<int> _talkEnded = new List<int>();
         private float _testDayTimer = -1f;
         private bool _externalBus;
         private Pose _door;
@@ -384,6 +387,7 @@ namespace MrWashee.Customers
             DriveCops(deltaTime);
             DriveInspection(deltaTime);
             DriveTableLines(deltaTime);
+            DriveTalk(deltaTime);
         }
 
         private bool TryCreateFlow()
@@ -542,6 +546,118 @@ namespace MrWashee.Customers
             _manager.ServerManager.Spawn(agent.gameObject);
             agent.Place(position);
             _agents[customer.Id] = agent;
+            if (agent.TryGetComponent<CustomerTalk>(out var talk))
+            {
+                talk.Bind(OnTalk);
+            }
+        }
+
+        // ---- Konuşma (öneri, #191) ----
+
+        private TalkTopic TopicOf(Customer customer, CustomerAgent agent)
+        {
+            var busy = agent.Suspended || (_copBehaviour.TryGetValue(customer.Id, out var cop) && cop.LineTimer >= 0f);
+            var waiting = _flow.WaitingCustomer;
+            return busy ? TalkTopic.None
+                : SmallTalk.TopicFor(customer, waiting != null && waiting.Id == customer.Id, _config.SmallTalk.UpsetBelow);
+        }
+
+        private void OnTalk(int customerId, PlayerId actor)
+        {
+            var customer = _flow?.Get(customerId);
+            if (_config.SmallTalk == null || customer == null || _talk.IsSpeaking(customerId) || !_agents.TryGetValue(customerId, out var agent) || agent == null)
+            {
+                return;
+            }
+
+            var topic = TopicOf(customer, agent);
+            var lines = _config.SmallTalk.LinesFor(topic);
+            if (lines.Length == 0)
+            {
+                return;
+            }
+
+            var line = _talk.Begin(customerId, lines.Length, _config.SmallTalk.LineSeconds, _talkRandom, out var firstTime);
+            if (firstTime)
+            {
+                _flow.Cheer(customerId, _config.SmallTalk.MoodGain);
+            }
+
+            agent.Say(lines[line]);
+            if (topic != TalkTopic.AtMachine) // Makinedekinin elleri işte; sırtını dönmeden konuşur.
+            {
+                agent.TurnToTalk(NearestPlayer(agent.transform.position));
+            }
+        }
+
+        /// <summary>En yakın oyuncuya yön: konuşan odur (E'nin erişimi kısa).</summary>
+        private Vector3? NearestPlayer(Vector3 from)
+        {
+            Vector3? best = null;
+            foreach (var client in _manager.ServerManager.Clients.Values)
+            {
+                if (client.FirstObject == null)
+                {
+                    continue;
+                }
+
+                var way = client.FirstObject.transform.position - from;
+                way.y = 0f;
+                if (way.sqrMagnitude > 0.01f && (!best.HasValue || way.sqrMagnitude < best.Value.sqrMagnitude))
+                {
+                    best = way;
+                }
+            }
+
+            return best;
+        }
+
+        private void DriveTalk(float deltaTime)
+        {
+            if (_config.SmallTalk == null)
+            {
+                return;
+            }
+
+            _talk.Tick(deltaTime, _talkEnded);
+            foreach (var id in _talkEnded)
+            {
+                EndTalk(id);
+            }
+
+            foreach (var customer in _flow.Customers)
+            {
+                if (!_agents.TryGetValue(customer.Id, out var agent) || agent == null || !agent.TryGetComponent<CustomerTalk>(out var talk))
+                {
+                    continue;
+                }
+
+                var topic = TopicOf(customer, agent);
+                var speaking = _talk.IsSpeaking(customer.Id);
+                if (speaking && topic == TalkTopic.None)
+                {
+                    // Tezgaha geldi, masaya oturdu ya da yere serildi: söz yarım kalır, balon gerçek işine kalır.
+                    _talk.Stop(customer.Id);
+                    EndTalk(customer.Id);
+                    speaking = false;
+                }
+
+                talk.SetOpen(!speaking && topic != TalkTopic.None);
+            }
+        }
+
+        private void EndTalk(int customerId)
+        {
+            if (!_agents.TryGetValue(customerId, out var agent) || agent == null)
+            {
+                return;
+            }
+
+            agent.TurnToTalk(null);
+            if (!_copBehaviour.TryGetValue(customerId, out var cop) || cop.LineTimer < 0f)
+            {
+                agent.Say(string.Empty);
+            }
         }
 
         /// <summary>
@@ -674,6 +790,7 @@ namespace MrWashee.Customers
 
         private void DespawnAgent(Customer customer)
         {
+            _talk.Forget(customer.Id);
             _tableLines.Remove(customer.Id);
             _tableLineEnds.Remove(customer.Id);
             _sentTargets.Remove(customer.Id);

@@ -34,7 +34,7 @@ namespace MrWashee.Roles.Tests
         public void Scaling_MatchesDocs10Table()
         {
             var two = _scaling.For(2);
-            Assert.AreEqual(0.75f, two.CustomerFlow, 1e-5f);
+            Assert.AreEqual(0.85f, two.CustomerFlow, 1e-5f);
             Assert.AreEqual(0.45f, two.IncidentFrequency, 1e-5f);
             Assert.AreEqual(0.65f, two.ExtortionBase, 1e-5f);
             Assert.AreEqual(2, two.GangMembers);
