@@ -88,3 +88,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 14 | `TrashBin`, `WetFloorSign`, `LeakBucket`, `Doormat` | Pedallı nane kova, sarı uyarı levhası, damlalı çinko kova, ördekli lif paspas | 1376 > 1963, 388 > 1052, 2534 > 3571, 188 > 540 |
 | 15 | `PriceBoard`, `Corkboard`, `PosterSun`, `OpenSign` | Yeşil çerçeveli fiyat panosu, mantar pano, bantlı afiş, pirinç koldan sarkan tabela; hiçbirinde yazı yok | 424 > 332, 1436 > 1578, 729 > 338, 1344 > 1628 |
 | 16 | `HookRail`, `Clothesline`, `Bunting` | Pirinç kancalı ray, çiçekli önlük, kot kasket, anahtarlar; mandallı çamaşır ipi; dikişli flamalar | 1148 > 6452, 54828 > 4687, 1386 > 2420 |
+| 17 | `CeilingAirer` | Pirinç makaralar, altı çıtalı ızgara, dantelli havlu, pötikare, gömlek | 6860 > 7371 |
