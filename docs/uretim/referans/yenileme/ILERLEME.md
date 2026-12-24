@@ -12,7 +12,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 - [x] 1. Kurutma makinesi, 3 seviye
 - [x] 2. Tezgah, 3 seviye
-- [ ] 3. Bekleme sandalyeleri
+- [x] 3. Bekleme sandalyeleri
 - [ ] 4. Eski televizyon
 
 ## E2 · Çamaşırhane, küçük eşyalar

@@ -74,3 +74,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | --- | --- | --- | --- |
 | 1 | `Dryer_Old`, `Dryer_Plain`, `Dryer_Mint`, `Dryer_Sky`, `Dryer_Butter`, `Dryer_Pink` | Menteşeli geniş kapak, delikli tambur, krom kol, altta geniş ızgara; köhnede pas, ezik ve yamuk lamel, Cozy'de tek parça yuvarlak gövde | 6498 > 5677, 3618 > 4135, 3920 > 4172, 3920 > 4172, 3920 > 4172, 3920 > 4172 |
 | 2 | `Counter_Old`, `Counter_Plain`, `Counter` | Köhne: levha gövde, sıyrılmış laminat, metal bant, kopuk köşe; düzgün: mavi üç kapaklı dolap, masif tabla; Cozy: torna sütunlu meşe panolar, krem tabla, mercan süpürgelik. Çiçek ve sepet eklenmedi (tezgah ortası düğmelere ayrılı) | 6450 > 4417, 3812 > 4256, 4484 > 6153 |
+| 3 | `WaitingChairs` | Kıvrık dudaklı tek parça kabuk, sarı/pembe/nane, mavi kiriş, ters V krom ayak; dört koltuk ve sırt yönü aynı | 7656 > 9577 |
