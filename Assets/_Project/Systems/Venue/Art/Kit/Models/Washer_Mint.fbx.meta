@@ -554,6 +554,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_WoodPanel
     second: {fileID: 2100000, guid: 0ed497dad885f894abdf71936120a591, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_Washer_Mint
+    second: {fileID: 2100000, guid: deecde5df5225b8babf05ea62e43f0ad, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
