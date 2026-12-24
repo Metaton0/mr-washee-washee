@@ -18,7 +18,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## E2 · Çamaşırhane, küçük eşyalar
 
 - [x] 5. Su sebili
-- [ ] 6. Tezgah radyosu
+- [x] 6. Tezgah radyosu
 - [ ] 7. Tezgah bilgisayarı
 - [ ] 8. Tezgah düğmeleri
 - [ ] 9. Katlama masası ve bohça

@@ -77,3 +77,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 3 | `WaitingChairs` | Kıvrık dudaklı tek parça kabuk, sarı/pembe/nane, mavi kiriş, ters V krom ayak; dört koltuk ve sırt yönü aynı | 7656 > 9577 |
 | 4 | `RetroTV` | Ahşap kasa, krem ön panel, üç metal düğme, kubbeli V anten, mavi duvar konsolu; ekran ayrı yuva | 1128 > 3166 |
 | 5 | `WaterCooler` | Boğumlu mavi damacana, içerlek musluk gözü, kırmızı/mavi musluk, ızgaralı tepsi, yan bardaklık, pirinç ayak | 2552 > 6034 |
+| 6 | `Audio_Radio` | Krem gövde, bordo alt kuşak, örgü hoparlör, ışıklı kadran, dikişli deri kulp, anten | 3724 > 3133 |
