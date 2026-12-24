@@ -56,7 +56,7 @@ Ayakta → (vuruş) → Sendeliyor → (vuruş sayısı doldu ya da güçlü yum
 | Güçlü yumruk dolum süresi | 0,4 sn | 0,8 sn |
 | Güçlü yumruk savurma çarpanı | ×2 | ×1 |
 | Sersem NPC'yi tek başına taşıma | Evet, normal hız | Evet, yavaş (%50) |
-| Yumruk bekleme süresi | 0,35 sn | 0,45 sn |
+| Yumruk bekleme süresi (öneri, #191; eskiden 0,35 / 0,45) | 0,25 sn | 0,3 sn |
 | Yerde kalma (NPC) | 3 sn | |
 | Yerde kalma (oyuncu, çeteci vurursa) | 3 sn, sonra kalkar | |
 | Çeteci sersemletmek için | Normal NPC'nin 2 katı vuruş | |

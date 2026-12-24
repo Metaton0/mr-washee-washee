@@ -227,7 +227,14 @@ namespace MrWashee.Combat
                 _feel.Hit(kind == HitKind.Item || Combatant.EffectiveCharge(heldSeconds, role) >= 1f);
             }
 
-            RequestHit(target, kind, heldSeconds, item);
+            if (IsServerInitialized && item == null)
+            {
+                ServerHit(target, kind, heldSeconds, null); // Host'un kendi vuruşu ağ sırasını beklemez.
+            }
+            else
+            {
+                RequestHit(target, kind, heldSeconds, item); // Eşyayla vuruş, eşyayı tutma isteğinin arkasından gitmeli.
+            }
         }
 
         // ---- Görünüş: eller hedefe uzanır, öteki oyuncular da görür ----
@@ -384,7 +391,10 @@ namespace MrWashee.Combat
         // ---- Host ----
 
         [ServerRpc]
-        private void RequestHit(NetworkObject target, HitKind kind, float heldSeconds, GrabbableBody item)
+        private void RequestHit(NetworkObject target, HitKind kind, float heldSeconds, GrabbableBody item) =>
+            ServerHit(target, kind, heldSeconds, item);
+
+        private void ServerHit(NetworkObject target, HitKind kind, float heldSeconds, GrabbableBody item)
         {
             if (target == null || !target.IsSpawned || target == NetworkObject || _config == null || _knockedDown.Value)
             {

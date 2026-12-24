@@ -36,7 +36,7 @@ namespace MrWashee.Player
         private float _walked;
         private float _swayWeight;
         private float _readyAt;
-        private bool _released;
+        private readonly PunchBuffer _punch = new PunchBuffer();
 
         /// <summary>Yumruk atıldı (yerel). Değer dolum oranı, 0-1 (1 = tam dolu güçlü yumruk).</summary>
         public event Action<float> PunchReleased;
@@ -102,8 +102,7 @@ namespace MrWashee.Player
             var grabberUsesPunch = _grabber != null && (_grabber.IsHolding || _grabber.HandledPunchThisFrame);
             if (_input.PunchPressedThisFrame && !grabberUsesPunch)
             {
-                _released = false;
-                _motion.BeginCharge();
+                _punch.Press(_motion);
                 _guard.Raise(_config.GuardSeconds);
             }
 
@@ -118,15 +117,13 @@ namespace MrWashee.Player
                 _guard.BeginReach();
             }
 
-            if (_input.PunchReleasedThisFrame && _motion.IsCharging)
+            if (_input.PunchReleasedThisFrame)
             {
-                _released = true;
-                _motion.StopCharge();
+                _punch.Release(_motion);
             }
 
-            if (_released && Time.time >= _readyAt)
+            if (_punch.Tick(_motion, Time.time >= _readyAt))
             {
-                _released = false;
                 _hitPoint = null;
                 var charge = _motion.Release(settings);
                 if (charge >= 0f)

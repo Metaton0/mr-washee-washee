@@ -13,13 +13,13 @@ namespace MrWashee.Combat
         [SerializeField, Min(1)] private int _brawlerPunchesToStun = 2;
         [SerializeField, Min(0.01f)] private float _brawlerChargeSeconds = 0.4f;
         [SerializeField, Min(0f)] private float _brawlerChargeLaunchMultiplier = 2f;
-        [SerializeField, Min(0f)] private float _brawlerCooldownSeconds = 0.35f;
+        [SerializeField, Min(0f)] private float _brawlerCooldownSeconds = 0.25f;
 
         [Header("Diğer roller")]
         [SerializeField, Min(1)] private int _otherPunchesToStun = 4;
         [SerializeField, Min(0.01f)] private float _otherChargeSeconds = 0.8f;
         [SerializeField, Min(0f)] private float _otherChargeLaunchMultiplier = 1f;
-        [SerializeField, Min(0f)] private float _otherCooldownSeconds = 0.45f;
+        [SerializeField, Min(0f)] private float _otherCooldownSeconds = 0.3f;
 
         [Header("Vuruş")]
         [Tooltip("Yumruk / itme menzili, gözden (m).")]
@@ -29,7 +29,7 @@ namespace MrWashee.Combat
         [Tooltip("Host'un menzil toleransı (m, gecikme için cömert).")]
         [SerializeField, Min(0f)] private float _hostReachTolerance = 0.8f;
         [Tooltip("Host'un bekleme süresi toleransı (oran).")]
-        [SerializeField, Range(0f, 1f)] private float _hostCooldownTolerance = 0.25f;
+        [SerializeField, Range(0f, 1f)] private float _hostCooldownTolerance = 0.12f;
         [SerializeField, Min(0f)] private float _punchShove = 0.6f;
         [SerializeField, Min(0.01f)] private float _staggerSeconds = 0.45f;
         [Tooltip("Yumruk sayısı dolunca savrulma hızı (m/sn).")]

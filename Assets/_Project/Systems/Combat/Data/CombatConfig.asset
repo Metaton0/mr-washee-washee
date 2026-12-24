@@ -15,15 +15,15 @@ MonoBehaviour:
   _brawlerPunchesToStun: 2
   _brawlerChargeSeconds: 0.4
   _brawlerChargeLaunchMultiplier: 2
-  _brawlerCooldownSeconds: 0.35
+  _brawlerCooldownSeconds: 0.25
   _otherPunchesToStun: 4
   _otherChargeSeconds: 0.8
   _otherChargeLaunchMultiplier: 1
-  _otherCooldownSeconds: 0.45
+  _otherCooldownSeconds: 0.3
   _reach: 2
   _hitRadius: 0.25
   _hostReachTolerance: 0.8
-  _hostCooldownTolerance: 0.25
+  _hostCooldownTolerance: 0.12
   _punchShove: 0.6
   _staggerSeconds: 0.45
   _knockdownLaunchSpeed: 4.5
