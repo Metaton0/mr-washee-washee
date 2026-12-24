@@ -42,3 +42,8 @@ MonoBehaviour:
   _shakeAmplitude: 0.04
   _shakeSeconds: 0.12
   _chargedShakeMultiplier: 2
+  _propPunchSpeed: 4.5
+  _propChargedSpeed: 8
+  _propItemSpeed: 6
+  _propShoveSpeed: 2.5
+  _personBehindProp: 0.6

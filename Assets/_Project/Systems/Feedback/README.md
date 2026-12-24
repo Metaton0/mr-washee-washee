@@ -5,7 +5,7 @@ Oyunun sesi ve hissi (#166): olan her şeyin duyulan ve görünen karşılığı
 ## İki yol
 
 - **Olaydan gelen** (`FeedbackController`): host `EventBus`'ı dinler (`FeedbackFeed`), yerini bulur, `ObserversRpc` ile herkese yollar. Kapı zili, kasa, kirli para, makine, kırılan eşya, çete, gün, yakalanan hileci, içki, kedi.
-- **Görünenden gelen** (`CharacterSounds`): her makine kendi gördüğünden üretir, ağdan veri gitmez. Adım, balon konuşması, kart/çip/kazanma, düşme, dolap, düğmeler. Vuruş sesi `CombatBody.HitShown`'dan gelir.
+- **Görünenden gelen** (`CharacterSounds`): her makine kendi gördüğünden üretir, ağdan veri gitmez. Adım, balon konuşması, kart/çip/kazanma, düşme, dolap, düğmeler. Vuruş sesi `CombatBody.HitShown`'dan, eşyaya vuruşunki `PlayerCombat.PropHitShown`'dan gelir.
 
 ## İçerik
 

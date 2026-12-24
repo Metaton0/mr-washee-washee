@@ -405,6 +405,35 @@ namespace MrWashee.Player
             return _lastHolder.TryGet(now, windowSeconds, out player);
         }
 
+        /// <summary>
+        /// Host: serbest duran eşyayı vuruş ya da itmeyle savurur (docs/13). Elde tutulan eşya savrulmaz.
+        /// Savuran, eşyanın kırdıklarından sorumlu sayılır.
+        /// </summary>
+        [Server]
+        public void ServerPush(Vector3 velocity, PlayerId? by)
+        {
+            if (_body == null || IsHeld || !_physicsEnabled)
+            {
+                return;
+            }
+
+            if (Owner.IsValid)
+            {
+                ServerReclaim();
+            }
+
+            if (by.HasValue)
+            {
+                _lastHolder.Record(by.Value, Time.time);
+            }
+
+            if (!_body.isKinematic)
+            {
+                _body.WakeUp();
+                _body.linearVelocity += velocity;
+            }
+        }
+
         private static PlayerId ResolvePlayer(int clientId) =>
             SessionDirectoryLookup.Resolve(SessionDirectoryLookup.FindDirectory(), clientId);
 

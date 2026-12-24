@@ -12,6 +12,7 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 | E (yerdeki NPC'ye) | Yakasından tut, taşı. Tutulan NPC kalkmaz. |
 | Tutarken sol tık | Fırlat. Kapının dışına düşen NPC dışarı atılmış sayılır, kalkıp gider. |
 | Elde sopa/şişe + sol tık | Eşyayla vuruş (yumruktan sert). Şişe ilk vuruşta kırılır. |
+| Eşyaya sol / sağ tık | Serbest eşya savrulur. Yumruk ve sopa yeterince sertse kırar (Props), itme kırmaz. |
 
 ## İçerik
 
@@ -20,6 +21,7 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 | `Logic/Combatant.cs` | NPC'nin kavga durumu (düz C#): `Standing → Staggered / Down → GettingUp → Standing`, sersemlik sayacı, vuruş sonucu (`HitResult`). |
 | `Logic/CombatSettings.cs` | Ayar değerleri: genel (`CombatSettings`) ve role göre (`RoleCombatSettings`: yere sermek için yumruk, dolum süresi, savurma çarpanı, bekleme). |
 | `Logic/CombatRules.cs` | Kapının dışında mı, kavga nerede (çamaşırhane / gazino / sokak), bekleme süresi doğrulaması. |
+| `Logic/HitTargeting.cs` | Vuruşun hangi hedefe değeceği (düz C#): nişan alınan önce gelir, eşyanın hemen arkasındaki kişi eşyanın yerine vurulur. |
 | `Data/CombatConfig.cs` + `.asset` | Tüm sayılar (ScriptableObject): roller, menzil, savurma hızları, yerde kalma, his (donma, sarsıntı). |
 | `Runtime/CombatBody.cs` | NPC kökünde (`NetworkBehaviour`). Kararı host verir; durum `SyncVar`. Sendeleme NavMesh üzerinde kısa itme, yere düşme ragdoll + savrulma. Müşteride `CustomerAgent`, diğer NPC'lerde (çeteci) doğrudan `NavMeshAgent` durur/devam eder; kimlik `INpcIdentity`'den. |
 | `Runtime/Ragdoll.cs` | Greybox ragdoll: pelvis + gövde, baş, kollar, bacaklar (`CharacterJoint`). Ayaktayken kinematik; ragdoll'da uzuvlar her makinede yerelde simüle edilir. Yakasından tutulurken göğüs dik durur (`HoldUp`); fırlatılınca bütün parçalar aynı hızla uçar (`LetGo`). |
@@ -36,6 +38,9 @@ Kavga ve dışarı atma (#16): yumruk, güçlü yumruk, itme, elde eşyayla vuru
 - Ragdoll'da yalnızca pelvis ağda gider (istemci yetkili `NetworkTransform`, sahipsizken host). Uzuvları her makine yerelde simüle eder.
 - NPC kökünün `NetworkTransform`'u sunucu yetkili: pelvis tutulurken sahiplik oyuncuya geçse de kökü host yürütür.
 - Tutma/fırlatma `Player`'ın `GrabbableBody`'si (pelvisteki), yani eşyalarla aynı kurallar.
+
+- Eşyaya vuruş: hedef `IHittable` (Shared; `BreakableProp` uygular) ya da serbest bir `GrabbableBody`. Hasarı host `IHittable.ServerHit` ile verir, savurmayı `GrabbableBody.ServerPush` yapar. Ses `PlayerCombat.PropHitShown`'dan gelir (her makinede).
+- Hedef seçimi: yumruk kalın bir ışındır; kenardaki duvara ya da tezgaha sürtünmesi vuruşu yutmaz, yalnızca gözle hedef arasına giren engel keser.
 
 ## Olaylar
 

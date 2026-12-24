@@ -54,6 +54,18 @@ namespace MrWashee.Combat
         [Tooltip("Ödül ekranı (docs/27): NPC dışarı düştüğünde bu kadar saniye içinde onu vuran ya da tutan/fırlatan oyuncu 'attı' sayılır.")]
         [SerializeField, Min(0f)] private float _attributionWindowSeconds = 10f;
 
+        [Header("Eşyaya vuruş")]
+        [Tooltip("Yumruk eşyaya bu hızda (m/sn) çarpan bir cisim kadar sert vurur. Eşyanın kırılma eşiği Props tanımlarında.")]
+        [SerializeField, Min(0f)] private float _propPunchSpeed = 4.5f;
+        [Tooltip("Tam dolu güçlü yumruğun eşyaya vuruş hızı (m/sn).")]
+        [SerializeField, Min(0f)] private float _propChargedSpeed = 8f;
+        [Tooltip("Elde sopa / şişeyle eşyaya vuruş hızı (m/sn).")]
+        [SerializeField, Min(0f)] private float _propItemSpeed = 6f;
+        [Tooltip("Vurulan ve itilen serbest eşyanın savrulma hızı (m/sn); güçlü yumrukta ve sopada vuruş hızıyla orantılı artar.")]
+        [SerializeField, Min(0f)] private float _propShoveSpeed = 2.5f;
+        [Tooltip("Eşyanın bu kadar arkasındaki kişi (sandalyede oturan) eşyanın yerine vurulur (m).")]
+        [SerializeField, Min(0f)] private float _personBehindProp = 0.6f;
+
         [Header("Dünyadan düşmeme (#177)")]
         [Tooltip("Ragdoll parçalarının en yüksek hızı (m/sn): savrulma ve fırlatma bunun altında kalır.")]
         [SerializeField, Min(1f)] private float _ragdollMaxSpeed = 18f;
@@ -90,6 +102,9 @@ namespace MrWashee.Combat
         public float RagdollMaxSpeed => _ragdollMaxSpeed;
         public float RagdollMaxPushOut => _ragdollMaxPushOut;
         public float LostDrop => _lostDrop;
+        public float PersonBehindProp => _personBehindProp;
+
+        public PropHitSettings PropHits => new PropHitSettings(_propPunchSpeed, _propChargedSpeed, _propItemSpeed, _propShoveSpeed);
 
         public RoleCombatSettings For(RoleId role) => role == RoleId.Brawler
             ? new RoleCombatSettings(_brawlerPunchesToStun, _brawlerChargeSeconds, _brawlerChargeLaunchMultiplier, _brawlerCooldownSeconds)

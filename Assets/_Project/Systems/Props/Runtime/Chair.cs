@@ -35,6 +35,14 @@ namespace MrWashee.Props
 
         private void FixedUpdate()
         {
+            if (_prop != null && _prop.IsBroken)
+            {
+                // Kırık sandalyenin gövdesini BreakableProp dondurur; burada çözülürse çarpıştırıcısız gövde zeminden düşer.
+                _occupant = null;
+                _leaving = null;
+                return;
+            }
+
             if (Body.constraints == RigidbodyConstraints.None || Time.time < _brushedUntil && _occupant == null && _leaving == null && !Body.isKinematic)
             {
                 return;

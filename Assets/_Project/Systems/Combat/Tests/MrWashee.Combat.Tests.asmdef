@@ -8,6 +8,7 @@
         "MrWashee.Combat",
         "MrWashee.Player",
         "MrWashee.Customers",
+        "MrWashee.Props",
         "FishNet.Runtime"
     ],
     "includePlatforms": [

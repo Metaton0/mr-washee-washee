@@ -21,6 +21,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Random/RunSeed.cs`                  | Oyun tohumu ve sistemlere alt-tohumlu `System.Random` veren servis.    |
 | `Tests/EventBusTests.cs`             | `EventBus` EditMode testleri.                                          |
 | `Tests/RunSeedTests.cs`              | `RunSeed` EditMode testleri.                                           |
+| `Interaction/IHittable.cs`           | Yumrukla ya da eldeki eşyayla vurulabilen nesne (docs/13). Vuranı `Combat` bulur, hasara nesne (`Props`) karar verir. |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
 | `Players/HandItems.cs`               | Oyuncunun elinde görünen küçük eşya, bu makinede (yalnızca görünüş).   |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |

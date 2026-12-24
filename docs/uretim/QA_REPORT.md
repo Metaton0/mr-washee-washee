@@ -4,13 +4,15 @@ Son güncelleme: 2026-12-24. Test bilgisayarı: i7-13700HX, RTX 4080 Laptop (12 
 
 ## Otomatik testler
 
-Bütün EditMode testleri: 1.813 testten 1.812'si geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
+Bütün EditMode testleri: 1.840 testten 1.839'u geçti, hata yok. Kalan 1 tanesi elle çalıştırılan denge tablosu (`PrintReport`).
 
 ## Oyunda yapılan testler
 
 | Test | Adımlar | Beklenen | Görülen |
 | --- | --- | --- | --- |
 | Baştan sona oyun | 5 gün, 8 kat hız, üç tur (haraç ödenen iki, ödenmeyen bir) | Günler biter, para işler, hata yok | Geçti, Console'da hata yok |
+| Steam lobisi | Lobi kur, beş rolü sırayla seç, oyunu başlat, menüye dön, yeniden kur (tek hesap) | Rol görünür, oyun açılır | Geçti; build'de arka arkaya 2, editörde 4 lobi |
+| Vuruş | Yumruk, güçlü yumruk ve itme: sandalye, vitrin, masa, ayaktaki ve oturan müşteri | Eşya savrulur ya da kırılır, müşteri sendeler ve düşer | Geçti; build'de ve "Mekanı gez"de |
 | Kayıt ve devam | Gün bitir, seviye al, gün başlat, menüye dön, "Devam et" | Para, gün ve seviyeler aynı | Geçti; 8 grup kontrol edildi |
 | Eşya seviyeleri | 14 grup × 3 seviye, karma yerleşim, oda başına 9 yüzey ve ışık birleşimi | Tek doğru görünüş açık | 8.988 kontrol, hata yok |
 | İki oyuncu | Lobi, rol, gün, sipariş ekranı, defter, menü, seviye alma, çıkış | İkinci oyuncu host ile aynı şeyi görür | Geçti; ayrılınca host'un oyunu sürdü |
@@ -52,6 +54,11 @@ Aynı kamera yolu, Windows build, 1920×1080, PC kalite ayarı, gün başlamış
 - Önbelleksiz (clean) Windows build: 4 dk 12 sn, 408 MB, 0 hata, 5 uyarı. Uyarıların dördü Effekseer paketinin shader'ından, biri `CustomerDirector` içindeki yalnızca editörde kullanılan alandan; ikisi de bu işten önce vardı.
 - Temiz build açıldı: ana menü 25 saniye boyunca yanıt verdi, günlüğünde hata yok.
 - Oyun içi rota (oturum, gün, dükkan, gazino, sokak) aynı koddan alınan ölçüm build'inde denendi. O build'de fazladan yalnızca ölçüm bileşeni vardı.
+
+## Bilinen
+
+- Oyun penceresi oturum açıkken kapatılırsa günlüğe Steam eklentisinden "Steamworks is not initialized" düşer. Kapanış sırasında olur, oyunu etkilemez.
+- Elle alınan build'in yanına `steam_appid.txt` konmazsa Steam lobisi açılmaz ([24-test-ve-build.md](../24-test-ve-build.md)); CI bunu kendisi ekler.
 
 ## Denenmeyenler
 

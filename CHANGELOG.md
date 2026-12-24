@@ -30,6 +30,11 @@
 
 ### Düzeltmeler
 
+- Steam lobisi kuran oyuncu kendi oyunundan atılmıyor: rol seçilebiliyor, oyun başlayınca siyah ekran gelmiyor.
+- Ana menüye dönüp ikinci kez lobi kurulabiliyor.
+- Lobide seçtiğin rol belirgin: kırmızı düğme ve "Sen" yazısı.
+- Yumruk, itme ve sopa eşyaya da değiyor: sandalye ve şişe savrulur, sert vuruşta sandalye, cam ve masa kırılır.
+- Yumruk kenardaki duvara ya da tezgaha sürtününce boşa gitmiyor.
 - Gün sonu defteri ve gazetesi açıkken fare serbest kalıyor.
 - Tek kişilik oyunda mikrofon açılmıyor; takılan bir mikrofon sürücüsü oyunu donduramıyor.
 - Kupa artık elin ve bileğin içinden geçmiyor.

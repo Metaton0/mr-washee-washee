@@ -13,10 +13,14 @@ namespace MrWashee.Combat
     /// Oyuncunun vuruşları (docs/13): yumruk (sol tık, basılı tut = güçlü), itme (sağ tık), elde sopa/şişeyle vuruş.
     /// İstemci vuruşu hemen hisseder (donma + sarsıntı), host doğrular (menzil, bekleme, rol) ve sonucu uygular.
     /// Takım arkadaşına yumruk da itme de yalnızca iter (karar: dost teması yalnızca itme).
+    /// Eşya da vurulur: serbestse savrulur, vuruş yeterince sertse kırılır (<see cref="IHittable"/>).
     /// </summary>
     public sealed class PlayerCombat : NetworkBehaviour
     {
-        private static readonly RaycastHit[] Hits = new RaycastHit[16];
+        private static readonly RaycastHit[] Hits = new RaycastHit[32];
+        private static readonly RaycastHit[] Sight = new RaycastHit[32];
+        private static readonly List<HitCandidate> Candidates = new List<HitCandidate>();
+        private static readonly List<(NetworkObject target, Vector3 point)> Found = new List<(NetworkObject, Vector3)>();
 
         [SerializeField] private CombatConfig _config;
         [SerializeField] private PlayerMovement _movement;
@@ -35,6 +39,9 @@ namespace MrWashee.Combat
         private CustomerDirector _director;
 
         public bool IsKnockedDown => _knockedDown.Value;
+
+        /// <summary>Bir eşyaya vuruldu (her makinede): yeri ve vuruş türü. Ses buradan çalar (Feedback).</summary>
+        public static event Action<Vector3, HitKind> PropHitShown;
 
         private float _lastLocalAttack = -10f;
         private float _lastServerAttack = -10f;
@@ -268,50 +275,85 @@ namespace MrWashee.Combat
         }
 
         /// <summary>
-        /// Bakılan yöndeki en yakın vurulabilir hedef (NPC ya da başka oyuncu) ve vurulacak yeri. Kendini ve elindekini atlar.
+        /// Vurulacak hedef (NPC, başka oyuncu ya da eşya) ve vurulacak yeri. Kendini ve elindekini atlar.
+        /// Nişangahın altındaki hedef önce gelir (<see cref="HitTargeting"/>); araya duvar girmişse vurulmaz,
+        /// ama yumruğun kenardaki duvara, tezgaha ya da sandalyeye sürtünmesi vuruşu yutmaz.
         /// </summary>
         private NetworkObject FindTarget(Transform ignore, out Vector3 point)
         {
             var eye = _movement.EyePosition;
             var look = _movement.LookDirection;
             var layers = _movement.Config.InteractLayers;
-            var count = Physics.SphereCastNonAlloc(eye, _config.HitRadius, look, Hits, _config.Reach, layers, QueryTriggerInteraction.Ignore);
-            NetworkObject best = null;
-            var bestDistance = float.MaxValue;
-            point = eye + look * _config.Reach;
-            for (var i = 0; i < count; i++)
-            {
-                var hit = Hits[i];
-                var t = hit.collider.transform;
-                if (t.IsChildOf(transform) || (ignore != null && t.IsChildOf(ignore)) || hit.distance >= bestDistance)
-                {
-                    continue;
-                }
+            Candidates.Clear();
+            Found.Clear();
 
-                var nob = Target(hit.collider);
-                if (nob == null)
-                {
-                    // Duvar vb.: arkasındakine vurulmaz.
-                    if (hit.distance > 0f)
-                    {
-                        bestDistance = hit.distance;
-                        best = null;
-                    }
+            var count = Physics.RaycastNonAlloc(eye, look, Hits, _config.Reach + _config.HitRadius, layers, QueryTriggerInteraction.Ignore);
+            Collect(count, eye, look, ignore, layers, aimed: true);
+            count = Physics.SphereCastNonAlloc(eye, _config.HitRadius, look, Hits, _config.Reach, layers, QueryTriggerInteraction.Ignore);
+            Collect(count, eye, look, ignore, layers, aimed: false);
 
-                    continue;
-                }
-
-                bestDistance = hit.distance;
-                best = nob;
-                // Küre hedefin içinde başladıysa (dip dibe) çarpma noktası yoktur.
-                point = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(eye + look * _config.HitRadius);
-            }
-
-            return best;
+            var best = HitTargeting.Pick(Candidates, _config.PersonBehindProp);
+            point = best == HitTargeting.None ? eye + look * _config.Reach : Found[best].point;
+            return best == HitTargeting.None ? null : Found[best].target;
         }
 
-        private static NetworkObject Target(Collider collider)
+        private void Collect(int count, Vector3 eye, Vector3 look, Transform ignore, int layers, bool aimed)
         {
+            for (var i = 0; i < count; i++)
+            {
+                var collider = Hits[i].collider;
+                if (IsOwn(collider, ignore))
+                {
+                    continue;
+                }
+
+                var target = Target(collider, out var isPerson);
+                if (target == null)
+                {
+                    continue;
+                }
+
+                // Küre hedefin içinde başladıysa (dip dibe) çarpma noktası yoktur.
+                var point = Hits[i].distance > 0f ? Hits[i].point : ClosestPoint(collider, eye + look * _config.HitRadius);
+                if (!IsBlocked(eye, point, ignore, layers))
+                {
+                    Candidates.Add(new HitCandidate(Vector3.Distance(eye, point), isPerson, aimed));
+                    Found.Add((target, point));
+                }
+            }
+        }
+
+        private bool IsOwn(Collider collider, Transform ignore)
+        {
+            var t = collider.transform;
+            return t.IsChildOf(transform) || (ignore != null && t.IsChildOf(ignore));
+        }
+
+        /// <summary>Gözle vurulacak yer arasında duvar, tezgah gibi vurulamayan bir şey var mı?</summary>
+        private bool IsBlocked(Vector3 eye, Vector3 point, Transform ignore, int layers)
+        {
+            var way = point - eye;
+            var distance = way.magnitude;
+            if (distance < 0.01f)
+            {
+                return false;
+            }
+
+            var count = Physics.RaycastNonAlloc(eye, way / distance, Sight, distance - 0.01f, layers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (!IsOwn(Sight[i].collider, ignore) && Target(Sight[i].collider, out _) == null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static NetworkObject Target(Collider collider, out bool isPerson)
+        {
+            isPerson = true;
             var body = collider.GetComponentInParent<CombatBody>();
             if (body != null)
             {
@@ -319,8 +361,25 @@ namespace MrWashee.Combat
             }
 
             var player = collider.GetComponentInParent<PlayerMovement>();
-            return player != null ? player.NetworkObject : null;
+            if (player != null)
+            {
+                return player.NetworkObject;
+            }
+
+            isPerson = false;
+            var prop = collider.GetComponentInParent<IHittable>() as NetworkBehaviour;
+            if (prop != null)
+            {
+                return ((IHittable)prop).CanBeHit ? prop.NetworkObject : null;
+            }
+
+            var loose = collider.GetComponentInParent<GrabbableBody>();
+            return loose != null && loose.GrabEnabled && loose.PhysicsEnabled ? loose.NetworkObject : null;
         }
+
+        /// <summary><c>Collider.ClosestPoint</c> dışbükey olmayan mesh'te çalışmaz; orada sınır kutusu yeter.</summary>
+        private static Vector3 ClosestPoint(Collider collider, Vector3 from) =>
+            collider is MeshCollider mesh && !mesh.convex ? collider.bounds.ClosestPoint(from) : collider.ClosestPoint(from);
 
         // ---- Host ----
 
@@ -364,6 +423,10 @@ namespace MrWashee.Combat
                 // Dost teması yalnızca itme (karar): yumruk da itme de hasarsız iter.
                 other.ApplyKnockback(direction * _config.PushPlayerSpeed);
             }
+            else
+            {
+                HitProp(target, kind, Combatant.EffectiveCharge(heldSeconds, role));
+            }
 
             if (item != null && kind == HitKind.Item)
             {
@@ -376,6 +439,29 @@ namespace MrWashee.Combat
                 }
             }
         }
+
+        /// <summary>Host: eşyaya vuruş. Kırılmazsa ve serbestse bakılan yöne savrulur; ses herkese gider.</summary>
+        private void HitProp(NetworkObject target, HitKind kind, float charge)
+        {
+            var by = _avatar != null ? _avatar.Id : (PlayerId?)null;
+            var look = _movement.LookDirection;
+            var hits = _config.PropHits;
+            var prop = target.GetComponent<IHittable>();
+            if (prop != null)
+            {
+                prop.ServerHit(hits.ImpactSpeed(kind, charge), look, by);
+            }
+
+            if ((prop == null || prop.CanBeHit) && target.TryGetComponent<GrabbableBody>(out var loose))
+            {
+                loose.ServerPush(look * hits.LaunchSpeed(kind, charge), by);
+            }
+
+            RpcPropHit(target.transform.position, kind);
+        }
+
+        [ObserversRpc]
+        private void RpcPropHit(Vector3 position, HitKind kind) => PropHitShown?.Invoke(position, kind);
 
         /// <summary>Kırılan eşya: önce gizlenir, sahiplik değişikliği istemcilere ulaştıktan sonra despawn olur.</summary>
         private System.Collections.IEnumerator DespawnBroken(NetworkObject item)
@@ -409,7 +495,7 @@ namespace MrWashee.Combat
                     continue;
                 }
 
-                var p = c.ClosestPoint(eye);
+                var p = ClosestPoint(c, eye);
                 var d = (p - eye).sqrMagnitude;
                 if (d < best)
                 {
