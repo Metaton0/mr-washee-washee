@@ -90,3 +90,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 16 | `HookRail`, `Clothesline`, `Bunting` | Pirinç kancalı ray, çiçekli önlük, kot kasket, anahtarlar; mandallı çamaşır ipi; dikişli flamalar | 1148 > 6452, 54828 > 4687, 1386 > 2420 |
 | 17 | `CeilingAirer` | Pirinç makaralar, altı çıtalı ızgara, dantelli havlu, pötikare, gömlek | 6860 > 7371 |
 | 18 | `CeilingFan` | Yarıklı pirinç motor, yuvarlak uçlu ahşap kanat, çekme zinciri; dönme ekseni aynı | 2076 > 4577 |
+| 19 | `PendantLamp`, `FluorescentLight` | Sarı emaye abajur, burgulu kordon; krem davlumbazlı çift tüp; ışık noktaları aynı. Tavana yaslı lambaya askı kolu eklenmedi (kutu sınırı) | 1438 > 4114, 500 > 1525 |
