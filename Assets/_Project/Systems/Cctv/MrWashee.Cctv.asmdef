@@ -3,6 +3,7 @@
     "rootNamespace": "MrWashee.Cctv",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Networking",
         "MrWashee.Tables",
         "MrWashee.Customers",
         "MrWashee.Player",

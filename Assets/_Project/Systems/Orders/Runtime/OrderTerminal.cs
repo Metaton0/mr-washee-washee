@@ -27,6 +27,7 @@ namespace MrWashee.Orders
 
         private readonly SyncVar<int> _occupant = new SyncVar<int>(NoOccupant);
 
+        private readonly MrWashee.Networking.DeskSeat _seat = new MrWashee.Networking.DeskSeat();
         private bool _viewing;
         private int _relockFrames;
         private float _presenceTimer;
@@ -68,7 +69,7 @@ namespace MrWashee.Orders
                 Cursor.visible = false;
             }
 
-            var mine = IsOccupied && TryGetLocalPlayer(out var local) && local.Value == _occupant.Value;
+            var mine = _seat.ShouldView(IsOccupied && TryGetLocalPlayer(out var local) && local.Value == _occupant.Value);
             if (mine != _viewing)
             {
                 SetViewing(mine);
@@ -76,6 +77,7 @@ namespace MrWashee.Orders
 
             if (_viewing)
             {
+                MrWashee.Networking.GameStartRules.ClaimEscape(Time.frameCount);
                 ReadInput();
             }
         }
@@ -100,6 +102,7 @@ namespace MrWashee.Orders
 
         private void Leave()
         {
+            _seat.Leave();
             RpcLeave();
             SetViewing(false); // yerelde hemen; host onaylayınca SyncVar da boşalır
         }

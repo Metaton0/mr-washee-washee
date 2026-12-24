@@ -323,5 +323,46 @@ namespace MrWashee.Suspicion.Tests
                 Object.DestroyImmediate(config);
             }
         }
+
+        [Test]
+        public void Save_AfterRaid_RestoresUnpaidBribe()
+        {
+            _treasury.Extract(900, MoneyCategories.Repair);
+            _bus.Publish(new DayStarted(4));
+            Brawls(4);
+            _bus.Publish(new DayEnded(4));
+            _bus.Publish(new DayStarted(5));
+            var state = JToken.FromObject(new SuspicionSaveable(_meter, _bribe).Capture());
+            var bus = new EventBus();
+            using var meter = new SuspicionMeter(TestRules.Docs(), bus, true);
+            using var bribe = new PoliceBribe(Rules(), meter, new Treasury(100, bus, true), bus);
+            new SuspicionSaveable(meter, bribe).Restore(state);
+            Assert.AreEqual(_raids.Single().Bribe, bribe.PendingAmount);
+            bus.Publish(new DayStarted(5));
+            Assert.IsTrue(bribe.IsRaided);
+        }
+
+        [Test]
+        public void Save_NightDecayRunsOnceAcrossReportAndMorningLoads()
+        {
+            _bus.Publish(new DayStarted(4));
+            Brawls(3);
+            _bus.Publish(new DayEnded(4));
+            var report = JToken.FromObject(new SuspicionSaveable(_meter).Capture());
+            var bus = new EventBus();
+            using var meter = new SuspicionMeter(TestRules.Docs(), bus, true);
+            var save = new SuspicionSaveable(meter);
+            save.Restore(report);
+            bus.Publish(new DayStarted(5));
+            var morning = meter.Value;
+            Assert.Less(morning, _meter.Value);
+            var nextBus = new EventBus();
+            using var loaded = new SuspicionMeter(TestRules.Docs(), nextBus, true);
+            new SuspicionSaveable(loaded).Restore(JToken.FromObject(save.Capture()));
+            nextBus.Publish(new DayStarted(5));
+            Assert.AreEqual(morning, loaded.Value);
+            nextBus.Publish(new DayStarted(6));
+            Assert.Less(loaded.Value, morning);
+        }
     }
 }

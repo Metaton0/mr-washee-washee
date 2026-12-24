@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MrWashee.Economy;
 using MrWashee.Shared;
+using Newtonsoft.Json.Linq;
 
 namespace MrWashee.Orders
 {
@@ -74,7 +75,7 @@ namespace MrWashee.Orders
     /// <see cref="ThiefDue"/> → <see cref="Steal"/> → <see cref="Recover"/> (yere serildi) ya da <see cref="Escape"/> (kayıp, sigortalıysa bedel geri).
     /// Paket her an <see cref="PickUp"/> (hırsız gelmez) ve <see cref="Open"/> (içerik stoğa).
     /// </remarks>
-    public sealed class OrderBook
+    public sealed class OrderBook : ISaveable
     {
         public const string CategoryOrder = "order";
         public const string CategoryInsurance = "order_insurance";
@@ -117,6 +118,36 @@ namespace MrWashee.Orders
 
         /// <summary>Açılmış, build modunda yerleştirilmeyi bekleyen eşyalar (docs/26 §3).</summary>
         public IReadOnlyList<string> PendingPlacements => _pendingPlacements;
+
+        /// <summary>Sarf stoku sabit katalog kimliğiyle saklanır.</summary>
+        public string SaveKey => "orders";
+
+        /// <inheritdoc/>
+        public object Capture() => new { stock = new Dictionary<string, int>(_stock) };
+
+        /// <inheritdoc/>
+        public void Restore(JToken state)
+        {
+            _stock.Clear();
+            if (state is JObject data && data["stock"] is JObject stock)
+            {
+                foreach (var item in _catalog)
+                {
+                    if (item.Placeable)
+                    {
+                        continue;
+                    }
+
+                    var count = stock[item.Id];
+                    if (count?.Type == JTokenType.Integer && int.TryParse(count.ToString(), out var amount) && amount > 0)
+                    {
+                        _stock[item.Id] = amount;
+                    }
+                }
+            }
+
+            Changed?.Invoke();
+        }
 
         public int ActiveCount
         {
@@ -337,7 +368,33 @@ namespace MrWashee.Orders
         }
 
         /// <summary>Yerleştirilmeyi bekleyen bir eşyayı listeden alır (build modu, docs/26 §3).</summary>
-        public bool TakePendingPlacement(string itemId) => _pendingPlacements.Remove(itemId);
+        public bool TakePendingPlacement(string itemId)
+        {
+            if (!_pendingPlacements.Remove(itemId))
+            {
+                return false;
+            }
+
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Yalnızca başarılı yerleştirme bekleyen adedi azaltır.</summary>
+        public void OnBuildItemChanged(BuildItemChanged change)
+        {
+            if (change.Kind == BuildItemChanged.ChangeKind.Placed)
+            {
+                TakePendingPlacement(change.ItemId);
+            }
+        }
+
+        /// <summary>Yüklemeden sonra bekleyen eşyaları mekan envanterinden alır.</summary>
+        public void RestorePlacements(IEnumerable<string> inventory)
+        {
+            _pendingPlacements.Clear();
+            _pendingPlacements.AddRange(inventory);
+            Changed?.Invoke();
+        }
 
         /// <summary>Stoktan harcar (ör. ileride barmen içki kasası). Yetmezse false.</summary>
         public bool TryUseStock(string itemId, int amount = 1)

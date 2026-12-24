@@ -27,16 +27,16 @@ Polis (#19): host'ta günün `CopVisitsPlanned` planı `CustomerDirector.PlanCop
 Baskında (`VenueRaided`) `SessionGraph.IsRaided` olur: gün sayacı durur, gün bitirilemez, yeni gün açılmaz; host bir sonraki
 karede müşteri akışını durdurur. Baskın ekranı açılır, "Ana menüye dön" bağlantıyı kapatır.
 
-Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable` (rüşvet dönemi ve bekleyen rüşvetle), `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` `SaveService`'e kaydolur;
+Kayıt: host'ta `TreasurySaveable`, `SuspicionSaveable` (rüşvet dönemi ve bekleyen rüşvetle), `GangSaveable`, `OldManSaveable`, `UpgradesSaveable` ve `OrderBook` `SaveService`'e kaydolur;
 devam edilen oyunda `SaveRuntime.RestoreSelected()` durumu yükler, gün `LastCompletedDay`'den sürer. `AutoSaver` gün
-başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSave` ile kayıt istemcilere de gider.
+başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSave` ile kayıt istemcilere de gider. Devamda ilk otomatik kayıttan önce de seçilen kayıt gönderilebilir.
 "Mekanı gez" ve editörde doğrudan `Venue` (seçilmiş oyun yok): kayıt yazılmaz.
 
 ## Gün akışı
 
 1. Gün düğmesi (`DayButton`, çamaşırhanede tezgâhın yanında) — E: günü başlat. Host `DayStarted(N)` yayınlar, müşteriler gelir, gün olayları (`DayEventTriggered`) `SessionConfig`'teki gün tanımlarından zamanında tetiklenir.
 2. Aynı düğme — E: "Günü bitir". Host basarsa gün biter; istemci basarsa host'un da basması (onay) beklenir (docs/03).
-3. `DayEnded` → hesap defteri iki oyuncuda da açılır (`DayReportController`). Host "Devam" → `DayReportConfirmed` → kayıt; ancak bundan sonra yeni gün açılabilir.
+3. `DayEnded` → hesap defteri iki oyuncuda da açılır (`DayReportController`). Host "Devam" → `DayReportConfirmed` → kayıt; ancak bundan sonra yeni gün açılabilir. Onay bilgisi son gün görüntüsünde kalır. Geç katılan oyuncuda defter yeniden açılmaz.
 
 İstemcinin basışı mevcut etkileşim yolundan (`PlayerInteractor` → ServerRpc) host'a gider; oyun durumunu yalnızca host değiştirir.
 

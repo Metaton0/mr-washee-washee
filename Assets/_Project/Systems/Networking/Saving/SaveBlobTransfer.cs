@@ -39,7 +39,10 @@ namespace MrWashee.Networking
         }
 
         /// <summary>Host: <c>Save</c>'in son kaydını tüm istemcilere gönderir.</summary>
-        public SaveBlobResult PublishLatest()
+        public SaveBlobResult PublishLatest() => PublishLatest(_channel.SendToAll);
+
+        /// <summary>Hazır olan istemciye aynı sürüm ve boyut kurallarıyla tek kopya yollar.</summary>
+        public SaveBlobResult PublishLatest(Action<byte, byte[]> send)
         {
             if (!_isHost)
             {
@@ -57,7 +60,7 @@ namespace MrWashee.Networking
                 return SaveBlobResult.TooLarge;
             }
 
-            _channel.SendToAll(SaveBlobProtocol.Version, bytes);
+            send(SaveBlobProtocol.Version, bytes);
             return SaveBlobResult.Sent;
         }
 

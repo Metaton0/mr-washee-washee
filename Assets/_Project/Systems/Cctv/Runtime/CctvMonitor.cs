@@ -51,6 +51,7 @@ namespace MrWashee.Cctv
         private CctvDesk _desk;
         private IUpgradeState _upgrades;
         private float _scanTimer;
+        private readonly MrWashee.Networking.DeskSeat _seat = new MrWashee.Networking.DeskSeat();
         private bool _viewing;
         private int _shownCamera = -1;
         private int _relockFrames;
@@ -116,7 +117,7 @@ namespace MrWashee.Cctv
                 Cursor.visible = false;
             }
 
-            var mine = IsOccupied && TryGetLocalPlayer(out var local) && local.Value == _occupant.Value;
+            var mine = _seat.ShouldView(IsOccupied && TryGetLocalPlayer(out var local) && local.Value == _occupant.Value);
             if (mine != _viewing)
             {
                 SetViewing(mine);
@@ -125,6 +126,7 @@ namespace MrWashee.Cctv
             if (_viewing)
             {
                 ShowCamera(_cameraIndex.Value);
+                MrWashee.Networking.GameStartRules.ClaimEscape(Time.frameCount);
                 ReadInput();
             }
         }
@@ -179,6 +181,7 @@ namespace MrWashee.Cctv
             {
                 if (keyboard.eKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
                 {
+                    _seat.Leave();
                     RpcLeave();
                     SetViewing(false); // yerelde hemen; host onaylayınca SyncVar da boşalır
                     return;

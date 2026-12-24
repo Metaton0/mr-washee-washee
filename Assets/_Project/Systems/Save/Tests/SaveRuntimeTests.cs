@@ -225,5 +225,19 @@ namespace MrWashee.Save.Tests
             Assert.Throws<System.InvalidOperationException>(() => runtime.RestoreSelected());
             Assert.Throws<System.InvalidOperationException>(() => runtime.CreateAutoSaver(new EventBus(), true));
         }
+
+        [Test]
+        public void Continue_ProvidesLatestBeforeFirstAutosave_NewRunClearsIt()
+        {
+            var first = Runtime();
+            var run = first.StartNew().Run;
+            first.Sync.SaveAsHost(first.Service.Capture(run));
+            var second = Runtime();
+            Assert.AreEqual(SaveReadStatus.Ok, second.TryContinue(run.RunId));
+            var copy = SaveSerializer.Read(Encoding.UTF8.GetString(second.Sync.GetLatestSave()), SaveBuild.Demo);
+            Assert.AreEqual(run.RunId, copy.File.RunId);
+            second.StartNew();
+            Assert.IsEmpty(second.Sync.GetLatestSave());
+        }
     }
 }

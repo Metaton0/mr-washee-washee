@@ -67,6 +67,7 @@ namespace MrWashee.Orders
             Book.CourierDue += OnCourierDue;
             Book.ThiefDue += OnThiefDue;
             Book.Changed += MarkDirty;
+            _subscriptions.Add(bus.Subscribe<BuildItemChanged>(Book.OnBuildItemChanged));
             _subscriptions.Add(bus.Subscribe<DayEnded>(_ => OnDayEnded()));
             _subscriptions.Add(bus.Subscribe<DayStarted>(_ => MarkDirty()));
             _dirty = true;
@@ -176,7 +177,7 @@ namespace MrWashee.Orders
                 return;
             }
 
-            SpawnNpc(_thiefPrefab, order.Id, package.transform.position, EscapePoint(order.Id));
+            SpawnNpc(_thiefPrefab, order.Id, package.transform.position, EscapePoint(order.Id, 0));
         }
 
         /// <summary>Host: kurye koliyi yere koydu; elindeki görüntünün yerinde gerçek paket doğar.</summary>
@@ -301,14 +302,10 @@ namespace MrWashee.Orders
             _packages[orderId] = package;
         }
 
-        private Vector3 EscapePoint(int orderId)
+        internal Vector3 EscapePoint(int orderId, int attempt)
         {
-            if (_escapePoints == null || _escapePoints.Length == 0)
-            {
-                return _streetSpawn.position;
-            }
-
-            var point = _escapePoints[Mathf.Abs(orderId) % _escapePoints.Length];
+            var index = OrderRules.EscapeIndex(orderId, attempt, _escapePoints?.Length ?? 0);
+            var point = index >= 0 ? _escapePoints[index] : null;
             return point != null ? point.position : _streetSpawn.position;
         }
 

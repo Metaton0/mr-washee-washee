@@ -51,6 +51,7 @@ namespace MrWashee.Session
         private float _waitHostId;
         private bool _pendingHostBuild;
         private DayAwardsTracker _awards;
+        private string[] _notes = Array.Empty<string>();
 
         /// <summary>Açık oturum (sahnede tek). Gün düğmesi ve testler buradan ulaşır.</summary>
         public static VenueSession Current { get; private set; }
@@ -185,17 +186,10 @@ namespace MrWashee.Session
                 Graph.Treasury.SnapshotReady += SendTreasury;
                 Graph.Suspicion.SnapshotReady += SendSuspicion;
                 Graph.Days.SnapshotReady += SendDay;
-                _confirmed = bus.Subscribe<DayReportConfirmed>(e => SendConfirmed(e.DayNumber));
+                _confirmed = bus.Subscribe<DayReportConfirmed>(_ => SendDay(Graph.Days.CreateSnapshot()));
                 _police.Add(bus.Subscribe<CopVisitsPlanned>(PlanCops));
                 _police.Add(bus.Subscribe<PoliceBribeDue>(e => SendBribeDue(e.DayNumber, e.Amount)));
                 _police.Add(bus.Subscribe<VenueRaided>(OnRaided));
-                if (_config.Awards != null)
-                {
-                    // Gün sonu gazetesi (docs/27): host sayar ve hesaplar, sonucu istemcilere yollar.
-                    _awards = new DayAwardsTracker(bus, _config.Awards.CreateSettings(), Roster);
-                    _police.Add(bus.Subscribe<DayAwardsReady>(SendAwards));
-                    _police.Add(bus.Subscribe<DayAwardsDismissed>(e => SendAwardsDismissed(e.DayNumber)));
-                }
             }
 
             var roles = FindRoles();
@@ -208,6 +202,7 @@ namespace MrWashee.Session
                 SendTreasury(Graph.Treasury.CreateSnapshot());
                 SendSuspicion(Graph.Suspicion.CreateSnapshot());
                 SendDay(Graph.Days.CreateSnapshot());
+                SendNotes();
             }
 
             Debug.Log($"[VenueSession] Oturum kuruldu ({(isHost ? "host" : "istemci")}, tohum {seed}, son biten gün {Graph.Days.DayNumber}).", this);
@@ -240,6 +235,15 @@ namespace MrWashee.Session
                 gang.Bind(bus, treasury, roles, isHost);
                 storyGang = gang;
                 Register(gang.Saveable);
+            }
+
+            // Çete gün biterken de sonuçlanabilir. Gazete bu sonucu bekler.
+            if (isHost && _config.Awards != null)
+            {
+                // Gün sonu gazetesi (docs/27): host sayar ve hesaplar, sonucu istemcilere yollar.
+                _awards = new DayAwardsTracker(bus, _config.Awards.CreateSettings(), Roster);
+                _police.Add(bus.Subscribe<DayAwardsReady>(SendAwards));
+                _police.Add(bus.Subscribe<DayAwardsDismissed>(e => SendAwardsDismissed(e.DayNumber)));
             }
 
             foreach (var tables in FindObjectsByType<TablesController>(FindObjectsSortMode.None))
@@ -303,6 +307,7 @@ namespace MrWashee.Session
             foreach (var orders in FindObjectsByType<OrdersController>(FindObjectsSortMode.None))
             {
                 orders.Bind(bus, treasury, isHost, seed);
+                Register(orders.Book);
             }
 
             // Gün sonu build modu ve duvar yıkma (#143, docs/26 §3). Siparişten sonra: açılan paketteki eşya envantere girer.
@@ -378,6 +383,18 @@ namespace MrWashee.Session
                 report.Bind(bus, treasury, isHost);
             }
 
+            // Tab defteri (docs/21): notlar host'ta tutulur, istemciye yollanır.
+            if (isHost)
+            {
+                _police.Add(bus.Subscribe<OldManNoteAdded>(_ => SendNotes()));
+            }
+
+            var ledger = FindFirstObjectByType<DayReportController>();
+            foreach (var notebook in FindObjectsByType<NotebookController>(FindObjectsSortMode.None))
+            {
+                notebook.Bind(() => ReadNotebook(ledger, roles));
+            }
+
             foreach (var paper in FindObjectsByType<DayAwardsController>(FindObjectsSortMode.None))
             {
                 paper.Bind(bus, isHost);
@@ -405,6 +422,16 @@ namespace MrWashee.Session
             }
         }
 
+        [ServerRpc(RequireOwnership = false)]
+        private void RpcRequestLatestSave(FishNet.Connection.NetworkConnection caller = null)
+        {
+            if (caller != null && _saver != null)
+            {
+                _transfer?.PublishLatest((version, data) => ServerManager.Broadcast(caller,
+                    new SaveBlobBroadcast { Version = version, Data = data }));
+            }
+        }
+
         private void BindSave(SessionGraph graph, LobbyController lobby, bool hasRun)
         {
             if (_save == null)
@@ -415,6 +442,10 @@ namespace MrWashee.Session
             if (lobby != null)
             {
                 _transfer = lobby.AttachSave(_save.Sync, _save.Sync);
+                if (!graph.IsHost)
+                {
+                    RpcRequestLatestSave();
+                }
             }
 
             if (!graph.IsHost || !hasRun)
@@ -428,6 +459,20 @@ namespace MrWashee.Session
             }
 
             _save.RestoreSelected();
+            if (_save.Selected.IsContinue)
+            {
+                var build = FindFirstObjectByType<BuildController>();
+                if (build != null)
+                {
+                    foreach (var orders in FindObjectsByType<OrdersController>(FindObjectsSortMode.None))
+                    {
+                        orders.Book?.RestorePlacements(build.Inventory);
+                    }
+                }
+
+                // Host kurulmadan önce hazır olan istemciler.
+                _transfer?.PublishLatest();
+            }
             _saver = _save.CreateAutoSaver(graph.Bus, true);
             _saver.Saved += _ => _transfer?.PublishLatest();
             _saver.Failed += e => Debug.LogWarning($"[VenueSession] Kayıt yazılamadı: {e.Message}", this);
@@ -456,6 +501,7 @@ namespace MrWashee.Session
             _pendingHostBuild = false;
             _saver?.Dispose();
             _saver = null;
+            _transfer = null;
             if (_save != null)
             {
                 foreach (var saveable in _saveables)
@@ -516,7 +562,8 @@ namespace MrWashee.Session
         {
             if (IsServerInitialized)
             {
-                RpcDay(snapshot.DayNumber, (byte)snapshot.Phase, snapshot.ElapsedSeconds, snapshot.OpenDurationSeconds);
+                RpcDay(snapshot.DayNumber, (byte)snapshot.Phase, snapshot.ElapsedSeconds, snapshot.OpenDurationSeconds,
+                    snapshot.Phase == DayPhase.Ended && !Graph.AwaitingReport);
             }
         }
 
@@ -610,6 +657,64 @@ namespace MrWashee.Session
             return roster;
         }
 
+        private NotebookState ReadNotebook(DayReportController ledger, IRoleService roles)
+        {
+            if (Graph == null)
+            {
+                return default;
+            }
+
+            var day = Graph.Days.CreateSnapshot();
+            return new NotebookState
+            {
+                Day = day.DayNumber,
+                DayRunning = Graph.DayRunning,
+                SecondsLeft = day.OpenDurationSeconds - day.ElapsedSeconds,
+                Role = roles != null ? roles.GetRole(LocalPlayer()) : RoleId.None,
+                Clean = Graph.Treasury.CleanBalance,
+                Dirty = Graph.Treasury.DirtyBalance,
+                Notes = Graph.IsHost ? FindNotes() : _notes,
+                Yesterday = ledger != null ? ledger.Flow?.Last : null
+            };
+        }
+
+        private static PlayerId LocalPlayer()
+        {
+            foreach (var avatar in FindObjectsByType<MrWashee.Player.PlayerAvatar>(FindObjectsSortMode.None))
+            {
+                if (avatar.IsOwner)
+                {
+                    return avatar.Id;
+                }
+            }
+
+            return new PlayerId(-1);
+        }
+
+        private static IReadOnlyList<string> FindNotes()
+        {
+            var oldMan = FindFirstObjectByType<OldManController>();
+            return oldMan != null && oldMan.Director != null ? oldMan.Director.Notes : Array.Empty<string>();
+        }
+
+        private void SendNotes()
+        {
+            if (IsServerInitialized)
+            {
+                RpcNotes(new List<string>(FindNotes()).ToArray());
+            }
+        }
+
+        /// <summary>İstemci: yaşlı adamın notları. Geç katılan da görür.</summary>
+        [ObserversRpc(BufferLast = true)]
+        private void RpcNotes(string[] notes)
+        {
+            if (!IsServerInitialized && notes != null)
+            {
+                _notes = notes;
+            }
+        }
+
         private void SendAwards(DayAwardsReady e)
         {
             if (!IsServerInitialized)
@@ -670,26 +775,6 @@ namespace MrWashee.Session
             Graph.Bus.Publish(new DayAwardsDismissed(dayNumber));
         }
 
-        private void SendConfirmed(int dayNumber)
-        {
-            if (IsServerInitialized)
-            {
-                RpcConfirmed(dayNumber);
-            }
-        }
-
-        /// <summary>İstemci: host hesabı onayladı (defter kapanır, yeni gün açılabilir).</summary>
-        [ObserversRpc]
-        private void RpcConfirmed(int dayNumber)
-        {
-            if (IsServerInitialized || Graph == null)
-            {
-                return;
-            }
-
-            Graph.Bus.Publish(new DayReportConfirmed(dayNumber));
-        }
-
         [ObserversRpc(BufferLast = true)]
         private void RpcTreasury(int clean, int dirty, string[] categories, byte[] kinds, int[] incomes, int[] expenses)
         {
@@ -713,14 +798,14 @@ namespace MrWashee.Session
         }
 
         [ObserversRpc(BufferLast = true)]
-        private void RpcDay(int dayNumber, byte phase, float elapsed, float openDuration)
+        private void RpcDay(int dayNumber, byte phase, float elapsed, float openDuration, bool confirmed)
         {
             if (IsServerInitialized || Graph == null)
             {
                 return;
             }
 
-            Graph.Days.ApplySnapshot(new DaySnapshot(dayNumber, (DayPhase)phase, elapsed, openDuration));
+            Graph.Days.ApplySnapshot(new DaySnapshot(dayNumber, (DayPhase)phase, elapsed, openDuration), confirmed);
         }
     }
 }

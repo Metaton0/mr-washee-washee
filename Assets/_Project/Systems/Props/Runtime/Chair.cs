@@ -1,5 +1,6 @@
 using MrWashee.Shared;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace MrWashee.Props
 {
@@ -15,7 +16,11 @@ namespace MrWashee.Props
         [Tooltip("Ayakların bastığı zemin (m).")]
         [SerializeField] private float _floorHeight;
 
+        [Tooltip("Yürüyen biri değdikten sonra bu kadar (sn) devrilmez; vurulan ve fırlatılan sandalye devrilir (#191).")]
+        [SerializeField, Min(0f)] private float _brushSeconds = 0.3f;
+
         private Rigidbody _body;
+        private float _brushedUntil = -1f;
         private BreakableProp _prop;
         private Transform _occupant;
         private Transform _leaving;
@@ -30,7 +35,7 @@ namespace MrWashee.Props
 
         private void FixedUpdate()
         {
-            if (Body.constraints == RigidbodyConstraints.None)
+            if (Body.constraints == RigidbodyConstraints.None || Time.time < _brushedUntil && _occupant == null && _leaving == null && !Body.isKinematic)
             {
                 return;
             }
@@ -47,6 +52,24 @@ namespace MrWashee.Props
             {
                 Release();
             }
+        }
+
+        private void OnCollisionEnter(Collision hit) => Brushed(hit.collider);
+
+        private void OnCollisionStay(Collision hit) => Brushed(hit.collider);
+
+        /// <summary>Yürüyen bir NPC değdi: sandalye kayar ama devrilmez.</summary>
+        public void Brushed(Collider other)
+        {
+            if (Body.isKinematic || _occupant != null || _leaving != null || transform.up.y < 0.9f
+                || other == null || other.GetComponentInParent<NavMeshAgent>() == null)
+            {
+                return;
+            }
+
+            _brushedUntil = Time.time + _brushSeconds;
+            Body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+            Body.angularVelocity = new Vector3(0f, Body.angularVelocity.y, 0f);
         }
 
         private void Release()

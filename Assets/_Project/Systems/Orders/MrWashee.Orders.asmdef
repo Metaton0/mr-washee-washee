@@ -3,6 +3,7 @@
     "rootNamespace": "MrWashee.Orders",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Networking",
         "MrWashee.Characters",
         "MrWashee.Economy",
         "MrWashee.Player",

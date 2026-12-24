@@ -12,6 +12,18 @@ namespace MrWashee.Orders
         public float InsuranceRatio { get; }
         public int MaxActiveOrders { get; }
 
+        /// <summary>Çıkışa ulaşamazsa sıradaki ucu, uçlar tükenince geldiği yolu dener.</summary>
+        public static int EscapeIndex(int orderId, int attempt, int exitCount)
+        {
+            if (exitCount <= 0)
+            {
+                return -1;
+            }
+
+            var offset = attempt % (exitCount + 1);
+            return offset == exitCount ? -1 : (orderId % exitCount + offset) % exitCount;
+        }
+
         public OrderRules(float deliveryMinSeconds, float deliveryMaxSeconds, float unattendedSeconds, float thiefChance,
             float insuranceRatio, int maxActiveOrders)
         {

@@ -399,5 +399,24 @@ namespace MrWashee.Session.Tests
             var back = SnapshotCodec.Decode(10, 20, c, k, i, e);
             Assert.AreEqual(snapshot.Lines[0], back.Lines[0]);
         }
+
+        [Test]
+        public void Day3_EndDuringGangFight_ReportsLossInHeadline()
+        {
+            var graph = CreateHost(lastCompletedDay: 2);
+            var players = new[] { Host };
+            using var gang = new GangDirector(new GangSettings("day3_harac", 3, "gang_arrives", "gang",
+                harac: 600, fightLossTake: 900, decisionSeconds: 30f, fightTimeLimitSeconds: 90f,
+                playerDownSeconds: 3f, hitsToKnockDownPlayer: 2), _bus, graph.Treasury, () => players);
+            var settings = new AwardSettings(6, 3, 2, 1, 1, 3, 3, new[] { AwardIds.Brawler });
+            using var tracker = new DayAwardsTracker(_bus, settings, () => players);
+
+            Assert.IsTrue(graph.StartNextDay());
+            graph.Tick(241f);
+            Assert.IsTrue(gang.Refuse(Host));
+            Assert.AreEqual(GangPhase.Fighting, gang.Phase);
+            Assert.IsTrue(graph.RequestEndDay(Host));
+            Assert.AreEqual(HeadlineKeys.GangLost, tracker.Last.HeadlineKey);
+        }
     }
 }

@@ -314,5 +314,47 @@ namespace MrWashee.Orders.Tests
             Assert.AreEqual(active.Id, snapshot.Lines[2].Id);
             Assert.AreEqual(5, snapshot.Stock[Crate]);
         }
+
+        [Test]
+        public void Save_RestoresOnlyKnownConsumablesById()
+        {
+            var book = Book();
+            var order = Delivered(book, false, out _);
+            book.Open(order.Id);
+            var state = Newtonsoft.Json.Linq.JToken.FromObject(book.Capture());
+            Assert.AreEqual(1, (int)state["stock"][Crate]);
+            state["stock"][Stool] = 2;
+            state["stock"]["unknown"] = 3;
+            var loaded = Book();
+            loaded.Restore(state);
+            Assert.AreEqual(1, loaded.Stock.Count);
+            Assert.IsTrue(loaded.TryUseStock(Crate));
+            loaded.Restore(null);
+            Assert.IsEmpty(loaded.Stock);
+        }
+
+        [Test]
+        public void Placement_ConsumesOneMatchingItemAndRefreshesSnapshot()
+        {
+            var book = Book();
+            book.RestorePlacements(new[] { Stool, Stool });
+            var changes = 0;
+            book.Changed += () => changes++;
+            book.OnBuildItemChanged(new BuildItemChanged(BuildItemChanged.ChangeKind.Moved, Stool, 1, 0));
+            book.OnBuildItemChanged(new BuildItemChanged(BuildItemChanged.ChangeKind.Placed, Crate, 2, 0));
+            book.OnBuildItemChanged(new BuildItemChanged(BuildItemChanged.ChangeKind.Placed, Stool, 3, 0));
+            Assert.AreEqual(1, changes);
+            Assert.AreEqual(1, OrdersSnapshot.From(book, 0f, 0).PendingPlacements);
+        }
+
+        [Test]
+        public void BlockedEscape_TriesOtherEndThenStreetSpawnAndRetries()
+        {
+            Assert.AreEqual(1, OrderRules.EscapeIndex(1, 0, 2));
+            Assert.AreEqual(0, OrderRules.EscapeIndex(1, 1, 2));
+            Assert.AreEqual(-1, OrderRules.EscapeIndex(1, 2, 2));
+            Assert.AreEqual(1, OrderRules.EscapeIndex(1, 3, 2));
+            Assert.AreEqual(-1, OrderRules.EscapeIndex(1, 0, 0));
+        }
     }
 }

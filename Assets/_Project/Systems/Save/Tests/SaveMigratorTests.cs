@@ -109,5 +109,15 @@ namespace MrWashee.Save.Tests
                 Assert.AreEqual(SaveFormat.CurrentVersion, result.File.SaveVersion);
             }
         }
+
+        [Test]
+        public void V6_InitializesEmptyStockAndUnknownDecayDay()
+        {
+            var state = new JObject { ["suspicion"] = new JObject { ["value"] = 55 } };
+            new SaveV6ToV7().Migrate(new JObject { ["state"] = state });
+            Assert.IsFalse(state["orders"]["stock"].HasValues);
+            Assert.AreEqual(0, (int)state["suspicion"]["currentDay"]);
+            Assert.AreEqual(55, (int)state["suspicion"]["value"]);
+        }
     }
 }

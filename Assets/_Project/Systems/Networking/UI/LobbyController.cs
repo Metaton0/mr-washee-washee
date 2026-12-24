@@ -87,7 +87,7 @@ namespace MrWashee.Networking
             }
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             var keyboard = Keyboard.current;
             var cursorWasFree = _cursorWasFree;
@@ -99,8 +99,8 @@ namespace MrWashee.Networking
 
             if (_inGame)
             {
-                // İlk ESC fareyi bırakır (Player); fare serbestken ESC oturumdan çıkar ve ana menüye döner.
-                if (GameStartRules.ShouldLeaveOnEscape(_inGame, cursorWasFree))
+                // Pencereler Update içinde kapanırken bu kareyi işaretler.
+                if (!GameMenu.Present && GameStartRules.ShouldLeaveOnEscape(_inGame, cursorWasFree, Time.frameCount))
                 {
                     Shutdown();
                     BackToMainMenu();
@@ -120,8 +120,18 @@ namespace MrWashee.Networking
             }
         }
 
+        private void OnMenuLeave()
+        {
+            if (_inGame)
+            {
+                Shutdown();
+                BackToMainMenu();
+            }
+        }
+
         private void OnDestroy()
         {
+            GameMenu.LeaveRequested -= OnMenuLeave;
             UnsubscribeNetwork();
             _hostLostSubscription?.Dispose();
             SaveTransfer?.Dispose();
@@ -295,6 +305,7 @@ namespace MrWashee.Networking
             }
 
             _inGame = true;
+            GameMenu.LeaveRequested += OnMenuLeave;
             UnitySceneManager.SetActiveScene(venue);
             _view.SetVisible(false);
             if (_lobbyCamera != null)
@@ -306,6 +317,7 @@ namespace MrWashee.Networking
         private void ExitGameView()
         {
             _inGame = false;
+            GameMenu.LeaveRequested -= OnMenuLeave;
             _view.SetVisible(true);
             if (_lobbyCamera != null)
             {

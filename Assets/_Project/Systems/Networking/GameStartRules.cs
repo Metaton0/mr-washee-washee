@@ -8,9 +8,18 @@ namespace MrWashee.Networking
             isHost && sessionOpen && !alreadyStarted;
 
         /// <summary>
-        /// Oyundayken ESC: ilk basış fareyi bırakır (Player), fare zaten serbestken basılırsa oturumdan çıkılır.
-        /// &gt; Öneri: duraklat menüsü gelene kadar geçici.
+        /// Aktif pencere ESC tuşunu almadıysa ilk basış fareyi bırakır (Player), fare zaten serbestken basılırsa oturumdan çıkılır.
+        /// Duraklat menüsü olan sahnede kullanılmaz (<see cref="GameMenu"/>).
         /// </summary>
-        public static bool ShouldLeaveOnEscape(bool inGame, bool cursorWasFreeBefore) => inGame && cursorWasFreeBefore;
+        public static bool ShouldLeaveOnEscape(bool inGame, bool cursorWasFreeBefore, int? frame = null) =>
+            inGame && cursorWasFreeBefore && (!frame.HasValue || frame != _windowFrame);
+
+        /// <summary>Bu karenin Esc tuşunu açık bir pencere aldı mı?</summary>
+        public static bool IsEscapeClaimed(int frame) => frame == _windowFrame;
+
+        private static int? _windowFrame;
+
+        /// <summary>Pencere Update içinde kapansa da bu karenin Esc tuşu ona aittir.</summary>
+        public static void ClaimEscape(int frame) => _windowFrame = frame;
     }
 }

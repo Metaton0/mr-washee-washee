@@ -112,7 +112,6 @@ namespace MrWashee.Suspicion
         private void OnDayStarted(DayStarted e)
         {
             var amount = PendingAmount;
-            PendingAmount = 0;
             if (IsRaided || amount <= 0 || e.DayNumber < _rules.FirstDay)
             {
                 return;
@@ -128,6 +127,7 @@ namespace MrWashee.Suspicion
             }
 
             var paid = _treasury.Extract(amount, MoneyCategories.PoliceBribe);
+            PendingAmount = 0;
             _bus.Publish(new PoliceBribePaid(e.DayNumber, paid));
         }
     }

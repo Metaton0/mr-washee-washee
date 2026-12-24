@@ -63,6 +63,20 @@ namespace MrWashee.Props.Tests
             Assert.IsNotNull(prefab.GetComponent<ISeatFurniture>());
         }
 
+        [Test]
+        public void Chair_BrushedByAWalker_SlidesButDoesNotTip()
+        {
+            var body = _near.GetComponent<Rigidbody>();
+            var chair = _near.GetComponent<Chair>();
+
+            chair.Brushed(_guest.GetComponent<Collider>());
+            Assert.AreEqual(RigidbodyConstraints.None, body.constraints, "NPC olmayan şey sandalyeyi devirebilir.");
+
+            _guest.AddComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+            chair.Brushed(_guest.GetComponent<Collider>());
+            Assert.AreEqual(RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ, body.constraints);
+        }
+
         private static GameObject Make(Vector3 position)
         {
             var go = new GameObject("Chair", typeof(Rigidbody), typeof(BoxCollider), typeof(Chair));
