@@ -110,3 +110,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 36 | `Depot_Boiler` | Döküm gövde, göz ve ağız gibi duran kapaklar, borular | 8696 > 10324 |
 | 37 | `Power_FuseBox`, `Power_FuseLever` | Açık kapaklı kutu, porselen sigortalar, kol. Açık kapak kutuyu solda 14 cm aşar, oynanış kutusu değişmedi | 5304 > 6115, 612 > 646 |
 | 38 | `Depot_Parcels`, `Dev_Package`, `Dev_Carton`, `Dev_Crate` | Bantlı koliler, ipli paket, tahta kasa; yazı yok | 836 > 2102, 1444 > 2024, 1000 > 406, 5640 > 3832 |
+| 39 | `Alarm_Money`, `Alarm_LaundryHeap` | Bantlı uydurma banknot tomarları; üstünü tümüyle örten çamaşır yığını | 8836 > 5453, 26704 > 6767 |
