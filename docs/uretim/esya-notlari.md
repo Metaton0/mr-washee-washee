@@ -111,3 +111,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 37 | `Power_FuseBox`, `Power_FuseLever` | Açık kapaklı kutu, porselen sigortalar, kol. Açık kapak kutuyu solda 14 cm aşar, oynanış kutusu değişmedi | 5304 > 6115, 612 > 646 |
 | 38 | `Depot_Parcels`, `Dev_Package`, `Dev_Carton`, `Dev_Crate` | Bantlı koliler, ipli paket, tahta kasa; yazı yok | 836 > 2102, 1444 > 2024, 1000 > 406, 5640 > 3832 |
 | 39 | `Alarm_Money`, `Alarm_LaundryHeap` | Bantlı uydurma banknot tomarları; üstünü tümüyle örten çamaşır yığını | 8836 > 5453, 26704 > 6767 |
+| 40 | `Alarm_TableCover`, `Alarm_BarSheet`, `Alarm_Shirt` | Kıvrımlı masa örtüsü, bar çarşafı, gömlek. Fişleri tam örtmesi için masa örtüsü 5 cm aşağıdan başlar | 17288 > 3651, 9252 > 5718, 700 > 808 |
