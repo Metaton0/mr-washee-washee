@@ -95,3 +95,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 21 | `CasinoTable_Plastic`, `CasinoTable_Wood`, `CasinoTable_Cozy`, `CasinoTableRim` | Köhne plastik, düzgün ahşap, Cozy tornalı ayaklı çuha masa; tabla yüksekliği aynı | 1164 > 2764, 576 > 1705, 4512 > 6828, 576 > 1224 |
 | 22 | `Chair_Folding`, `Chair_Wood`, `Chair_Cozy` | Katlanır metal, ahşap, dilimli bordo kadife; oturak yüksekliği aynı | 1204 > 2677, 1152 > 1979, 3736 > 7129 |
 | 23 | `Casino_Slot` | Yuvarlak camlı üç tambur (ördek, çorap, köpük), krom kol, ampullü taç | 12656 > 10811 |
+| 24 | `Dev_CashRegister` | Pirinç tuşlu eski kasa, açılır çekmece; yazı yok | 15344 > 9869 |
