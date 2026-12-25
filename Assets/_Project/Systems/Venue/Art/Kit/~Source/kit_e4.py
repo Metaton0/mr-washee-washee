@@ -525,7 +525,6 @@ def dev_crate():
 
 
 # --- 39: para yığını ve çamaşır yığını ---
-t_para_yesil = T("T_ParaYesil", rgb(150, 178, 128), puruz=0.9, kir=0.12)
 t_orgu_yesil = T("T_OrguYesil", rgb(110, 138, 72), "orgu", rgb(74, 100, 46), puruz=0.95, olcek=42, kabart=0.9, kir=0.15)
 t_orgu_mor = T("T_OrguMor", rgb(176, 148, 194), "orgu", rgb(140, 110, 164), puruz=0.95, olcek=42, kabart=0.9, kir=0.15)
 t_orgu_mavi = T("T_OrguMavi", rgb(108, 146, 188), "orgu", rgb(74, 110, 156), puruz=0.95, olcek=48, kabart=0.9, kir=0.15)

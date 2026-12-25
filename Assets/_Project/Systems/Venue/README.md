@@ -134,6 +134,7 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 - **Lamba ışığı:** `CozyKitConfig` > `_modelLights` (gölgesiz; masa abajuru, aplik, avize, neon, çıplak ampul).
 - **Depo-gazino duvarı** `Laundromat` prefab'ında; gazinoya bakan yüzü `Cozy_Facing` + lambri ile kaplanır, çamaşırhane fayansı depoya taşmaz (`_oneSidedPath`). `Cozy_SunCap`: tavan kenarından güneş sızmasın diye yalnızca gölge veren kutu.
 - **Pişmiş eşyalar (#194):** yenilenen modellerin rengi, kuytu gölgesi, kenar aşınması ve kabartması Blender'da tek atlasa pişer (`~Source/pisir.py`; biçimler `~Source/kit_yeni.py` ve `kit_e*.py`). Çıktı `Textures/Bake/` ve `kit_bake.json`; Unity tarafı `Editor/KitBakeSetup.cs`, menü `MrWashee/Kurulum/Pişmiş Kit Dokuları` (doku ayarı, `Kit_B_<ad>` malzemesi, model eşlemesi; tekrar çalıştırılabilir). Cam, ışıyan ve kodun boyadığı yuvalar (`Kit_Glass`, `Kit_Emit*`, `Kit_DeviceRed`) ayrı kalır. Yalnızca fonksiyon adıyla çalıştır: `blender -b --factory-startup -P kit_build.py -- dryer_old`. `Washer_*` hazır modeldir, üretilmez. Model değişince Cozy ışığı yeniden pişirilir (`Cozy Stil`). Test: `KitBakeSetupTests`.
+- **Süs eşyaları (#194):** `Editor/OrnamentSetup.cs`, menü `MrWashee/Kurulum/Süs Eşyaları`: oturan kedi, defterler, gazete, kilim, ayaklı lamba, ördek portresi. Oda prefab'ında `Ornaments` altında durur; hareketsizdir, ışık ve etkileşim yoktur (gezen maskot kedi ayrıdır, aşağıda). Test: `OrnamentTests`.
 - **Sıra:** `kit_build.py` → `Cozy Stil` (dekor + pişirme).
 
 ## Cihaz modelleri (#159)

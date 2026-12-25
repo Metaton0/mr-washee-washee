@@ -222,37 +222,6 @@ def laundry(x, y, z, w, h, mats, seed):
     return p
 
 
-def makine_kapak(p, dz, Ro, ring, trim, inner, dark, glass_, soft_ring):
-    """Kapak: profilli halka, iç bilezik, bombeli cam; arkada delikli tambur."""
-    f = (0, -0.32, dz)
-    n = 36
-    if soft_ring:
-        prof = [(Ro - 0.002, -0.004), (Ro, 0.012), (Ro - 0.006, 0.027), (Ro - 0.021, 0.036), (Ro - 0.040, 0.034), (Ro - 0.053, 0.022), (Ro - 0.056, 0.006)]
-        p.append(mw.spin("trim", f, [(Ro + 0.009, -0.004), (Ro + 0.009, 0.006), (Ro + 0.005, 0.010), (Ro - 0.002, 0.010)], trim, n, "y"))
-    else:
-        prof = [(Ro, -0.004), (Ro, 0.018), (Ro - 0.004, 0.023), (Ro - 0.030, 0.030), (Ro - 0.036, 0.029), (Ro - 0.040, 0.022), (Ro - 0.056, 0.006)]
-    p.append(mw.spin("ring", f, prof, ring, n, "y", ang=50 if soft_ring else 28))
-    ri = Ro - 0.056
-    p.append(mw.spin("lip", f, [(ri + 0.004, 0.008), (ri - 0.003, 0.015), (ri - 0.010, 0.010), (ri - 0.011, -0.010)], trim, n, "y", ang=60))
-    p.append(mw.spin("glass", f, [(ri - 0.009, 0.006), (ri * 0.72, 0.017), (ri * 0.36, 0.023), (0, 0.025)], glass_, 24, "y", ang=80))
-    # Tambur içi
-    p.append(mw.spin("tub", f, [(ri - 0.006, 0.004), (ri + 0.012, -0.030), (ri + 0.012, -0.235), (ri - 0.012, -0.255), (0, -0.262)], inner, 24, "y", ang=50))
-    return ri
-
-
-def delikler(p, dz, ri, m, dense=True):
-    for r, c in ((0.030, 6), (0.062, 12), (0.094, 18), (0.126, 24))[: 4 if dense else 2]:
-        for k in range(c):
-            a = 2 * math.pi * k / c + r * 9
-            p.append(mw.disc("del", (r * math.cos(a), -0.32 + 0.2555, dz + r * math.sin(a)), 0.0085, m, 5, "y"))
-    for q in range(3):
-        a = math.radians(90 + 120 * q)
-        o = mw.rr("kanat", (0, 0, 0), [(0.052, 0.19, 0.012, 0), (0.026, 0.18, 0.012, 0.030), (0.012, 0.17, 0.005, 0.034)], steel if m is rust else chrome, s=1)
-        o.rotation_euler = (0, math.radians(120 * q), 0)
-        o.location = (-(ri + 0.014) * math.sin(math.radians(120 * q)), -0.32 + 0.14, dz - (ri + 0.014) * math.cos(math.radians(120 * q)))
-        p.append(o)
-
-
 def dugme(p, x, z, y, m, mark, tick, ang, r=0.027, tilt=0.0):
     """Çevrilen düğme: etekli gövde, parmak çıkıntısı, çevresinde derece çizgileri."""
     p.append(mw.spin("knob", (x, y, z), [(r + 0.004, 0), (r + 0.004, 0.004), (r, 0.007), (r * 0.94, 0.016), (r * 0.82, 0.020), (0, 0.020)], m, 18, "y", rot=(tilt, 0, 0), ang=40))
@@ -262,13 +231,6 @@ def dugme(p, x, z, y, m, mark, tick, ang, r=0.027, tilt=0.0):
     for k in range(7):
         a = math.radians(-120 + 40 * k)
         p.append(mw.tile("tick", (x + math.sin(a) * (r + 0.013), y - 0.0006, z + math.cos(a) * (r + 0.013)), 0.0028, 0.0075 if k % 3 == 0 else 0.005, tick, rot=(0, math.degrees(a), 0)))
-
-
-def makine_kol(p, x, dz, m, y=-0.3565):
-    """Kapak kolu: iki yuvada dik tutamak."""
-    p.append(mw.rr("handle", (x, y, dz), [(0.020, 0.104, 0.010, 0.006), (0.027, 0.112, 0.0134, 0.014), (0.027, 0.112, 0.0134, 0.024), (0.018, 0.102, 0.009, 0.0300)], m, s=3, axis="y"))
-    for s_ in (-1, 1):
-        p.append(mw.cb("post", (x, y + 0.002, dz + s_ * 0.042), (0.031, 0.044, 0.020), m, 0.005))
 
 
 def izgara(p, z, w, h, frame, slot, n=4):
@@ -1386,14 +1348,6 @@ plastic_g = M("Kit_PlasticGrey", (0.45, 0.46, 0.47), rough=0.6)
 felt_cheap = M("Kit_FeltCheap", (0.18, 0.40, 0.24), rough=0.95, noise=0.2, kind="fabric", color2=(0.14, 0.32, 0.19))
 chipboard = M("Kit_Chipboard", (0.72, 0.60, 0.42), rough=0.9, noise=0.6, kind="noise", color2=(0.50, 0.38, 0.24))
 paint_blue = M("Kit_PaintBlue", (0.48, 0.60, 0.68), rough=0.6)
-
-
-def _broken_sign(fy, z):
-    return [
-        B("sign", (0.0, fy - 0.055, z), (0.26, 0.004, 0.18), paper, bevel=0, rot=(0, 4, 0)),
-        B("sign_ink", (0.0, fy - 0.058, z + 0.03), (0.2, 0.002, 0.035), ink, bevel=0, rot=(0, 4, 0)),
-        B("sign_ink2", (0.0, fy - 0.058, z - 0.03), (0.14, 0.002, 0.02), ink, bevel=0, rot=(0, 4, 0)),
-    ]
 
 
 def boru_ayak(p, x, y, top, m, cap, r=0.0145, dx=0.0, dy=0.0):
@@ -3168,7 +3122,6 @@ def audio_radio():
     p.append(mw.sphere("hook", (0.092, 0.02, 0.449), (0.014, 0.014, 0.014), chrome, segs=10))
     p.append(mw.cyl("tape", (0.098, 0.02, 0.2), 0.012, 0.03, tape, rot=(0, 14, 0), verts=12, bevel=0.003))
     return "Audio_Radio", p
-
 
 
 # ---------------- Bar: eski çamaşır makinelerinden yapılmış içki duvarı ----------------
