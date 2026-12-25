@@ -102,3 +102,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 28 | `Bar_Pendant` | Yeşil emaye abajur, pirinç başlık; ışık noktası aynı | 1984 > 5138 |
 | 29 | `Bar_NeonDuck` | Cam boru, ayaklar, ahşap pano; ışık yuvaları aynı | 5668 > 4839 |
 | 30 | `CasinoLamp`, `WallSconce`, `BareBulb` | Yeşil masa lambası, pirinç aplik, çıplak ampul; ışık noktaları aynı | 1890 > 3992, 1290 > 2488, 1254 > 2530 |
+| 31 | `CurtainDoor` | Ahşap çerçeve, bordo kadife, püskül; iki yana açık. Kumaş yere değsin diye alt sınır 5 cm indi | 13876 > 10721 |
