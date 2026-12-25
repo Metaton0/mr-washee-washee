@@ -93,7 +93,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] `courier`
 - [x] `thief`
 - [x] `mechanic`
-- [ ] `rocker`
+- [x] `rocker`
 - [ ] `office_woman`
 - [ ] `hipster`
 - [ ] `tourist`
