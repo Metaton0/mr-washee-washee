@@ -106,7 +106,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] `housewife`
 - [x] `suit_clerk`
 - [x] `old_man`
-- [ ] `jogger`
+- [x] `jogger`
 - [ ] `diva`
 
 ## Tur sonu kontrolleri
