@@ -48,7 +48,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 30. Gazino lambaları
 - [x] 31. Perdeli geçit
 - [x] 32. Duvar tablosu ve dekor tablosu
-- [ ] 33. Kupa, içki ve şişe
+- [x] 33. Kupa, içki ve şişe
 - [ ] 34. Tabak ve börek
 
 ## E4 · Depo ve alarm

@@ -104,3 +104,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 30 | `CasinoLamp`, `WallSconce`, `BareBulb` | Yeşil masa lambası, pirinç aplik, çıplak ampul; ışık noktaları aynı | 1890 > 3992, 1290 > 2488, 1254 > 2530 |
 | 31 | `CurtainDoor` | Ahşap çerçeve, bordo kadife, püskül; iki yana açık. Kumaş yere değsin diye alt sınır 5 cm indi | 13876 > 10721 |
 | 32 | `Painting`, `Painting_Duck` | Yaldızlı çerçevede Boğaz manzarası; yeni fesli ördek portresi gazinonun ön duvarında | 437 > 3651, yeni > 2971 |
+| 33 | `Bar_Glass`, `Bar_Drink`, `Dev_Bottle` | Lale desenli kupa, köpüklü içki, mantarlı şişe | 1380 > 1641, 1156 > 989, 1404 > 1622 |
