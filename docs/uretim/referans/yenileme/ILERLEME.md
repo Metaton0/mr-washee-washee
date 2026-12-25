@@ -91,7 +91,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] `tracksuit_youth`
 - [x] `glutton`
 - [x] `courier`
-- [ ] `thief`
+- [x] `thief`
 - [ ] `mechanic`
 - [ ] `rocker`
 - [ ] `office_woman`
