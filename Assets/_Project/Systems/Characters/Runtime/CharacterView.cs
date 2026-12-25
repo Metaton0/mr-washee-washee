@@ -580,9 +580,10 @@ namespace MrWashee.Characters
             {
                 _legL.Swing(-85f * _sit, right);
                 _legR.Swing(-85f * _sit, right);
-                // Boy ne olursa olsun ayak tabanı yerde: kalça, dizin altındaki boy kadar yüksekte durur.
+                // Ayak tabanı yerde: kalça, dizin altındaki boy kadar yüksekte durur. Bacağı kısa olanın ayağı minderden sallanır.
                 var gap = Mathf.Min(_legL.EndPosition.y - footL.y, _legR.EndPosition.y - footR.y) - _set.SeatLift;
-                var settle = Vector3.down * (gap * _sit);
+                var hip = Mathf.Min(_legL.Upper.position.y, _legR.Upper.position.y) - transform.position.y;
+                var settle = Vector3.down * (LimbMath.SeatDrop(gap, hip, _set.SeatedHip) * _sit);
                 _body.position += settle;
                 _legL.Shift(settle);
                 _legR.Shift(settle);

@@ -81,6 +81,15 @@ namespace MrWashee.Characters.Tests
         }
 
         [Test]
+        public void SeatDrop_PutsTheFeetDown_ButNeverSinksTheHipIntoTheSeat()
+        {
+            Assert.AreEqual(0.4f, LimbMath.SeatDrop(0.4f, 0.95f, 0.5f), Tolerance, "Uzun bacak: ayak yere değer.");
+            Assert.AreEqual(0.2f, LimbMath.SeatDrop(0.35f, 0.7f, 0.5f), Tolerance, "Kısa bacak: kalça minderde kalır, ayak sallanır.");
+            Assert.AreEqual(0f, LimbMath.SeatDrop(0.3f, 0.45f, 0.5f), Tolerance, "Kalça zaten alçaksa aşağı itilmez.");
+            Assert.AreEqual(-0.05f, LimbMath.SeatDrop(-0.05f, 0.6f, 0.5f), Tolerance, "Ayak yerin altındaysa kişi yükselir.");
+        }
+
+        [Test]
         public void Ease_IsBetweenZeroAndOne()
         {
             Assert.AreEqual(0f, LimbMath.Ease(8f, 0f));

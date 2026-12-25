@@ -10,7 +10,9 @@ FACE = dict(
     w=1., depth=1., jaw=.050, jaw_z=.030, chin=.020, chin_f=.092, chin_z=.010, cheek=.022, cheek_z=.070, cheek_f=.072, jowl=0., brow=.0085, brow_f=.096,
     eye_x=.0350, eye_z=.116, eye_f=.0765, eye_r=.0208, open_u=.0112, open_l=.0082, eye_w=.0208, tilt=0., lash=0.,
     nose_len=.040, nose_f=.126, nose_r=.0135, nose_w=.0115, bridge=.0075, hook=0., nose_z=.080,
-    mouth_z=.046, mouth_f=.103, mouth_w=.024, smile=.004, lip_u=.0040, lip_l=.0050, ear=1., ear_out=0., neck=.046, neck_f=0., age=0., forehead=0., crown=0.)
+    mouth_z=.046, mouth_f=.103, mouth_w=.024, smile=.004, lip_u=.0040, lip_l=.0050, ear=1., ear_out=0., neck=.046, neck_f=0., age=0., forehead=0., crown=0.,
+    # #194: siluet ölçüleri; varsayılanları eski sonucu verir
+    lobe=0., ear_z=0., jaw_sq=0., chin2=0., hollow=0., bone=0., arc=0., bag=0., nose_tip=0., cleft=0., scar=None, mole=None, brow_up=0.)
 
 def head(p):
     """Baş ve boyun derisi. Dönüş: Field (yerel koordinat)."""
@@ -21,6 +23,8 @@ def head(p):
     F.add(ell((0, .066, g('jaw_z')), (g('jaw') * .74, .036, .028)), .025)
     F.add(ell((0, g('chin_f'), g('chin_z')), (g('chin'), .015, .0145)), .022)
     F.add(ell((0, .052, .168 + g('forehead')), (.062 * w, .044, .040)), .035)
+    for s_, k_ in bulk(P): F.add(s_, k_)
+    if g('hollow'): F.sub(ell((.071 * w, .060, .058), (.016, .034, .024)), .030 * g('hollow'))
     if g('jowl'): F.add(ell((g('jaw') * .66, .046, .036), (.024 + .013 * g('jowl'), .036, .026 + .004 * g('jowl'))), .035)
     F.add(ell((.040 * w, g('cheek_f'), g('cheek_z') + .006), (g('cheek'), g('cheek'), g('cheek') * .92)), .026)
     # göz çukuru, kaş kemiği
@@ -33,16 +37,17 @@ def head(p):
     F.add(ell((0, nf, nz), (nr, nr * .98, nr * .88)), .010)
     F.add(ell((g('nose_w'), nf - .013, nz - .0025), (nr * .62, nr * .82, nr * .60)), .007)
     F.sub(ell((g('nose_w') * .72, nf - .008, nz - nr * .86), (.0034, .0060, .0040)), .003)
+    if g('nose_tip'): F.add(ell((0, nf - .002, nz - nr * .62 - .010 * g('nose_tip')), (nr * .72, nr * .74, nr * .70 + .008 * g('nose_tip'))), .012)  # sarkık uç
     # göz kapakları: göz küresinin üstüne kabuk, badem kesik
     F.add(ell((ex, ef, ez), (er + .0036,) * 3), .006)
     up, lo_, ew, ti = g('open_u'), g('open_l'), g('eye_w'), g('tilt')
     def almond(x, f, z):
-        a = (x - ex) / ew; b = z - ez - ti * (x - ex); s = np.maximum(1 - a * a, 0)
+        a = (x - ex) / ew; s = np.maximum(1 - a * a, 0); b = z - ez - ti * (x - ex) - g('arc') * s
         top, bot = up * s ** .62, -lo_ * s ** .8
         return np.maximum(np.maximum((b - top), (bot - b)) * .8, ef + er * .25 - f)
     F.sub(Shape(almond, (ex - ew, ef + er * .25, ez - .02), (ex + ew, .2, ez + .02)), .0012)
     F.sub(ell((ex, ef, ez), (er + .0004,) * 3), .0008)
-    lid = [(ex + ew * t * 1.12, 0, ez + ti * ew * t + (up + .0052) * max(0, 1 - (t * .92) ** 2) ** .6) for t in np.linspace(-1, 1, 9)]
+    lid = [(ex + ew * t * 1.12, 0, ez + ti * ew * t + (up + g('arc') + .0052) * max(0, 1 - (t * .92) ** 2) ** .6) for t in np.linspace(-1, 1, 9)]
     lid = [(x, ef + math.sqrt(max(1e-6, (er + .0040) ** 2 - (x - ex) ** 2 - (z - ez) ** 2)), z) for x, _, z in lid]
     F.sub(tube(lid, .0008), .0028)  # üst kapak kıvrımı
     # ağız
@@ -54,6 +59,8 @@ def head(p):
     F.sub(tube([(x, f + .0035, z) for x, f, z in line()], [.0013] * 8), .0010)
     F.sub(tube([(0, mf + .007, mz + .013), (0, mf + .010, mz + .021)], .0016), .006)  # dudak üstü oluk
     F.push(lambda x, f, z: -.0022 * np.exp(-(((np.abs(x) - mw - .003) / .0045) ** 2 + ((z - mz - sm) / .0055) ** 2)) * (f > .06), (-.05, .06, mz - .03), (.05, .13, mz + .03))
+    if g('cleft'): F.sub(tube([(0, g('chin_f') + .016, g('chin_z') + .007), (0, g('chin_f') + .015, g('chin_z') - .007)], .0022 * g('cleft')), .006)
+    if g('bag'): F.add(tube([(ex - .013, ef + .0160, ez - .0135), (ex + .002, ef + .0165, ez - .0185), (ex + .016, ef + .0115, ez - .0130)], .0040 * g('bag')), .007)
     # yaş: alın çizgisi, göz altı, gülme çizgisi
     a = g('age')
     def fold(x, f, z):
@@ -67,7 +74,8 @@ def head(p):
         for j in (-1, 0, 1): F.sub(tube([(ex + .0215, ef + .006, ez + j * .003), (ex + .033, ef - .006, ez + j * .009)], [.0010 * a, .0003]), .003)
     # kulak
     e = g('ear'); ox = .078 * w + g('ear_out') * .4
-    R = rot((0, 0, 1), -20 - g('ear_out') * 900); c = V(ox, -.006, .100)
+    R = rot((0, 0, 1), -20 - g('ear_out') * 900); c = V(ox, -.006, .100 + g('ear_z'))
+    if g('lobe'): F.add(tube(spline([c + V(.006, -.008 * e, -.018 * e), c + V(.009, -.005 * e, -.030 * e - .008 * g('lobe')), c + V(.008, .000, -.032 * e - .020 * g('lobe'))], 7), [.0052 + .0005 * i * g('lobe') for i in range(7)], .003), .006)
     F.add(ell(c + V(.004, 0, 0), (.0075, .020 * e, .030 * e), R), .007)
     F.add(tube(spline([c + V(.002, .015 * e, -.006), c + V(.007, .0165 * e, .008 * e), c + V(.010, .012 * e, .022 * e), c + V(.013, -.001 * e, .0295 * e), c + V(.0145, -.014 * e, .024 * e), c + V(.0150, -.020 * e, .010 * e), c + V(.0125, -.0165 * e, -.007 * e), c + V(.0085, -.006 * e, -.020 * e), c + V(.005, .006 * e, -.028 * e)], 22), [.0030] * 14 + [.0032, .0034, .0036, .0039, .0043, .0047, .0050, .0050], .002), .0045)
     F.add(tube(spline([c + V(.010, .004 * e, .018 * e), c + V(.0125, -.008 * e, .012 * e), c + V(.0115, -.010 * e, -.002 * e), c + V(.008, -.001, -.012 * e)], 9), .0022), .004)
@@ -98,10 +106,14 @@ def face_paint(P, x, f, z, skin, lips, blush=.5, stubble=None, freckles=0., lash
     m = sstep(1.12, .88, np.abs(z - mz - sm * t * t) / (np.maximum(g('lip_u'), g('lip_l')) * 1.9 * np.sqrt(np.maximum(1 - t ** 3, 0)) + .0006)) * (ax < mw * 1.02) * (f > g('mouth_f') - .026)
     tint(m * .85, lips)
     tint(sstep(.0021, .0009, np.abs(z - mz - sm * t * t - .0010 * np.exp(-(t / .22) ** 2))) * (ax < mw * 1.04) * (f > g('mouth_f') - .026) * .7, (.24, .08, .07))
-    ex, ez, ef, er = g('eye_x'), g('eye_z'), g('eye_f'), g('eye_r'); a = (ax - ex) / g('eye_w'); s = np.maximum(1 - a * a, 0); b = z - ez - g('tilt') * (ax - ex)
+    ex, ez, ef, er = g('eye_x'), g('eye_z'), g('eye_f'), g('eye_r'); a = (ax - ex) / g('eye_w'); s = np.maximum(1 - a * a, 0); b = z - ez - g('tilt') * (ax - ex) - g('arc') * s
     near = np.sqrt((ax - ex) ** 2 + (f - ef) ** 2 + (z - ez) ** 2) < er + .0065
     tint(near * (f > ef) * (np.abs(a) < 1.02) * sstep(.0030, .0008, np.abs(b - g('open_u') * s ** .62 - .0005)) * clamp(lash + .35), (.10, .055, .045))
     tint(near * (f > ef) * (np.abs(a) < 1.05) * sstep(.0022, .0006, np.abs(b + g('open_l') * s ** .8)) * lash * .8, (.32, .15, .12))
+    if g('scar'):  # yara izi: tek yanda, iki nokta arası
+        (x0, z0), (x1, z1) = g('scar'); u = clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)); d = np.hypot(x - x0 - u * (x1 - x0), z - z0 - u * (z1 - z0))
+        tint(sstep(.0062, .0030, d) * (f > .05) * .55, np.array(skin) * (1.06, .80, .76)); tint(sstep(.0026, .0012, d) * (f > .05) * .85, np.array(skin) * (.66, .34, .32))
+    if g('mole'): tint(sstep(.0036, .0026, np.hypot(x - g('mole')[0], z - g('mole')[1])) * (f > .04), (.20, .11, .09))
     return clamp(c, 0, 1)
 
 def eyeball(P, iris=(.33, .19, .10)):
@@ -125,11 +137,65 @@ def eyelid(P):
     s = ell(c, (r + .0019,) * 3).cut(ell(c, (r + .0006,) * 3), k=.0004)
     F.add(s.keep(lambda x, f, z: -((z - c[2]) * .80 + (f - c[1]) * .02 - g('open_u') * .95), k=.0005)); return F, c
 
+def bulk(P):
+    """Siluete giren ek kütleler (#194): köşeli çene, gıdı, elmacık. [(şekil, yumuşaklık)]; x>=0 yarısı."""
+    g = P.__getitem__; w = g('w'); out = []
+    if g('jaw_sq'): out.append((rbox((0, .038, g('jaw_z') + .004), (g('jaw') * (1.02 + .16 * g('jaw_sq')), .052, .026 + .006 * g('jaw_sq')), .016), .020))
+    if g('chin2'): out.append((ell((0, .050, -.012 - .010 * g('chin2')), (.044 + .016 * g('chin2'), .042, .020 + .010 * g('chin2'))), .022))
+    if g('bone'): out.append((ell((.053 * w, .058, .088), (.017 + .005 * g('bone'), .020, .013)), .020))
+    return out
+
 def mass(P):
     """Yüzün ana kütlesi (bandana, bere, ter bandı bunun üstüne oturur)."""
     g = P.__getitem__; w = g('w')
     return union([ell((0, -.004, .152 + g('crown') * .4), (.0800 * w, .0985 * g('depth'), .094 + g('crown'))), ell((0, .030, .092), (.0690 * w, .0720, .092)), ell((0, .052, .168 + g('forehead')), (.062 * w, .046, .040)),
-                  ell((0, .028, g('jaw_z') + .012), (g('jaw') * 1.16, .060, .040)), ell((0, .066, g('jaw_z')), (g('jaw') * .78, .038, .030)), ell((0, g('chin_f'), g('chin_z')), (g('chin'), .016, .0155)), ell((.040 * w, g('cheek_f'), g('cheek_z')), (g('cheek'),) * 3), ell((-.040 * w, g('cheek_f'), g('cheek_z')), (g('cheek'),) * 3)], .035)
+                  ell((0, .028, g('jaw_z') + .012), (g('jaw') * 1.16, .060, .040)), ell((0, .066, g('jaw_z')), (g('jaw') * .78, .038, .030)), ell((0, g('chin_f'), g('chin_z')), (g('chin'), .016, .0155)), ell((.040 * w, g('cheek_f'), g('cheek_z')), (g('cheek'),) * 3), ell((-.040 * w, g('cheek_f'), g('cheek_z')), (g('cheek'),) * 3)] + [s for s, _ in bulk(P)], .035)
+
+def _smooth(table, z):
+    """(z, değer) tablosundan taşmayan yumuşak eğri (PCHIP); uçlarda sabit."""
+    a, b = (np.array(v, float) for v in zip(*sorted(table)))
+    if len(a) == 1: return np.full_like(z, b[0])
+    h, d = np.diff(a), np.diff(b) / np.diff(a); m = np.empty_like(b); m[0], m[-1] = d[0], d[-1]
+    for i in range(1, len(a) - 1): m[i] = 0 if d[i - 1] * d[i] <= 0 else (h[i - 1] + h[i]) * 1.5 / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i] ) 
+    q = np.clip(z, a[0], a[-1]); i = np.clip(np.searchsorted(a, q) - 1, 0, len(a) - 2); u = (q - a[i]) / h[i]
+    return (2 * u ** 3 - 3 * u ** 2 + 1) * b[i] + (u ** 3 - 2 * u ** 2 + u) * h[i] * m[i] + (3 * u ** 2 - 2 * u ** 3) * b[i + 1] + (u ** 3 - u ** 2) * h[i] * m[i + 1]
+
+class Cage:
+    """Kafa kafesi (#194): kurulmuş başı (deri, saç, şapka, gözlük birlikte) silueti veren tablolarla büker.
+
+    z: [(eski yükseklik, yeni yükseklik)]; w: [(eski yükseklik, yeni yarı genişlik)]; f / b: öne / arkaya itme (m); sk: yüzün yana kayması (kırık burun, yamuk ağız).
+    Göz küresi, kapak ve çevresi bükülmeden taşınır (göz yuvarlak kalır, kırpma çalışır). Tablo yoksa hiçbir şey değişmez.
+    """
+    def __init__(self, P, T):
+        self.T = T; self.on = bool(T)
+        if not T: return
+        T = {**dict(z=[(0, 0)], w=[], f=[(0, 0)], b=[(0, 0)], sk=[(0, 0)], es=1., pw=1.5, smirk=0.), **T}; self.T = T; m = mass(P); zs = np.linspace(-.02, .262, 95); xs = np.linspace(0, .16, 161); fs = np.linspace(-.10, .11, 43)
+        X, F_, Z = np.meshgrid(xs, fs, zs, indexing='ij'); ins = m.fn(X, F_, Z) < 0; hb = np.array([xs[np.nonzero(ins[:, :, i].any(1))[0][-1]] if ins[:, :, i].any() else 0 for i in range(len(zs))])
+        nk = P['neck'] * 1.02 * sstep(.030, -.004, zs); self.zs, self.hb = zs, np.maximum(np.maximum(hb, nk), .030); self.P = P  # aşağıda boyun da sayılır
+        self.rows = [(z, w / np.interp(z, zs, self.hb)) for z, w in T['w']]
+        e = V(P['eye_x'], P['eye_f'], P['eye_z']); self.e = e; self.r = P['eye_r']; q = self._bend(*[np.array([v]) for v in e], sk=False); self.e2 = V(*[v[0] for v in q])
+    def _bend(self, x, f, z, sk=True):
+        T = self.T; ax = np.abs(x); low = sstep(-.075, -.012, z); dz = _smooth([(a, b - a) for a, b in T['z']], z) * low
+        hb = np.interp(z, self.zs, self.hb); r = 1 + (_smooth(self.rows, z) - 1) * low if self.rows else np.ones_like(z)
+        t = np.minimum(ax / hb, 1); nx = ax + (r - 1) * hb * t ** T['pw']
+        nf = f + (_smooth(T['f'], z) * sstep(-.02, .070, f) - _smooth(T['b'], z) * sstep(.010, -.070, f)) * low
+        nx = nx * np.where(x < 0, -1, 1); nz = z + dz
+        if sk:
+            nx = nx + _smooth(T['sk'], z) * sstep(.050, .100, f) * np.exp(-(x / .045) ** 2) * low
+            if T['smirk']: nz = nz + T['smirk'] * np.clip(x / self.P['mouth_w'], -1.2, 1.2) * np.exp(-((z - self.P['mouth_z']) / .016) ** 2) * sstep(.050, .080, f)
+        return nx, nf, nz
+    def __call__(self, x, f, z, flat=False):
+        """flat: gözlük; göz ekseni boyunca bütün halka bükülmeden kalır."""
+        if not self.on: return x, f, z
+        x, f, z = (np.asarray(v, float) for v in (x, f, z)); q = self._bend(x, f, z); s = np.where(x < 0, -1., 1.); dx, df, dz = np.abs(x) - self.e[0], f - self.e[1], z - self.e[2]; es = self.T['es']; r = self.r
+        w = sstep(.050, .034, np.hypot(dx, dz)) * sstep(-.004, .008, df) if flat else sstep(r * 2.0, r * 1.28, np.sqrt(dx * dx + df * df + dz * dz))
+        rigid = (s * (self.e2[0] + es * dx), self.e2[1] + es * df, self.e2[2] + es * dz); return tuple(a * (1 - w) + b * w for a, b in zip(q, rigid))
+    def inverse(self, x, f, z, n=60):
+        """Bükülmüş noktanın ilk yeri (ağırlık ve boya eski ölçülere göre hesaplanır)."""
+        if not self.on: return x, f, z
+        t = [np.asarray(v, float) for v in (x, f, z)]; p = [v.copy() for v in t]
+        for _ in range(n): q = self(*p); p = [a + .6 * (b - c) for a, b, c in zip(p, t, q)]
+        return tuple(p)
 
 # ---- saç -------------------------------------------------------------------------------------------------
 class Scalp:
@@ -191,7 +257,7 @@ def on_face(P, x, z, lift=.0):
 
 def brows(P, th=.0050, arch=.004, inner=0., length=1., bushy=0.):
     """Kaşlar: iç uç, kemer, dış uç. inner > 0: çatık."""
-    F = Field(.0010); ex, ez = P['eye_x'], P['eye_z'] + P['open_u'] + .0135; L = .0015
+    F = Field(.0010); ex, ez = P['eye_x'], P['eye_z'] + P['open_u'] + .0135 + P['brow_up']; L = .0015
     base = [on_face(P, ex - .023, ez - inner, L), on_face(P, ex - .012, ez + arch * .4 - inner * .4, L), on_face(P, ex, ez + arch, L), on_face(P, ex + .012, ez + arch * .8, L), on_face(P, ex + .012 + .012 * length, ez - .005, L)]
     F.add(strand(base, th * .85, th * .30, (.15, 1, .1), 1.35, 12, flat=.55, ridge=2))
     for i in range(int(7 * bushy)):
@@ -203,6 +269,13 @@ def moustache(P, w=.040, th=.0085, curl_=.012, droop=.004):
     F = Field(.0013); z, f = P['mouth_z'] + .0145, P['mouth_f'] + .0085
     F.add(strand([(0, f, z), (w * .30, f + .001, z - droop * .6), (w * .66, f - .010, z - droop), (w * .95, f - .021, z + curl_ * .25), (w * 1.05, f - .025, z + curl_)], th, th * .22, (0, 1, .1), 1.25, 12, .72, 3))
     F.add(strand([(.002, f + .002, z + .003), (w * .28, f + .002, z + .0015), (w * .62, f - .008, z - .001)], th * .62, th * .2, (0, 1, .1), 1.2, 8, .8, 2), .003)
+    return F
+
+def walrus(P, w=.058, drop=.030, th=.0095, n=8, up=.020, lift=0.):
+    """Ağzı örten gür bıyık: ortadan yelpaze gibi açılan kalın tutamlar."""
+    F = Field(.0014); z, f = P['mouth_z'], P['mouth_f'] + lift; F.add(ell((w * .40, f - .004, z + .002), (w * .52, .013, up * .80)), .004)
+    for i in range(n):
+        t = i / (n - 1); F.add(strand([(.002 + w * .40 * t, f + .008 - .012 * t * t, z + up - .005 * t), (.005 + w * .72 * t, f + .0150 - .017 * t * t, z + up * .30 - .003 * t), (.006 + w * .92 * t, f + .0100 - .028 * t * t, z - drop * .55 + .002 * t), (.006 + w * t, f + .0030 - .036 * t * t, z - drop + .010 * t ** 2)], th, th * .50, (.35 * t, 1, .1), 1.15, 11, .72, 3), .0022)
     return F
 
 def glasses(P, R=.0245, th=.0013, shape='round', dz=0., drop=0.):

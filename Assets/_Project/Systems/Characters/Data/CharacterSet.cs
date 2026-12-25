@@ -63,6 +63,9 @@ namespace MrWashee.Characters
         [Tooltip("Otururken kalçanın greybox pozuna göre yükselmesi (m).")]
         [SerializeField] private float _seatLift = 0f;
 
+        [Tooltip("Otururken kalça ekleminin yerden en az yüksekliği (m). Kısa bacaklı kişi mindere gömülmez, ayağı sallanır.")]
+        [SerializeField, Min(0f)] private float _seatedHip = 0.5f;
+
         [Tooltip("Otururken bir şey yapmıyorken duruş (masa yüksekliği 0,78 m).")]
         [SerializeField] private SeatActing _restActing = new SeatActing
         {
@@ -184,6 +187,7 @@ namespace MrWashee.Characters
         public float GetUpSeconds => _getUpSeconds;
 
         public float SeatLift => _seatLift;
+        public float SeatedHip => _seatedHip;
 
         public SeatActing RestActing => _restActing;
 

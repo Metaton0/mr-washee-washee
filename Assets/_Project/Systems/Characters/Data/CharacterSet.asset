@@ -320,6 +320,7 @@ MonoBehaviour:
   _poseEase: 7
   _getUpSeconds: 0.45
   _seatLift: 0
+  _seatedHip: 0.5
   _restActing:
     Left:
       Wrist: {x: -0.15, y: 0.82, z: 0.33}
