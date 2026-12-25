@@ -97,3 +97,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 23 | `Casino_Slot` | Yuvarlak camlı üç tambur (ördek, çorap, köpük), krom kol, ampullü taç | 12656 > 10811 |
 | 24 | `Dev_CashRegister` | Pirinç tuşlu eski kasa, açılır çekmece; yazı yok | 15344 > 9869 |
 | 25 | `Dev_CctvDesk` | Tüplü ekranlar, düğme sırası, telsiz; ekran yeri aynı | 7780 > 10161 |
+| 26 | `Bar_Front` | Kapitone bordo deri, meşe panel, pirinç ayaklık | 16972 > 10901 |

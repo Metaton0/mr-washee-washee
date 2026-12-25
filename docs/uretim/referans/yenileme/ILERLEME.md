@@ -41,7 +41,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 23. Tek kollu makine
 - [x] 24. Yazar kasa
 - [x] 25. Kamera masası
-- [ ] 26. Bar tezgahı
+- [x] 26. Bar tezgahı
 - [ ] 27. Bar taburesi
 - [ ] 28. Bar sarkıtı
 - [ ] 29. Neon ördek tabelası
