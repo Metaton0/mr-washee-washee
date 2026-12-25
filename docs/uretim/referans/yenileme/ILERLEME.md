@@ -62,7 +62,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 41. İkaz lambası
 - [x] 42. Sivil polis ipuçları
 - [x] 43. Haraç zarfı ve sopa
-- [ ] 44. Yaya telefonu
+- [x] 44. Yaya telefonu
 
 ## E5 · Sokak
 

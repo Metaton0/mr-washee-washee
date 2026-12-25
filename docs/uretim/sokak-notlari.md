@@ -43,3 +43,11 @@ Bir araç dört tekeriyle en çok 7696 üçgen (sınır 9000).
 | Yeni içerik, 8 araçla | yaklaşık 264.500 (sınır 350.000) |
 
 Yayalar mevcut karakter modelleridir, sayıya girmez.
+
+## Yenileme turu (#194)
+
+Dükkan cephesi, araçlar ve sokak eşyaları `docs/uretim/referans/yenileme/esyalar/` fotoğraflarına bakılarak yeniden yapıldı. Yukarıdaki tabloların bu modellere ait sayıları eskidir, güncel sayı burada. Bir araç dört tekeriyle en çok 7834 üçgen (sınır 9000).
+
+| No | Dosya | Sonuç | Üçgen (önce > sonra) |
+| --- | --- | --- | --- |
+| 44 | `Str_Phone` | Kapaklı telefon, ışıklı ekran yuvası | 56 > 1196 |
