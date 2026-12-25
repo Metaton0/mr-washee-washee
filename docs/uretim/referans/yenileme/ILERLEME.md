@@ -81,7 +81,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## Karakterler 1. tur
 
 - [x] `retired_uncle`
-- [ ] `gang_member`
+- [x] `gang_member`
 - [ ] `neighbour`
 - [ ] `aunt`
 
