@@ -106,3 +106,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 32 | `Painting`, `Painting_Duck` | Yaldızlı çerçevede Boğaz manzarası; yeni fesli ördek portresi gazinonun ön duvarında | 437 > 3651, yeni > 2971 |
 | 33 | `Bar_Glass`, `Bar_Drink`, `Dev_Bottle` | Lale desenli kupa, köpüklü içki, mantarlı şişe | 1380 > 1641, 1156 > 989, 1404 > 1622 |
 | 34 | `Dev_Plate`, `Dev_Borek`, `Dev_BorekPaper` | Desenli tabak, kat kat börek, buruşuk kağıt | 2878 > 3296, 540 > 3970, 250 > 797 |
+| 35 | `Dev_Cabinet` | Yeşil dolap, dolu raflar, kavanozlar; menteşe ve geçiş aynı | 17144 > 9164 |

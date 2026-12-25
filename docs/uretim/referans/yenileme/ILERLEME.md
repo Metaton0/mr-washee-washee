@@ -53,7 +53,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 ## E4 · Depo ve alarm
 
-- [ ] 35. Gizli geçit dolabı
+- [x] 35. Gizli geçit dolabı
 - [ ] 36. Suratlı kazan
 - [ ] 37. Sigorta kutusu
 - [ ] 38. Koliler ve kargo paketi
