@@ -102,7 +102,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## Karakterler 3. tur
 
 - [x] `employee`
-- [ ] `student`
+- [x] `student`
 - [ ] `housewife`
 - [ ] `suit_clerk`
 - [ ] `old_man`
