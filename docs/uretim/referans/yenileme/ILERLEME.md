@@ -40,7 +40,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 22. Sandalye, 3 seviye
 - [x] 23. Tek kollu makine
 - [x] 24. Yazar kasa
-- [ ] 25. Kamera masası
+- [x] 25. Kamera masası
 - [ ] 26. Bar tezgahı
 - [ ] 27. Bar taburesi
 - [ ] 28. Bar sarkıtı

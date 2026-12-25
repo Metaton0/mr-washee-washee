@@ -96,3 +96,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 22 | `Chair_Folding`, `Chair_Wood`, `Chair_Cozy` | Katlanır metal, ahşap, dilimli bordo kadife; oturak yüksekliği aynı | 1204 > 2677, 1152 > 1979, 3736 > 7129 |
 | 23 | `Casino_Slot` | Yuvarlak camlı üç tambur (ördek, çorap, köpük), krom kol, ampullü taç | 12656 > 10811 |
 | 24 | `Dev_CashRegister` | Pirinç tuşlu eski kasa, açılır çekmece; yazı yok | 15344 > 9869 |
+| 25 | `Dev_CctvDesk` | Tüplü ekranlar, düğme sırası, telsiz; ekran yeri aynı | 7780 > 10161 |
