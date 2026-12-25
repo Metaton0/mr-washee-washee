@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_B_LaundryBasket_Butter
+    second: {fileID: 2100000, guid: 2dca53f9932d3174fa49c555450508c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BagCanvas
     second: {fileID: 2100000, guid: 2f0de3b233b5f458abd8806bd0e45ee1, type: 2}
   - first:
@@ -197,6 +202,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EmitAbajur
+    second: {fileID: 2100000, guid: ad2a751a1308e684092419b9e7337442, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_EmitAlarm
     second: {fileID: 2100000, guid: ba539bf6486e58249b97246ca1d1973d, type: 2}
   - first:
@@ -359,6 +369,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Glass
     second: {fileID: 2100000, guid: 83e12435a141e7f408f919f5143bafea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GlassBlue
+    second: {fileID: 2100000, guid: 0133417277fa94547a0439a2a487abe0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

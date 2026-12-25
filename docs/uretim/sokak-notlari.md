@@ -43,3 +43,15 @@ Bir araç dört tekeriyle en çok 7696 üçgen (sınır 9000).
 | Yeni içerik, 8 araçla | yaklaşık 264.500 (sınır 350.000) |
 
 Yayalar mevcut karakter modelleridir, sayıya girmez.
+
+## Yenileme turu (#194)
+
+Dükkan cephesi, araçlar ve sokak eşyaları `docs/uretim/referans/yenileme/esyalar/` fotoğraflarına bakılarak yeniden yapıldı. Yukarıdaki tabloların bu modellere ait sayıları eskidir, güncel sayı burada. Bir araç dört tekeriyle en çok 7834 üçgen (sınır 9000).
+
+| No | Dosya | Sonuç | Üçgen (önce > sonra) |
+| --- | --- | --- | --- |
+| 44 | `Str_Phone` | Kapaklı telefon, ışıklı ekran yuvası | 56 > 1196 |
+| 45 | `Ext_ShopFacade`, `Ext_Door`, `Ext_WindowFrame` | Nane çubuklu tente, yeşil doğrama, çiçeklik, kiremit saçak, yazısız simgeli pano; adın yazdığı tabela aynı. Tente ve doğrama eskisinden taşkın | 1452 > 11883, 1232 > 1817, 520 > 3094 |
+| 46 | `Str_CarTaxi`, `Str_Wheel` | Sarı köşeli sedan, damalı kuşak, ışıklı tepe levhası; boya yuvası aynı | 4848 > 5102, 638 > 572 |
+| 47 | `Str_CarSedan`, `Str_CarHatch`, `Str_CarVan`, `Str_CarMinibus` | Kareli burun, krom tampon, iki renk minibüs ve kamyonet. Minibüsün eski bagajı fotoğrafta yok, 24 cm alçaldı; kamyonet rafı 11 cm yükseldi | 4834 > 4826, 4440 > 4806, 5092 > 5250, 5144 > 5546 |
+| 48 | `Str_Bench`, `Str_TrashCan`, `Str_PostBox`, `Str_Hydrant`, `Str_Bollard`, `Str_CafeTable`, `Str_Dumpster` | Yeşil bank, ahşap çıtalı kova, sarı posta kutusu, kırmızı musluk, baba, çay masası, konteyner | 604 > 1108, 840 > 1261, 739 > 1553, 572 > 2618, 428 > 797, 1276 > 2245, 810 > 1967 |

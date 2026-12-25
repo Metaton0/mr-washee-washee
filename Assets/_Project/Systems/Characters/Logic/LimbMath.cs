@@ -46,6 +46,15 @@ namespace MrWashee.Characters
             return standing * Mathf.Cos(angle) + lying * Mathf.Sin(angle);
         }
 
+        /// <summary>
+        /// Otururken kalçanın ne kadar ineceği (m): ayak tabanı yere değene kadar, ama kalça minderden aşağı inmez.
+        /// Bacağı kısa olan sandalyeye gömülmez, ayakları sallanır.
+        /// </summary>
+        /// <param name="gap">Bacak öne kalkınca ayağın yerden yüksekliği (m).</param>
+        /// <param name="hip">Kalça ekleminin yerden yüksekliği (m).</param>
+        /// <param name="seatedHip">Otururken kalça ekleminin en az yüksekliği (m).</param>
+        public static float SeatDrop(float gap, float hip, float seatedHip) => Mathf.Min(gap, Mathf.Max(0f, hip - seatedHip));
+
         /// <summary>Kare hızından bağımsız yaklaşma oranı (0-1).</summary>
         public static float Ease(float speed, float deltaTime) => 1f - Mathf.Exp(-Mathf.Max(0f, speed) * Mathf.Max(0f, deltaTime));
 

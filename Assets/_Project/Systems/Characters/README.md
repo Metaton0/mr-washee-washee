@@ -41,9 +41,15 @@ Karakter modelleri ve animasyonları (#159). Yalnızca görünüş: para, şüph
 
 ## Yeni karakter eklemek
 
-1. Yüzünü, saçını, kıyafet kalıbını ve renk çeşitlerini `cast.py` içine ekle, çalıştır: `blender -b --factory-startup -P character_sculpt.py -- <id> ../Models`
-2. `CharacterSetup.Looks` listesine satır ekle, `Karakterler` menüsünü çalıştır.
-3. Prefab'ı [docs/25](../../../../docs/25-obje-envanteri.md) JSON'undaki `haric` listesine yaz (kendi başına obje değil, görünüş).
+1. Yüz: `Art/Source~/portraits_tur*.py` içine kişinin sayılarını ekle (kafa, göz, burun, ağız, saç, gözlük, kırışık). Ortak yüz üreteci `portrait.py`; `glint` göz parlaması, `gape` ve `tooth` açık ağız.
+2. Beden ve kıyafet: `bodies.py` > `BODY` (omuz, bel, kalça, bacak genişliği; `open` ceket açıklığı, `drop` düşük omuz, `palm` el büyüklüğü), `wardrobe.py` kalıplar, `weave.py` kumaş deseni, `cast.py` renk çeşitleri.
+3. Üret: `blender -b --factory-startup -P character_sculpt.py -- <id> ../Models`. En çok 35 bin üçgen, boy değişimi en çok %8.
+4. `CharacterSetup.Looks` listesine satır ekle, `Karakterler` menüsünü çalıştır.
+5. Prefab'ı [docs/25](../../../../docs/25-obje-envanteri.md) JSON'undaki `haric` listesine yaz (kendi başına obje değil, görünüş).
+
+Kısa bacaklı kişi otururken mindere gömülmez: kalça `CharacterSet._seatedHip`'ten aşağı inmez, ayağı sallanır (`LimbMath.SeatDrop`).
+
+22 yüz ve beden `docs/uretim/referans/karakterler-v2/` fotoğraflarına bakılarak yapıldı (#194); fotoğraf doku olarak kullanılmadı.
 
 ## Kaynak ve lisans
 

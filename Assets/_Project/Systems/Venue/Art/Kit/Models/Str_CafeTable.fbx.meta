@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_B_Str_CafeTable
+    second: {fileID: 2100000, guid: e8f09747fd096b94b907e69689d09f91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_BagCanvas
     second: {fileID: 2100000, guid: 2f0de3b233b5f458abd8806bd0e45ee1, type: 2}
   - first:
@@ -197,6 +202,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_EmitAbajur
+    second: {fileID: 2100000, guid: ad2a751a1308e684092419b9e7337442, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_EmitAlarm
     second: {fileID: 2100000, guid: ba539bf6486e58249b97246ca1d1973d, type: 2}
   - first:
@@ -359,6 +369,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_Glass
     second: {fileID: 2100000, guid: 83e12435a141e7f408f919f5143bafea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_GlassBlue
+    second: {fileID: 2100000, guid: 0133417277fa94547a0439a2a487abe0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -547,8 +562,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Kit_StrBumper
+    second: {fileID: 2100000, guid: 4eb93a925679e1d459705d75f56df34c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Kit_StrCarGlass
     second: {fileID: 2100000, guid: f5a296a1204a7864eb4de487b1cbc9c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCarLining
+    second: {fileID: 2100000, guid: 8c3cfa45b406557478f6eca49859288d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -564,6 +589,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_StrCastIron
     second: {fileID: 2100000, guid: b59a369ef9229a24184f34084f3d3b6c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrCheckNavy
+    second: {fileID: 2100000, guid: a20af8570dd8a0c458c9bf7439197ee6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -624,6 +654,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_StrHeadLight
     second: {fileID: 2100000, guid: 142cd7ff471ff9d42839a7517e75ea34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrHubcap
+    second: {fileID: 2100000, guid: 461f1d3166063c34f9f97be9ff6a0184, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -764,6 +799,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Kit_StrTailLight
     second: {fileID: 2100000, guid: 725306abd9c2dbd4491b5db021a762a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrTwoToneBlue
+    second: {fileID: 2100000, guid: 34f8543e990845a4c9a20b8fae41e7ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kit_StrTwoToneMint
+    second: {fileID: 2100000, guid: c9c7cbbccb7209a43bb0d52021078a88, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

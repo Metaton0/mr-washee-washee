@@ -54,15 +54,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 0e7ed486675cc074a998d057c26f19f1, type: 3}
       propertyPath: m_AABB.m_Extent.x
-      value: 0.51067317
+      value: 0.7215136
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 0e7ed486675cc074a998d057c26f19f1, type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.2837958
+      value: 1.2852963
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 0e7ed486675cc074a998d057c26f19f1, type: 3}
       propertyPath: m_AABB.m_Extent.z
-      value: 0.4843372
+      value: 0.62803864
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: 0e7ed486675cc074a998d057c26f19f1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

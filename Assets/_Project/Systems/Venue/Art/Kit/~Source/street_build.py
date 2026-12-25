@@ -72,11 +72,17 @@ PAINTS = {"Taxi": (1.0, 0.72, 0.14), "Teal": (0.33, 0.60, 0.60), "Red": (0.83, 0
 for _n, _c in PAINTS.items():  # araç başına Kit_StrCarPaint yerine takılan renkler (Unity'de paylaşılan malzeme)
     S("Kit_StrPaint" + _n, _c, 0.26)
 trim = S("Kit_StrCarTrim", (0.075, 0.075, 0.085), 0.55)
-cglass = S("Kit_StrCarGlass", (0.13, 0.20, 0.25), 0.05)
+cglass = S("Kit_StrCarGlass", (0.16, 0.22, 0.26), 0.05, kind="glass")  # yarı saydam: içerideki koltuklar görünür
 headl = S("Kit_StrHeadLight", (1.0, 0.95, 0.82), 0.2, emission=0.45)
 taill = S("Kit_StrTailLight", (0.80, 0.06, 0.05), 0.25, emission=0.25)
 amber = S("Kit_StrAmber", (0.98, 0.55, 0.10), 0.3)
-seat = S("Kit_StrSeat", (0.38, 0.25, 0.20), 0.8)
+seat = S("Kit_StrSeat", (0.50, 0.33, 0.23), 0.8)
+lining = S("Kit_StrCarLining", (0.62, 0.55, 0.46), 0.85)
+hub = S("Kit_StrHubcap", (0.74, 0.75, 0.77), 0.24, 0.9)
+cbump = S("Kit_StrBumper", (0.66, 0.67, 0.69), 0.30, 0.8)
+lowmint = S("Kit_StrTwoToneMint", (0.45, 0.76, 0.66), 0.28)
+lowblue = S("Kit_StrTwoToneBlue", (0.25, 0.42, 0.66), 0.28)
+check = S("Kit_StrCheckNavy", (0.07, 0.13, 0.22), 0.4)
 asph = S("Kit_StrAsphalt", (0.30, 0.30, 0.325), 0.93, kind="noise", scale=24, color2=(0.24, 0.24, 0.265), meters=3.0,
          photo="asphalt_02", repeat=1, strength=0.8, relief=0.8)
 patch = S("Kit_StrAsphaltPatch", (0.215, 0.215, 0.235), 0.95, kind="noise", scale=24, color2=(0.18, 0.18, 0.20), meters=3.0,
@@ -325,6 +331,13 @@ def smoothed(keys, x, r=0.09):
 class Car:
     def __init__(self, name, L, W, wheels, r, hood, plan, sill=0.24, belt_r=0.12, bulge=0.035, arch=1.17):
         self.p = Part(name, smooth=38)
+        kutu = self.p.box
+
+        def ince(loc, size, mat, bevel=0.0, rot=(0, 0, 0), segs=1):
+            # Bütçe (araç tekerleriyle 9 bin): 1 cm'den küçük pah sokaktan görünmez, koltukta tek sıra pah yeter.
+            return kutu(loc, size, mat, bevel if bevel > 0.0105 else 0.0, rot=rot, segs=1 if mat is seat else segs)
+
+        self.p.box = ince
         self.L, self.W, self.wheels, self.r = L, W, wheels, r
         self.hood, self.plan, self.sill, self.belt_r, self.bulge, self.arch = hood, plan, sill, belt_r, bulge, arch
         self.f0, self.f1 = -L / 2, L / 2
@@ -370,14 +383,14 @@ class Car:
 
     def stations(self):
         xs = set()
-        n = 26
+        n = 16
         for k in range(n + 1):
             xs.add(round(lerp(self.f0 + 0.10, self.f1 - 0.10, k / n), 3))
         for w in self.wheels:
             R = self.r * self.arch
             xs = {x for x in xs if abs(x - w) > R * 1.04}
-            for k in range(13):
-                xs.add(round(w - R * math.cos(math.pi * k / 12), 3))
+            for k in range(11):
+                xs.add(round(w - R * math.cos(math.pi * k / 10), 3))
             xs |= {round(w - R - 0.012, 3), round(w + R + 0.012, 3)}
         return sorted(xs)
 
@@ -403,11 +416,11 @@ class Car:
             full = pts + [(-y, z) for y, z in pts[-2::-1]]
             return [self.P(f, y, z) for y, z in full]
 
-        rows.append(section(self.f0, 0.42, 0.085))
-        rows.append(section(self.f0 + 0.035, 0.14, 0.028))
+        rows.append(section(self.f0, 0.42 * self.yuv, 0.085 * self.yuv))
+        rows.append(section(self.f0 + 0.035, 0.14 * self.yuv, 0.028 * self.yuv))
         rows += [section(f) for f in xs]
-        rows.append(section(self.f1 - 0.035, 0.14, 0.028))
-        rows.append(section(self.f1, 0.42, 0.085))
+        rows.append(section(self.f1 - 0.035, 0.14 * self.yuv, 0.028 * self.yuv))
+        rows.append(section(self.f1, 0.42 * self.yuv, 0.085 * self.yuv))
         side = mat_side or paint
         ncol = len(rows[0])
 
@@ -418,8 +431,12 @@ class Car:
 
         self.p.grid([r[::-1] for r in rows], (lambda i, j: m(i, ncol - 2 - j)))
         n = len(rows[0])
-        self.p.add(rows[0], [list(range(n))], side)
-        self.p.add(rows[-1], [list(range(n))[::-1]], side)
+        for row, d in ((rows[0], 1), (rows[-1], -1)):
+            if self.split is None:
+                self.p.add(row, [list(range(n))[::d]], side)
+            else:  # alt renk burunda ve arkada da sürer
+                self.p.add(row, [(list(range(5)) + list(range(n - 5, n)))[::d]], self.lower)
+                self.p.add(row, [list(range(4, n - 4))[::d]], side)
         # Karanlık iç: çamurluktan bakınca boşluk görünmesin.
         zt = min(self.top(w + s * self.r) for w in self.wheels for s in (-1, 1)) - 0.10
         fa, fb = self.wheels[0] - self.r * 1.25, self.wheels[1] + self.r * 1.25
@@ -433,6 +450,7 @@ class Car:
                 rows = [[self.P(f, y, z) for f, z in arc] for y in (y0, y1)]
                 self.p.grid(rows if s > 0 else rows[::-1], trim)
 
+    yuv = 1.0  # uçların yuvarlaklığı: küçük değer köşeli burun
     lower = trim
     nose = 0.06  # ön plakanın tampondan çıkıntısı
     split = None  # iki renkli araçta sınır yüksekliği; altı "lower" malzemesi
@@ -503,6 +521,11 @@ class Car:
 
         self.p.grid(rows, m, closed=True)
         self.p.add(rows[-1], [list(range(n))], roof_mat)
+        # Camdan bakınca görünen iç astar: direklerin ve tavanın içeri bakan yüzü
+        ym = -(fb[0] + fb[1]) / 2
+        ic = [[Vector((q[0] * 0.955, ym + (q[1] - ym) * 0.965, q[2] - 0.02 * k)) for q in rr] for k, rr in enumerate(rows[1:4])]
+        self.p.grid([rr[::-1] for rr in ic], lambda i, j: None if i == 0 and kinds[(n - 2 - j) % n] != "post" else lining, closed=True)
+        self.p.add(ic[-1], [list(range(n))[::-1]], lining)
         for i, j in glass_faces:
             a, b = Vector(rows[i][j]), Vector(rows[i][(j + 1) % n])
             c, d = Vector(rows[i + 1][(j + 1) % n]), Vector(rows[i + 1][j])
@@ -530,7 +553,7 @@ class Car:
             rows = [[self.P(q[0] - w / 2, q[1], q[2]) for q in pts], [self.P(q[0] + w / 2, q[1], q[2]) for q in pts]]
             self.p.grid(rows if s < 0 else rows[::-1], mat or trim)
 
-    def hstrip(self, fa, fb, z, h=0.045, out=0.016, mat=None, n=36):
+    def hstrip(self, fa, fb, z, h=0.045, out=0.016, mat=None, n=26):
         for s in (-1, 1):
             a, b, c, d = [], [], [], []
             for k in range(n + 1):
@@ -600,179 +623,252 @@ class Car:
         for s in (-0.55, 0.25):
             self.p.box(self.P(f, y * s, z), (0.42, 0.02, 0.016), trim, rot=(0, -6, 0))
 
+    def seats(self, rows_, z, y, w=0.46, h=0.42, wheel=None):
+        """Camdan görünen koltuk sırtları, başlıklar, direksiyon ve ön göğüs. rows_: f konumları."""
+        for f in rows_:
+            for s in y:
+                self.p.box(self.P(f, s, z + h / 2 - 0.04), (w, 0.11, h), seat, 0.045, rot=(-8, 0, 0), segs=2)
+                self.p.box(self.P(f - 0.05, s, z + h + 0.03), (w * 0.52, 0.075, 0.13), seat, rot=(-8, 0, 0))
+        if wheel:
+            f, s, zz = wheel
+            self.p.box(self.P(f + 0.22, 0, zz - 0.07), (abs(s) * 2 + 0.62, 0.30, 0.12), trim, 0.03)
+            m = self.p.mx(self.P(f, s, zz + 0.05), (62, 0, 0))
+            self.p.tube([m @ Vector((0.17 * math.cos(2 * math.pi * k / 16), 0.17 * math.sin(2 * math.pi * k / 16), 0)) for k in range(16)], 0.013, trim, 5, closed=True)
+            self.p.box(self.P(f, s, zz + 0.05), (0.32, 0.03, 0.035), trim, 0.008, rot=(62 - 90, 0, 0))
+
+    def boxy_front(self, z, half, dip=0.0, lw=0.30, lh=0.17, bars=5):
+        """Köşeli burun: krom çerçeveli dikdörtgen farlar, köşede turuncu sinyal, siyah ızgarada krom çıtalar."""
+        f = self.f1 - dip
+        gw = 2 * (half - 0.115 - lw) - 0.03
+        self.p.box(self.P(f - 0.01, 0, z), (gw, 0.06, lh + 0.02), trim, 0.012)
+        for k in range(bars):
+            self.p.box(self.P(f + 0.022, 0, z - lh / 2 + (k + 0.5) * lh / bars), (gw * 0.97, 0.022, lh / bars * 0.34), chrome, 0.004)
+        for x in (-gw / 2, gw / 2):
+            self.p.box(self.P(f + 0.018, x, z), (0.018, 0.034, lh + 0.025), chrome, 0.005)
+        for q in (z - lh / 2 - 0.012, z + lh / 2 + 0.012):
+            self.p.box(self.P(f + 0.016, 0, q), (2 * half - 0.10, 0.032, 0.016), chrome, 0.004)
+        for s in (-1, 1):
+            c = s * (half - 0.115 - lw / 2)
+            self.p.box(self.P(f - 0.005, c, z), (lw + 0.022, 0.07, lh + 0.020), chrome, 0.018, segs=2)
+            self.p.box(self.P(f + 0.018, c, z), (lw - 0.020, 0.05, lh - 0.022), headl, 0.022, segs=2)
+            # Köşeyi dönen sinyal
+            a, b = s * (half - 0.112), s * (half + 0.006)
+            pts = [(a, -(f + 0.030)), (b - s * 0.035, -(f + 0.022)), (b, -(f - 0.020)), (b, -(f - 0.115)), (a, -(f - 0.115))]
+            self.p.prism(pts, z - lh / 2 + 0.004, z + lh / 2 - 0.004, amber, bottom=True)
+
+    def boxy_back(self, z, half, dip=0.0, lw=0.32, lh=0.18):
+        """Üç bölmeli köşeli stop."""
+        f = self.f0 + dip
+        for s in (-1, 1):
+            c = s * (half - lw / 2)
+            self.p.box(self.P(f + 0.005, c, z), (lw + 0.022, 0.07, lh + 0.022), trim, 0.012)
+            self.p.box(self.P(f - 0.014, c + s * lw * 0.12, z), (lw * 0.70, 0.05, lh), taill, 0.012)
+            self.p.box(self.P(f - 0.014, c - s * lw * 0.37, z + lh * 0.24), (lw * 0.22, 0.05, lh * 0.46), white, 0.010)
+            self.p.box(self.P(f - 0.014, c - s * lw * 0.37, z - lh * 0.26), (lw * 0.22, 0.05, lh * 0.44), amber, 0.010)
+
+    def guards(self, front, z, y, h=0.17):
+        """Tamponun kauçuk babaları."""
+        for s in (-1, 1):
+            self.p.box(self.P((self.f1 + 0.070) if front else (self.f0 - 0.070), s * y, z), (0.075, 0.07, h), trim, 0.022, segs=2)
+
+    def lips(self, mat=None):
+        """Çamurluk ağzında kabarık dudak."""
+        for w in self.wheels:
+            R = self.r * self.arch
+            for s in (-1, 1):
+                pts = []
+                for k in range(11):
+                    a = math.pi * k / 10
+                    f, z = w + (R + 0.012) * math.cos(a), max(self.sill + 0.01, self.r + (R + 0.012) * math.sin(a))
+                    pts.append(self.P(f, s * (self.side_y(f, z) + 0.004), z))
+                self.p.tube(pts, 0.022, mat or paint, 4)
+
+    def flaps(self):
+        for w in self.wheels:
+            for s in (-1, 1):
+                self.p.box(self.P(w - self.r * 1.22, s * (self.W / 2 - 0.17), 0.27), (0.20, 0.014, 0.17), trim, 0.004)
+
     def exhaust(self):
         self.p.cyl(self.P(self.f0 - 0.03, 0.42, 0.24), 0.032, 0.16, steel, rot=(90, 0, 0), verts=10)
 
 
+def eski_binek(c, tampon):
+    """Taksi ve sedanın ortak köşeli kabini, doğraması ve lambaları."""
+    c.yuv = 0.42
+    c.body()
+    c.cabin(0.93, 1.43, (-1.44, 0.94), (-1.02, 0.30), 0.765, 0.635, [(0.03, 0.44), (0.50, 0.93)], sill=0.08, corner=0.11, head=0.07)
+    c.lips()
+    for f in (0.86, -0.12, -1.0):
+        c.vline(f, 0.34 if f > -0.9 else 0.74, 0.92)
+    for f in (0.04, -0.84):
+        c.handle(f, 0.865)
+    c.mirror(0.74, 0.955, chrome)
+    c.bumper(True, 0.42, 0.15, tampon)
+    c.bumper(False, 0.44, 0.15, tampon)
+    c.guards(True, 0.42, 0.46)
+    c.guards(False, 0.44, 0.46)
+    c.boxy_front(0.665, 0.785, dip=0.012)
+    c.boxy_back(0.70, 0.765, dip=0.015)
+    c.seats((0.02, -0.92), 0.93, (-0.34, 0.34), wheel=(0.50, 0.36, 0.98))
+    c.wipers(0.93, 0.965, 0.6)
+    c.exhaust()
+    c.flaps()
+
+
+BINEK_KAPUT = [(-2.1, 0.90), (-1.95, 0.945), (-1.1, 0.96), (0.9, 0.945), (1.75, 0.885), (2.0, 0.85), (2.1, 0.80)]
+BINEK_PLAN = [(-2.1, 0.95), (-1.7, 0.99), (0, 1.0), (1.5, 0.99), (2.1, 0.945)]
+
+
 @asset
 def car_taxi():
-    # Köşeli eski taksi: dama şeritli, tepesinde ışıklı kutu (yazısız)
-    c = Car("Str_CarTaxi", 4.15, 1.72, (-1.24, 1.27), 0.33,
-            [(-2.1, 0.86), (-1.95, 0.93), (-1.1, 0.95), (0.9, 0.93), (1.75, 0.86), (2.0, 0.82), (2.1, 0.76)],
-            [(-2.1, 0.93), (-1.7, 0.985), (0, 1.0), (1.5, 0.98), (2.1, 0.90)])
-    c.body()
-    c.cabin(0.93, 1.43, (-1.42, 0.92), (-0.98, 0.32), 0.76, 0.62, [(0.03, 0.44), (0.50, 0.93)], sill=0.10)
-    for f in (0.86, -0.12, -1.0):
-        c.vline(f, 0.34 if f > -0.9 else 0.72, 0.90)
-    c.hstrip(-1.95, 1.95, 0.50, 0.05, 0.018)
-    for f in (0.02, -0.86):
-        c.handle(f, 0.76)
-    c.mirror(0.72, 0.93)
-    c.bumper(True, 0.42, 0.15, chrome)
-    c.bumper(False, 0.44, 0.15, chrome)
-    c.grille(0.66, 0.86, 0.17, 5)
-    c.round_lights(True, 0.60, 0.665, 0.095, headl)
-    c.box_lights(False, 0.60, 0.70, 0.30, 0.15, taill)
-    c.box_lights(True, 0.62, 0.50, 0.16, 0.045, amber)
-    c.plates(0.42, 0.62)
-    c.wipers(0.93, 0.955, 0.6)
-    c.exhaust()
+    # Köşeli eski taksi: sarı, lacivert damalı, tepesinde ışıklı kutu (yazısız)
+    c = Car("Str_CarTaxi", 4.15, 1.72, (-1.24, 1.27), 0.33, BINEK_KAPUT, BINEK_PLAN, belt_r=0.09, bulge=0.028)
+    eski_binek(c, trim)
+    c.p.box(c.P(c.f0 - 0.012, 0, 0.70), (0.52, 0.03, 0.15), butter, 0.008)
     # Dama kuşağı: iki sıra küçük kare, kapılar boyunca
-    n = 54
+    n = 62
     for s in (-1, 1):
         for k in range(n):
             for row in range(2):
                 if (k + row) % 2:
                     continue
-                f0, f1 = lerp(-1.62, 1.62, k / n), lerp(-1.62, 1.62, (k + 1) / n)
-                z0 = 0.585 + row * 0.06
-                q = [(f0, z0), (f1, z0), (f1, z0 + 0.06), (f0, z0 + 0.06)]
-                pts = [c.P(f, s * (c.side_y(f, z) + 0.007), z) for f, z in q]
-                if max(c.bottom(f0), c.bottom(f1)) > z0 - 0.01:
+                f0, f1 = lerp(-1.95, 1.80, k / n), lerp(-1.95, 1.80, (k + 1) / n)
+                z0 = 0.700 + row * 0.055
+                q = [(f0, z0), (f1, z0), (f1, z0 + 0.055), (f0, z0 + 0.055)]
+                pts = [c.P(f, s * (c.side_y(f, z) + 0.006), z) for f, z in q]
+                if max(c.bottom(f0), c.bottom(f1)) > z0 - 0.02:
                     continue
-                c.p.add(pts, [[0, 1, 2, 3] if s > 0 else [3, 2, 1, 0]], trim)
-    c.p.box(c.P(-0.32, 0, 1.545), (0.56, 0.20, 0.05), trim, 0.015)
-    c.p.box(c.P(-0.32, 0, 1.635), (0.50, 0.17, 0.15), lit, 0.035, segs=2)
-    c.p.box(c.P(-0.32, 0, 1.635), (0.12, 0.178, 0.10), trim, 0.01)
+                c.p.add(pts, [[0, 1, 2, 3] if s > 0 else [3, 2, 1, 0]], check)
+    c.p.box(c.P(-0.34, 0, 1.545), (0.50, 0.18, 0.045), trim, 0.015)
+    c.p.box(c.P(-0.34, 0, 1.635), (0.46, 0.15, 0.145), lit, 0.045, segs=3)
     return c.p
 
 
 @asset
 def car_sedan():
-    # Yuvarlak hatlı eski sedan
-    c = Car("Str_CarSedan", 4.25, 1.70, (-1.26, 1.30), 0.34,
-            [(-2.12, 0.66), (-1.95, 0.80), (-1.6, 0.89), (-1.0, 0.95), (0.85, 0.96), (1.5, 0.91), (1.9, 0.80), (2.12, 0.62)],
-            [(-2.12, 0.78), (-1.8, 0.93), (-1.0, 1.0), (0.8, 1.0), (1.7, 0.94), (2.12, 0.76)], belt_r=0.20, bulge=0.05)
-    c.body()
-    c.cabin(0.93, 1.42, (-1.52, 0.86), (-0.86, 0.26), 0.735, 0.58, [(0.05, 0.42), (0.48, 0.90)], corner=0.2, sill=0.12)
-    for f in (0.82, -0.12, -0.98):
-        c.vline(f, 0.32 if f > -0.9 else 0.74, 0.84)
-    c.hstrip(-1.75, 1.8, 0.62, 0.028, 0.012, chrome)
-    for f in (0.02, -0.86):
-        c.handle(f, 0.76)
-    c.mirror(0.74, 0.93, chrome)
-    c.bumper(True, 0.40, 0.13, chrome, out=0.03)
-    c.bumper(False, 0.42, 0.13, chrome, out=0.03)
-    c.grille(0.55, 0.62, 0.20, 6, dip=0.02)
-    c.round_lights(True, 0.565, 0.635, 0.115, headl, dip=0.07)
-    c.round_lights(False, 0.56, 0.62, 0.075, taill, dip=0.05)
-    c.plates(0.40, 0.44)
-    c.wipers(0.89, 0.965, 0.55)
-    c.exhaust()
-    c.p.box(c.P(1.62, 0, 0.90), (0.03, 0.62, 0.02), chrome, 0.006, rot=(9, 0, 0))
+    # Köşeli eski sedan: krom çıta, krom tampon
+    c = Car("Str_CarSedan", 4.25, 1.70, (-1.26, 1.30), 0.34, [(f * 1.024, z) for f, z in BINEK_KAPUT], [(f * 1.024, w) for f, w in BINEK_PLAN], belt_r=0.10, bulge=0.030)
+    eski_binek(c, cbump)
+    c.hstrip(-2.0, 2.0, 0.62, 0.045, 0.016, cbump)
     return c.p
 
 
 @asset
 def car_hatch():
-    # Küçük hatchback: kısa, dik arka
+    # Küçük hatchback: kısa, eğik arka cam, arka direkte hava ızgarası
     c = Car("Str_CarHatch", 3.45, 1.60, (-1.05, 1.10), 0.31,
-            [(-1.72, 0.80), (-1.6, 0.92), (-0.8, 0.95), (0.72, 0.93), (1.35, 0.84), (1.6, 0.76), (1.72, 0.66)],
-            [(-1.72, 0.90), (-1.3, 0.98), (0, 1.0), (1.2, 0.97), (1.72, 0.84)], belt_r=0.15, bulge=0.045)
+            [(-1.72, 0.86), (-1.6, 0.93), (-0.8, 0.95), (0.72, 0.94), (1.35, 0.875), (1.6, 0.835), (1.72, 0.79)],
+            [(-1.72, 0.93), (-1.3, 0.99), (0, 1.0), (1.2, 0.99), (1.72, 0.935)], belt_r=0.09, bulge=0.028)
+    c.yuv = 0.42
     c.body()
-    c.cabin(0.92, 1.42, (-1.66, 0.82), (-1.40, 0.20), 0.71, 0.60, [(0.04, 0.47), (0.54, 0.90)], corner=0.15, sill=0.12)
+    c.cabin(0.92, 1.45, (-1.66, 0.84), (-1.26, 0.22), 0.715, 0.615, [(0.03, 0.47), (0.54, 0.86)], corner=0.11, sill=0.09, head=0.07)
+    c.lips()
     for f in (0.78, -0.36):
-        c.vline(f, 0.32, 0.86)
-    c.hstrip(-1.55, 1.5, 0.52, 0.06, 0.02)
-    c.handle(-0.22, 0.74)
-    c.mirror(0.66, 0.92)
-    c.bumper(True, 0.40, 0.18, trim)
-    c.bumper(False, 0.42, 0.18, trim)
-    c.grille(0.62, 0.60, 0.10, 3, trim)
-    c.round_lights(True, 0.55, 0.64, 0.105, headl, dip=0.05)
-    c.box_lights(False, 0.62, 0.74, 0.14, 0.26, taill, dip=0.03)
-    c.box_lights(True, 0.58, 0.47, 0.15, 0.04, amber, dip=-0.02)
-    c.plates(0.40, 0.60)
-    c.wipers(0.84, 0.945, 0.55)
-    c.p.box(c.P(-1.70, 0, 1.10), (0.40, 0.018, 0.016), trim, rot=(0, 10, 0))
+        c.vline(f, 0.32, 0.90)
+    c.hstrip(-1.62, 1.6, 0.56, 0.045, 0.016, trim)
+    c.handle(-0.20, 0.80)
+    c.mirror(0.66, 0.945, chrome)
+    c.bumper(True, 0.40, 0.15, cbump)
+    c.bumper(False, 0.42, 0.15, cbump)
+    c.guards(True, 0.40, 0.42)
+    c.guards(False, 0.42, 0.42)
+    c.boxy_front(0.645, 0.720, dip=0.012, lw=0.27)
+    c.boxy_back(0.70, 0.71, dip=0.015, lw=0.26)
+    for s in (-1, 1):
+        for k in range(4):
+            f = -1.40 + 0.004 * k
+            c.p.box(c.P(f, s * (0.715 - (0.98 + 0.045 * k - 0.92) * 0.19), 0.985 + 0.045 * k), (0.02, 0.16, 0.018), trim, 0.004)
+    c.seats((0.02, -0.86), 0.92, (-0.32, 0.32), 0.42, wheel=(0.44, 0.33, 0.97))
+    c.wipers(0.84, 0.96, 0.55)
+    c.p.box(c.P(-1.625, 0, 1.02), (0.40, 0.018, 0.016), trim, rot=(0, 10, 0))
     c.exhaust()
-    # Tavan bagajı ve bavul: tatile giden aile
-    for f in (-1.05, -0.2):
-        c.p.box(c.P(f, 0, 1.555), (1.02, 0.035, 0.03), chrome, 0.008)
-    for s in (-0.46, 0.46):
-        c.p.box(c.P(-0.62, s, 1.555), (0.03, 1.05, 0.03), chrome, 0.008)
+    c.flaps()
     return c.p
 
 
 @asset
 def car_van():
-    # Panelvan: kısa burun, kapalı kasa
+    # Panelvan: iki renkli, kapalı kasa, tavanda ahşap tabanlı bagaj
     c = Car("Str_CarVan", 4.35, 1.80, (-1.30, 1.42), 0.34,
-            [(-2.17, 1.02), (1.05, 1.02), (1.5, 0.98), (1.95, 0.88), (2.17, 0.74)],
-            [(-2.17, 0.97), (-1.9, 1.0), (1.4, 1.0), (1.9, 0.95), (2.17, 0.86)], belt_r=0.08, bulge=0.02)
+            [(-2.17, 1.02), (1.05, 1.02), (1.5, 1.0), (1.95, 0.95), (2.17, 0.88)],
+            [(-2.17, 0.98), (-1.9, 1.0), (1.4, 1.0), (1.9, 0.975), (2.17, 0.935)], belt_r=0.08, bulge=0.02)
+    c.yuv = 0.42
+    c.lower, c.split = lowmint, 0.80
     c.body()
-    c.cabin(1.00, 1.92, (-2.13, 1.66), (-2.08, 0.96), 0.875, 0.80, [(0.05, 0.27)], corner=0.12, sill=0.06, head=0.20)
-    for f in (1.16, 0.28, -1.0):
+    c.cabin(1.00, 1.92, (-2.13, 1.76), (-2.08, 1.02), 0.875, 0.80, [(0.05, 0.25)], corner=0.12, sill=0.06, head=0.17)
+    c.lips(lowmint)
+    for f in (1.22, 0.32, -1.0):
         c.vline(f, 0.34, 0.98)
-    c.hstrip(-2.0, 2.0, 0.60, 0.07, 0.02)
-    c.hstrip(-2.0, 0.2, 1.0, 0.03, 0.012)
-    c.handle(0.42, 0.88)
-    c.mirror(1.22, 1.12)
-    c.bumper(True, 0.42, 0.20, trim)
-    c.bumper(False, 0.42, 0.18, trim)
-    c.grille(0.70, 0.70, 0.16, 4, trim)
-    c.round_lights(True, 0.62, 0.72, 0.11, headl, dip=0.03)
-    c.box_lights(False, 0.80, 0.86, 0.10, 0.34, taill, dip=-0.015)
-    c.box_lights(True, 0.64, 0.53, 0.18, 0.05, amber, dip=-0.02)
-    c.plates(0.42, 0.62)
-    c.wipers(1.66, 1.03, 0.66)
+    c.hstrip(-2.05, 2.05, 0.80, 0.022, 0.010, chrome)
+    c.handle(0.46, 0.90)
+    c.mirror(1.30, 1.14, chrome)
+    c.bumper(True, 0.42, 0.17, cbump)
+    c.bumper(False, 0.42, 0.16, cbump)
+    c.guards(True, 0.42, 0.50, 0.19)
+    c.guards(False, 0.42, 0.50)
+    c.boxy_front(0.690, 0.815, dip=0.010, lh=0.18)
+    c.boxy_back(0.74, 0.80, dip=0.010, lw=0.16, lh=0.30)
+    c.seats((0.62,), 1.00, (-0.42, 0.42), 0.50, 0.48, wheel=(1.18, 0.42, 1.08))
+    c.wipers(1.74, 1.045, 0.66)
     c.exhaust()
+    c.flaps()
     # Kasanın yan panelleri ve arka kapı ayrığı
     for s in (-1, 1):
         for f0, f1 in ((-1.95, -1.08), (-0.92, 0.16)):
-            c.p.box(c.P((f0 + f1) / 2, s * 0.856, 1.40), (0.02, f1 - f0, 0.52), paint, 0.008, rot=(0, -5.0 * s, 0))
+            c.p.box(c.P((f0 + f1) / 2, s * 0.851, 1.40), (0.02, f1 - f0, 0.52), paint, 0.008, rot=(0, -5.0 * s, 0))
     c.p.box(c.P(-2.135, 0, 1.28), (0.014, 0.02, 1.0), trim)
-    # Tavanda merdiven
-    for s in (-0.28, 0.0):
-        c.p.box(c.P(-0.8, s, 2.055), (0.035, 2.2, 0.04), woodl)
+    c.p.box(c.P(-2.16, 0.10, 1.00), (0.12, 0.03, 0.03), chrome, 0.008)
+    # Tavan bagajı
     for k in range(7):
-        c.p.box(c.P(-1.8 + k * 0.33, -0.14, 2.055), (0.27, 0.03, 0.025), woodl)
+        c.p.box(c.P(-0.75, -0.48 + k * 0.16, 2.052), (0.135, 1.75, 0.022), woodl, 0.005)
+    for z, y in ((2.045, 0.62), (2.170, 0.66)):
+        c.p.tube([c.P(0.18, -y + 0.10, z), c.P(0.24, 0, z), c.P(0.18, y - 0.10, z), c.P(0.10, y, z), c.P(-1.60, y, z), c.P(-1.70, y - 0.10, z), c.P(-1.70, -y + 0.10, z), c.P(-1.60, -y, z), c.P(0.10, -y, z)], 0.018, cbump, 6, closed=True)
+    for f in (0.02, -0.76, -1.54):
+        for s in (-1, 1):
+            c.p.tube([c.P(f, s * 0.66, 2.17), c.P(f, s * 0.64, 2.04), c.P(f, s * 0.72, 1.985)], 0.016, cbump, 6)
     return c.p
 
 
 @asset
 def car_minibus():
-    # Dolmuş: iki renk, sıra sıra cam
+    # Dolmuş: iki renk, sıra sıra cam, yanda katlanır kapı, tavanda havalandırma
     c = Car("Str_CarMinibus", 5.15, 1.94, (-1.55, 1.62), 0.36,
-            [(-2.57, 1.08), (2.0, 1.08), (2.35, 1.0), (2.57, 0.84)],
-            [(-2.57, 0.95), (-2.2, 1.0), (1.9, 1.0), (2.3, 0.96), (2.57, 0.88)], sill=0.28, belt_r=0.07, bulge=0.02)
-    c.lower, c.split = signb, 0.82
+            [(-2.57, 1.08), (2.0, 1.08), (2.35, 1.03), (2.57, 0.94)],
+            [(-2.57, 0.97), (-2.2, 1.0), (1.9, 1.0), (2.3, 0.98), (2.57, 0.94)], sill=0.28, belt_r=0.07, bulge=0.02)
+    c.yuv = 0.42
+    c.lower, c.split = lowblue, 0.86
     c.body()
-    c.cabin(1.06, 2.12, (-2.52, 2.34), (-2.42, 1.98), 0.945, 0.86,
-            [(0.03, 0.18), (0.215, 0.40), (0.425, 0.60), (0.625, 0.79), (0.815, 0.965)], corner=0.16, sill=0.07, head=0.17, roof_mat=white)
-    c.hstrip(-2.45, 2.42, 0.82, 0.04, 0.016, chrome)
-    for f in (1.92, 1.05):
-        c.vline(f, 0.36, 1.04)
-    c.handle(1.2, 0.92)
-    c.mirror(1.95, 1.30)
-    c.bumper(True, 0.44, 0.20, chrome)
-    c.bumper(False, 0.46, 0.18, chrome)
-    c.grille(0.80, 0.80, 0.16, 4)
-    c.round_lights(True, 0.70, 0.80, 0.115, headl, dip=0.01)
-    c.box_lights(False, 0.76, 0.86, 0.13, 0.30, taill)
-    c.box_lights(True, 0.72, 0.60, 0.18, 0.05, amber, dip=-0.02)
-    c.plates(0.44, 0.60)
-    c.wipers(2.36, 1.10, 0.72)
+    c.cabin(1.06, 2.12, (-2.52, 2.40), (-2.44, 2.02), 0.945, 0.86,
+            [(0.03, 0.18), (0.215, 0.40), (0.425, 0.60), (0.625, 0.79), (0.815, 0.965)], corner=0.16, sill=0.06, head=0.17)
+    c.lips(lowblue)
+    c.hstrip(-2.45, 2.42, 0.86, 0.022, 0.012, chrome, n=12)
+    c.hstrip(-2.45, 2.42, 0.60, 0.050, 0.018, cbump)
+    # Katlanır kapı: iki kanat, camlı (sağ yan)
+    for s, f0, f1 in ((-1, 0.36, 0.72), (-1, 0.74, 1.10)):
+        for a, b, z0, z1, m, o in ((f0, f1, 0.34, 1.80, lowblue, 0.0),):
+            y = c.side_y((a + b) / 2, 0.8)
+            c.p.box(c.P((a + b) / 2, s * (y + 0.004), 0.70), (0.020, b - a, 0.72), m, 0.006)
+            c.p.box(c.P((a + b) / 2, s * (y + 0.016), 0.55), (0.014, b - a - 0.12, 0.26), m, 0.006)
+            c.p.box(c.P((a + b) / 2, s * (y + 0.016), 0.88), (0.014, b - a - 0.12, 0.22), m, 0.006)
+    c.p.box(c.P(0.73, -0.99, 0.33), (0.08, 0.80, 0.03), cbump, 0.008)
+    c.vline(1.92, 0.36, 1.04)
+    c.handle(1.98, 0.96)
+    c.mirror(2.02, 1.30, chrome)
+    c.bumper(True, 0.44, 0.18, cbump)
+    c.bumper(False, 0.46, 0.17, cbump)
+    c.guards(True, 0.44, 0.55, 0.20)
+    c.guards(False, 0.46, 0.55)
+    c.boxy_front(0.755, 0.885, dip=0.010, lw=0.31, lh=0.19)
+    c.boxy_back(0.82, 0.87, dip=0.010, lw=0.17, lh=0.32)
+    c.seats((1.32,), 1.06, (-0.45, 0.45), 0.52, 0.46, wheel=(1.86, 0.45, 1.14))
+    c.seats((0.0, -1.45), 1.06, (-0.42, 0.42), 0.66, 0.34)
+    c.wipers(2.42, 1.105, 0.72)
     c.exhaust()
-    # Ön cam üstünde hat levhası (yazısız) ve tavanda havalandırma, bagaj
-    c.p.box(c.P(2.16, 0, 1.96), (0.86, 0.05, 0.15), lit, 0.02, rot=(-18, 0, 0))
-    c.p.box(c.P(0.9, 0, 2.25), (0.55, 0.55, 0.07), white, 0.02)
-    for s in (-0.6, 0.6):
-        c.p.tube([c.P(f, s, 2.27) for f in (-2.1, 0.2)], 0.018, chrome, 6)
-    for k in range(5):
-        c.p.tube([c.P(-2.1 + k * 0.575, s, 2.27) for s in (-0.6, 0.6)], 0.014, chrome, 6)
-    c.p.box(c.P(-1.35, -0.12, 2.40), (0.75, 0.52, 0.22), velvet, 0.03)
-    c.p.box(c.P(-0.70, 0.15, 2.37), (0.55, 0.42, 0.17), card, 0.02)
+    c.flaps()
+    for s in (-0.72, 0.72):
+        c.p.box(c.P(1.86, s, 2.205), (0.10, 0.07, 0.05), amber, 0.02)
+    c.p.box(c.P(-0.35, 0, 2.225), (0.60, 0.62, 0.05), trim, 0.02)
+    c.p.box(c.P(-0.35, 0, 2.255), (0.52, 0.54, 0.03), cbump, 0.012)
     return c.p
 
 
@@ -782,13 +878,13 @@ def wheel():
     p = Part("Str_Wheel", smooth=40)
     R, w = 0.33, 0.19
     m = Matrix.Rotation(math.radians(90), 4, "Y")
-    prof = [(R * 0.62, -w / 2 + 0.01), (R * 0.90, -w / 2), (R * 0.985, -w / 2 + 0.03), (R, -w / 6), (R, w / 6), (R * 0.985, w / 2 - 0.03), (R * 0.90, w / 2), (R * 0.66, w / 2 - 0.008)]
-    p.lathe(prof, rubber, 20, m, cap=False)
-    p.lathe([(R * 0.62, -w / 2 + 0.01), (0.0005, -w / 2 + 0.012)], trim, 20, m, cap=False)
-    p.lathe([(R * 0.665, w / 2 - 0.006), (R * 0.63, w / 2 + 0.006), (R * 0.56, w / 2 - 0.012), (R * 0.40, w / 2 - 0.03), (R * 0.22, w / 2 - 0.004), (R * 0.12, w / 2 + 0.012), (0.0005, w / 2 + 0.016)], steel, 20, m, cap=False)
-    for k in range(5):
-        a = 2 * math.pi * k / 5
-        p.cyl((w / 2 - 0.024, R * 0.45 * math.cos(a), R * 0.45 * math.sin(a)), 0.027, 0.012, trim, rot=(0, 90, 0), verts=6)
+    prof = [(R * 0.62, -w / 2 + 0.01), (R * 0.88, -w / 2), (R * 0.965, -w / 2 + 0.018), (R, -w / 2 + 0.040), (R, w / 2 - 0.040), (R * 0.965, w / 2 - 0.018), (R * 0.88, w / 2), (R * 0.70, w / 2 - 0.004), (R * 0.66, w / 2 - 0.016)]
+    p.lathe(prof, rubber, 16, m, cap=False)
+    p.lathe([(R * 0.62, -w / 2 + 0.01), (0.0005, -w / 2 + 0.012)], trim, 12, m, cap=False)
+    p.lathe([(R * 0.670, w / 2 - 0.014), (R * 0.655, w / 2 + 0.004), (R * 0.61, w / 2 + 0.002), (R * 0.565, w / 2 - 0.018), (R * 0.40, w / 2 - 0.016), (R * 0.34, w / 2 - 0.004), (R * 0.31, w / 2 + 0.010), (0.0005, w / 2 + 0.016)], hub, 14, m, cap=False)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        p.box((w / 2 - 0.0145, R * 0.48 * math.cos(a), R * 0.48 * math.sin(a)), (0.008, 0.044, 0.020), trim, rot=(math.degrees(a), 0, 0))
     return p
 
 
@@ -1316,83 +1412,6 @@ def house_b():
 
 
 # ---------------- Sokak eşyası ----------------
-@asset
-def bench():
-    p = Part("Str_Bench")
-    for s in (-0.68, 0.68):
-        p.tube([(s, -0.24, 0), (s, -0.20, 0.22), (s, -0.24, 0.42), (s, 0.16, 0.42), (s, 0.27, 0.88)], 0.026, iron, 7)
-        p.tube([(s, 0.22, 0), (s, 0.14, 0.22), (s, 0.16, 0.42)], 0.026, iron, 7)
-        p.tube([(s, -0.24, 0.42), (s, -0.26, 0.62), (s, -0.05, 0.64), (s, 0.20, 0.62)], 0.020, iron, 6)
-    for k in range(4):
-        p.box((0, -0.22 + k * 0.115, 0.455), (1.66, 0.095, 0.035), woodl, 0.012)
-    for k in range(3):
-        p.box((0, 0.175 + k * 0.040, 0.57 + k * 0.125), (1.66, 0.032, 0.10), woodl, 0.012, rot=(-14, 0, 0))
-    return p
-
-
-@asset
-def trash_can():
-    p = Part("Str_TrashCan")
-    p.cyl((0, 0, 0.42), 0.21, 0.72, green, verts=16, r2=0.25, bevel=0.015)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        p.box((0.245 * math.cos(a), 0.245 * math.sin(a), 0.43), (0.03, 0.05, 0.62), signg, rot=(0, 0, math.degrees(a)))
-    p.cyl((0, 0, 0.03), 0.23, 0.06, iron, verts=16)
-    for z in (0.14, 0.74):
-        p.ring((0, 0, z), 0.262, 0.014, iron, seg=18, verts=5)
-    for s in (-1, 1):
-        p.box((s * 0.2, 0, 0.90), (0.03, 0.05, 0.26), iron)
-    p.lathe([(0.27, 0.0), (0.275, 0.03), (0.16, 0.12), (0.0005, 0.15)], iron, 16, Matrix.Translation((0, 0, 1.01)))
-    p.blob((0.03, 0.02, 0.80), (0.32, 0.30, 0.14), paper, random.Random(1), 1, 0.18)
-    return p
-
-
-@asset
-def dumpster():
-    # Ara sokaktaki büyük çöp konteyneri + poşetler + kediye kap
-    rnd = random.Random(3)
-    p = Part("Str_Dumpster")
-    p.prism([(-0.7, -0.42), (0.7, -0.42), (0.62, 0.42), (-0.62, 0.42)], 0.18, 1.05, signg)
-    p.box((0, 0, 1.08), (1.5, 0.95, 0.06), green, 0.02)
-    p.box((0, 0.06, 1.18), (1.42, 0.86, 0.07), green, 0.03, rot=(6, 0, 0))
-    for x in (-0.55, 0.55):
-        p.box((x, -0.44, 0.6), (0.08, 0.05, 0.8), green, 0.01)
-        for y in (-0.32, 0.32):
-            p.cyl((x, y, 0.09), 0.09, 0.05, rubber, rot=(0, 90, 0), verts=12)
-    for x, y, s in ((1.05, -0.1, 0.55), (1.25, 0.25, 0.45), (-1.02, 0.05, 0.5)):
-        p.blob((x, y, s * 0.42), (s, s * 0.9, s * 0.9), trim, rnd, 2, 0.05)
-        p.cyl((x, y, s * 0.92), 0.05, 0.12, trim, verts=7, r2=0.09)
-    p.box((-1.25, -0.25, 0.16), (0.5, 0.4, 0.32), card, 0.01, rot=(0, 0, 12))
-    p.lathe([(0.05, 0), (0.11, 0.05), (0.09, 0.05), (0.04, 0.015)], coral, 12, Matrix.Translation((0.35, -0.75, 0)))
-    return p
-
-
-@asset
-def post_box():
-    p = Part("Str_PostBox")
-    p.cyl((0, 0, 0.04), 0.22, 0.08, iron, verts=18, bevel=0.01)
-    p.lathe([(0.19, 0), (0.19, 0.95), (0.225, 0.97), (0.225, 1.03), (0.205, 1.08), (0.12, 1.17), (0.0005, 1.20)], butter, 20, Matrix.Translation((0, 0, 0.08)))
-    p.box((0, -0.185, 0.95), (0.20, 0.06, 0.035), trim, 0.008)
-    p.box((0, -0.19, 0.99), (0.24, 0.07, 0.025), butter, 0.008)
-    p.box((0, -0.18, 0.62), (0.18, 0.04, 0.26), white, 0.01)
-    # Zarf simgesi
-    p.box((0, -0.203, 0.66), (0.13, 0.01, 0.085), signb)
-    p.add([(-0.065, -0.21, 0.70), (0, -0.21, 0.655), (0.065, -0.21, 0.70)], [[0, 1, 2]], white)
-    p.ring((0, 0, 0.14), 0.196, 0.012, iron, seg=20, verts=5)
-    return p
-
-
-@asset
-def hydrant():
-    p = Part("Str_Hydrant")
-    p.lathe([(0.16, 0), (0.16, 0.05), (0.105, 0.07), (0.10, 0.44), (0.135, 0.46), (0.135, 0.51), (0.105, 0.54), (0.075, 0.64), (0.035, 0.67), (0.035, 0.72), (0.0005, 0.73)], signr, 16)
-    for s in (-1, 1):
-        p.cyl((s * 0.13, 0, 0.34), 0.052, 0.10, signr, rot=(0, 90, 0), verts=12)
-        p.cyl((s * 0.19, 0, 0.34), 0.064, 0.035, white, rot=(0, 90, 0), verts=8)
-    p.cyl((0, -0.13, 0.32), 0.065, 0.10, signr, rot=(90, 0, 0), verts=12)
-    p.cyl((0, -0.19, 0.32), 0.08, 0.035, white, rot=(90, 0, 0), verts=8)
-    p.tube([(-0.17, 0, 0.30), (-0.14, -0.08, 0.22), (-0.06, -0.15, 0.24)], 0.008, steel, 5)
-    return p
 
 
 @asset
@@ -1556,15 +1575,6 @@ def drain():
     p.box((0, 0, 0.0128), (0.52, 0.27, 0.002), trim)
     for k in range(8):
         p.box((-0.228 + k * 0.065, 0, 0.013), (0.028, 0.27, 0.010), iron)
-    return p
-
-
-@asset
-def bollard():
-    p = Part("Str_Bollard")
-    p.lathe([(0.10, 0), (0.10, 0.06), (0.065, 0.09), (0.06, 0.62), (0.085, 0.65), (0.085, 0.69), (0.06, 0.72)], iron, 12, cap=True)
-    p.sphere((0, 0, 0.79), (0.17, 0.17, 0.17), iron, 12, 7)
-    p.ring((0, 0, 0.50), 0.064, 0.012, white, seg=12, verts=5)
     return p
 
 
@@ -1783,27 +1793,6 @@ def fountain():
 
 
 @asset
-def cafe_table():
-    # Fırının önünde iki tabure, masa, çay bardakları
-    p = Part("Str_CafeTable")
-    p.cyl((0, 0, 0.02), 0.20, 0.04, iron, verts=14, bevel=0.01)
-    p.cyl((0, 0, 0.36), 0.026, 0.68, iron, verts=8)
-    p.cyl((0, 0, 0.715), 0.33, 0.03, white, verts=22, bevel=0.008)
-    for x in (-0.12, 0.13):
-        p.cyl((x, 0.05, 0.735), 0.055, 0.008, white, verts=12)
-        p.lathe([(0.022, 0), (0.026, 0.02), (0.018, 0.045), (0.027, 0.08)], velvet, 9, Matrix.Translation((x, 0.05, 0.74)))
-    p.ring((0.02, -0.14, 0.75), 0.06, 0.02, pastry, seg=12, verts=6)
-    for s in (-1, 1):
-        x = s * 0.62
-        p.cyl((x, 0, 0.43), 0.17, 0.045, coral, verts=16, bevel=0.012)
-        for k in range(4):
-            a = math.pi / 4 + k * math.pi / 2
-            p.tube([(x + 0.10 * math.cos(a), 0.10 * math.sin(a), 0.42), (x + 0.17 * math.cos(a), 0.17 * math.sin(a), 0)], 0.013, iron, 5)
-        p.ring((x, 0, 0.18), 0.14, 0.008, iron, seg=14, verts=4)
-    return p
-
-
-@asset
 def laundry_line():
     # Ara sokağın üstünde çamaşır ipi: 2,4 m açıklık, köken ipin ortası (yükseklik yerleşimden)
     rnd = random.Random(21)
@@ -1879,15 +1868,6 @@ def curb_ramp():
         for j in range(3):
             y = -0.12 - j * 0.13
             p.box((-w / 2 + 0.1 + i * 0.16, y, h * (1 + y / d) + 0.006), (0.075, 0.075, 0.014), butter, rot=(math.degrees(math.atan(h / d)), 0, 0))
-    return p
-
-
-@asset
-def phone():
-    # Yayanın elindeki telefon: köken merkez, ekran +Y
-    p = Part("Str_Phone")
-    p.box((0, 0, 0), (0.072, 0.010, 0.145), trim, 0.004)
-    p.box((0, 0.0055, 0), (0.064, 0.002, 0.130), lit)
     return p
 
 

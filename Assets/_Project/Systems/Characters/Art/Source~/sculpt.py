@@ -11,7 +11,7 @@ import bpy
 FAR = 9.0
 
 def smin(a, b, k):
-    if k <= 0: return np.minimum(a, b)
+    if np.ndim(k) == 0 and k <= 0: return np.minimum(a, b)
     h = np.maximum(k - np.abs(a - b), 0) / k
     return np.minimum(a, b) - h * h * k * .25
 
@@ -25,6 +25,16 @@ def wob(x, f, z, s=1., seed=0.):
     a = np.sin(x * 23 * s + seed * 1.7 + 1.3 * np.sin(z * 17 * s + seed)) * np.sin(z * 29 * s + seed * 2.3 + 1.1 * np.sin(f * 19 * s))
     b = np.sin(f * 31 * s + seed * .9 + 1.2 * np.sin(x * 13 * s)) * np.sin((x + z) * 21 * s + seed * 3.1)
     return .55 * a + .45 * b
+
+def grain(x, f, z, n, seed=0):
+    """Yönsüz değer gürültüsü (-1..1); n: metre başına hücre. wob çizgi çizgi iz bırakır, ince dokuda bunu kullan."""
+    p = [np.asarray(v, np.float64) * n + 511.3 + 17.7 * seed for v in np.broadcast_arrays(x, f, z)]; i = [np.floor(v).astype(np.int64) for v in p]; t = [v - k for v, k in zip(p, i)]; t = [v * v * (3 - 2 * v) for v in t]; out = 0.
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1):
+                h = ((i[0] + a) * 374761393 + (i[1] + b) * 668265263 + (i[2] + c) * 1440662683 + seed * 974634777) & 0xffffffff; h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff; h ^= h >> 16
+                out = out + (h / 2147483647.5 - 1.) * (t[0] if a else 1 - t[0]) * (t[1] if b else 1 - t[1]) * (t[2] if c else 1 - t[2])
+    return out
 
 class Shape:
     """fn + kutu ((x0,f0,z0),(x1,f1,z1))."""

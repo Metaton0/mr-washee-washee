@@ -153,7 +153,8 @@ namespace MrWashee.Venue.Tests
 
         private static bool SceneHasObject(string name) =>
             !string.IsNullOrEmpty(name) &&
-            Directory.GetFiles(Root + "Scenes", "Venue*.unity").Any(f => File.ReadAllText(f).Contains("m_Name: " + name + "\n") ||
+            Directory.GetFiles(Root + "Scenes", "Venue*.unity").Concat(Directory.GetFiles(Root + "Systems/Venue/Prefabs", "*.prefab"))
+                .Any(f => File.ReadAllText(f).Contains("m_Name: " + name + "\n") ||
                                                                        File.ReadAllText(f).Contains("value: " + name + "\n"));
 
         private static string Guid(string assetPath)

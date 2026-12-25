@@ -26,16 +26,26 @@ def rows(out,n,w,sc):
     piv={}
     base={o:(o.location.copy()) for o in objs}
     first=True
-    for i,a in enumerate((0,-40,180)):
+    for i,a in enumerate((0,-40,-90)):
         for o in objs:
             k=round((o.location.x)/.36) if False else o['k']; c=mathutils.Vector((k*.36,0,0)); r=mathutils.Matrix.Rotation(math.radians(-a),4,'Z'); d=base[o]-c; o.location=c+r.to_3x3()@d; o.rotation_euler=(0,0,math.radians(-a))
         if first: show(out,fov=2,res=(400*n,460),angles=(),target=(sc,0,.085)); first=False
         sc_=bpy.context.scene; cam=sc_.camera; cam.data.type='ORTHO'; cam.data.ortho_scale=w; cam.location=(sc,-3,.085); cam.rotation_euler=(math.pi/2,0,0); sc_.render.filepath=out+'_%d.png'%i; bpy.ops.render.render(write_still=True)
-PLAIN={'plaid_cap':(.36,.31,.31),'polka':(.78,.14,.14),'bandana':(.62,.10,.12),'OUTFIT':(.12,.46,.45)}
+        if i==0:  # siyah siluet
+            k=bpy.data.materials.new('k'); k.use_nodes=True; nt=k.node_tree; e=nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(0,0,0,1); nt.links.new(e.outputs[0],next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL').inputs[0]); sc_.view_layers[0].material_override=k; sc_.cycles.samples,q=4,sc_.cycles.samples; sc_.render.filepath=out+'_s.png'; bpy.ops.render.render(write_still=True); sc_.view_layers[0].material_override=None; sc_.cycles.samples=q
+PLAIN={'plaid_cap':(.36,.31,.31),'polka':(.78,.14,.14),'bandana':(.62,.10,.12),'OUTFIT':(.12,.46,.45),'BAND':(.96,.92,.85)}
+def colour(c,x,f,z):
+    import cast,wardrobe
+    if callable(c): return c(x,f,z)
+    if isinstance(c,str) and c in cast.HAT: return cast.HAT[c](wardrobe)[0](x,f,z)
+    return np.tile(np.array(PLAIN.get(c,c) if isinstance(c,str) else c,float),(len(x),1))
 def build(name,dx,m):
-    import people; Q=people.FACES[name]; F,P=heads.head(Q['face']); S=heads.Scalp(P); made=[]
+    import people; Q=people.FACES[name]; F,P=heads.head(Q['face']); S=heads.Scalp(P); made=[]; cage=heads.Cage(P,Q.get('cage'))
     def put(n,F,c,off=(0,0,0)):
-        o=to_object(n,F); x,f,z=coords(o.data); col=c(x,f,z) if callable(c) else np.tile(np.array(PLAIN.get(c,c),float),(len(x),1)); setcol(o,col); o.data.materials.append(m); o.location=(dx+off[0],0,0); o['k']=round(dx/.36); made.append(o); return o
+        o=to_object(n,F); x,f,z=coords(o.data)
+        if off[0]: q=cage(x+off[0],f,z); o.data.vertices.foreach_set('co',np.stack([q[0]-off[0],-q[1],q[2]],1).astype(np.float32).ravel()); o.data.update()
+        elif cage.on: q=cage(x,f,z,n in ('frame','lens')); o.data.vertices.foreach_set('co',np.stack([q[0],-q[1],q[2]],1).astype(np.float32).ravel()); o.data.update()
+        setcol(o,colour(c,x,f,z)); o.data.materials.append(m); o.location=(dx+off[0],0,0); o['k']=round(dx/.36); made.append(o); return o
     put('bas',F,lambda x,f,z:heads.face_paint(P,x,f,z,Q['skin'],Q.get('lips',tuple(np.array(Q['skin'])*(.84,.62,.60))),Q.get('blush',.5),Q.get('stubble'),Q.get('freckles',0),Q.get('lash',.35)))
     E,paint,c=heads.eyeball(P,Q['iris'])
     put('g',E,paint); e=put('g',E,paint,(-2*c[0],0,0))

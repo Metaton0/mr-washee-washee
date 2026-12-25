@@ -90,6 +90,29 @@ namespace MrWashee.Venue.Tests
             Assert.AreEqual(1, VenueTierState.Get(VenueTierState.Machine(1)));
         }
 
+        /// <summary>FishNet çiziciyi yeniden açsa da öbür seviyenin parçası görünmez (masada üç sandalye üst üste biniyordu).</summary>
+        [Test]
+        public void TierOnly_StaysHidden_WhenNetworkReenablesRenderer()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                var tier = go.AddComponent<TierOnly>();
+                var r = go.GetComponent<Renderer>();
+
+                tier.Show(false);
+                r.enabled = true;
+                Assert.IsTrue(r.forceRenderingOff);
+
+                tier.Show(true);
+                Assert.IsFalse(r.forceRenderingOff);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void TierOnly_Hidden_TurnsOffLight_ColliderOnlyWhenAsked(bool colliders)

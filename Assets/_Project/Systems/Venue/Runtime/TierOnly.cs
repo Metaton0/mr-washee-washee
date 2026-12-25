@@ -55,6 +55,8 @@ namespace MrWashee.Venue
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 r.enabled = on;
+                // FishNet, host nesneyi görünce önceden açık olan çizicileri yeniden açar (SetRenderersVisible); bu bayrağa dokunmaz.
+                r.forceRenderingOff = !on;
             }
 
             foreach (var v in GetComponentsInChildren<Volume>(true))
