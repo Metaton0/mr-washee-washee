@@ -98,3 +98,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 24 | `Dev_CashRegister` | Pirinç tuşlu eski kasa, açılır çekmece; yazı yok | 15344 > 9869 |
 | 25 | `Dev_CctvDesk` | Tüplü ekranlar, düğme sırası, telsiz; ekran yeri aynı | 7780 > 10161 |
 | 26 | `Bar_Front` | Kapitone bordo deri, meşe panel, pirinç ayaklık | 16972 > 10901 |
+| 27 | `Bar_Stool` | Dikişli yuvarlak minder, tornalı gövde, pirinç halka | 3414 > 5018 |
