@@ -107,3 +107,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 33 | `Bar_Glass`, `Bar_Drink`, `Dev_Bottle` | Lale desenli kupa, köpüklü içki, mantarlı şişe | 1380 > 1641, 1156 > 989, 1404 > 1622 |
 | 34 | `Dev_Plate`, `Dev_Borek`, `Dev_BorekPaper` | Desenli tabak, kat kat börek, buruşuk kağıt | 2878 > 3296, 540 > 3970, 250 > 797 |
 | 35 | `Dev_Cabinet` | Yeşil dolap, dolu raflar, kavanozlar; menteşe ve geçiş aynı | 17144 > 9164 |
+| 36 | `Depot_Boiler` | Döküm gövde, göz ve ağız gibi duran kapaklar, borular | 8696 > 10324 |
