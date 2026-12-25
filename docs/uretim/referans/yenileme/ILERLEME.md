@@ -113,7 +113,28 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 | Tur | EditMode testleri | Console | Push |
 | --- | --- | --- | --- |
+| E1, E2 (1-20) | 1952 testten 1951 geçti, 1 elle çalıştırılan test atlandı | temiz | sonda, tek seferde gitti |
+| E3-E6 (21-52) | 1957 testten 1956 geçti, 1 atlandı | temiz | sonda, tek seferde gitti |
+| Karakterler (22) | 1957 testten 1956 geçti, 1 atlandı | temiz | sonda, tek seferde gitti |
+| Son hal | 1958 testten 1957 geçti, 1 atlandı | temiz | gitti |
 
 ## Yapılamayanlar ve notlar
 
-- Henüz yok.
+Yapılamayan grup ya da karakter yok. Fotoğraftan geride kalan yerler ve bilerek yapılan farklar:
+
+**Fotoğraftan geride kalanlar**
+- Karakterler fotoğraftaki yakın plan kaliteye ulaşmıyor: üçgen sınırı (35 bin) ve oyun kaplaması yüzünden saç teli, kumaş ve deri dokusu daha sade. Pantolonlar boru gibi, omuzlar biraz iri.
+- Memurun boynu uzun ve ince; yaşlı adamın ağız çizgisi, çete liderinin şapka şeridi pürüzlü; çete üyesinin yakasında koyu leke var; rockçının saçı daha düz; hırsızın bandanası desensiz; divanın gözlük camı renksiz.
+- Oturanlarda kol altındaki koyu gölge lekesi sırttan görünüyor; oburun ceketi otururken kenardan açılıyor.
+- Yüz ve gövde fotoğraflarında ifade ve kıyafet farklı; yüz `-yuz.jpg`'den, kıyafet `-govde.jpg`'den alındı.
+
+**Bilerek yapılan ölçü farkları (%2'den büyük)**
+- Alarm masa örtüsü 5 cm aşağıdan başlar (fişleri örtsün diye). Perde kasası kalın. Dükkan tentesi ve vitrin çiçekliği dışarı taşar. Sigorta kutusunun kapağı açık durur, kutuyu solda 14 cm aşar.
+- Minibüs 24 cm alçaldı (eski bagaj fotoğrafta yok), kamyonetin raf payı 11 cm yükseldi, küçük araba 3 cm alçaldı.
+- Çarpışma kutuları değişmedi.
+
+**Notlar**
+- Gezen maskot kedi (oynanış) listede yoktu, dokunulmadı; fotoğraftaki kedi vitrinin altında duran süstür. Mekanda bu yüzden iki kedi var.
+- Satın alınan dekorların yerleri (`Upgrades_Decor`) `Venue` sahnesinde kurulu değil; dekor satın alınca sahnede bir şey görünmüyor. Bu işten önce de böyleydi. Kilim, lamba ve portre süs olarak konuldu.
+- Host'ta masa ve sandalyelerin üç seviyesi üst üste görünüyordu; düzeltildi (`TierOnly`).
+- Karşılaştırma resimleri: `docs/uretim/karsilastirma/yenileme/`.
