@@ -69,7 +69,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 45. Dükkan cephesi
 - [x] 46. Taksi
 - [x] 47. Diğer araçlar
-- [ ] 48. Bank, çöp ve sokak eşyaları
+- [x] 48. Bank, çöp ve sokak eşyaları
 
 ## E6 · Oyunda olmayanlar (yeni eklenecek)
 
