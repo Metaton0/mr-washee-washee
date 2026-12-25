@@ -53,3 +53,4 @@ Dükkan cephesi, araçlar ve sokak eşyaları `docs/uretim/referans/yenileme/esy
 | 44 | `Str_Phone` | Kapaklı telefon, ışıklı ekran yuvası | 56 > 1196 |
 | 45 | `Ext_ShopFacade`, `Ext_Door`, `Ext_WindowFrame` | Nane çubuklu tente, yeşil doğrama, çiçeklik, kiremit saçak, yazısız simgeli pano; adın yazdığı tabela aynı. Tente ve doğrama eskisinden taşkın | 1452 > 11883, 1232 > 1817, 520 > 3094 |
 | 46 | `Str_CarTaxi`, `Str_Wheel` | Sarı köşeli sedan, damalı kuşak, ışıklı tepe levhası; boya yuvası aynı | 4848 > 5102, 638 > 572 |
+| 47 | `Str_CarSedan`, `Str_CarHatch`, `Str_CarVan`, `Str_CarMinibus` | Kareli burun, krom tampon, iki renk minibüs ve kamyonet. Minibüsün eski bagajı fotoğrafta yok, 24 cm alçaldı; kamyonet rafı 11 cm yükseldi | 4834 > 4826, 4440 > 4806, 5092 > 5250, 5144 > 5546 |
