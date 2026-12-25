@@ -105,7 +105,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] `student`
 - [x] `housewife`
 - [x] `suit_clerk`
-- [ ] `old_man`
+- [x] `old_man`
 - [ ] `jogger`
 - [ ] `diva`
 
