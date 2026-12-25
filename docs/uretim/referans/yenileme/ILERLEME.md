@@ -89,7 +89,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 - [x] `gang_leader`
 - [x] `tracksuit_youth`
-- [ ] `glutton`
+- [x] `glutton`
 - [ ] `courier`
 - [ ] `thief`
 - [ ] `mechanic`
