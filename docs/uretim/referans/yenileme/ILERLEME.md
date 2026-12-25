@@ -47,7 +47,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 29. Neon ördek tabelası
 - [x] 30. Gazino lambaları
 - [x] 31. Perdeli geçit
-- [ ] 32. Duvar tablosu ve dekor tablosu
+- [x] 32. Duvar tablosu ve dekor tablosu
 - [ ] 33. Kupa, içki ve şişe
 - [ ] 34. Tabak ve börek
 
