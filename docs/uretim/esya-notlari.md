@@ -93,3 +93,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 19 | `PendantLamp`, `FluorescentLight` | Sarı emaye abajur, burgulu kordon; krem davlumbazlı çift tüp; ışık noktaları aynı. Tavana yaslı lambaya askı kolu eklenmedi (kutu sınırı) | 1438 > 4114, 500 > 1525 |
 | 20 | `PottedPlant`, `HangingPlant`, `PalmPlant` | Kalp yapraklı saksı, çiçekli saksıda sarmaşık, pirinç küpte palmiye | 2598 > 7064, 3590 > 5099, 3878 > 7577 |
 | 21 | `CasinoTable_Plastic`, `CasinoTable_Wood`, `CasinoTable_Cozy`, `CasinoTableRim` | Köhne plastik, düzgün ahşap, Cozy tornalı ayaklı çuha masa; tabla yüksekliği aynı | 1164 > 2764, 576 > 1705, 4512 > 6828, 576 > 1224 |
+| 22 | `Chair_Folding`, `Chair_Wood`, `Chair_Cozy` | Katlanır metal, ahşap, dilimli bordo kadife; oturak yüksekliği aynı | 1204 > 2677, 1152 > 1979, 3736 > 7129 |

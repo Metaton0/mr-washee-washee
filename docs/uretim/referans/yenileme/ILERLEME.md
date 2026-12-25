@@ -37,7 +37,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## E3 · Gazino
 
 - [x] 21. Oyun masası, 3 seviye
-- [ ] 22. Sandalye, 3 seviye
+- [x] 22. Sandalye, 3 seviye
 - [ ] 23. Tek kollu makine
 - [ ] 24. Yazar kasa
 - [ ] 25. Kamera masası
