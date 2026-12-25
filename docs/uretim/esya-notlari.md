@@ -115,3 +115,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 41 | `Alarm_Beacon`, `Alarm_Marker` | Kafesli kırmızı lamba, sayaç yuvası aynı | 4152 > 3970, 192 > 16 |
 | 42 | `Cop_Bag`, `Cop_Laundry`, `Cop_Boot`, `Cop_BootShaft` | Deri çanta, katlı çamaşır, bot | 1480 > 1949, 1236 > 1529, 1224 > 1537, 1272 > 1254 |
 | 43 | `Dev_Envelope`, `Dev_Bat` | Şişkin zarf, bant sarılı sopa; tutma noktası aynı | 1316 > 555, 6476 > 1555 |
+| 49 | `Shop_Cat` | Turuncu tekir, çan tasmalı; vitrinin altında hareketsiz süs | yeni > 9635 |
