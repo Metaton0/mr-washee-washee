@@ -108,3 +108,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 34 | `Dev_Plate`, `Dev_Borek`, `Dev_BorekPaper` | Desenli tabak, kat kat börek, buruşuk kağıt | 2878 > 3296, 540 > 3970, 250 > 797 |
 | 35 | `Dev_Cabinet` | Yeşil dolap, dolu raflar, kavanozlar; menteşe ve geçiş aynı | 17144 > 9164 |
 | 36 | `Depot_Boiler` | Döküm gövde, göz ve ağız gibi duran kapaklar, borular | 8696 > 10324 |
+| 37 | `Power_FuseBox`, `Power_FuseLever` | Açık kapaklı kutu, porselen sigortalar, kol. Açık kapak kutuyu solda 14 cm aşar, oynanış kutusu değişmedi | 5304 > 6115, 612 > 646 |

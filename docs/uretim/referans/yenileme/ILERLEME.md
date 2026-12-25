@@ -55,7 +55,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 
 - [x] 35. Gizli geçit dolabı
 - [x] 36. Suratlı kazan
-- [ ] 37. Sigorta kutusu
+- [x] 37. Sigorta kutusu
 - [ ] 38. Koliler ve kargo paketi
 - [ ] 39. Para yığını ve çamaşır
 - [ ] 40. Alarm örtüleri
