@@ -99,3 +99,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 25 | `Dev_CctvDesk` | Tüplü ekranlar, düğme sırası, telsiz; ekran yeri aynı | 7780 > 10161 |
 | 26 | `Bar_Front` | Kapitone bordo deri, meşe panel, pirinç ayaklık | 16972 > 10901 |
 | 27 | `Bar_Stool` | Dikişli yuvarlak minder, tornalı gövde, pirinç halka | 3414 > 5018 |
+| 28 | `Bar_Pendant` | Yeşil emaye abajur, pirinç başlık; ışık noktası aynı | 1984 > 5138 |
