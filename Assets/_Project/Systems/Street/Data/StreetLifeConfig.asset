@@ -180,6 +180,7 @@ MonoBehaviour:
   _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
   _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}
   _speechHeight: 2.25
+  _speechAboveHead: 0.7
   _speechSize: 2.2
   _bodyPitch: 0.55
   _maxBodyPitch: 1.8
