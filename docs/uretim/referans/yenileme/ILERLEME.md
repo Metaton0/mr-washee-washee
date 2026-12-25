@@ -74,7 +74,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## E6 · Oyunda olmayanlar (yeni eklenecek)
 
 - [x] 49. Mekan kedisi
-- [ ] 50. Dekor: halı
+- [x] 50. Dekor: halı
 - [ ] 51. Dekor: ayaklı lamba
 - [ ] 52. Defterler ve gazete
 
