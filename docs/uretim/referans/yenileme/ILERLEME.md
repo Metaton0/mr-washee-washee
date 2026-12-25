@@ -59,7 +59,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 38. Koliler ve kargo paketi
 - [x] 39. Para yığını ve çamaşır
 - [x] 40. Alarm örtüleri
-- [ ] 41. İkaz lambası
+- [x] 41. İkaz lambası
 - [ ] 42. Sivil polis ipuçları
 - [ ] 43. Haraç zarfı ve sopa
 - [ ] 44. Yaya telefonu
