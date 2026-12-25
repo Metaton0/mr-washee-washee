@@ -67,7 +67,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 ## E5 · Sokak
 
 - [x] 45. Dükkan cephesi
-- [ ] 46. Taksi
+- [x] 46. Taksi
 - [ ] 47. Diğer araçlar
 - [ ] 48. Bank, çöp ve sokak eşyaları
 

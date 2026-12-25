@@ -52,3 +52,4 @@ Dükkan cephesi, araçlar ve sokak eşyaları `docs/uretim/referans/yenileme/esy
 | --- | --- | --- | --- |
 | 44 | `Str_Phone` | Kapaklı telefon, ışıklı ekran yuvası | 56 > 1196 |
 | 45 | `Ext_ShopFacade`, `Ext_Door`, `Ext_WindowFrame` | Nane çubuklu tente, yeşil doğrama, çiçeklik, kiremit saçak, yazısız simgeli pano; adın yazdığı tabela aynı. Tente ve doğrama eskisinden taşkın | 1452 > 11883, 1232 > 1817, 520 > 3094 |
+| 46 | `Str_CarTaxi`, `Str_Wheel` | Sarı köşeli sedan, damalı kuşak, ışıklı tepe levhası; boya yuvası aynı | 4848 > 5102, 638 > 572 |
