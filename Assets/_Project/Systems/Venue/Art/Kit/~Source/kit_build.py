@@ -4,7 +4,7 @@
 #   blender -b --factory-startup -P kit_build.py -- bare_bulb    (yalnızca o fonksiyonun eşyası, hızlı)
 # Çıktı: ../Models/<Ad>.fbx ve ../kit_materials.json. Kurallar: köken eşyanın zemine değen merkezi, ön yüz -Y
 # (duvar eşyasında arka yüz y=0, tavan eşyasında köken tavana değen nokta). Unity tarafı: Editor/CozyKitSetup.cs.
-import bpy, sys, os, math, random, types, json
+import bpy, sys, os, math, random, time, types, json
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -3933,7 +3933,7 @@ def fuse_lever():
 
 
 # Yenilenen eşyalar (#194): biçimi kit_yeni.py'de, dokusu pisir.py'de pişer.
-for _yol in ("pisir.py", "kit_yeni.py", "kit_e2.py", "kit_e3.py", "kit_e4.py", "kit_e6.py"):
+for _yol in ("pisir.py", "kit_yeni.py", "kit_e2.py", "kit_e3.py", "kit_e4.py", "kit_e5.py", "kit_e6.py"):
     if os.path.exists(os.path.join(HERE, _yol)):
         with open(os.path.join(HERE, _yol), encoding="utf-8") as _f:
             exec(compile(_f.read(), _yol, "exec"))

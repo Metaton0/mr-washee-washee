@@ -723,6 +723,25 @@
       "emission": 0.0
     },
     {
+      "name": "Kit_EmitAbajur",
+      "color": [
+        1.0,
+        0.74,
+        0.42
+      ],
+      "color2": [
+        1.0,
+        0.74,
+        0.42
+      ],
+      "smoothness": 0.5,
+      "metallic": 0.0,
+      "kind": "emit",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 1.1
+    },
+    {
       "name": "Kit_EmitAlarm",
       "color": [
         1.0,

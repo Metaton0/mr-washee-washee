@@ -149,18 +149,58 @@
       "meters": 3.0
     },
     {
-      "name": "Kit_StrCarGlass",
+      "name": "Kit_StrBumper",
       "color": [
-        0.13,
-        0.2,
-        0.25
+        0.66,
+        0.67,
+        0.69
       ],
       "color2": [
-        0.13,
-        0.2,
-        0.25
+        0.66,
+        0.67,
+        0.69
+      ],
+      "smoothness": 0.7,
+      "metallic": 0.8,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrCarGlass",
+      "color": [
+        0.16,
+        0.22,
+        0.26
+      ],
+      "color2": [
+        0.16,
+        0.22,
+        0.26
       ],
       "smoothness": 0.95,
+      "metallic": 0.0,
+      "kind": "glass",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrCarLining",
+      "color": [
+        0.62,
+        0.55,
+        0.46
+      ],
+      "color2": [
+        0.62,
+        0.55,
+        0.46
+      ],
+      "smoothness": 0.15,
       "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,
@@ -222,6 +262,26 @@
       ],
       "smoothness": 0.45,
       "metallic": 0.6,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrCheckNavy",
+      "color": [
+        0.07,
+        0.13,
+        0.22
+      ],
+      "color2": [
+        0.07,
+        0.13,
+        0.22
+      ],
+      "smoothness": 0.6,
+      "metallic": 0.0,
       "kind": "flat",
       "scale": 1.0,
       "noise": 0.0,
@@ -466,6 +526,26 @@
       "scale": 1.0,
       "noise": 0.0,
       "emission": 0.45,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrHubcap",
+      "color": [
+        0.74,
+        0.75,
+        0.77
+      ],
+      "color2": [
+        0.74,
+        0.75,
+        0.77
+      ],
+      "smoothness": 0.76,
+      "metallic": 0.9,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
       "meters": 1.0
     },
     {
@@ -851,14 +931,14 @@
     {
       "name": "Kit_StrSeat",
       "color": [
-        0.38,
-        0.25,
-        0.2
+        0.5,
+        0.33,
+        0.23
       ],
       "color2": [
-        0.38,
-        0.25,
-        0.2
+        0.5,
+        0.33,
+        0.23
       ],
       "smoothness": 0.2,
       "metallic": 0.0,
@@ -1026,6 +1106,46 @@
       "scale": 1.0,
       "noise": 0.0,
       "emission": 0.25,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrTwoToneBlue",
+      "color": [
+        0.25,
+        0.42,
+        0.66
+      ],
+      "color2": [
+        0.25,
+        0.42,
+        0.66
+      ],
+      "smoothness": 0.72,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
+      "meters": 1.0
+    },
+    {
+      "name": "Kit_StrTwoToneMint",
+      "color": [
+        0.45,
+        0.76,
+        0.66
+      ],
+      "color2": [
+        0.45,
+        0.76,
+        0.66
+      ],
+      "smoothness": 0.72,
+      "metallic": 0.0,
+      "kind": "flat",
+      "scale": 1.0,
+      "noise": 0.0,
+      "emission": 0.0,
       "meters": 1.0
     },
     {

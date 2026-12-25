@@ -1,11 +1,115 @@
 {
  "dokular": [
   {
+   "ad": "Alarm_BarSheet",
+   "maske": "Alarm_BarSheet",
+   "boy": 2048,
+   "modeller": [
+    "Alarm_BarSheet"
+   ]
+  },
+  {
+   "ad": "Alarm_Beacon",
+   "maske": "Alarm_Beacon",
+   "boy": 1024,
+   "modeller": [
+    "Alarm_Beacon"
+   ]
+  },
+  {
+   "ad": "Alarm_LaundryHeap",
+   "maske": "Alarm_LaundryHeap",
+   "boy": 2048,
+   "modeller": [
+    "Alarm_LaundryHeap"
+   ]
+  },
+  {
+   "ad": "Alarm_Money",
+   "maske": "Alarm_Money",
+   "boy": 1024,
+   "modeller": [
+    "Alarm_Money"
+   ]
+  },
+  {
+   "ad": "Alarm_Shirt",
+   "maske": "Alarm_Shirt",
+   "boy": 512,
+   "modeller": [
+    "Alarm_Shirt"
+   ]
+  },
+  {
+   "ad": "Alarm_TableCover",
+   "maske": "Alarm_TableCover",
+   "boy": 2048,
+   "modeller": [
+    "Alarm_TableCover"
+   ]
+  },
+  {
    "ad": "Audio_Radio",
    "maske": "Audio_Radio",
    "boy": 1024,
    "modeller": [
     "Audio_Radio"
+   ]
+  },
+  {
+   "ad": "Bar_Drink",
+   "maske": "Bar_Drink",
+   "boy": 512,
+   "modeller": [
+    "Bar_Drink"
+   ]
+  },
+  {
+   "ad": "Bar_Front",
+   "maske": "Bar_Front",
+   "boy": 2048,
+   "modeller": [
+    "Bar_Front"
+   ]
+  },
+  {
+   "ad": "Bar_Glass",
+   "maske": "Bar_Glass",
+   "boy": 1024,
+   "modeller": [
+    "Bar_Glass"
+   ]
+  },
+  {
+   "ad": "Bar_NeonDuck",
+   "maske": "Bar_NeonDuck",
+   "boy": 512,
+   "modeller": [
+    "Bar_NeonDuck"
+   ]
+  },
+  {
+   "ad": "Bar_Pendant",
+   "maske": "Bar_Pendant",
+   "boy": 1024,
+   "modeller": [
+    "Bar_Pendant"
+   ]
+  },
+  {
+   "ad": "Bar_Stool",
+   "maske": "Bar_Stool",
+   "boy": 1024,
+   "modeller": [
+    "Bar_Stool"
+   ]
+  },
+  {
+   "ad": "BareBulb",
+   "maske": "BareBulb",
+   "boy": 512,
+   "modeller": [
+    "BareBulb"
    ]
   },
   {
@@ -25,6 +129,54 @@
    ]
   },
   {
+   "ad": "CasinoLamp",
+   "maske": "CasinoLamp",
+   "boy": 1024,
+   "modeller": [
+    "CasinoLamp"
+   ]
+  },
+  {
+   "ad": "CasinoTableRim",
+   "maske": "CasinoTableRim",
+   "boy": 512,
+   "modeller": [
+    "CasinoTableRim"
+   ]
+  },
+  {
+   "ad": "CasinoTable_Cozy",
+   "maske": "CasinoTable_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "CasinoTable_Cozy"
+   ]
+  },
+  {
+   "ad": "CasinoTable_Plastic",
+   "maske": "CasinoTable_Plastic",
+   "boy": 1024,
+   "modeller": [
+    "CasinoTable_Plastic"
+   ]
+  },
+  {
+   "ad": "CasinoTable_Wood",
+   "maske": "CasinoTable_Wood",
+   "boy": 1024,
+   "modeller": [
+    "CasinoTable_Wood"
+   ]
+  },
+  {
+   "ad": "Casino_Slot",
+   "maske": "Casino_Slot",
+   "boy": 2048,
+   "modeller": [
+    "Casino_Slot"
+   ]
+  },
+  {
    "ad": "CeilingAirer",
    "maske": "CeilingAirer",
    "boy": 2048,
@@ -41,6 +193,30 @@
    ]
   },
   {
+   "ad": "Chair_Cozy",
+   "maske": "Chair_Cozy",
+   "boy": 1024,
+   "modeller": [
+    "Chair_Cozy"
+   ]
+  },
+  {
+   "ad": "Chair_Folding",
+   "maske": "Chair_Folding",
+   "boy": 1024,
+   "modeller": [
+    "Chair_Folding"
+   ]
+  },
+  {
+   "ad": "Chair_Wood",
+   "maske": "Chair_Wood",
+   "boy": 1024,
+   "modeller": [
+    "Chair_Wood"
+   ]
+  },
+  {
    "ad": "ClothBundle",
    "maske": "ClothBundle",
    "boy": 1024,
@@ -54,6 +230,38 @@
    "boy": 2048,
    "modeller": [
     "Clothesline"
+   ]
+  },
+  {
+   "ad": "Cop_Bag",
+   "maske": "Cop_Bag",
+   "boy": 1024,
+   "modeller": [
+    "Cop_Bag"
+   ]
+  },
+  {
+   "ad": "Cop_Boot",
+   "maske": "Cop_Boot",
+   "boy": 512,
+   "modeller": [
+    "Cop_Boot"
+   ]
+  },
+  {
+   "ad": "Cop_BootShaft",
+   "maske": "Cop_BootShaft",
+   "boy": 512,
+   "modeller": [
+    "Cop_BootShaft"
+   ]
+  },
+  {
+   "ad": "Cop_Laundry",
+   "maske": "Cop_Laundry",
+   "boy": 512,
+   "modeller": [
+    "Cop_Laundry"
    ]
   },
   {
@@ -89,11 +297,123 @@
    ]
   },
   {
+   "ad": "CurtainDoor",
+   "maske": "CurtainDoor",
+   "boy": 2048,
+   "modeller": [
+    "CurtainDoor"
+   ]
+  },
+  {
+   "ad": "Decor_Lamp",
+   "maske": "Decor_Lamp",
+   "boy": 1024,
+   "modeller": [
+    "Decor_Lamp"
+   ]
+  },
+  {
+   "ad": "Decor_Rug",
+   "maske": "Decor_Rug",
+   "boy": 2048,
+   "modeller": [
+    "Decor_Rug"
+   ]
+  },
+  {
+   "ad": "Depot_Boiler",
+   "maske": "Depot_Boiler",
+   "boy": 2048,
+   "modeller": [
+    "Depot_Boiler"
+   ]
+  },
+  {
+   "ad": "Depot_Parcels",
+   "maske": "Depot_Parcels",
+   "boy": 1024,
+   "modeller": [
+    "Depot_Parcels"
+   ]
+  },
+  {
    "ad": "Dev_Basket",
    "maske": "Dev_Basket",
    "boy": 1024,
    "modeller": [
     "Dev_Basket"
+   ]
+  },
+  {
+   "ad": "Dev_Bat",
+   "maske": "Dev_Bat",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Bat"
+   ]
+  },
+  {
+   "ad": "Dev_Borek",
+   "maske": "Dev_Borek",
+   "boy": 512,
+   "modeller": [
+    "Dev_Borek"
+   ]
+  },
+  {
+   "ad": "Dev_BorekPaper",
+   "maske": "Dev_BorekPaper",
+   "boy": 512,
+   "modeller": [
+    "Dev_BorekPaper"
+   ]
+  },
+  {
+   "ad": "Dev_Bottle",
+   "maske": "Dev_Bottle",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Bottle"
+   ]
+  },
+  {
+   "ad": "Dev_Cabinet",
+   "maske": "Dev_Cabinet",
+   "boy": 2048,
+   "modeller": [
+    "Dev_Cabinet"
+   ]
+  },
+  {
+   "ad": "Dev_Carton",
+   "maske": "Dev_Carton",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Carton"
+   ]
+  },
+  {
+   "ad": "Dev_CashRegister",
+   "maske": "Dev_CashRegister",
+   "boy": 2048,
+   "modeller": [
+    "Dev_CashRegister"
+   ]
+  },
+  {
+   "ad": "Dev_CctvDesk",
+   "maske": "Dev_CctvDesk",
+   "boy": 2048,
+   "modeller": [
+    "Dev_CctvDesk"
+   ]
+  },
+  {
+   "ad": "Dev_Crate",
+   "maske": "Dev_Crate",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Crate"
    ]
   },
   {
@@ -105,11 +425,35 @@
    ]
   },
   {
+   "ad": "Dev_Envelope",
+   "maske": "Dev_Envelope",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Envelope"
+   ]
+  },
+  {
    "ad": "Dev_Money",
    "maske": "Dev_Money",
    "boy": 1024,
    "modeller": [
     "Dev_Money"
+   ]
+  },
+  {
+   "ad": "Dev_Package",
+   "maske": "Dev_Package",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Package"
+   ]
+  },
+  {
+   "ad": "Dev_Plate",
+   "maske": "Dev_Plate",
+   "boy": 1024,
+   "modeller": [
+    "Dev_Plate"
    ]
   },
   {
@@ -185,6 +529,30 @@
    ]
   },
   {
+   "ad": "Ext_Door",
+   "maske": "Ext_Door",
+   "boy": 1024,
+   "modeller": [
+    "Ext_Door"
+   ]
+  },
+  {
+   "ad": "Ext_ShopFacade",
+   "maske": "Ext_ShopFacade",
+   "boy": 2048,
+   "modeller": [
+    "Ext_ShopFacade"
+   ]
+  },
+  {
+   "ad": "Ext_WindowFrame",
+   "maske": "Ext_WindowFrame",
+   "boy": 1024,
+   "modeller": [
+    "Ext_WindowFrame"
+   ]
+  },
+  {
    "ad": "FluorescentLight",
    "maske": "FluorescentLight",
    "boy": 1024,
@@ -249,6 +617,22 @@
    ]
   },
   {
+   "ad": "Ledger_Closed",
+   "maske": "Ledger_Closed",
+   "boy": 1024,
+   "modeller": [
+    "Ledger_Closed"
+   ]
+  },
+  {
+   "ad": "Ledger_Open",
+   "maske": "Ledger_Open",
+   "boy": 1024,
+   "modeller": [
+    "Ledger_Open"
+   ]
+  },
+  {
    "ad": "LostBox",
    "maske": "LostBox",
    "boy": 1024,
@@ -257,11 +641,43 @@
    ]
   },
   {
+   "ad": "Newspaper",
+   "maske": "Newspaper",
+   "boy": 1024,
+   "modeller": [
+    "Newspaper"
+   ]
+  },
+  {
+   "ad": "Notebook",
+   "maske": "Notebook",
+   "boy": 512,
+   "modeller": [
+    "Notebook"
+   ]
+  },
+  {
    "ad": "OpenSign",
    "maske": "OpenSign",
    "boy": 1024,
    "modeller": [
     "OpenSign"
+   ]
+  },
+  {
+   "ad": "Painting",
+   "maske": "Painting",
+   "boy": 1024,
+   "modeller": [
+    "Painting"
+   ]
+  },
+  {
+   "ad": "Painting_Duck",
+   "maske": "Painting_Duck",
+   "boy": 1024,
+   "modeller": [
+    "Painting_Duck"
    ]
   },
   {
@@ -297,6 +713,22 @@
    ]
   },
   {
+   "ad": "Power_FuseBox",
+   "maske": "Power_FuseBox",
+   "boy": 1024,
+   "modeller": [
+    "Power_FuseBox"
+   ]
+  },
+  {
+   "ad": "Power_FuseLever",
+   "maske": "Power_FuseLever",
+   "boy": 512,
+   "modeller": [
+    "Power_FuseLever"
+   ]
+  },
+  {
    "ad": "PriceBoard",
    "maske": "PriceBoard",
    "boy": 1024,
@@ -321,11 +753,83 @@
    ]
   },
   {
+   "ad": "Shop_Cat",
+   "maske": "Shop_Cat",
+   "boy": 1024,
+   "modeller": [
+    "Shop_Cat"
+   ]
+  },
+  {
    "ad": "SoapDispenser",
    "maske": "SoapDispenser",
    "boy": 1024,
    "modeller": [
     "SoapDispenser"
+   ]
+  },
+  {
+   "ad": "Str_Bench",
+   "maske": "Str_Bench",
+   "boy": 1024,
+   "modeller": [
+    "Str_Bench"
+   ]
+  },
+  {
+   "ad": "Str_Bollard",
+   "maske": "Str_Bollard",
+   "boy": 512,
+   "modeller": [
+    "Str_Bollard"
+   ]
+  },
+  {
+   "ad": "Str_CafeTable",
+   "maske": "Str_CafeTable",
+   "boy": 1024,
+   "modeller": [
+    "Str_CafeTable"
+   ]
+  },
+  {
+   "ad": "Str_Dumpster",
+   "maske": "Str_Dumpster",
+   "boy": 1024,
+   "modeller": [
+    "Str_Dumpster"
+   ]
+  },
+  {
+   "ad": "Str_Hydrant",
+   "maske": "Str_Hydrant",
+   "boy": 1024,
+   "modeller": [
+    "Str_Hydrant"
+   ]
+  },
+  {
+   "ad": "Str_Phone",
+   "maske": "Str_Phone",
+   "boy": 256,
+   "modeller": [
+    "Str_Phone"
+   ]
+  },
+  {
+   "ad": "Str_PostBox",
+   "maske": "Str_PostBox",
+   "boy": 1024,
+   "modeller": [
+    "Str_PostBox"
+   ]
+  },
+  {
+   "ad": "Str_TrashCan",
+   "maske": "Str_TrashCan",
+   "boy": 1024,
+   "modeller": [
+    "Str_TrashCan"
    ]
   },
   {
@@ -342,6 +846,14 @@
    "boy": 1024,
    "modeller": [
     "WaitingChairs"
+   ]
+  },
+  {
+   "ad": "WallSconce",
+   "maske": "WallSconce",
+   "boy": 512,
+   "modeller": [
+    "WallSconce"
    ]
   },
   {
