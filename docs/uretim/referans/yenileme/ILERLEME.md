@@ -76,7 +76,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] 49. Mekan kedisi
 - [x] 50. Dekor: halı
 - [x] 51. Dekor: ayaklı lamba
-- [ ] 52. Defterler ve gazete
+- [x] 52. Defterler ve gazete
 
 ## Karakterler 1. tur
 

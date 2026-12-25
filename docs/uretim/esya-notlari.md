@@ -118,3 +118,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 49 | `Shop_Cat` | Turuncu tekir, çan tasmalı; vitrinin altında hareketsiz süs | yeni > 9635 |
 | 50 | `Decor_Rug` | Saçaklı kilim, 1 cm kalın, çarpışması yok | yeni > 10946 |
 | 51 | `Decor_Lamp` | Püsküllü pileli abajur; yalnızca abajur parlar, ışık kaynağı yok | yeni > 8975 |
+| 52 | `Ledger_Open`, `Ledger_Closed`, `Notebook`, `Newspaper` | Açık ve kapalı muhasebe defteri, kalemli not defteri, gazete; okunur yazı yok | yeni > 605, yeni > 767, yeni > 830, yeni > 933 |
