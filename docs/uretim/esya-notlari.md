@@ -100,3 +100,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 26 | `Bar_Front` | Kapitone bordo deri, meşe panel, pirinç ayaklık | 16972 > 10901 |
 | 27 | `Bar_Stool` | Dikişli yuvarlak minder, tornalı gövde, pirinç halka | 3414 > 5018 |
 | 28 | `Bar_Pendant` | Yeşil emaye abajur, pirinç başlık; ışık noktası aynı | 1984 > 5138 |
+| 29 | `Bar_NeonDuck` | Cam boru, ayaklar, ahşap pano; ışık yuvaları aynı | 5668 > 4839 |
