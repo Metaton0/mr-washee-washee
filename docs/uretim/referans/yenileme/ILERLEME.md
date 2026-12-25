@@ -92,7 +92,7 @@ Sıra: Çamaşır makinesi → E1 → karakter 1. tur → E2 → E3 → karakter
 - [x] `glutton`
 - [x] `courier`
 - [x] `thief`
-- [ ] `mechanic`
+- [x] `mechanic`
 - [ ] `rocker`
 - [ ] `office_woman`
 - [ ] `hipster`
