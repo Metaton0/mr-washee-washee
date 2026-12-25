@@ -117,3 +117,4 @@ Her eşya kendi fotoğrafına bakılarak yeniden yapıldı: `docs/uretim/referan
 | 43 | `Dev_Envelope`, `Dev_Bat` | Şişkin zarf, bant sarılı sopa; tutma noktası aynı | 1316 > 555, 6476 > 1555 |
 | 49 | `Shop_Cat` | Turuncu tekir, çan tasmalı; vitrinin altında hareketsiz süs | yeni > 9635 |
 | 50 | `Decor_Rug` | Saçaklı kilim, 1 cm kalın, çarpışması yok | yeni > 10946 |
+| 51 | `Decor_Lamp` | Püsküllü pileli abajur; yalnızca abajur parlar, ışık kaynağı yok | yeni > 8975 |
