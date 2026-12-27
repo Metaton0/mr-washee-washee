@@ -24,10 +24,13 @@ namespace MrWashee.Player
         public const string PushToTalk = "PushToTalk";
         public const string Pause = "Pause";
 
+        /// <summary>Fare tekerleği: seçenek listesinde satır değiştirir.</summary>
+        public const string Scroll = "Scroll";
+
         /// <summary>Player map'inde bulunması gereken tüm action'lar.</summary>
         public static readonly string[] PlayerMapActions =
         {
-            Move, Look, Run, Jump, Crouch, Interact, Punch, Push, Notebook, PushToTalk, Pause,
+            Move, Look, Run, Jump, Crouch, Interact, Punch, Push, Notebook, PushToTalk, Pause, Scroll,
         };
 
         public const string DeviceExit = "Exit";

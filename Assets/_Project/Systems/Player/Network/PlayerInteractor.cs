@@ -10,6 +10,8 @@ namespace MrWashee.Player
     /// Bakılan nesneyle etkileşim (E). Yerel oyuncu her karede kameradan ışın atar, bakılan
     /// <see cref="IInteractable"/>'ı bulur (ekrandaki ipucu için <see cref="FocusChanged"/>).
     /// E'ye basınca istek host'a gider; host mesafeyi doğrular ve nesneye uygular (docs/08: host otoritedir).
+    /// Seçenekli nesnede (<see cref="IChoiceInteractable"/>) E önce listeyi açar (<see cref="Menu"/>), host'a seçim gider.
+    /// Hem açılan hem taşınan eşyada (<see cref="ICarryByHold"/>) kısa basış açar, uzun basış ele alır.
     /// </summary>
     public sealed class PlayerInteractor : NetworkBehaviour
     {
@@ -25,11 +27,26 @@ namespace MrWashee.Player
         private static readonly List<IInteractable> Options = new List<IInteractable>();
 
         private readonly PressBuffer _press = new PressBuffer();
+        private readonly TapOrHold _tap = new TapOrHold();
+        private readonly List<InteractionChoice> _choices = new List<InteractionChoice>();
+        private IChoiceInteractable _asked;
+        private NetworkObject _askedObject;
+        private float _askedSeenAt;
         private NetworkObject _focusedObject;
         private Vector3 _focusPoint;
 
         /// <summary>Yerel oyuncunun baktığı etkileşimli nesne; yoksa null.</summary>
         public IInteractable Focused { get; private set; }
+
+        /// <summary>Açık seçenek listesi (yerel); arayüz çizer.</summary>
+        public ChoiceMenu Menu { get; } = new ChoiceMenu();
+
+        /// <summary>Bakılan nesnede E'yi basılı tutunca ele alınacak eşya; yoksa null.</summary>
+        public GrabbableBody CarryTarget { get; private set; }
+
+        /// <summary>Elinde içki var ve baktığı yerde E'nin başka işi yok: E içkiyi bırakır.</summary>
+        public bool CanPutDown => Focused == null && _avatar != null && HandItems.Of(_avatar.Id.Value).Length > 0
+            && (_grabber == null || (!_grabber.IsHolding && _grabber.Target == null));
 
         /// <summary>Bakılan nesne değişti (yerel). UI ipucunu buna göre gösterir; null = ipucu yok.</summary>
         public event Action<IInteractable> FocusChanged;
@@ -41,27 +58,147 @@ namespace MrWashee.Player
             if (!IsOwner || _input == null || !_input.IsReading)
             {
                 SetFocus(null, null);
+                CloseMenu();
                 _press.Clear();
+                _tap.Cancel();
                 return;
             }
 
             UpdateFocus();
+            if (Menu.IsOpen)
+            {
+                UpdateMenu();
+                return;
+            }
 
             if (_grabber != null && (_grabber.IsHolding || _grabber.HandledInteractThisFrame))
             {
                 _press.Clear();
+                _tap.Cancel();
                 return;
             }
 
             // Hedef nişangâha girmeden hemen önce basılan E kaybolmaz.
             if (_input.InteractPressedThisFrame)
             {
+                if (CanPutDown)
+                {
+                    HandItems.AskPutDown();
+                    return;
+                }
+
                 _press.Press(Time.time, Config.InteractBufferSeconds);
             }
 
-            if (Focused != null && _press.TryUse(Time.time))
+            if (_tap.IsPending)
+            {
+                FinishPress(_tap.Tick(_input.InteractHeld, Time.time, Config.HoldToCarrySeconds));
+            }
+            else if (Focused != null && _press.TryUse(Time.time))
+            {
+                if (CarryTarget != null)
+                {
+                    _tap.Press(Time.time);
+                }
+                else if (!TryOpenMenu())
+                {
+                    Use();
+                }
+            }
+        }
+
+        private void FinishPress(PressKind kind)
+        {
+            if (Focused == null || CarryTarget == null)
+            {
+                _tap.Cancel(); // Basarken bakışını çevirdi.
+            }
+            else if (kind == PressKind.Tap)
             {
                 Use();
+            }
+            else if (kind == PressKind.Hold)
+            {
+                _grabber.TryTake(CarryTarget);
+            }
+        }
+
+        private bool TryOpenMenu()
+        {
+            if (!(Focused is IChoiceInteractable asked) || _focusedObject == null)
+            {
+                return false;
+            }
+
+            asked.GetChoices(_avatar.Id, _choices);
+            if (!Menu.Open(_choices, Time.time))
+            {
+                return false;
+            }
+
+            _asked = asked;
+            _askedObject = _focusedObject;
+            _askedSeenAt = Time.time;
+            _input.EnableSlots(true);
+            if (_grabber != null)
+            {
+                _grabber.Paused = true;
+            }
+
+            return true;
+        }
+
+        private void UpdateMenu()
+        {
+            if (ReferenceEquals(Focused, _asked))
+            {
+                _askedSeenAt = Time.time;
+            }
+
+            if (_askedObject == null || !_askedObject.IsSpawned || !_asked.CanInteract(_avatar.Id)
+                || Time.time - _askedSeenAt > Config.ChoiceKeepSeconds)
+            {
+                CloseMenu();
+                return;
+            }
+
+            _asked.GetChoices(_avatar.Id, _choices);
+            Menu.Refresh(_choices);
+            Menu.Move(-_input.ScrollStep);
+            if (Menu.TryPick(_input.SlotPressedThisFrame, out var choice)
+                || (_input.InteractPressedThisFrame && Menu.TryPickHighlighted(Time.time, Config.ChoiceGuardSeconds, out choice)))
+            {
+                Choose(_askedObject, choice);
+                CloseMenu();
+            }
+        }
+
+        private void Choose(NetworkObject target, int choice)
+        {
+            if (IsServerInitialized)
+            {
+                ServerChoose(target, choice);
+            }
+            else
+            {
+                RequestChoose(target, choice);
+            }
+        }
+
+        private void CloseMenu()
+        {
+            if (!Menu.IsOpen && _asked == null)
+            {
+                return;
+            }
+
+            Menu.Close();
+            _asked = null;
+            _askedObject = null;
+            _input.EnableSlots(false);
+            if (_grabber != null)
+            {
+                _grabber.Paused = false;
             }
         }
 
@@ -157,6 +294,8 @@ namespace MrWashee.Player
 
             _focusedObject = nob;
             Focused = interactable;
+            var carried = interactable is ICarryByHold ? interactable as Component : null;
+            CarryTarget = carried != null && _grabber != null ? carried.GetComponent<GrabbableBody>() : null;
             FocusChanged?.Invoke(interactable);
         }
 
@@ -189,15 +328,32 @@ namespace MrWashee.Player
         [ServerRpc]
         private void RequestInteract(NetworkObject target, Vector3 lookPoint) => ServerInteract(target, lookPoint);
 
-        private void ServerInteract(NetworkObject target, Vector3 lookPoint)
+        [ServerRpc]
+        private void RequestChoose(NetworkObject target, int choice) => ServerChoose(target, choice);
+
+        private void ServerChoose(NetworkObject target, int choice)
         {
+            if (CanReach(target, out _) && Usable(target, _avatar.Id) is IChoiceInteractable asked)
+            {
+                asked.Choose(_avatar.Id, choice);
+            }
+        }
+
+        private bool CanReach(NetworkObject target, out Vector3 closest)
+        {
+            closest = default;
             if (target == null || !target.IsSpawned)
             {
-                return;
+                return false;
             }
 
-            var closest = ClosestPoint(target, _movement.EyePosition);
-            if (!InteractionReach.IsWithinReach(_movement.EyePosition, closest, Config.InteractRange, Config.HostReachTolerance))
+            closest = ClosestPoint(target, _movement.EyePosition);
+            return InteractionReach.IsWithinReach(_movement.EyePosition, closest, Config.InteractRange, Config.HostReachTolerance);
+        }
+
+        private void ServerInteract(NetworkObject target, Vector3 lookPoint)
+        {
+            if (!CanReach(target, out var closest))
             {
                 return;
             }

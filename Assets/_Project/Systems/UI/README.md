@@ -39,7 +39,7 @@ Tasarım: [docs/03](../../../../docs/03-gun-dongusu.md#gün-sonu-hesap-ekranı),
 - `DayReportFlow` (düz C#): `DayEnded(N)` gelince defteri açar. Host "Devam"a basınca `DayReportConfirmed(N)` yayınlar ve kapanır; `Save` gün sonu kaydını bununla alır. İstemcide "Devam" yerine "Host bekleniyor" yazar, defter `DayStarted` gelince kapanır. Açıkken `MoneyChanged` gelirse rakamlar yenilenir (istemcide host'un anlık görüntüsü geç gelebilir).
 - `DayReportModel` (düz C#): defteri `TreasurySnapshot`'tan kurar. **Hesap yapmaz:** her satır Economy'nin kalem kaydı (`LedgerLine`, kalem + para türü + gelir/gider), alttaki tutarlar Economy'nin bakiyesi. Yalnızca sıralar ve gruplar. İstemci host'un anlık görüntüsünü uyguladığı için herkes aynı rakamı görür.
 - `DayReportConfig`: bölümler ve sırası, gizlenen kalemler (`sync`, `save_load`), düzende olmayan kalem için "Diğer".
-  > **Öneri:** Varsayılan gruplama: Çamaşırhane (yıkama ücreti), Gazino (masa, içki, sepet parası, yakalanan hileci), Bahşiş, Kesintiler (yakalanmayan hileci, haraç, rüşvet).
+  > **Öneri:** Varsayılan gruplama: Çamaşırhane (yıkama ücreti), Gazino (masa, içki, sepet parası, yakalanan hileci), Bahşiş, Aklama (kazanç değil, kirlinin temize dönmesi; oyun testinde çamaşırhane geliri sanılıyordu), Kesintiler (yakalanmayan hileci, haraç, rüşvet).
 - `DayReportController`, oyun oturumu kurulunca `Bind(bus, treasury, isHost)` ile bağlanır. `DayReportView` çizer, rakam değiştirmez.
   > **Öneri:** Defter şimdilik ekran üstü greybox (`Prefabs/DayReportBook.prefab`). Masadaki defter ve kameranın inmesi (docs/21) oyun oturumu ve `Player`'ın `IUsableDevice`'ı gelince.
 
@@ -82,6 +82,7 @@ Tasarım: docs/27.
 
 - Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
 - Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
+- `Hud/HudChoiceView.cs`: açık seçenek listesi (`PlayerInteractor.Menu`); kapalı satır soluk yazılır ve nedenini söyler.
 - Sayılar ve renkler: `Data/HudConfig.asset`. Kurulum: `MrWashee/Kurulum/HUD`.
 
 ## Duraklat, ayarlar ve defter (#191)

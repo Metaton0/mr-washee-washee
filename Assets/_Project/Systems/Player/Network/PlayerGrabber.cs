@@ -1,6 +1,7 @@
 using System;
 using FishNet.Connection;
 using FishNet.Object;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Player
@@ -78,14 +79,40 @@ namespace MrWashee.Player
                 return;
             }
 
-            Target = TryFindGrabbable(settings, out var body) ? body : null;
-            if (_input.InteractPressedThisFrame && Target != null)
+            Target = !Paused && TryFindGrabbable(settings, out var body) ? body : null;
+            if (_input.InteractPressedThisFrame && Target != null && !CarriesByHold(Target))
             {
-                _interactFrame = Time.frameCount;
-                SetHeld(body);
-                body.BeginLocalHold(gameObject);
-                RequestGrab(body);
+                Take(Target);
             }
+        }
+
+        /// <summary>E başka işte (seçenek listesi açık): tutma bekler.</summary>
+        public bool Paused { get; set; }
+
+        /// <summary>Kısa basış başka işe yarıyor mu (paket: aç)? Öyleyse tutmayı uzun basışta <see cref="PlayerInteractor"/> ister.</summary>
+        public static bool CarriesByHold(GrabbableBody body) => body.GetComponentInParent<ICarryByHold>() != null;
+
+        /// <summary>Yerel oyuncu: uzun basışla ele alma. Tutulamıyorsa <c>false</c>.</summary>
+        public bool TryTake(GrabbableBody body)
+        {
+            if (_held != null || !CanTake(body))
+            {
+                return false;
+            }
+
+            Take(body);
+            return true;
+        }
+
+        public bool CanTake(GrabbableBody body) => body != null && body.GrabEnabled
+            && GrabRules.CanGrab(body.Mass, Config.Grab.MaxMass, body.IsHeldByOther(LocalConnection != null ? LocalConnection.ClientId : -1));
+
+        private void Take(GrabbableBody body)
+        {
+            _interactFrame = Time.frameCount;
+            SetHeld(body);
+            body.BeginLocalHold(gameObject);
+            RequestGrab(body);
         }
 
         private void UpdateHolding(GrabSettings settings)
@@ -192,13 +219,7 @@ namespace MrWashee.Player
 
             // Gövde NetworkObject'in kökünde ya da bir alt nesnesinde (ör. NPC pelvisi) olabilir.
             body = hit.collider.GetComponentInParent<GrabbableBody>();
-            if (body == null || !body.GrabEnabled)
-            {
-                return false;
-            }
-
-            var localId = LocalConnection != null ? LocalConnection.ClientId : -1;
-            return GrabRules.CanGrab(body.Mass, settings.MaxMass, body.IsHeldByOther(localId));
+            return CanTake(body);
         }
 
         private void Drop(Vector3 velocity, bool isThrow)

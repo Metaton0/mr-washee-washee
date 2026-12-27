@@ -24,6 +24,8 @@ namespace MrWashee.Player
         private InputAction _push;
         private InputAction _pause;
         private InputAction _notebook;
+        private InputAction _scroll;
+        private readonly InputAction[] _slots = new InputAction[3];
 
         private bool _jumpQueued;
 
@@ -45,6 +47,55 @@ namespace MrWashee.Player
         public bool RunHeld => Active && HasFocus && _run.IsPressed();
         public bool CrouchHeld => Active && HasFocus && _crouch.IsPressed();
         public bool InteractPressedThisFrame => Active && HasFocus && _interact.WasPressedThisFrame();
+        /// <summary>E basılı mı (kısa / uzun basış ayrımı).</summary>
+        public bool InteractHeld => Active && HasFocus && _interact.IsPressed();
+
+        /// <summary>Seçenek listesinin sayı tuşu (0'dan); yalnızca liste açıkken okunur. Yoksa null.</summary>
+        public InputAction SlotAction(int index) => index >= 0 && index < _slots.Length ? _slots[index] : null;
+
+        /// <summary>1, 2, 3 tuşları seçenek listesi için açılır / kapanır.</summary>
+        public void EnableSlots(bool enabled)
+        {
+            foreach (var slot in _slots)
+            {
+                if (enabled)
+                {
+                    slot?.Enable();
+                }
+                else
+                {
+                    slot?.Disable();
+                }
+            }
+        }
+
+        /// <summary>Bu karede basılan sayı tuşu (0'dan); yoksa -1.</summary>
+        public int SlotPressedThisFrame
+        {
+            get
+            {
+                for (var i = 0; Active && HasFocus && i < _slots.Length; i++)
+                {
+                    if (_slots[i] != null && _slots[i].enabled && _slots[i].WasPressedThisFrame())
+                    {
+                        return i;
+                    }
+                }
+
+                return -1;
+            }
+        }
+
+        /// <summary>Fare tekerleği: +1 yukarı, -1 aşağı, 0 dönmedi.</summary>
+        public int ScrollStep
+        {
+            get
+            {
+                var turn = Active && HasFocus && _scroll != null ? _scroll.ReadValue<float>() : 0f;
+                return turn > 0.01f ? 1 : turn < -0.01f ? -1 : 0;
+            }
+        }
+
         public bool PunchPressedThisFrame => Active && !HandsBusy && HasFocus && _punch.WasPressedThisFrame();
         public bool PunchReleasedThisFrame => Active && _punch.WasReleasedThisFrame();
         /// <summary>İtme (sağ tık, docs/13).</summary>
@@ -83,6 +134,11 @@ namespace MrWashee.Player
             _push = _map.FindAction(PlayerActions.Push, throwIfNotFound: false);
             _notebook = _map.FindAction(PlayerActions.Notebook, throwIfNotFound: false);
             _pause = _map.FindAction(PlayerActions.Pause, throwIfNotFound: true);
+            _scroll = _map.FindAction(PlayerActions.Scroll, throwIfNotFound: false);
+            var device = _controls.FindActionMap(PlayerActions.DeviceMap, throwIfNotFound: false);
+            _slots[0] = device?.FindAction(PlayerActions.DeviceSlot1, throwIfNotFound: false);
+            _slots[1] = device?.FindAction(PlayerActions.DeviceSlot2, throwIfNotFound: false);
+            _slots[2] = device?.FindAction(PlayerActions.DeviceSlot3, throwIfNotFound: false);
             _map.Enable();
             IsReading = true;
             SetCursorLocked(true);
@@ -96,6 +152,7 @@ namespace MrWashee.Player
             }
 
             _map.Disable();
+            EnableSlots(false);
             IsReading = false;
             _jumpQueued = false;
             SetCursorLocked(false);

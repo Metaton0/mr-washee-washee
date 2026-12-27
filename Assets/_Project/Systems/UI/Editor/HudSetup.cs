@@ -17,6 +17,7 @@ namespace MrWashee.UI.Editor
         private const string ScenePath = "Assets/_Project/Scenes/Venue.unity";
         private const string FontPath = "Assets/_Project/Shared/Localization/Fonts/NotoSans-Regular SDF.asset";
         private const string RootName = "PlayerHud";
+        private const int ChoiceRows = 4;
 
         // Çamaşır etiketi: krem kumaş, kahve yazı, kırmızı tuş kutucuğu.
         private static readonly Color Tag = new Color(0.965f, 0.91f, 0.79f, 0.94f);
@@ -27,7 +28,10 @@ namespace MrWashee.UI.Editor
         {
             new[] { HudPrompt.GrabKey, "Tut", "Grab" }, new[] { HudPrompt.DropKey, "Bırak", "Drop" },
             new[] { HudPrompt.ThrowKey, "Fırlat", "Throw" }, new[] { HudPrompt.SwingKey, "Vur", "Swing" },
-            new[] { "player.prompt.use", "Kullan", "Use" }, new[] { "player.key.mouse_left", "Sol tık", "Left click" }
+            new[] { "player.prompt.use", "Kullan", "Use" }, new[] { "player.key.mouse_left", "Sol tık", "Left click" },
+            new[] { HudPrompt.CarryKey, "Taşı", "Carry" }, new[] { HudPrompt.PutDownKey, "İçkiyi bırak", "Put the drink down" },
+            new[] { HudPrompt.HoldFormatKey, "{0} basılı tut", "Hold {0}" },
+            new[] { "bar.prompt.return_drink", "İçkiyi geri koy", "Put the drink back" }
         };
 
         [MenuItem("MrWashee/Kurulum/HUD")]
@@ -90,6 +94,7 @@ namespace MrWashee.UI.Editor
             Layout(row.GetComponent<HorizontalLayoutGroup>(), 26f, new RectOffset());
             var hints = Enumerable.Range(0, 2).Select(i => MakeHint("Hint" + (i + 1), row, font, round)).ToArray();
 
+            var choices = MakeChoices(root.transform, font, round);
             var view = root.AddComponent<HudView>();
             var so = new SerializedObject(view);
             so.FindProperty("_config").objectReferenceValue = config;
@@ -97,17 +102,68 @@ namespace MrWashee.UI.Editor
             so.FindProperty("_prompt").objectReferenceValue = group;
             so.FindProperty("_promptBody").objectReferenceValue = body;
             so.FindProperty("_note").objectReferenceValue = note;
-            var list = so.FindProperty("_hints");
-            list.arraySize = hints.Length;
-            for (var i = 0; i < hints.Length; i++)
-            {
-                list.GetArrayElementAtIndex(i).objectReferenceValue = hints[i];
-            }
+            so.FindProperty("_choices").objectReferenceValue = choices;
+            Fill(so.FindProperty("_hints"), hints);
 
             so.ApplyModifiedPropertiesWithoutUndo();
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// <summary>Seçenek listesi: nişangâhın sağ altında alt alta satırlar (kişinin yüzünü ve balonunu kapatmaz).</summary>
+        private static HudChoiceView MakeChoices(Transform root, TMP_FontAsset font, Sprite round)
+        {
+            var panel = new GameObject("Choices", typeof(RectTransform), typeof(CanvasGroup), typeof(VerticalLayoutGroup));
+            panel.transform.SetParent(root, false);
+            var body = panel.GetComponent<RectTransform>();
+            body.pivot = new Vector2(0f, 1f);
+            body.anchoredPosition = new Vector2(70f, -40f);
+            var group = panel.GetComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            var column = panel.GetComponent<VerticalLayoutGroup>();
+            Layout(column, 10f, new RectOffset());
+            column.childAlignment = TextAnchor.UpperLeft;
+            column.childForceExpandWidth = true;
+            Fit(panel);
+
+            var plates = new Image[ChoiceRows];
+            var rows = new HudHintView[ChoiceRows];
+            var fades = new CanvasGroup[ChoiceRows];
+            for (var i = 0; i < ChoiceRows; i++)
+            {
+                rows[i] = MakeHint("Choice" + (i + 1), panel.transform, font, round);
+                var layout = rows[i].GetComponent<HorizontalLayoutGroup>();
+                Layout(layout, 14f, new RectOffset(12, 24, 9, 9));
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                plates[i] = rows[i].gameObject.AddComponent<Image>();
+                plates[i].sprite = round;
+                plates[i].type = Image.Type.Sliced;
+                plates[i].pixelsPerUnitMultiplier = 0.45f;
+                plates[i].color = Tag;
+                plates[i].raycastTarget = false;
+                fades[i] = rows[i].gameObject.AddComponent<CanvasGroup>();
+            }
+
+            var view = panel.AddComponent<HudChoiceView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_group").objectReferenceValue = group;
+            so.FindProperty("_body").objectReferenceValue = body;
+            Fill(so.FindProperty("_rows"), rows);
+            Fill(so.FindProperty("_plates"), plates);
+            Fill(so.FindProperty("_fades"), fades);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
+        }
+
+        private static void Fill(SerializedProperty list, Object[] items)
+        {
+            list.arraySize = items.Length;
+            for (var i = 0; i < items.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            }
         }
 
         private static HudHintView MakeHint(string name, Transform parent, TMP_FontAsset font, Sprite round)

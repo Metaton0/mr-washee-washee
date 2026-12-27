@@ -9,7 +9,7 @@ namespace MrWashee.UI
     /// </summary>
     /// <remarks>
     /// Öneri: Varsayılan gruplama docs/03'teki kalemlere göre: Çamaşırhane (yıkama ücreti), Gazino (masa, içki,
-    /// sepet parası, yakalanan hileci), Bahşiş, Kesintiler (yakalanmayan hileci, haraç, rüşvet). Düzende olmayan kalem
+    /// sepet parası, yakalanan hileci), Bahşiş, Aklama (kazanç değil, kirli paranın temize dönmesi), Kesintiler (yakalanmayan hileci, haraç, rüşvet). Düzende olmayan kalem
     /// "Diğer"de görünür, hiçbiri kaybolmaz.
     /// </remarks>
     [CreateAssetMenu(menuName = "MrWashee/UI/Day Report Config", fileName = "DayReportConfig")]
@@ -21,6 +21,7 @@ namespace MrWashee.UI
             new DayReportSectionDefinition("section.casino", MoneyCategories.TableIncome, MoneyCategories.Drink,
                 MoneyCategories.BasketMoney, MoneyCategories.CaughtCheaterBounty),
             new DayReportSectionDefinition("section.tips", MoneyCategories.Tip),
+            new DayReportSectionDefinition("section.laundering", MoneyCategories.Laundering),
             new DayReportSectionDefinition("section.deductions", MoneyCategories.UncaughtCheaterPenalty,
                 MoneyCategories.GangProtection, MoneyCategories.PoliceBribe)
         };

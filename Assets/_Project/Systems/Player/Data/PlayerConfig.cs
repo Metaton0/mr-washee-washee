@@ -40,6 +40,12 @@ namespace MrWashee.Player
         [SerializeField, Range(0f, 0.3f)] private float _interactAimRadius = 0.12f;
         [Tooltip("Hedefe bakmadan hemen önce basılan E bu kadar süre (sn) hatırlanır.")]
         [SerializeField, Range(0f, 0.5f)] private float _interactBufferSeconds = 0.2f;
+        [Tooltip("Hem kullanılan hem taşınan eşyada (paket) E bu kadar basılı tutulursa ele alınır (sn).")]
+        [SerializeField, Range(0.1f, 1f)] private float _holdToCarrySeconds = 0.3f;
+        [Tooltip("Seçenek listesi açıldıktan sonra ikinci E bu kadar süre seçim sayılmaz (sn).")]
+        [SerializeField, Range(0f, 1f)] private float _choiceGuardSeconds = 0.25f;
+        [Tooltip("Bakış kayınca seçenek listesi bu kadar bekler, sonra kapanır (sn).")]
+        [SerializeField, Range(0f, 2f)] private float _choiceKeepSeconds = 0.6f;
         [Tooltip("Bakış ışınının çarptığı katmanlar.")]
         [SerializeField] private LayerMask _interactLayers = ~0;
 
@@ -128,11 +134,11 @@ namespace MrWashee.Player
         [Tooltip("Tutulabilecek en ağır eşya (kg).")]
         [SerializeField, Min(0.1f)] private float _maxGrabMass = 40f;
         [Tooltip("Hafif eşyanın fırlatma hızı (m/sn).")]
-        [SerializeField, Min(0f)] private float _throwSpeed = 12f;
+        [SerializeField, Min(0f)] private float _throwSpeed = 17f;
         [Tooltip("Bu kütleye kadar tam hız; daha ağırı orantılı yavaş (kg).")]
-        [SerializeField, Min(0.1f)] private float _throwReferenceMass = 5f;
+        [SerializeField, Min(0.1f)] private float _throwReferenceMass = 8f;
         [Tooltip("En ağır eşyanın bile alacağı en düşük hız oranı.")]
-        [SerializeField, Range(0f, 1f)] private float _throwMinSpeedFraction = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float _throwMinSpeedFraction = 0.55f;
         [Tooltip("Fırlatılan eşya elden çıkar ve bakılan çizgiyle bu uzaklıkta buluşur (m).")]
         [SerializeField, Min(1f)] private float _throwFocus = 6f;
         [Tooltip("Yere serilen oyuncunun elindekinin öne savrulma hızı (m/sn).")]
@@ -160,6 +166,9 @@ namespace MrWashee.Player
         public float HostReachTolerance => _hostReachTolerance;
         public float InteractAimRadius => _interactAimRadius;
         public float InteractBufferSeconds => _interactBufferSeconds;
+        public float HoldToCarrySeconds => _holdToCarrySeconds;
+        public float ChoiceGuardSeconds => _choiceGuardSeconds;
+        public float ChoiceKeepSeconds => _choiceKeepSeconds;
         public LayerMask InteractLayers => _interactLayers;
         public float HolderCollisionClearance => _holderCollisionClearance;
         public float HolderCollisionRestoreTime => _holderCollisionRestoreTime;
