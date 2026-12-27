@@ -30,6 +30,7 @@ dotnet run --project tools/balance-sim -- 150 pct CctvPrice=1200   # bir sayıy�
 
 ## Bilinen sınırlar
 
+- Müşteri oynayan birinin yanına oturur, tek kalan 10 sn'de bir başka masaya geçer ya da barda bekler sayılır; yürüme ve 12 sn'lik bekleme yok.
 - Oyuncu davranışı kaba bir modeldir (dikkat payı, olasılıklar). Sonuçlar oyun testiyle doğrulanmalı.
 - Barmenin boş rollere vekilliği: dikkat boş rol sayısına bölünür ve ×`StandInSlowdown` yavaşlar (varsayım).
 - "Polis 4 m içinde" oyunda da simülasyonda da "polis çamaşırhanede" diye sayılır (Suspicion `IncidentWatch`).

@@ -10,7 +10,8 @@ namespace MrWashee.Bar
     public sealed class BarRules
     {
         public BarRules(int drinkPrice, float drinkMoodGain, float drinkPlayTimeBonus, int maxEffectiveDrinks,
-            int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable, IEnumerable<BarAppetite> appetites = null)
+            int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable, IEnumerable<BarAppetite> appetites = null,
+            int barWaitIncome = 0, float barWaitSeconds = 10f)
         {
             if (drinkPrice < 0)
             {
@@ -42,6 +43,13 @@ namespace MrWashee.Bar
                 throw new ArgumentOutOfRangeException(nameof(seatsPerTable), "Masada en az bir koltuk olmalı.");
             }
 
+            if (barWaitIncome < 0 || !(barWaitSeconds > 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(barWaitIncome), "Barda bekleyenin geliri negatif, aralığı sıfır olamaz.");
+            }
+
+            BarWaitIncome = barWaitIncome;
+            BarWaitSeconds = barWaitSeconds;
             DrinkPrice = drinkPrice;
             DrinkMoodGain = drinkMoodGain;
             DrinkPlayTimeBonus = drinkPlayTimeBonus;
@@ -66,6 +74,11 @@ namespace MrWashee.Bar
             typeId != null && _appetites.TryGetValue(typeId, out var appetite)
                 ? appetite
                 : new BarAppetite(typeId ?? string.Empty, DrinkPrice, DrinkMoodGain, DrinkPlayTimeBonus, MaxEffectiveDrinks);
+
+        /// <summary>Barda bekleyen kişi başına, <see cref="BarWaitSeconds"/>'de bir kirli gelir (₺; öneri).</summary>
+        public int BarWaitIncome { get; }
+
+        public float BarWaitSeconds { get; }
 
         /// <summary>İçki başına kirli gelir (₺). docs/10: 15.</summary>
         public int DrinkPrice { get; }

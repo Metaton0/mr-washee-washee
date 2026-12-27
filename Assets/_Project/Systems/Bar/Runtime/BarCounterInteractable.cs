@@ -1,3 +1,4 @@
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using MrWashee.Shared;
@@ -6,7 +7,8 @@ using UnityEngine;
 namespace MrWashee.Bar
 {
     /// <summary>
-    /// Bar tezgahı: barmen E'ye basınca eline bir içki alır ("E · İçki al"). Kimin elinde içki olduğu herkese
+    /// Bar tezgahı: barmen E'ye basınca eline bir içki alır ("E · İçki al"), elinde varken geri koyar. Tezgahtan uzaktayken
+    /// de bırakabilir (<see cref="HandItems.AskPutDown"/>): bardak yere düşer. Kimin elinde içki olduğu herkese
     /// <see cref="SyncHashSet{T}"/> ile gider (masadaki <see cref="DrinkTableSpot"/> ipucu buna bakar).
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
@@ -20,10 +22,17 @@ namespace MrWashee.Bar
         [Tooltip("Etkileşim ipucunun metin anahtarı (UI tablosu).")]
         [SerializeField] private string _promptKey = "bar.prompt.take_drink";
 
+        [Tooltip("Elinde içki varken tezgahtaki ipucu (UI tablosu).")]
+        [SerializeField] private string _returnPromptKey = "bar.prompt.return_drink";
+
         private readonly SyncHashSet<int> _carriers = new SyncHashSet<int>();
         private BarService _service;
+        private ISessionDirectory _directory;
 
-        public string PromptKey => _promptKey;
+        /// <summary>İpucunu yalnızca yerel oyuncu okur; elinde içki varsa "geri koy" yazar.</summary>
+        public string PromptKey => LocalCarries ? _returnPromptKey : _promptKey;
+
+        private bool LocalCarries => LocalConnection != null && LocalConnection.ClientId >= 0 && IsCarrying(PlayerOf(LocalConnection));
 
         public BarController Controller => _controller;
 
@@ -47,7 +56,7 @@ namespace MrWashee.Bar
         public bool IsCarrying(PlayerId player) => _carriers.Contains(player.Value);
 
         public bool CanInteract(PlayerId actor) =>
-            _controller != null && !IsCarrying(actor); // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
+            _controller != null; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
 
         public void Interact(PlayerId actor)
         {
@@ -55,8 +64,60 @@ namespace MrWashee.Bar
             if (IsServerInitialized && service != null)
             {
                 BindService(service);
-                service.TakeDrink(actor);
+                if (!service.PutDown(actor))
+                {
+                    service.TakeDrink(actor);
+                }
             }
+        }
+
+        /// <inheritdoc />
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            HandItems.PutDownAsked += AskPutDown;
+        }
+
+        /// <inheritdoc />
+        public override void OnStopClient()
+        {
+            HandItems.PutDownAsked -= AskPutDown;
+            base.OnStopClient();
+        }
+
+        private void AskPutDown()
+        {
+            if (LocalCarries)
+            {
+                RequestPutDown();
+            }
+        }
+
+        /// <summary>Oyuncu yalnızca kendi elindekini bırakabilir: kim olduğu bağlantısından bulunur.</summary>
+        [ServerRpc(RequireOwnership = false)]
+        private void RequestPutDown(NetworkConnection sender = null)
+        {
+            var service = _controller != null ? _controller.Service : null;
+            if (service == null || sender == null)
+            {
+                return;
+            }
+
+            BindService(service);
+            var player = PlayerOf(sender);
+            if (service.PutDown(player))
+            {
+                RpcDropped(player.Value);
+            }
+        }
+
+        [ObserversRpc]
+        private void RpcDropped(int player) => HandItems.NotifyDropped(player);
+
+        private PlayerId PlayerOf(NetworkConnection connection)
+        {
+            _directory = _directory ?? SessionDirectoryLookup.FindDirectory();
+            return SessionDirectoryLookup.Resolve(_directory, connection.ClientId);
         }
 
         private void Awake() => _carriers.OnChange += OnCarrierChanged;

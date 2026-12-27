@@ -16,6 +16,8 @@ namespace MrWashee.Tables
     /// (<see cref="MoneyCategories.TableIncome"/>) kasaya yazılır.
     /// Koltuk: <see cref="CustomerRouted.SlotIndex"/> (Customers'ın ayırdığı koltuk) açık ve boşsa o, değilse ilk boş koltuk.
     /// Oturunca <see cref="CustomerSeated"/>, kalkınca <see cref="CustomerUnseated"/> (hile sistemi dinler).
+    /// Müşteri gazinoda yer değiştirince (<see cref="CustomerPlaceChanged"/>) koltuğu da değişir; barda bekleyen masada sayılmaz,
+    /// masaya para bırakmaz.
     /// </remarks>
     public sealed class CasinoTables : ICasinoTables, IDisposable
     {
@@ -55,7 +57,8 @@ namespace MrWashee.Tables
             if (_isAuthority)
             {
                 _subscriptions.Add(bus.Subscribe<CustomerRouted>(OnCustomerRouted));
-                _subscriptions.Add(bus.Subscribe<CustomerLeft>(OnCustomerLeft));
+                _subscriptions.Add(bus.Subscribe<CustomerLeft>(e => Unseat(e.CustomerId)));
+                _subscriptions.Add(bus.Subscribe<CustomerPlaceChanged>(OnPlaceChanged));
             }
         }
 
@@ -209,8 +212,22 @@ namespace MrWashee.Tables
                 return;
             }
 
+            Seat(e.CustomerId, e.TypeId, e.SlotIndex);
+        }
+
+        private void OnPlaceChanged(CustomerPlaceChanged e)
+        {
+            Unseat(e.CustomerId);
+            if (e.Place == CasinoPlace.Table)
+            {
+                Seat(e.CustomerId, e.TypeId, e.SeatIndex);
+            }
+        }
+
+        private void Seat(int customerId, string typeId, int wanted)
+        {
             var openSeats = TableCount * _rules.SeatsPerTable;
-            var seat = e.SlotIndex >= 0 && e.SlotIndex < openSeats && _seats[e.SlotIndex] < 0 ? e.SlotIndex : -1;
+            var seat = wanted >= 0 && wanted < openSeats && _seats[wanted] < 0 ? wanted : -1;
             for (var i = 0; seat < 0 && i < openSeats; i++)
             {
                 if (_seats[i] < 0)
@@ -224,19 +241,19 @@ namespace MrWashee.Tables
                 return;
             }
 
-            _seats[seat] = e.CustomerId;
-            _seatTypes[seat] = e.TypeId;
-            CustomerSeated?.Invoke(e.CustomerId, e.TypeId, seat / _rules.SeatsPerTable);
+            _seats[seat] = customerId;
+            _seatTypes[seat] = typeId;
+            CustomerSeated?.Invoke(customerId, typeId, seat / _rules.SeatsPerTable);
         }
 
-        private void OnCustomerLeft(CustomerLeft e)
+        private void Unseat(int customerId)
         {
-            var seat = FindSeat(e.CustomerId);
+            var seat = FindSeat(customerId);
             if (seat >= 0)
             {
                 _seats[seat] = -1;
                 _seatTypes[seat] = null;
-                CustomerUnseated?.Invoke(e.CustomerId, seat / _rules.SeatsPerTable);
+                CustomerUnseated?.Invoke(customerId, seat / _rules.SeatsPerTable);
             }
         }
 

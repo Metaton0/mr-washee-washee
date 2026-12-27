@@ -25,15 +25,33 @@ namespace MrWashee.Bar
             Roles = roles;
             if (isHost && _config != null && bus != null && treasury != null)
             {
+                _alarmStarted = bus.Subscribe<AlarmStarted>(_ => _paused = true);
+                _alarmEnded = bus.Subscribe<AlarmEnded>(_ => _paused = false);
                 Service = new BarService(_config.CreateRules(), bus, treasury, roles, seed.CreateRandom("Bar"));
             }
         }
+
+        private void Update()
+        {
+            if (!_paused)
+            {
+                Service?.Tick(Time.deltaTime);
+            }
+        }
+
+        // Alarm sürerken bar da durur (masalar gibi, #164).
+        private bool _paused;
+        private System.IDisposable _alarmStarted;
+        private System.IDisposable _alarmEnded;
 
         /// <summary>Oyuncu barmen mi (rol servisi yoksa herkes)? İstemcide ipucu için.</summary>
         public bool IsBartender(PlayerId player) => Roles == null || Roles.GetRole(player) == RoleId.Bartender;
 
         private void Unbind()
         {
+            _alarmStarted?.Dispose();
+            _alarmEnded?.Dispose();
+            _paused = false;
             Service?.Dispose();
             Service = null;
             Roles = null;

@@ -24,6 +24,9 @@ namespace MrWashee.Balance
         public int TipMin;
         public int TipMax;
         public float TipMoodThreshold;
+        /// <summary>Oynayacak kimse çıkana kadar barda bekleyenin bıraktığı para ve aralığı.</summary>
+        public int BarWaitIncome;
+        public float BarWaitSeconds;
 
         // TableConfig
         public int StartingTables;

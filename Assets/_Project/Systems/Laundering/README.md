@@ -34,7 +34,7 @@ Dinlenen (host): `LaunderLoadFinished` (Machines), `DayStarted`, `DayEnded`, `Ba
 
 Yayınlanan (`Shared/Events/LaunderingEvents.cs`): `LaunderLoadStarted { MachineIndex, Amount, OverThreshold }`, `MoneyLaundered { MachineIndex, CleanAmount }`, `CashOutQueueChanged { PendingTickets }`; ayrıca `SuspicionIncident` (eşik üstü, işaretli para).
 
-Kasa kalemleri (`Economy.MoneyCategories`): `laundering`, `cash_out`. Gün sonu defterinde `laundering` çamaşırhane, `cash_out` gazino bölümünde.
+Kasa kalemleri (`Economy.MoneyCategories`): `laundering`, `cash_out`. Gün sonu defterinde `laundering` kendi bölümünde ("Aklama"), `cash_out` gazino bölümünde.
 
 ## Sahnede
 

@@ -550,5 +550,52 @@ namespace MrWashee.Tables.Tests
             _bus.Publish(new PowerChanged(false));
             Assert.IsFalse(cheating.IsCheater(1));
         }
+
+        [Test]
+        public void CheaterBackFromTheBar_CheatsAgain_AndIsNotRolledTwice()
+        {
+            Create(Rules());
+            _bus.Publish(new DayStarted(3));
+            Seat(1);
+            AdvanceUntilSign(1);
+            Assert.AreEqual(Sleeve.Id, _cheating.MethodOf(1));
+
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+            for (var i = 0; i < 300; i++)
+            {
+                _cheating.Tick(0.1f);
+            }
+
+            Assert.IsFalse(_cheating.IsSignActive(1), "Barda hile yapılmaz.");
+            Assert.AreEqual(CheatAccusationResult.NotAtTable, _cheating.Accuse(Spotter, 1));
+
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Table, 4));
+            AdvanceUntilSign(1);
+            Assert.IsTrue(_cheating.ReportSighting(Spotter, 1));
+            Assert.AreEqual(CheatAccusationResult.Caught, _cheating.Accuse(Spotter, 1));
+            Assert.AreEqual(1, _caught.Single().TableIndex);
+        }
+
+        [Test]
+        public void InnocentCustomer_StaysInnocentAfterChangingPlaces()
+        {
+            Create(Rules(chance: 0.5f));
+            _bus.Publish(new DayStarted(3));
+            var innocent = -1;
+            for (var id = 1; id <= 8 && innocent < 0; id++)
+            {
+                Seat(id);
+                innocent = _cheating.MethodOf(id).Length == 0 ? id : -1;
+            }
+
+            Assert.Greater(innocent, 0, "Tohum herkesi hileci yaptı.");
+            for (var i = 0; i < 20; i++)
+            {
+                _bus.Publish(new CustomerPlaceChanged(innocent, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+                _bus.Publish(new CustomerPlaceChanged(innocent, "regular", CasinoPlace.Table, 7));
+            }
+
+            Assert.IsEmpty(_cheating.MethodOf(innocent), "Masa değiştirmek yeni zar attırmaz.");
+        }
     }
 }
