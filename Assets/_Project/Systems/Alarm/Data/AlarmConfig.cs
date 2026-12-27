@@ -35,6 +35,9 @@ namespace MrWashee.Alarm
         [SerializeField] private string _askLine = "cop.inspect.ask";
         [SerializeField] private string[] _exposedLines = { "cop.inspect.exposed.1", "cop.inspect.exposed.2", "cop.inspect.exposed.3" };
         [SerializeField] private string[] _hiddenLines = { "cop.inspect.hidden.1", "cop.inspect.hidden.2", "cop.inspect.hidden.3" };
+        [Tooltip("Kapalı dolaba bakınca (oda bulunmadı) ve zil çalmadığı için arkadaki müziği duyunca.")]
+        [SerializeField] private string _shelfLine = "cop.inspect.shelf";
+        [SerializeField] private string _heardLine = "cop.inspect.heard";
         [SerializeField] private string _cleanLine = "cop.inspect.clean";
         [SerializeField] private string _caughtLine = "cop.inspect.caught";
 
@@ -50,6 +53,8 @@ namespace MrWashee.Alarm
 
         public string AskLine => _askLine;
         public string CleanLine => _cleanLine;
+        public string ShelfLine => _shelfLine;
+        public string HeardLine => _heardLine;
         public string CaughtLine => _caughtLine;
         public string ExposedLine(int i) => Pick(_exposedLines, i);
         public string HiddenLine(int i) => Pick(_hiddenLines, i);

@@ -7,11 +7,11 @@ using UnityEngine;
 namespace MrWashee.Orders
 {
     /// <summary>
-    /// Kargo paketi (docs/26 §4): fiziksel kutu, <see cref="GrabbableBody"/> ile taşınır ve fırlatılır; E ile açılır.
+    /// Kargo paketi (docs/26 §4): fiziksel kutu, <see cref="GrabbableBody"/> ile taşınır ve fırlatılır; E'ye basınca açılır, basılı tutunca ele alınır.
     /// Hırsız kaptığında kutu kinematik olur ve her makinede onun iki elinin arasında durur, düşünce yeniden tutulabilir.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class OrderPackage : NetworkBehaviour, IInteractable
+    public sealed class OrderPackage : NetworkBehaviour, IInteractable, ICarryByHold
     {
         [SerializeField] private GrabbableBody _grab;
         [SerializeField] private string _promptKey = "orders.package.open";

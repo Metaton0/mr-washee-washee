@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace MrWashee.Orders
@@ -66,6 +67,31 @@ namespace MrWashee.Orders
         [Min(1f)][SerializeField] private float _npcGiveUpSeconds = 40f;
         [Tooltip("İşini bitiren NPC çıkışta bu kadar sn sonra silinir.")]
         [Min(0f)][SerializeField] private float _despawnSeconds = 1f;
+
+        [Header("Sözler (Öneri, oyun testi)")]
+        [Tooltip("Kuryenin paketi bırakınca söylediği (Dialogue tablosu); biri rastgele seçilir.")]
+        [SerializeField] private string[] _courierLines = Array.Empty<string>();
+        [Tooltip("Açılan paketin üstünde yazan (UI tablosu; {0} eşya, {1} adet): stoğa giren, yerleştirilecek eşya.")]
+        [SerializeField] private string _stockedKey = "orders.package.stocked";
+        [SerializeField] private string _placeableKey = "orders.package.placeable";
+        [SerializeField, Min(0.5f)] private float _speechSeconds = 5f;
+        [Tooltip("Balonun yüksekliği (m): kuryenin ayağından, paketin ortasından.")]
+        [SerializeField] private Vector2 _speechHeight = new Vector2(2.1f, 0.9f);
+        [SerializeField, Min(0.1f)] private float _speechSize = 1.6f;
+        [Tooltip("Müşterinin balonuyla aynı yazı tipi ve malzeme (Sipariş kurulumu bağlar).")]
+        [SerializeField] private TMP_FontAsset _speechFont;
+        [SerializeField] private Material _speechBubble;
+
+        public IReadOnlyList<string> CourierLines => _courierLines;
+        public float SpeechSeconds => _speechSeconds;
+        public float CourierSpeechHeight => _speechHeight.x;
+        public float PackageSpeechHeight => _speechHeight.y;
+        public float SpeechSize => _speechSize;
+        public TMP_FontAsset SpeechFont => _speechFont;
+        public Material SpeechBubble => _speechBubble;
+
+        /// <summary>Açılan paketin mesajının anahtarı.</summary>
+        public string OpenedKey(bool placeable) => placeable ? _placeableKey : _stockedKey;
 
         public IReadOnlyList<CatalogEntry> CatalogEntries => _catalog;
         public float CourierSpeed => _courierSpeed;

@@ -51,6 +51,8 @@ namespace MrWashee.Alarm.Editor
             new[] { "cop.inspect.hidden.1", "Hm. Çamaşır.", "Hm. Laundry." },
             new[] { "cop.inspect.hidden.2", "Yine çamaşır.", "More laundry." },
             new[] { "cop.inspect.hidden.3", "Güzel katlamışsınız.", "Nicely folded." },
+            new[] { "cop.inspect.shelf", "Deterjan rafıymış.", "Just a shelf of detergent." },
+            new[] { "cop.inspect.heard", "Bu rafın arkasından müzik geliyor.", "There's music coming from behind this shelf." },
             new[] { "cop.inspect.clean", "Şey… Kusura bakmayın, kolay gelsin.", "Er… Sorry to bother you. Carry on." },
             new[] { "cop.inspect.caught", "Bu iş burada bitmedi.", "This isn't over." }
         };
@@ -85,6 +87,16 @@ namespace MrWashee.Alarm.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[AlarmSetup] Tamam");
+        }
+
+        /// <summary>Yalnızca metinler; sahneye ve prefab'a dokunmaz.</summary>
+        [MenuItem("MrWashee/Kurulum/Alarm metinleri")]
+        public static void Texts()
+        {
+            AddTexts(LocTables.UI, UiTexts);
+            AddTexts(LocTables.Customers, CustomerTexts);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[AlarmSetup] Metinler tamam");
         }
 
         private static GameObject BuildPrefab(AlarmConfig config)

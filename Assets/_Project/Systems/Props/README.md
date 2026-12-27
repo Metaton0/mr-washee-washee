@@ -61,9 +61,11 @@ Müşteri gerçek sandalyeye oturunca greybox tabure çıkmaz (Customers `Custom
 
 > **Öneri:** Vitrin her ön duvarın ortasında, yerden 50 cm yukarıda. Şişeler barın arka rafında. 3. masa geliştirme alınmadan da görünür (masa sayısı Tables'ta).
 
+`PropsController` `Venue.unity`'de durur (`MrWashee/Kurulum/Props (kırılma hesabı)`); o olmadan kırılan eşya ne tamir olur ne para keser. `PropSizeTests.VenueScene_CountsBrokenProps` bunu denetler.
+
 ## Öneriler (tasarımda yok, onay bekliyor)
 
-> **Öneri:** Hız eşikleri: şişe 3, sandalye 4, cam 5, masa 7 m/sn. Fırlatma hızı 12 m/sn olduğu için fırlatılan sandalye şişeyi ve camı kırar. Masa ancak çok sert çarpmayla kırılır (fırlayan beden). Kütle hesaba katılmıyor, yalnızca hıza bakılıyor.
+> **Öneri:** Hız eşikleri: şişe 3, sandalye 4, cam 5, masa 7 m/sn. Fırlatma hızı 17 m/sn olduğu için fırlatılan sandalye şişeyi ve camı kırar. Masa ancak çok sert çarpmayla kırılır (fırlayan beden). Kütle hesaba katılmıyor, yalnızca hıza bakılıyor.
 
 > **Öneri:** Çarpmayı eşyayı simüle eden makine görür; fırlatan istemci host'a bildirir. Host sahiplik ve mesafe (3 m) doğrular, hızı sınırlar, bağlantı başına bütçe uygular (1 sn'de en çok 6 bildirim, `ImpactReportBudget`). **Kalan risk:** host temasın gerçekten olduğunu doğrulamaz (fırlatılan cismin fiziği istemcide). Değiştirilmiş bir istemci, sahibi olduğu cismin 3 m yakınındaki eşyayı temassız kırdırabilir; co-op'ta kabul edildi (docs/13 "cömert tolerans").
 
@@ -113,7 +115,6 @@ Doğrulama (host, Play Mode, 2026-12-16):
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Sahneye yerleştirme:** `Venue`'deki şişe, sandalye, masa ve camların bu prefab'larla değiştirilmesi, `PropsController.Bind` çağrısı.
 - **Perde:** "Yırtılır" (40 ₺) durumu Venue'deki perdeye bağlı; bu görevde yok.
 - **Saçılan eşyalar:** Kağıt, kart, fiş, çamaşır (kırılmaz, saçılır) bu görevde yok.
 - **Fırlayan beden:** Ragdoll NPC'nin (Combat, #16) çarpması aynı yoldan sayılır. Ragdoll host'ta simüle edildiği için host doğrudan görür.

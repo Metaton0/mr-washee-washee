@@ -44,3 +44,14 @@ MonoBehaviour:
   _dropSpacing: 0.9
   _npcGiveUpSeconds: 40
   _despawnSeconds: 1
+  _courierLines:
+  - orders.courier.line1
+  - orders.courier.line2
+  - orders.courier.line3
+  _stockedKey: orders.package.stocked
+  _placeableKey: orders.package.placeable
+  _speechSeconds: 5
+  _speechHeight: {x: 2.1, y: 0.9}
+  _speechSize: 1.6
+  _speechFont: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _speechBubble: {fileID: 2100000, guid: 457631a270498d644a5fdba8ebe751dd, type: 2}

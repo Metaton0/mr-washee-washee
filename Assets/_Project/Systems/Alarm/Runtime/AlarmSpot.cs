@@ -37,8 +37,20 @@ namespace MrWashee.Alarm
         private float _shown;
         private bool _wasHidden;
 
-        /// <summary>Durumu okunan geçit (dönen dolap); yoksa <c>null</c>.</summary>
+        /// <summary>Örtülmeyen, kendi açılıp kapanan şey: gizli geçit (dönen dolap).</summary>
+        public bool IsGate => _cover == null;
+
+        /// <summary>Durumu okunan geçit; henüz sahnede değilse <c>null</c>.</summary>
         public IPassageState Passage { get; private set; }
+
+        /// <summary>Odalar ayrı sahnelerden gelir; dolap bu nesneden sonra yüklenmiş olabilir.</summary>
+        internal void FindPassage()
+        {
+            if (IsGate && Passage == null)
+            {
+                Passage = FindFirstObjectByType<SecretCabinet>();
+            }
+        }
 
         public string PromptKey => _promptKey;
 
@@ -76,7 +88,7 @@ namespace MrWashee.Alarm
             }
             else
             {
-                Passage = FindFirstObjectByType<SecretCabinet>();
+                FindPassage();
             }
 
             SetActive(false);

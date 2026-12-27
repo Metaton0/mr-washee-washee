@@ -29,5 +29,15 @@ namespace MrWashee.Props.Tests
             Assert.IsNotNull(seat);
             Assert.That(seat.position.y, Is.InRange(0.4f, 0.5f), "Oturma yüksekliği ~45 cm.");
         }
+
+        [Test]
+        public void VenueScene_CountsBrokenProps()
+        {
+            // Oyun testi: hesabı tutan nesne sahnede yoktu, kırılan camın ve masanın parası kesilmiyordu.
+            var scene = System.IO.File.ReadAllText("Assets/_Project/Scenes/Venue.unity");
+            var guid = UnityEditor.AssetDatabase.AssetPathToGUID("Assets/_Project/Systems/Props/Runtime/PropsController.cs");
+            Assert.IsNotEmpty(guid);
+            StringAssert.Contains(guid, scene);
+        }
     }
 }
