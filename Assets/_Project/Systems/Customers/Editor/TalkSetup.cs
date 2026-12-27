@@ -166,7 +166,7 @@ namespace MrWashee.Customers.Editor
             street.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetLines(SerializedProperty list, string table, string key, string[][] lines)
+        internal static void SetLines(SerializedProperty list, string table, string key, string[][] lines)
         {
             list.arraySize = lines.Length;
             for (var i = 0; i < lines.Length; i++)
@@ -178,7 +178,7 @@ namespace MrWashee.Customers.Editor
         }
 
         /// <summary>Tabloda elle düzeltilmiş metne dokunmaz.</summary>
-        private static void AddText(string tableName, string key, string turkish, string english)
+        internal static void AddText(string tableName, string key, string turkish, string english)
         {
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
             if (collection.SharedData.GetEntry(key) == null)

@@ -92,7 +92,7 @@ namespace MrWashee.Machines.Tests
         }
 
         [Test]
-        public void RoutedCustomer_WashesOnWorkingMachine_AndPaysCleanFeeWhenDone()
+        public void RoutedCustomer_PaysAtTheCounter_AndWashesOnWorkingMachine()
         {
             var machines = Host();
             _bus.Publish(new DayStarted(1));
@@ -100,11 +100,13 @@ namespace MrWashee.Machines.Tests
             Route(7, 2);
             Assert.AreEqual(MachineStatus.Washing, machines.GetStatus(2));
 
+            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance, "Ücret makineye gönderilince ödenir.");
+
             machines.Tick(Wash - 1f);
-            Assert.AreEqual(StartMoney, _treasury.CleanBalance, "Yıkama bitmeden ücret yok.");
+            Assert.IsEmpty(_washed);
 
             machines.Tick(1f);
-            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance);
+            Assert.AreEqual(StartMoney + Fee, _treasury.CleanBalance, "Bitince bir daha ödemez.");
             Assert.AreEqual(MachineStatus.Idle, machines.GetStatus(2));
             Assert.AreEqual(1, _washed.Count);
             Assert.AreEqual(7, _washed[0].CustomerId);

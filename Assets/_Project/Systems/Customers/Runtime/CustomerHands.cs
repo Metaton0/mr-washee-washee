@@ -124,7 +124,7 @@ namespace MrWashee.Customers
             _moment.Work = Toward(_moment.Work, _moment.Act == StandAct.Machine, _moveSeconds);
             _moment.Put = Toward(_moment.Put, _moment.Act == StandAct.PutBasket, _moves.PutSeconds);
             _moment.Peek = Toward(_moment.Peek, _peeking, _moveSeconds);
-            _moment.Seat = Toward(_moment.Seat, _seated, _moveSeconds);
+            _moment.Seat = Toward(_moment.Seat, _seated || _act.Sits(), _moveSeconds);
             _pose = _moves.Pose(_moment);
             if (_pose.Left || _pose.Right)
             {

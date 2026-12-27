@@ -19,6 +19,9 @@ MonoBehaviour:
   _serviceSecondsMin: 170
   _serviceSecondsMax: 220
   _insistChance: 0
+  _needsCompany: 1
+  _casinoCuriosity: 0
+  _comesBack: 0
   _walkSpeed: 0.95
   _lookId: diva
   _tableMoodLossPer10s: 3

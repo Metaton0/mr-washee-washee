@@ -5,6 +5,7 @@
         "MrWashee.Shared",
         "MrWashee.Customers",
         "MrWashee.Characters",
+        "MrWashee.Venue",
         "MrWashee.Venue.Editor",
         "FishNet.Runtime",
         "Unity.Localization",

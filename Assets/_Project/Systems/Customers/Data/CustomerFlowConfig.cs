@@ -12,6 +12,16 @@ namespace MrWashee.Customers
     [CreateAssetMenu(menuName = "MrWashee/Customers/Flow Config", fileName = "CustomerFlowConfig")]
     public sealed class CustomerFlowConfig : ScriptableObject
     {
+        /// <summary>Müşterinin kendi kendine söylediği cümleler.</summary>
+        [Serializable]
+        public struct MomentLines
+        {
+            public CustomerMoment Moment;
+
+            [Tooltip("Customers tablosu; biri rastgele seçilir.")]
+            public string[] Keys;
+        }
+
         /// <summary>Bir rastgele olayın getirdiği müşteriler (docs/30).</summary>
         [Serializable]
         public struct EventGuests
@@ -100,6 +110,27 @@ namespace MrWashee.Customers
         [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
         [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
 
+        [Header("Hile suçlaması (docs/11)")]
+        [Tooltip("Masum biri hileci diye suçlanınca aynı masadakilerin mutluluk kaybı.")]
+        [SerializeField, Range(0f, 100f)] private float _falseAccusationMoodLoss = 10f;
+
+        [Header("Alışkanlıklar (öneri, oyun testi)")]
+        [SerializeField] private CustomerHabits _habits;
+
+        [Tooltip("Yanlışlıkla giren müşteri perdenin bu kadar arkasında durur (m).")]
+        [SerializeField, Min(0f)] private float _exploreDepth = 1.6f;
+
+        [Tooltip("Makinesinin önünde yere oturan, ayakları makineye girmesin diye bu kadar geride oturur (m).")]
+        [SerializeField, Min(0f)] private float _floorSitBack = 0.45f;
+
+        [Tooltip("Tezgahtaki müşteri, bu kadar yakınındaki oyuncuya döner (m). 0 = hep tezgaha bakar.")]
+        [SerializeField, Min(0f)] private float _facePlayerDistance = 2.6f;
+
+        [Tooltip("Kendi kendine söylediği cümleler ve ekranda kalma süresi (sn).")]
+        [SerializeField] private MomentLines[] _momentLines = Array.Empty<MomentLines>();
+
+        [SerializeField, Min(0.5f)] private float _momentSeconds = 4f;
+
         [Header("Konuşma (öneri, #191)")]
         [Tooltip("E ile müşteriyle konuşma. Boşsa konuşulmaz.")]
         [SerializeField] private SmallTalkConfig _smallTalk;
@@ -177,6 +208,31 @@ namespace MrWashee.Customers
         public CustomerAgent CustomerPrefab => _customerPrefab;
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float FalseAccusationMoodLoss => _falseAccusationMoodLoss;
+
+        public CustomerHabits Habits => _habits;
+
+        public float ExploreDepth => _exploreDepth;
+
+        public float FloorSitBack => _floorSitBack;
+
+        public float FacePlayerDistance => _facePlayerDistance;
+
+        public float MomentSeconds => _momentSeconds;
+
+        public string[] LinesFor(CustomerMoment moment)
+        {
+            foreach (var row in _momentLines)
+            {
+                if (row.Moment == moment)
+                {
+                    return row.Keys ?? Array.Empty<string>();
+                }
+            }
+
+            return Array.Empty<string>();
+        }
 
         public SmallTalkConfig SmallTalk => _smallTalk;
 

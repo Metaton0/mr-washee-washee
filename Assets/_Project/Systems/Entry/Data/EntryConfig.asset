@@ -71,3 +71,9 @@ MonoBehaviour:
     _lineKeys:
     - entry.celebrity.line1
     - entry.celebrity.line2
+  _listenRange: 4.5
+  _callAfterSeconds: 5
+  _callLineKeys:
+  - entry.call.line1
+  - entry.call.line2
+  - entry.call.line3

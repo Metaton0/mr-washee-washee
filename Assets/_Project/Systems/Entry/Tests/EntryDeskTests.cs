@@ -97,6 +97,64 @@ namespace MrWashee.Entry.Tests
         }
 
         [Test]
+        public void Password_ChangesEveryDay_AndIsTheSameAfterReload()
+        {
+            for (var seed = 0; seed < 30; seed++)
+            {
+                var words = Enumerable.Range(1, 5).Select(day => PasswordPicker.Pick(Passwords, new RunSeed(seed), day)).ToArray();
+                for (var i = 1; i < words.Length; i++)
+                {
+                    Assert.AreNotEqual(words[i - 1], words[i], "Dünkü şifre bugün geçmemeli.");
+                }
+
+                CollectionAssert.AreEqual(words, Enumerable.Range(1, 5).Select(day => PasswordPicker.Pick(Passwords, new RunSeed(seed), day)));
+                Assert.AreEqual(PasswordPicker.Pick(Passwords, new RunSeed(seed)), words[0]);
+            }
+        }
+
+        [Test]
+        public void NewDay_RegularSaysTheNewPassword_DecoyNeverDoes()
+        {
+            for (var seed = 0; seed < 20; seed++)
+            {
+                var entry = Entry(seed);
+                var first = entry.PasswordKey;
+                entry.SetDay(2);
+                Assert.AreNotEqual(first, entry.PasswordKey);
+
+                var desk = new FakeDesk { WaitingId = 1, WaitingType = "regular" };
+                entry.Tick(desk);
+                Assert.AreEqual(entry.PasswordKey, entry.CurrentLine.WordKey);
+                desk.WaitingId = 2;
+                desk.WaitingType = "insistent";
+                entry.Tick(desk);
+                Assert.AreNotEqual(entry.PasswordKey, entry.CurrentLine.WordKey);
+            }
+        }
+
+        [Test]
+        public void EmptyCounter_CustomerWaitsThenCalls_AndAsksWhenSomeoneComes()
+        {
+            var entry = new EntryDesk(_bus, new EntrySpec(Passwords, Decoys, Spec().LineSets, new[] { "entry.call.line1" }, 5f), new RunSeed(3));
+            var desk = new FakeDesk { WaitingId = 8, WaitingType = "laundry" };
+            entry.Tick(desk, false, 4f);
+            Assert.IsTrue(entry.HasCustomer);
+            Assert.IsTrue(entry.CurrentLine.IsEmpty, "Boş tezgaha derdini anlatmaz.");
+
+            entry.Tick(desk, false, 2f);
+            Assert.AreEqual("entry.call.line1", entry.CurrentLine.LineKey);
+            Assert.IsEmpty(_spoke, "Seslenmek sipariş değildir.");
+
+            entry.Tick(desk, true, 0.1f);
+            StringAssert.StartsWith("entry.laundry.", entry.CurrentLine.LineKey);
+            Assert.AreEqual(1, _spoke.Count);
+
+            entry.Tick(desk, false, 60f);
+            StringAssert.StartsWith("entry.laundry.", entry.CurrentLine.LineKey);
+            Assert.AreEqual(1, _spoke.Count, "Bir kez söyler.");
+        }
+
+        [Test]
         public void Tick_TakesOverDesk()
         {
             var flow = Flow();

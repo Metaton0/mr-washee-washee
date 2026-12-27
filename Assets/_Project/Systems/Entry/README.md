@@ -1,6 +1,6 @@
 # Entry (Kapı ve şifre)
 
-Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezgaha varan müşteriye cümlesini söyletir ve çamaşırhanecinin seçimini (makine / gazino / dışarı) tezgaha iletir. Assembly: `MrWashee.Entry`. Görev: #12.
+Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezgaha varan müşteriye cümlesini söyletir ve müşteriyle konuşan oyuncunun seçimini (makine / gazino / dışarı) tezgaha iletir. Assembly: `MrWashee.Entry`. Görev: #12.
 
 - Tasarım: [docs/04 Şifre ve kapı](../../../../docs/04-sistemler.md#şifre-ve-kapı), [docs/11 Müşteri tipleri](../../../../docs/11-npc.md#müşteri-tipleri), [docs/21 Diğer nesneler](../../../../docs/21-kontroller-ve-arayuz.md#diğer-nesneler) (şifre kağıdı), [docs/02](../../../../docs/02-roller.md) (çamaşırhaneci).
 - Müşteri akışı, sıra ve yönlendirmenin sonucu: [Customers README](../Customers/README.md). Kapı ona `ICustomerDesk` üzerinden bağlanır.
@@ -8,14 +8,14 @@ Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezga
 ## Akış (host)
 
 1. Kapı kurulunca tezgahı devralır (`ICustomerDesk.ExternalRouting = true`). Çamaşırhaneci rolü doluyken müşteri artık kendiliğinden geçmez, yönlendirilmeyi bekler. Rol boşsa Customers'ın "kapı kendi işler" kuralı geçerli (docs/10).
-2. **Şifre** oyunun tohumundan seçilir (`RunSeed` alt dizisi `Entry/password`): aynı tohum aynı şifre. Tohum kayıtta durduğu için şifre ayrıca kaydedilmez.
+2. **Şifre** oyunun tohumundan ve günden seçilir (`RunSeed` alt dizisi `Entry/password`, `EntryDesk.SetDay`): aynı tohumun aynı günü aynı şifre, ertesi gün başka kelime (öneri, oyun testi). Tohum kayıtta durduğu için şifre ayrıca kaydedilmez.
 3. Şifre **tezgahın altındaki kağıtta** yazar (`PasswordNote`). Deftere yazılmaz (docs/21); görmek için tezgahın arkasına geçip eğilmek ya da sesli sormak gerekir.
 4. Sıranın başındaki müşteri tezgaha varınca **cümlesini söyler** (`CounterSpeech` balonu, `CustomerSpoke` olayı). Cümle tipine göre seçilir (`Entry/lines` alt dizisi):
    - `laundry` (çamaşır müşterisi): kelimesiz ("Bir yıkama lütfen.").
    - `regular` (eski müşteri): şifre cümlenin içinde ("Selam usta, bugün **tavşan** gibi koştum.").
    - `insistent` (ısrarcı, #27 için hazır): benzer ama yanlış kelime ("Arkada ne var? **Kedi**... değil mi?"). Yanlış kelime, şifre olmayan diğer şifre adayları ve benzer kelimelerden seçilir.
    - Tezgah müşterinin başka bir tipin cümlesini söylediğini bildirirse (`ICustomerSpeakAs`, #131) cümle o tipten seçilir; olaydaki tip değişmez. Şifreyi bilen sivil polis böylece `regular` gibi şifreyi söyler.
-5. Çamaşırhaneci tezgahtaki üç noktadan birine bakıp **E**'ye basar (`RouteButton`): **makineye gönder**, **perdeden içeri al**, **reddet**. Çetenin "Öde / Defol" tezgah etkileşimiyle aynı kalıp (docs/11).
+5. Oyuncu tezgahtaki **müşteriye** bakıp **E**'ye basar; çıkan listeden seçer: **makineye gönder** (makine yoksa **otursun, beklesin**), **perdeden içeri al**, **reddet**. Listeyi `Customers/CustomerTalk` sunar, seçim `CustomerDirector.UseRouting` ile buraya gelir. Tezgahtaki eski düğmeler prefab'da kapalı durur.
 6. Seçim `ICustomerDesk.Route` ile Customers'a gider; o `CustomerRouted` yayınlar. Yanlış yere giden müşteri çıkar (`Misrouted`), reddedilen çıkar (`Refused`). Bedeli (şüphe, gelir) Suspicion / Economy olaylardan öder.
 
 ## Dosyalar
@@ -41,7 +41,9 @@ Yayınlar (host): `CustomerSpoke` ([Shared README](../../Shared/README.md#kapı-
 
 ## Öneriler (tasarımda yok, onay bekliyor)
 
-> **Öneri:** Yönlendirme tezgahtaki üç ayrı noktayla yapılır (makine / perde / reddet). Renkler greybox: mavi makine, turuncu perde, kırmızı reddet (Customers'ın müşteri renkleriyle aynı).
+> **Öneri (oyun testi, 2026-12-27):** Yönlendirme müşteriyle konuşarak yapılır (E → liste). Tezgahtaki üç renkli düğme kapatıldı.
+
+> **Öneri (oyun testi):** Müşteri isteğini tezgahın yakınında bir oyuncu varken söyler. Kimse yoksa bekler, sonra seslenir (`EntryConfig` > çağrı cümleleri). Balon konuşanın başını izler.
 
 Yönlendirmeyi herkes yapabilir: rol kilidi yok (docs/02, karar Ferhat 2026-12-19). Çamaşırhaneci için bir uzman çarpanı henüz yok (docs/07).
 
@@ -66,8 +68,8 @@ Yapıldı (#12):
 - `Prefabs/EntryDesk.prefab`: kök `NetworkObject` + `EntryController` (`Data/EntryConfig.asset`). Çocuklar:
   - `Speech`: `CounterSpeech` + TMP balon (Noto Sans SDF), tezgahın ~2 m üstünde, kameraya döner.
   - `PasswordNote`: `PasswordNote` + kağıt + küçük TMP metin, tezgahın çalışan tarafında, tezgah üstünün altında (eğilince görünür).
-  - `RouteMachine` (mavi), `RouteCasino` (turuncu), `RouteRefuse` (kırmızı): tezgah üstünde küçük kutular; her biri kendi `NetworkObject` + `RouteButton` + `BoxCollider`, `_controller` = kök.
+  - `RouteMachine`, `RouteCasino`, `RouteRefuse`: **kapalı** (kullanılmıyor, `Müşteri Alışkanlıkları` kurulumu kapatır); tezgah üstünde küçük kutular; her biri kendi `NetworkObject` + `RouteButton` + `BoxCollider`, `_controller` = kök.
 - `Venue` sahnesi: `EntryDesk` tezgahta (`Laundromat` > `Counter`, çalışan tarafına bakar); `EntryController._customers` = sahnedeki `CustomerDirector`.
 - `Tests/EntryAssetsTests.DeskPrefab_IsWired`: prefab bağlantılarını denetler.
 
-Dene: `Venue` Play → müşteri tezgaha varınca balonda cümlesi; tezgahın altındaki kağıtta "Şifre: …"; çamaşırhaneci rolüyle kutulara bakıp E. Yanlış yer = müşteri çıkar.
+Dene: `Venue` Play → müşteri tezgaha varınca balonda cümlesi; tezgahın altındaki kağıtta "Şifre: …"; müşteriye bakıp E, listeden seç (1 / 2 / 3 ya da tekerlek + E).

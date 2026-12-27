@@ -206,7 +206,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8143052321703649091
 Transform:
   m_ObjectHideFlags: 0
@@ -341,7 +341,7 @@ MonoBehaviour:
     Scale: {x: 0.18, y: 0.1, z: 0.18}
     IsValid: 1
   <IsNested>k__BackingField: 1
-  WasActiveDuringEdit: 1
+  WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 2
   <PredictedSpawn>k__BackingField: {fileID: 0}
@@ -603,7 +603,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3029450125710359529
 Transform:
   m_ObjectHideFlags: 0
@@ -738,7 +738,7 @@ MonoBehaviour:
     Scale: {x: 0.18, y: 0.1, z: 0.18}
     IsValid: 1
   <IsNested>k__BackingField: 1
-  WasActiveDuringEdit: 1
+  WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 1
   <PredictedSpawn>k__BackingField: {fileID: 0}
@@ -795,7 +795,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8138152210884851324
 Transform:
   m_ObjectHideFlags: 0
@@ -930,7 +930,7 @@ MonoBehaviour:
     Scale: {x: 0.18, y: 0.1, z: 0.18}
     IsValid: 1
   <IsNested>k__BackingField: 1
-  WasActiveDuringEdit: 1
+  WasActiveDuringEdit: 0
   WasActiveDuringEdit_Set1: 1
   <ComponentIndex>k__BackingField: 3
   <PredictedSpawn>k__BackingField: {fileID: 0}
@@ -1381,6 +1381,7 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 4256632639634190948}
   _networkObjectCache: {fileID: 4256632639634190948}
   _bubble: {fileID: 7288100391823478099}
+  _height: 2.25
 --- !u!1001 &851905098262026193
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -42,3 +42,7 @@ MonoBehaviour:
   - talk.upset.line1
   - talk.upset.line2
   - talk.upset.line3
+  _atBar:
+  - talk.bar.line1
+  - talk.bar.line2
+  - talk.bar.line3

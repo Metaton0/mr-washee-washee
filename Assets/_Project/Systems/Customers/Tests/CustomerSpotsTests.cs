@@ -155,5 +155,25 @@ namespace MrWashee.Customers.Tests
 
         private static void AssertNear(Vector3 expected, Vector3 actual) =>
             Assert.That(Vector3.Distance(expected, actual), Is.LessThan(0.001f), $"{expected} ≠ {actual}");
+
+        [Test]
+        public void RestingPlaces_StandInFrontOfTheSeat_AndKnowTheSeat()
+        {
+            var spots = Create();
+            spots.AddChair(new Pose(new Vector3(4f, 0f, 8f), Quaternion.LookRotation(Vector3.left)));
+            spots.AddStool(new Pose(new Vector3(-5f, 0f, 22f), Quaternion.LookRotation(Vector3.forward)));
+            Assert.AreEqual(1, spots.ChairCount);
+            Assert.AreEqual(1, spots.StoolCount);
+
+            foreach (var kind in new[] { CustomerTargetKind.WaitingChair, CustomerTargetKind.BarStool })
+            {
+                var target = new CustomerTarget(kind, 0);
+                Assert.IsTrue(spots.TryGetRest(target, out var seat), kind.ToString());
+                var stand = spots.PositionOf(target);
+                Assert.That(Vector3.Distance(stand, seat.position), Is.EqualTo(spots.RestStandOff).Within(0.01f), "Oturağın içinde durmaz.");
+            }
+
+            Assert.IsFalse(spots.TryGetRest(new CustomerTarget(CustomerTargetKind.Machine, 0), out _));
+        }
     }
 }

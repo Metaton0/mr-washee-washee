@@ -33,11 +33,21 @@ namespace MrWashee.Customers
         /// <summary>Hedefteyken (masada) her 10 sn'de mutluluk kaybı; 0 = yok (obur misafir: yiyecek gelmezse söylenir).</summary>
         public float TableMoodLossPer10s { get; }
 
+        /// <summary>Tek başına oynamaz: masada kimse yoksa barda bekler (öneri).</summary>
+        public bool NeedsCompany { get; }
+
+        /// <summary>Yanlışlıkla gazinoya girince kalıp oynama olasılığı (0-1; öneri).</summary>
+        public float CasinoCuriosity { get; }
+
+        /// <summary>Gazinoyu görüp ilgilenmezse çamaşırı için tezgaha geri döner mi? Hayırsa çıkar.</summary>
+        public bool ComesBack { get; }
+
         /// <summary>Reddedilmesi gereken tip mi (ısrarcı / meraklı)?</summary>
         public bool IsTrespasser => Destination == CustomerDestination.Outside;
 
         public CustomerTypeSpec(string id, CustomerDestination destination, float baseMood, float waitMoodLossPer10s,
-            float serviceSecondsMin, float serviceSecondsMax, float insistChance = 0f, float tableMoodLossPer10s = 0f)
+            float serviceSecondsMin, float serviceSecondsMax, float insistChance = 0f, float tableMoodLossPer10s = 0f,
+            bool needsCompany = false, float casinoCuriosity = 0f, bool comesBack = false)
         {
             if (string.IsNullOrEmpty(id))
             {
@@ -52,6 +62,9 @@ namespace MrWashee.Customers
             ServiceSecondsMax = Math.Max(ServiceSecondsMin, serviceSecondsMax);
             TableMoodLossPer10s = Math.Max(0f, tableMoodLossPer10s);
             InsistChance = Math.Max(0f, Math.Min(1f, insistChance));
+            NeedsCompany = needsCompany;
+            CasinoCuriosity = Math.Max(0f, Math.Min(1f, casinoCuriosity));
+            ComesBack = comesBack;
         }
     }
 }

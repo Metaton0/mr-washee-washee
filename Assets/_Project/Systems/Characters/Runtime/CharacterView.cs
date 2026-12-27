@@ -72,6 +72,8 @@ namespace MrWashee.Characters
         private float _drop;
         private float _lean;
         private float _sit;
+        private float? _seatHip;
+        private bool _kneesUp;
         private float _reach;
         private Hand _handL;
         private Hand _handR;
@@ -302,6 +304,16 @@ namespace MrWashee.Characters
 
         /// <summary>Sırtüstü yere serilir / kalkar (parçaları olmayan karakterde: oyuncu; NPC ragdoll olur).</summary>
         public void SetLying(bool lying) => _lying = lying;
+
+        /// <summary>
+        /// Otururken kalçanın yerden yüksekliği (m); <c>null</c> = sandalye. <paramref name="kneesUp"/>: yerde oturur, dizler
+        /// yukarıda, tabanlar yerde.
+        /// </summary>
+        public void SetSeatHip(float? hip, bool kneesUp = false)
+        {
+            _seatHip = hip;
+            _kneesUp = kneesUp;
+        }
 
         /// <summary>Omzun kişiye göre yeri; model yoksa <c>false</c>.</summary>
         public bool TryGetShoulder(bool left, out Vector3 local)
@@ -576,14 +588,23 @@ namespace MrWashee.Characters
                 _abdomen.rotation = Quaternion.AngleAxis(_lean, right) * _abdomen.rotation;
             }
 
-            if (_sit > 0.01f)
+            if (_sit > 0.01f && _kneesUp)
+            {
+                var hips = Mathf.Min(_legL.Upper.position.y, _legR.Upper.position.y) - transform.position.y;
+                _body.position += Vector3.down * (Mathf.Max(0f, hips - (_seatHip ?? 0f)) * _sit);
+                var ahead = forward * (_set.FloorFeet.y * _sit);
+                var pole = forward + transform.up * 2f;
+                _legL.Reach(footL + ahead - right * (_set.FloorFeet.x * _sit), pole, 1f);
+                _legR.Reach(footR + ahead + right * (_set.FloorFeet.x * _sit), pole, 1f);
+            }
+            else if (_sit > 0.01f)
             {
                 _legL.Swing(-85f * _sit, right);
                 _legR.Swing(-85f * _sit, right);
                 // Ayak tabanı yerde: kalça, dizin altındaki boy kadar yüksekte durur. Bacağı kısa olanın ayağı minderden sallanır.
                 var gap = Mathf.Min(_legL.EndPosition.y - footL.y, _legR.EndPosition.y - footR.y) - _set.SeatLift;
                 var hip = Mathf.Min(_legL.Upper.position.y, _legR.Upper.position.y) - transform.position.y;
-                var settle = Vector3.down * (LimbMath.SeatDrop(gap, hip, _set.SeatedHip) * _sit);
+                var settle = Vector3.down * (LimbMath.SeatDrop(gap, hip, _seatHip ?? _set.SeatedHip) * _sit);
                 _body.position += settle;
                 _legL.Shift(settle);
                 _legR.Shift(settle);

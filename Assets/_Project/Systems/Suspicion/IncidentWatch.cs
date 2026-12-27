@@ -27,6 +27,7 @@ namespace MrWashee.Suspicion
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly Dictionary<int, bool> _saidPassword = new Dictionary<int, bool>();
         private readonly HashSet<int> _copsInLaundromat = new HashSet<int>();
+        private readonly HashSet<int> _inCasino = new HashSet<int>();
         private readonly Dictionary<int, int> _loadByMachine = new Dictionary<int, int>();
         private readonly HashSet<long> _counted = new HashSet<long>();
         private int _nextLoad;
@@ -58,6 +59,7 @@ namespace MrWashee.Suspicion
         {
             _saidPassword.Clear();
             _copsInLaundromat.Clear();
+            _inCasino.Clear();
             _loadByMachine.Clear();
             _counted.Clear();
         }
@@ -82,8 +84,11 @@ namespace MrWashee.Suspicion
         {
             if (e.Destination != CustomerDestination.Casino)
             {
+                _inCasino.Remove(e.CustomerId);
                 return;
             }
+
+            _inCasino.Add(e.CustomerId);
 
             if (IsCop(e.TypeId))
             {
@@ -102,7 +107,7 @@ namespace MrWashee.Suspicion
         {
             _saidPassword.Remove(e.CustomerId);
             _copsInLaundromat.Remove(e.CustomerId);
-            if (e.Reason == CustomerLeaveReason.Served && string.Equals(e.TypeId, CustomerTypeIds.Laundry, StringComparison.Ordinal))
+            if (!_inCasino.Remove(e.CustomerId) && e.Reason == CustomerLeaveReason.Served && string.Equals(e.TypeId, CustomerTypeIds.Laundry, StringComparison.Ordinal))
             {
                 Publish(SuspicionIncidentKind.LaundryCustomerServed);
             }

@@ -12,7 +12,8 @@ namespace MrWashee.Customers
         Walking = 3,
         AtMachine = 4,
         LeavingHappy = 5,
-        LeavingUpset = 6
+        LeavingUpset = 6,
+        AtBar = 7
     }
 
     /// <summary>
@@ -39,7 +40,9 @@ namespace MrWashee.Customers
                 case CustomerState.ToDestination:
                     return TalkTopic.Walking;
                 case CustomerState.AtDestination:
-                    return customer.Target.Kind == CustomerTargetKind.Machine ? TalkTopic.AtMachine : TalkTopic.None;
+                    return customer.MachineSlot >= 0 ? TalkTopic.AtMachine : customer.StoolSlot >= 0 ? TalkTopic.AtBar : TalkTopic.None;
+                case CustomerState.WaitingForMachine:
+                    return customer.Mood < upsetBelow ? TalkTopic.Impatient : TalkTopic.Waiting;
                 case CustomerState.Leaving:
                     return customer.Mood < upsetBelow ? TalkTopic.LeavingUpset : TalkTopic.LeavingHappy;
                 default:

@@ -40,7 +40,29 @@ namespace MrWashee.Customers
         /// <summary>Bugün aldığı içki sayısı (Bar).</summary>
         public int Drinks { get; internal set; }
 
-        internal int SlotIndex { get; set; } = -1;
+        // Ayrılmış yerler; -1 = yok. Makinesi yıkarken sandalyede oturan ikisini birden tutar.
+        internal int MachineSlot { get; set; } = -1;
+
+        internal int SeatSlot { get; set; } = -1;
+
+        internal int ChairSlot { get; set; } = -1;
+
+        internal int StoolSlot { get; set; } = -1;
+
+        /// <summary>Makinede geçirdiği süre (sn).</summary>
+        internal float Worked { get; set; }
+
+        internal bool RestDecided { get; set; }
+
+        /// <summary>Masada kimse olmadan (barda: biri gelmişken) geçen süre (sn).</summary>
+        internal float Alone { get; set; }
+
+        internal bool SelfService { get; set; }
+
+        internal bool Explored { get; set; }
+
+        /// <summary>Yıkama sürerken makinesinin önünde yere oturdu.</summary>
+        public bool OnFloor { get; internal set; }
 
         /// <summary>Israrcı bir kez ısrar etti mi?</summary>
         public bool Insisted { get; internal set; }
@@ -56,8 +78,24 @@ namespace MrWashee.Customers
 
         public int SeatCount { get; }
 
-        public CustomerFlowSettings(float selfServeDelaySeconds, int machineCount, int seatCount)
+        /// <summary>Masa başına koltuk (koltuk sırası = masa × bu + koltuk); 0 = masalar bilinmiyor, ilk boş koltuk verilir.</summary>
+        public int SeatsPerTable { get; }
+
+        /// <summary>Bekleme sandalyesi sayısı.</summary>
+        public int ChairCount { get; }
+
+        /// <summary>Müşterinin oturabildiği bar taburesi sayısı.</summary>
+        public int StoolCount { get; }
+
+        public CustomerHabits Habits { get; }
+
+        public CustomerFlowSettings(float selfServeDelaySeconds, int machineCount, int seatCount, int seatsPerTable = 0,
+            int chairCount = 0, int stoolCount = 0, CustomerHabits habits = default)
         {
+            SeatsPerTable = Math.Max(0, seatsPerTable);
+            ChairCount = Math.Max(0, chairCount);
+            StoolCount = Math.Max(0, stoolCount);
+            Habits = habits;
             SelfServeDelaySeconds = Math.Max(0f, selfServeDelaySeconds);
             MachineCount = Math.Max(0, machineCount);
             SeatCount = Math.Max(0, seatCount);
@@ -69,7 +107,7 @@ namespace MrWashee.Customers
     /// hedefte bekler, çıkar. Sabrı biten çıkar. Yürümeyi bilmez: hedefi verir, Unity tarafı yürütüp
     /// <see cref="ReportArrived"/> der. Düz C#; <c>CustomerDirector</c> bağlar.
     /// </summary>
-    public sealed class CustomerFlow : ICustomerDesk, ICustomerSpeakAs, ICustomerRoom
+    public sealed partial class CustomerFlow : ICustomerDesk, ICustomerSpeakAs, ICustomerRoom
     {
         private readonly EventBus _bus;
         private readonly Dictionary<string, CustomerTypeSpec> _types = new Dictionary<string, CustomerTypeSpec>();
@@ -80,6 +118,9 @@ namespace MrWashee.Customers
         private readonly List<Customer> _queue = new List<Customer>();
         private readonly SlotPool _machines;
         private readonly SlotPool _seats;
+        private readonly SlotPool _chairs;
+        private readonly SlotPool _stools;
+        private readonly List<Customer> _waiters = new List<Customer>();
         private List<PlannedArrival> _plan = new List<PlannedArrival>();
         private int _nextArrival;
         private int _nextId = 1;
@@ -102,6 +143,8 @@ namespace MrWashee.Customers
             _settings = settings;
             _machines = new SlotPool(settings.MachineCount);
             _seats = new SlotPool(settings.SeatCount);
+            _chairs = new SlotPool(settings.ChairCount);
+            _stools = new SlotPool(settings.StoolCount);
         }
 
         /// <summary>Yeni müşteri ağda doğsun (kapıda).</summary>
@@ -109,6 +152,9 @@ namespace MrWashee.Customers
 
         /// <summary>Müşteri çıktı, ağdan kaldırılsın.</summary>
         public event Action<Customer> Despawned;
+
+        /// <summary>Müşteri kendi kendine bir şey yaptı (cümlesi için).</summary>
+        public event Action<Customer, CustomerMoment> Happened;
 
         public bool DayRunning { get; private set; }
 
@@ -150,6 +196,15 @@ namespace MrWashee.Customers
         /// Kullanılabilir makine yoksa çamaşır müşterisi sırada bekler.
         /// </summary>
         public Func<int, bool> MachineAvailable { get; set; }
+
+        /// <summary>Koltuğa oturulabilir mi (masası ve sandalyesi sağlam mı)? Null: hepsine oturulur.</summary>
+        public Func<int, bool> SeatAvailable { get; set; }
+
+        /// <summary>Masanın başında oyuncu var mı? Null: yok.</summary>
+        public Func<int, bool> TableAttended { get; set; }
+
+        /// <summary>Boş makine yokken müşteri oturup bekleyebilir mi (boş bekleme sandalyesi var mı)?</summary>
+        public bool CanWaitForMachine => _chairs.HasFree();
 
         public void StartDay(int dayNumber, IReadOnlyList<PlannedArrival> plan)
         {
@@ -200,8 +255,11 @@ namespace MrWashee.Customers
 
             _plan.Clear();
             _nextArrival = 0;
+            _waiters.Clear();
             _machines.Clear();
             _seats.Clear();
+            _chairs.Clear();
+            _stools.Clear();
         }
 
         /// <param name="selfService">Kapı kendi mi işlesin (çamaşırhaneci yok ya da yönlendiren sistem yok)?</param>
@@ -229,6 +287,8 @@ namespace MrWashee.Customers
                 TickCustomer(customer, deltaTime);
             }
 
+            TickWaiters();
+            TickCompany(deltaTime);
             TickFront(deltaTime, selfService);
         }
 
@@ -249,6 +309,10 @@ namespace MrWashee.Customers
                     customer.ServiceSeconds = NextServiceSeconds(customer.Type);
                     customer.Timer = customer.ServiceSeconds * (1f + customer.PendingPlayBonus);
                     customer.PendingPlayBonus = 0f;
+                    break;
+                case CustomerState.Exploring:
+                    customer.Timer = _settings.Habits.ExploreSeconds;
+                    Happened?.Invoke(customer, CustomerMoment.Surprised);
                     break;
                 case CustomerState.Leaving:
                     Remove(customer);
@@ -294,7 +358,7 @@ namespace MrWashee.Customers
         /// <summary>Orada boş yer var mı (bozuk ve aklayan makine sayılmaz)? Dışarısı hep boştur.</summary>
         public bool HasRoom(CustomerDestination destination) =>
             destination == CustomerDestination.Machine ? _machines.HasFree(MachineAvailable)
-            : destination != CustomerDestination.Casino || _seats.HasFree();
+            : destination != CustomerDestination.Casino || _seats.HasFree(SeatAvailable);
 
         private bool Route(int customerId, CustomerDestination destination, bool selfService)
         {
@@ -317,26 +381,162 @@ namespace MrWashee.Customers
             {
                 // Öneri: yanlış yere yollanan müşteri şaşırıp/kırılıp çıkar (docs/11); bedeli ilgili sistemler öder.
                 Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService));
-                Leave(customer, CustomerLeaveReason.Misrouted);
+                if (destination != CustomerDestination.Casino || _settings.Habits.ExploreSeconds <= 0f || customer.Explored)
+                {
+                    Leave(customer, CustomerLeaveReason.Misrouted);
+                    return true;
+                }
+
+                // Perdeden geçen önce içeriyi görür, sonra karar verir (EndExploring).
+                customer.Explored = true;
+                RemoveFromQueue(customer);
+                customer.State = CustomerState.Exploring;
+                SetTarget(customer, new CustomerTarget(CustomerTargetKind.InsideCurtain, 0));
+                Publish(new CustomerPlaceChanged(customer.Id, customer.Type.Id, CasinoPlace.Away, CustomerRouted.NoSlot));
                 return true;
             }
 
-            var pool = destination == CustomerDestination.Machine ? _machines : _seats;
-            var slot = destination == CustomerDestination.Machine
-                ? pool.Reserve(customer.Id, MachineAvailable)
-                : pool.Reserve(customer.Id);
+            customer.SelfService = selfService;
+            return destination == CustomerDestination.Machine
+                ? TryGiveMachine(customer) || TryWaitForMachine(customer)
+                : TryLetIntoCasino(customer);
+        }
+
+        private bool TryGiveMachine(Customer customer)
+        {
+            var slot = _machines.Reserve(customer.Id, MachineAvailable);
             if (slot < 0)
             {
                 return false;
             }
 
             RemoveFromQueue(customer);
-            customer.SlotIndex = slot;
+            _waiters.Remove(customer);
+            ReleaseSlots(customer);
+            customer.MachineSlot = slot;
             customer.State = CustomerState.ToDestination;
-            SetTarget(customer, new CustomerTarget(
-                destination == CustomerDestination.Machine ? CustomerTargetKind.Machine : CustomerTargetKind.Seat, slot));
-            Publish(new CustomerRouted(customer.Id, customer.Type.Id, destination, selfService, slot));
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.Machine, slot));
+            Publish(new CustomerRouted(customer.Id, customer.Type.Id, CustomerDestination.Machine, customer.SelfService, slot));
             return true;
+        }
+
+        /// <summary>Boş makine yok: bekleme sandalyesine oturur, tezgah boşalır. Makine boşalınca sırayla geçerler.</summary>
+        private bool TryWaitForMachine(Customer customer)
+        {
+            var chair = _chairs.Reserve(customer.Id);
+            if (chair < 0)
+            {
+                return false;
+            }
+
+            RemoveFromQueue(customer);
+            _waiters.Add(customer);
+            customer.ChairSlot = chair;
+            customer.State = CustomerState.WaitingForMachine;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.WaitingChair, chair));
+            Happened?.Invoke(customer, CustomerMoment.WaitsForMachine);
+            return true;
+        }
+
+        private void TickWaiters()
+        {
+            while (_waiters.Count > 0)
+            {
+                var first = _waiters[0];
+                if (!TryGiveMachine(first))
+                {
+                    return;
+                }
+
+                Happened?.Invoke(first, CustomerMoment.GotMachine);
+            }
+        }
+
+        private bool TryLetIntoCasino(Customer customer)
+        {
+            var seat = PickSeat(customer, out var company);
+            if (seat < 0)
+            {
+                return false;
+            }
+
+            RemoveFromQueue(customer);
+            customer.State = CustomerState.ToDestination;
+            if (!company && AvoidsPlayingAlone(customer) && _stools.HasFree())
+            {
+                Publish(new CustomerRouted(customer.Id, customer.Type.Id, CustomerDestination.Casino, customer.SelfService));
+                MoveToBar(customer);
+                return true;
+            }
+
+            _seats.TryTake(seat, customer.Id);
+            customer.SeatSlot = seat;
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.Seat, seat));
+            Publish(new CustomerRouted(customer.Id, customer.Type.Id, CustomerDestination.Casino, customer.SelfService, seat));
+            return true;
+        }
+
+        /// <summary>Gördüğünü beğenen masaya oturur, çamaşırı için gelen tezgaha döner, işi olmayan (polis) çıkar.</summary>
+        private void EndExploring(Customer customer)
+        {
+            var stays = customer.Type.CasinoCuriosity > 0f && _random.NextDouble() < customer.Type.CasinoCuriosity;
+            var seat = stays ? PickSeat(customer, out _) : -1;
+            if (seat >= 0)
+            {
+                customer.State = CustomerState.ToDestination;
+                Happened?.Invoke(customer, CustomerMoment.StaysToPlay);
+                MoveToSeat(customer, seat);
+                return;
+            }
+
+            if (!customer.Type.ComesBack)
+            {
+                Leave(customer, CustomerLeaveReason.Misrouted);
+                return;
+            }
+
+            customer.State = CustomerState.InQueue;
+            _queue.Add(customer);
+            SetTarget(customer, new CustomerTarget(CustomerTargetKind.QueueSlot, _queue.Count - 1));
+            Happened?.Invoke(customer, CustomerMoment.BackToCounter);
+        }
+
+        /// <summary>Çamaşırı makineye atan bir yer bulup oturur, bitmeye yakın makinesine döner.</summary>
+        private void TickWash(Customer customer, float deltaTime)
+        {
+            var habits = _settings.Habits;
+            if (habits.LoadSeconds <= 0f || habits.ChairShare + habits.FloorShare <= 0f)
+            {
+                return;
+            }
+
+            customer.Worked += customer.AtTarget && customer.Target.Kind == CustomerTargetKind.Machine ? deltaTime : 0f;
+            if (!customer.RestDecided && customer.Worked >= habits.LoadSeconds)
+            {
+                customer.RestDecided = true;
+                if (customer.Timer < habits.UnloadSeconds * 2f)
+                {
+                    return;
+                }
+
+                var roll = _random.NextDouble();
+                if (roll < habits.ChairShare && _chairs.FreeCount > habits.SparedChairs)
+                {
+                    customer.ChairSlot = _chairs.Reserve(customer.Id);
+                    SetTarget(customer, new CustomerTarget(CustomerTargetKind.WaitingChair, customer.ChairSlot));
+                }
+                else
+                {
+                    customer.OnFloor = roll >= habits.ChairShare && roll < habits.ChairShare + habits.FloorShare;
+                }
+            }
+            else if (customer.Timer <= habits.UnloadSeconds && (customer.OnFloor || customer.ChairSlot >= 0))
+            {
+                customer.OnFloor = false;
+                _chairs.Release(customer.ChairSlot);
+                customer.ChairSlot = -1;
+                SetTarget(customer, new CustomerTarget(CustomerTargetKind.Machine, customer.MachineSlot));
+            }
         }
 
         /// <summary>
@@ -406,8 +606,9 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Gazinoda, yerinde: masada ya da barda.</summary>
         private static bool AtTable(Customer customer) =>
-            customer.State == CustomerState.AtDestination && customer.Target.Kind == CustomerTargetKind.Seat;
+            customer.State == CustomerState.AtDestination && (customer.SeatSlot >= 0 || customer.StoolSlot >= 0);
 
         public Customer Get(int customerId) => Find(customerId);
 
@@ -415,7 +616,7 @@ namespace MrWashee.Customers
         internal void BeginInspection(Customer customer)
         {
             RemoveFromQueue(customer);
-            ReleaseSlot(customer);
+            ReleaseSlots(customer);
             customer.State = CustomerState.Inspecting;
             SetTarget(customer, new CustomerTarget(CustomerTargetKind.CounterSide, 0));
         }
@@ -452,6 +653,10 @@ namespace MrWashee.Customers
 
             return ForceLeave(customerId, CustomerLeaveReason.Assaulted);
         }
+
+        /// <summary>Hile suçlaması (docs/11): masum kırılıp çıkar, yakalanan hileci kalkıp gider (öneri).</summary>
+        public bool LeaveAccused(int customerId, bool caught) =>
+            ForceLeave(customerId, caught ? CustomerLeaveReason.CaughtCheating : CustomerLeaveReason.Accused);
 
         private bool ForceLeave(int customerId, CustomerLeaveReason reason)
         {
@@ -506,6 +711,28 @@ namespace MrWashee.Customers
                     }
 
                     break;
+                case CustomerState.WaitingForMachine:
+                    customer.Mood = Math.Max(0f, customer.Mood -
+                        customer.Type.WaitMoodLossPer10s * _settings.Habits.SeatedWaitMoodFactor * deltaTime / 10f);
+                    if (customer.Mood <= 0f)
+                    {
+                        Leave(customer, CustomerLeaveReason.Impatient);
+                    }
+
+                    break;
+                case CustomerState.Exploring:
+                    if (!customer.AtTarget)
+                    {
+                        break;
+                    }
+
+                    customer.Timer -= deltaTime;
+                    if (customer.Timer <= 0f)
+                    {
+                        EndExploring(customer);
+                    }
+
+                    break;
                 case CustomerState.AtDestination:
                     if (CasinoPaused && AtTable(customer))
                     {
@@ -513,6 +740,11 @@ namespace MrWashee.Customers
                     }
 
                     customer.Timer -= deltaTime;
+                    if (customer.MachineSlot >= 0)
+                    {
+                        TickWash(customer, deltaTime);
+                    }
+
                     if (customer.Type.TableMoodLossPer10s > 0f)
                     {
                         customer.Mood = Math.Max(0f, customer.Mood - customer.Type.TableMoodLossPer10s * deltaTime / 10f);
@@ -557,16 +789,20 @@ namespace MrWashee.Customers
         private void Leave(Customer customer, CustomerLeaveReason reason)
         {
             RemoveFromQueue(customer);
-            ReleaseSlot(customer);
+            ReleaseSlots(customer);
             customer.State = CustomerState.Leaving;
             SetTarget(customer, new CustomerTarget(CustomerTargetKind.Exit, 0));
             Publish(new CustomerLeft(customer.Id, customer.Type.Id, reason, customer.Mood));
+            if (reason == CustomerLeaveReason.Misrouted || reason == CustomerLeaveReason.Impatient)
+            {
+                Happened?.Invoke(customer, reason == CustomerLeaveReason.Misrouted ? CustomerMoment.Offended : CustomerMoment.GaveUp);
+            }
         }
 
         private void Remove(Customer customer)
         {
             RemoveFromQueue(customer);
-            ReleaseSlot(customer);
+            ReleaseSlots(customer);
             customer.State = CustomerState.Gone;
             if (_customers.Remove(customer))
             {
@@ -574,23 +810,15 @@ namespace MrWashee.Customers
             }
         }
 
-        private void ReleaseSlot(Customer customer)
+        private void ReleaseSlots(Customer customer)
         {
-            if (customer.SlotIndex < 0)
-            {
-                return;
-            }
-
-            if (customer.Target.Kind == CustomerTargetKind.Machine)
-            {
-                _machines.Release(customer.SlotIndex);
-            }
-            else if (customer.Target.Kind == CustomerTargetKind.Seat)
-            {
-                _seats.Release(customer.SlotIndex);
-            }
-
-            customer.SlotIndex = -1;
+            _waiters.Remove(customer);
+            _machines.Release(customer.MachineSlot);
+            _seats.Release(customer.SeatSlot);
+            _chairs.Release(customer.ChairSlot);
+            _stools.Release(customer.StoolSlot);
+            customer.MachineSlot = customer.SeatSlot = customer.ChairSlot = customer.StoolSlot = -1;
+            customer.OnFloor = false;
         }
 
         private void RemoveFromQueue(Customer customer)

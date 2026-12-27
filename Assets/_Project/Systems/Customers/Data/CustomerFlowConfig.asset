@@ -39,6 +39,68 @@ MonoBehaviour:
   _carrierColor: {r: 0.55, g: 0.35, b: 0.75, a: 1}
   _carrierWalkSpeed: 1.3
   _carrierLineKey: basket.carrier.line1
+  _falseAccusationMoodLoss: 10
+  _habits:
+    LoadSeconds: 6
+    UnloadSeconds: 9
+    ChairShare: 0.5
+    FloorShare: 0.25
+    SparedChairs: 1
+    SeatedWaitMoodFactor: 0.4
+    AloneSeconds: 12
+    CompanySeconds: 1.5
+    ExploreSeconds: 4
+  _exploreDepth: 1.6
+  _momentLines:
+  - Moment: 0
+    Keys:
+    - moment.wait.line1
+    - moment.wait.line2
+  - Moment: 1
+    Keys:
+    - moment.gotmachine.line1
+    - moment.gotmachine.line2
+  - Moment: 2
+    Keys:
+    - moment.surprised.line1
+    - moment.surprised.line2
+  - Moment: 3
+    Keys:
+    - moment.stays.line1
+    - moment.stays.line2
+  - Moment: 4
+    Keys:
+    - moment.back.line1
+    - moment.back.line2
+  - Moment: 5
+    Keys:
+    - moment.alone.line1
+    - moment.alone.line2
+  - Moment: 6
+    Keys:
+    - moment.company.line1
+    - moment.company.line2
+  - Moment: 7
+    Keys:
+    - moment.offended.line1
+    - moment.offended.line2
+  - Moment: 8
+    Keys:
+    - moment.gaveup.line1
+    - moment.gaveup.line2
+  - Moment: 9
+    Keys:
+    - moment.denies.line1
+    - moment.denies.line2
+  - Moment: 10
+    Keys:
+    - moment.accused.line1
+    - moment.accused.line2
+  - Moment: 11
+    Keys:
+    - moment.caught.line1
+    - moment.caught.line2
+  _momentSeconds: 4
   _smallTalk: {fileID: 11400000, guid: ae5c18c3f8e7e4e4f9d846a4cea8d7c2, type: 2}
   _eventGuests:
   - EventId: event.wedding

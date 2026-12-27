@@ -7,16 +7,21 @@ using UnityEngine;
 namespace MrWashee.Entry
 {
     /// <summary>
-    /// Tezgahtaki müşterinin söylediği cümle, tezgahın üstünde altyazı balonunda (docs/21: NPC konuşmaları için balon;
+    /// Tezgahtaki müşterinin söylediği cümle, kendi başının üstünde altyazı balonunda (docs/21: NPC konuşmaları için balon;
     /// seslendirme yokken). Cümle ve kelime anahtarı host'tan <see cref="SyncVar{T}"/> ile gelir, her oyuncu kendi
     /// dilinde görür. Greybox; görünüş stil seçilince değişir.
     /// </summary>
+    [DefaultExecutionOrder(-50)] // Balon (SpeechBubble) yerini bundan sonra ayarlar.
     public sealed class CounterSpeech : NetworkBehaviour
     {
         [SerializeField] private TMP_Text _bubble;
 
+        [Tooltip("Balonun, konuşan müşterinin ayağından yüksekliği (m).")]
+        [SerializeField, Min(0f)] private float _height = 2.25f;
+
         private readonly SyncVar<string> _lineKey = new SyncVar<string>(string.Empty);
         private readonly SyncVar<string> _wordKey = new SyncVar<string>(string.Empty);
+        private readonly SyncVar<NetworkObject> _speaker = new SyncVar<NetworkObject>();
         private readonly SyncVar<bool> _hasCustomer = new SyncVar<bool>(false);
         private Camera _camera;
 
@@ -46,7 +51,8 @@ namespace MrWashee.Entry
         }
 
         /// <summary>Host: tezgahtaki müşterinin cümlesi (boş satır = tezgah boş ya da müşteri konuşmuyor).</summary>
-        public void Show(CustomerLine line, bool hasCustomer)
+        /// <param name="speaker">Konuşan müşteri; yoksa balon tezgahın üstünde kalır.</param>
+        public void Show(CustomerLine line, bool hasCustomer, NetworkObject speaker = null)
         {
             if (!IsServerInitialized)
             {
@@ -54,6 +60,7 @@ namespace MrWashee.Entry
             }
 
             _hasCustomer.Value = hasCustomer;
+            _speaker.Value = speaker;
             _wordKey.Value = line.WordKey ?? string.Empty;
             _lineKey.Value = line.LineKey ?? string.Empty;
             Refresh();
@@ -74,6 +81,12 @@ namespace MrWashee.Entry
             if (_bubble == null || string.IsNullOrEmpty(_bubble.text))
             {
                 return;
+            }
+
+            var speaker = _speaker.Value;
+            if (speaker != null)
+            {
+                _bubble.transform.position = speaker.transform.position + Vector3.up * _height;
             }
 
             _camera = _camera != null ? _camera : Camera.main;
