@@ -67,6 +67,18 @@ MonoBehaviour:
     m_Key: street.greet.line8
     m_Metadata:
       m_Items: []
+  - m_Id: 4514910921793536
+    m_Key: orders.courier.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262528
+    m_Key: orders.courier.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262529
+    m_Key: orders.courier.line3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

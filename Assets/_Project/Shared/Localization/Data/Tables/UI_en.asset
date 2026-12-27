@@ -1202,6 +1202,34 @@ MonoBehaviour:
     m_Localized: Flip the breaker
     m_Metadata:
       m_Items: []
+  - m_Id: 4509786400858112
+    m_Localized: Carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298624
+    m_Localized: Put the drink down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298625
+    m_Localized: Hold {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298626
+    m_Localized: Put the drink back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513424317849600
+    m_Localized: Seat them until a machine is free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912905699328
+    m_Localized: 'Inside: {0} x{1}. Added to stock.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912985391104
+    m_Localized: 'Inside: {0} x{1}. Place it in build mode.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

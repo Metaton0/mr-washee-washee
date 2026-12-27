@@ -343,6 +343,134 @@ MonoBehaviour:
     m_Key: customers.dark.line5
     m_Metadata:
       m_Items: []
+  - m_Id: 4513421692215296
+    m_Key: moment.wait.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129856
+    m_Key: moment.wait.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129857
+    m_Key: moment.gotmachine.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129858
+    m_Key: moment.gotmachine.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129859
+    m_Key: moment.surprised.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129860
+    m_Key: moment.surprised.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129861
+    m_Key: moment.stays.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129862
+    m_Key: moment.stays.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324160
+    m_Key: moment.back.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324161
+    m_Key: moment.back.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324162
+    m_Key: moment.alone.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324163
+    m_Key: moment.alone.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324164
+    m_Key: moment.company.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324165
+    m_Key: moment.company.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324166
+    m_Key: moment.offended.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324167
+    m_Key: moment.offended.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324168
+    m_Key: moment.gaveup.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324169
+    m_Key: moment.gaveup.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758592
+    m_Key: talk.bar.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758593
+    m_Key: talk.bar.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758594
+    m_Key: talk.bar.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952896
+    m_Key: entry.call.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952897
+    m_Key: entry.call.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952898
+    m_Key: entry.call.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904827469824
+    m_Key: moment.denies.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904915550208
+    m_Key: moment.denies.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744512
+    m_Key: moment.accused.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744513
+    m_Key: moment.accused.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744514
+    m_Key: moment.caught.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744515
+    m_Key: moment.caught.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410712629248
+    m_Key: cop.inspect.shelf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410796515328
+    m_Key: cop.inspect.heard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

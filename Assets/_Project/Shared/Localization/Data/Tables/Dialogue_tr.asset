@@ -73,6 +73,19 @@ MonoBehaviour:
     m_Localized: "Kediniz yine kald\u0131r\u0131m\u0131 tefti\u015F ediyordu."
     m_Metadata:
       m_Items: []
+  - m_Id: 4514910921793536
+    m_Localized: "Sipari\u015Finiz geldi. A\xE7arsan\u0131z g\xF6r\xFCrs\xFCn\xFCz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262528
+    m_Localized: "Paket burada. G\xF6z \xF6n\xFCnde b\u0131rakmay\u0131n, bu sokakta
+      kaybolur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262529
+    m_Localized: "\u0130mza laz\u0131m de\u011Fil. Bah\u015Fi\u015F olurdu."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

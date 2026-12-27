@@ -28,7 +28,7 @@ namespace MrWashee.Shared
     }
 
     /// <summary>
-    /// Bir çamaşır müşterisinin yıkaması bitti (hizmet aldı, ücret kasaya girdi). Yayıncı: <c>Machines</c> (yalnızca host).
+    /// Bir çamaşır müşterisinin yıkaması bitti (hizmet aldı; ücretini makineye gönderilirken ödemişti). Yayıncı: <c>Machines</c> (yalnızca host).
     /// </summary>
     public readonly struct LaundryWashed : IGameEvent
     {
