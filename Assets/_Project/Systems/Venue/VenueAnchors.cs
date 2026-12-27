@@ -18,12 +18,18 @@ namespace MrWashee.Venue
         public const string MachineSlotPrefix = "MachineSlot_";
         public const string PlayerSpawnPrefix = "PlayerSpawn_";
 
+        /// <summary>Bekleme sandalyesi: minderin zemindeki izdüşümü; ileri yönü oturanın baktığı yön.</summary>
+        public const string WaitingChairPrefix = "WaitingChair_";
+
         // Gazino odası (BackRoom.prefab)
         public const string TableSlotPrefix = "TableSlot_";
 
         // Bar (Bar.prefab)
         public const string BartenderSpot = "BartenderSpot";
         public const string BarServePoint = "BarServePoint";
+
+        /// <summary>Müşterinin oturduğu bar taburesi; ileri yönü tezgaha bakar.</summary>
+        public const string BarStoolPrefix = "BarStool_";
 
         /// <summary>Numaralı yer adı, 1'den başlar: <c>Numbered(MachineSlotPrefix, 1)</c> → <c>MachineSlot_1</c>.</summary>
         public static string Numbered(string prefix, int number) => prefix + number;
