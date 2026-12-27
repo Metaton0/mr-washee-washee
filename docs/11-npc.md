@@ -22,7 +22,7 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 
 | Tip | Tezgahta ne yapar | Doğru davranış | Yanlış davranışın bedeli |
 |---|---|---|---|
-| **Çamaşır müşterisi** | Torbayı bırakır, "Bir yıkama lütfen" | Boş makineye yönlendir | Gazinoya yollarsan: +3 şüphe, şaşırıp çıkar |
+| **Çamaşır müşterisi** | Torbayı bırakır, "Bir yıkama lütfen" | Boş makineye yönlendir | Gazinoya yollarsan: +3 şüphe, şaşırır (öneri: dükkanı terk etmez, bakıp döner ya da oynamaya kalır) |
 | **Eski müşteri** | Selamın içinde şifreyi söyler | Gazinoya yönlendir | Çamaşıra yollarsan: kırılır, o gün gelir kaybı |
 | **Israrcı / meraklı** | "Arkada ne var?", şifreyi yanlış ya da yarım söyler | Reddet; ısrar ederse kavgacı dışarı atar | İçeri alırsan +3 şüphe |
 | **Hileci** | Eski müşteri gibi gelir (şifreyi bilir) | Kapıda ayırt edilemez; masada yakalanır | Bkz. [Hileciler](#hileciler) |
@@ -36,6 +36,16 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 > - Asıl geliri bardan: barmen ikram getirdikçe öder ve keyfi yerine gelir; sıradan müşteri 2 ikramla doyarken o çok daha fazlasını ister.
 > - Masada aç kaldıkça keyfi düşer, ikram gelmezse söylenip kalkar.
 > - Günde bir tane gelir. Kapıda şifreyi yemekle karıştırarak söyler. Sayılar: [10-denge.md](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition).
+
+> **Öneri (oyun testi, Efe 2026-12-27): müşteriler boş boş durmaz.**
+>
+> - **Çamaşır müşterisi** makineye çamaşırını koyar, ödemesini başta yapar. Sonra ortadaki minderli adaya oturur, makinesinin önünde yere çöker ya da ayakta bekler; bitince çamaşırını alıp çıkar.
+> - **Boş makine yoksa** "otursun, beklesin" denebilir. Makine boşalınca kendisi geçer. Çok beklerse kalkıp gider.
+> - **Yanlışlıkla perdeden geçirilen çamaşır müşterisi** dükkanı terk etmez: içeri bakar, şaşırır, tezgaha geri döner. Bazen masaya oturup oynamaya karar verir. Şüphe kuralı aynıdır.
+> - **Kimse tek başına oynamaz.** Eski müşteri önce oynayan birinin yanına oturur. Masada 12 sn yalnız kalırsa barda bekler ve daha az para bırakır (10 sn'de 2 ₺). Başka müşteri gelince ya da bir oyuncu masanın başına geçince oyuna döner.
+> - **Kırık ya da çekilmiş sandalyeye oturulmaz.** Sandalyesi giden başka koltuğa, yer yoksa bara geçer.
+>
+> Sayılar `CustomerFlowConfig` (Alışkanlıklar) ve müşteri tiplerinde.
 
 **Israrcı:** Reddedilince %50 gider, %50 bir kez daha ısrar eder, sonra tezgahta oyalanır ve perdeye doğru yürümeye çalışır. Kavgacı dışarı atar (+2 şüphe). 2. gün ilk ısrarcı senaryoludur (onaylı).
 
@@ -110,6 +120,7 @@ Onaylı: hile yöntemleri her oyunda rastgele değişir, hile tespitçisi yakala
 
 - Hileci işaretini aralıklarla gösterir: her **8-15 sn**'de bir, **1,5 sn** boyunca.
 - Hile tespitçisi işaretli kişiye **6 m** içinden bakarken işareti görür. Gördükten sonraki **4 sn** içinde etkileşime basarsa yakalar → `CheaterCaught`, +50 ₺ el konan para, kavgacı (ya da kendisi) dışarı çıkarır.
+- **Öneri (oyun testi):** Yakalanan hileci söylenip kendisi de kalkar gider; kavgacı isterse yine dışarı atar. Suçlanan her müşteri balonla cevap verir (inkar, küsme, itiraf), sonuç anlaşılır.
 - **Hileci ama işaret görülmeden suçlandıysa:** İnkar eder, bir şey olmaz; ama dikkatlenir (işaret aralığı iki katına çıkar).
 - **Masumsa:** Haksız suçlama: müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk, +2 şüphe.
 - Bu kural "herkesi suçla" taktiğini cezalandırır ve "dekor yaparken gözün kayar" gerilimini (onaylı) korur.

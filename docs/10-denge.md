@@ -27,9 +27,10 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 
 | Değer | Başlangıç | SO alanı |
 |---|---|---|
-| Başlangıç sermayesi | 300 ₺ temiz (simülasyonla ayarlandı, 2026-12-17; eskiden 1.500) | `startingCleanMoney` |
-| Çamaşır yıkatma ücreti | 12 ₺ temiz / müşteri (öneri, #191; eskiden 20) | `laundryFee` |
-| Masa geliri (oturan müşteri başına) | 3 ₺ kirli / 10 sn (= 18 ₺/dk; eskiden 5) | `tableIncomePerSeatPer10s` |
+| Başlangıç sermayesi | 250 ₺ temiz (öneri, oyun testi 2026-12-27; önce 1.500, sonra 300) | `startingCleanMoney` |
+| Çamaşır yıkatma ücreti | 8 ₺ temiz / müşteri, makineye gönderilirken alınır (öneri, oyun testi 2026-12-27; önce 20, sonra 12) | `laundryFee` |
+| Masa geliri (oturan müşteri başına) | 4 ₺ kirli / 10 sn (= 24 ₺/dk; öneri, oyun testi 2026-12-27; önce 5, sonra 3) | `tableIncomePerSeatPer10s` |
+| Barda bekleyen (oynayacak kimse yok) | 2 ₺ kirli / 10 sn (öneri, oyun testi) | `BarConfig._barWaitIncome` |
 | Masa başında oyuncu bonusu | +%50 (oyuncu masaya 2 m içinde ve masaya bakıyor) | `attendedTableBonus = 0.5` |
 | Bir masadaki koltuk | 4 | `TableDefinition.seats` |
 | İçki | 15 ₺ kirli / içki | `drinkPrice` |
@@ -159,7 +160,7 @@ Onaylı: ilk büyük geliştirme CCTV, 5. gün. **Karar (Ferhat, 2026-12-13):** 
 
 ## Simülasyon
 
-Sayılar **2026-12-17'de** demo simülasyonuyla ayarlandı (`Assets/_Project/Systems/Balance`, ayrıntı [README](../Assets/_Project/Systems/Balance/README.md)). Simülasyon 5 günü host kurallarıyla, gerçek config sayılarıyla oynatır; her senaryo 200 farklı tohumla. Kural ya da sayı değişince `DemoBalanceTests` hedefleri yeniden kontrol eder; Unity'siz denemek için `dotnet run --project tools/balance-sim -- 200`.
+Sayılar **2026-12-17'de** demo simülasyonuyla ayarlandı (`Assets/_Project/Systems/Balance`, ayrıntı [README](../Assets/_Project/Systems/Balance/README.md)). Simülasyon 5 günü host kurallarıyla, gerçek config sayılarıyla oynatır; her senaryo 200 farklı tohumla (aşağıdaki tablo 2026-12-27, 100 tohum). Kural ya da sayı değişince `DemoBalanceTests` hedefleri yeniden kontrol eder; Unity'siz denemek için `dotnet run --project tools/balance-sim -- 200`.
 
 ### Hedefler (testte)
 
@@ -191,51 +192,52 @@ Gün sütunları: gün sonu toplam kasa, parantezde temiz (geliştirmeler alınd
 
 | Senaryo | Baskın | CCTV 4. gün | 3. masa | Rüşvet | 1. gün | 2. gün | 3. gün | 4. gün | 5. gün | En düşük kasa | Şüphe (5. gün / tepe) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1p iyi öde (çamaşırhaneci) | 0% | 92% | 0% | 0% | 574 (574) | 773 (773) | 749 (749) | 353 (353) | 918 (918) | 367 | 1 / 24 |
-| 2p iyi öde | 0% | 100% | 0% | 0% | 679 (679) | 1040 (1040) | 1049 (1049) | 715 (715) | 1552 (1552) | 773 | 0 / 22 |
-| 3p iyi öde | 0% | 100% | 1% | 0% | 746 (746) | 1344 (1344) | 1371 (1371) | 1178 (1178) | 2148 (2148) | 1494 | 1 / 7 |
-| 4p iyi öde | 0% | 100% | 2% | 0% | 944 (939) | 1786 (1780) | 1980 (1975) | 2053 (2049) | 3380 (3375) | 2593 | 1 / 23 |
-| 5p iyi öde | 0% | 100% | 25% | 0% | 1320 (1301) | 2710 (2691) | 3408 (3385) | 4167 (4147) | 6183 (6152) | 5001 | 1 / 23 |
-| 1p iyi öde (barmen) | 0% | 100% | 0% | 0% | 704 (679) | 1057 (1045) | 1129 (1106) | 660 (636) | 1299 (1278) | 348 | 3 / 27 |
-| 1p iyi dövüş (çamaşırhaneci) | 0% | 69% | 0% | 0% | 574 (574) | 773 (773) | 709 (709) | 523 (523) | 909 (909) | 41 | 8 / 42 |
-| 2p iyi dövüş | 0% | 99% | 2% | 0% | 679 (679) | 1040 (1040) | 1283 (1283) | 956 (956) | 1762 (1762) | 541 | 5 / 43 |
-| 3p iyi dövüş | 0% | 100% | 2% | 0% | 746 (746) | 1344 (1344) | 1630 (1630) | 1437 (1437) | 2449 (2449) | 1109 | 6 / 31 |
-| 4p iyi dövüş | 0% | 100% | 3% | 0% | 944 (939) | 1786 (1780) | 2368 (2368) | 2441 (2438) | 3738 (3732) | 2189 | 6 / 38 |
-| 5p iyi dövüş | 0% | 100% | 24% | 0% | 1320 (1301) | 2710 (2691) | 3861 (3861) | 4639 (4618) | 6681 (6656) | 4811 | 7 / 31 |
-| 1p iyi dövüş (barmen) | 0% | 89% | 0% | 0% | 704 (679) | 1057 (1045) | 1021 (1020) | 644 (624) | 1150 (1130) | 75 | 17 / 42 |
-| 1p orta öde (çamaşırhaneci) | 0% | 95% | 0% | 0% | 579 (579) | 757 (757) | 732 (732) | 324 (324) | 939 (939) | 148 | 2 / 24 |
-| 2p orta öde | 0% | 100% | 1% | 0% | 674 (674) | 995 (995) | 985 (985) | 627 (627) | 1441 (1441) | 438 | 1 / 26 |
-| 3p orta öde | 0% | 100% | 2% | 0% | 721 (721) | 1236 (1236) | 1197 (1197) | 937 (937) | 1843 (1843) | 781 | 2 / 27 |
-| 4p orta öde | 0% | 100% | 7% | 0% | 902 (900) | 1622 (1620) | 1686 (1683) | 1656 (1655) | 2888 (2886) | 1515 | 3 / 26 |
-| 5p orta öde | 0% | 100% | 24% | 0% | 1163 (1151) | 2258 (2250) | 2661 (2650) | 3110 (3101) | 4843 (4834) | 3394 | 9 / 44 |
-| 1p orta öde (barmen) | 0% | 0% | 0% | 0% | 465 (455) | 518 (512) | 281 (276) | 402 (398) | 493 (475) | 1 | 5 / 28 |
-| 1p orta dövüş (çamaşırhaneci) | 0% | 45% | 1% | 0% | 579 (579) | 757 (757) | 491 (491) | 533 (533) | 764 (764) | 34 | 13 / 46 |
-| 2p orta dövüş | 0% | 86% | 0% | 0% | 674 (674) | 995 (995) | 834 (834) | 606 (606) | 1298 (1298) | 276 | 11 / 51 |
-| 3p orta dövüş | 0% | 97% | 3% | 0% | 721 (721) | 1236 (1236) | 1118 (1118) | 875 (875) | 1754 (1754) | 575 | 12 / 48 |
-| 4p orta dövüş | 0% | 100% | 7% | 0% | 902 (900) | 1622 (1620) | 1619 (1619) | 1592 (1590) | 2790 (2788) | 1350 | 16 / 59 |
-| 5p orta dövüş | 0% | 100% | 31% | 0% | 1163 (1151) | 2258 (2250) | 2579 (2579) | 3034 (3026) | 4747 (4735) | 2833 | 26 / 75 |
-| 1p orta dövüş (barmen) | 0% | 2% | 0% | 0% | 465 (455) | 518 (512) | 149 (149) | 251 (248) | 395 (382) | 6 | 22 / 61 |
-| 1p kötü öde (çamaşırhaneci) | 0% | 92% | 0% | 0% | 591 (591) | 741 (741) | 724 (724) | 344 (344) | 949 (949) | 232 | 7 / 29 |
-| 2p kötü öde | 0% | 99% | 1% | 0% | 674 (674) | 978 (978) | 960 (960) | 603 (603) | 1434 (1434) | 357 | 5 / 28 |
-| 3p kötü öde | 0% | 99% | 8% | 0% | 706 (706) | 1125 (1125) | 1048 (1048) | 736 (736) | 1593 (1593) | 537 | 5 / 34 |
-| 4p kötü öde | 0% | 100% | 6% | 0% | 849 (846) | 1437 (1437) | 1398 (1396) | 1250 (1249) | 2344 (2341) | 1326 | 12 / 53 |
-| 5p kötü öde | 0% | 100% | 28% | 0% | 981 (973) | 1762 (1759) | 1822 (1817) | 1876 (1874) | 3227 (3222) | 1690 | 22 / 80 |
-| 1p kötü öde (barmen) | 0% | 0% | 0% | 0% | 367 (365) | 313 (312) | 55 (54) | 112 (111) | 240 (237) | 0 | 9 / 52 |
-| 1p kötü dövüş (çamaşırhaneci) | 0% | 24% | 0% | 0% | 591 (591) | 741 (741) | 249 (249) | 486 (486) | 547 (547) | 1 | 22 / 65 |
-| 2p kötü dövüş | 0% | 53% | 2% | 0% | 674 (674) | 978 (978) | 464 (464) | 509 (509) | 925 (925) | 36 | 20 / 65 |
-| 3p kötü dövüş | 0% | 61% | 6% | 0% | 706 (706) | 1125 (1125) | 543 (543) | 577 (577) | 1123 (1123) | 35 | 23 / 67 |
-| 4p kötü dövüş | 0% | 94% | 6% | 0% | 849 (846) | 1437 (1437) | 917 (917) | 815 (814) | 1878 (1874) | 69 | 35 / 90 |
-| 5p kötü dövüş | 0% | 100% | 29% | 0% | 981 (973) | 1762 (1759) | 1329 (1329) | 1404 (1401) | 2818 (2813) | 958 | 49 / 160 |
-| 1p kötü dövüş (barmen) | 0% | 0% | 0% | 0% | 367 (365) | 313 (312) | 12 (12) | 66 (66) | 174 (170) | 12 | 31 / 73 |
+| 1p iyi öde (çamaşırhaneci) | 0% | 99% | 1% | 0% | 551 (551) | 839 (839) | 918 (918) | 548 (548) | 1360 (1360) | 574 | 1 / 6 |
+| 2p iyi öde | 0% | 100% | 1% | 0% | 597 (597) | 1031 (1031) | 1097 (1097) | 801 (801) | 1711 (1711) | 837 | 1 / 6 |
+| 3p iyi öde | 0% | 100% | 5% | 0% | 666 (666) | 1254 (1254) | 1322 (1322) | 1180 (1180) | 2211 (2211) | 1373 | 1 / 7 |
+| 4p iyi öde | 0% | 100% | 6% | 0% | 890 (885) | 1777 (1771) | 2040 (2035) | 2223 (2216) | 3697 (3679) | 2965 | 1 / 24 |
+| 5p iyi öde | 0% | 100% | 30% | 0% | 1340 (1316) | 2821 (2797) | 3669 (3628) | 4532 (4465) | 6729 (6558) | 5683 | 1 / 12 |
+| 1p iyi öde (barmen) | 0% | 32% | 0% | 0% | 558 (541) | 736 (726) | 590 (575) | 516 (500) | 500 (482) | 25 | 2 / 22 |
+| 1p iyi dövüş (çamaşırhaneci) | 0% | 94% | 1% | 0% | 551 (551) | 839 (839) | 890 (890) | 563 (563) | 1345 (1345) | 253 | 3 / 39 |
+| 2p iyi dövüş | 0% | 100% | 2% | 0% | 597 (597) | 1031 (1031) | 1351 (1351) | 1035 (1035) | 1925 (1925) | 724 | 5 / 30 |
+| 3p iyi dövüş | 0% | 100% | 4% | 0% | 666 (666) | 1254 (1254) | 1632 (1632) | 1494 (1494) | 2544 (2544) | 786 | 5 / 36 |
+| 4p iyi dövüş | 0% | 100% | 2% | 0% | 890 (885) | 1777 (1771) | 2445 (2444) | 2639 (2632) | 4098 (4087) | 2706 | 6 / 38 |
+| 5p iyi dövüş | 0% | 100% | 27% | 0% | 1340 (1316) | 2821 (2797) | 4003 (3992) | 4878 (4820) | 7084 (6940) | 5355 | 7 / 39 |
+| 1p iyi dövüş (barmen) | 0% | 38% | 0% | 0% | 558 (541) | 736 (726) | 554 (554) | 445 (430) | 548 (535) | 4 | 17 / 38 |
+| 1p orta öde (çamaşırhaneci) | 0% | 100% | 3% | 0% | 555 (555) | 808 (808) | 908 (908) | 544 (544) | 1399 (1399) | 793 | 1 / 23 |
+| 2p orta öde | 0% | 99% | 3% | 0% | 585 (585) | 958 (958) | 1014 (1014) | 690 (690) | 1601 (1601) | 909 | 2 / 24 |
+| 3p orta öde | 0% | 100% | 2% | 0% | 633 (633) | 1146 (1146) | 1129 (1129) | 928 (928) | 1921 (1921) | 1160 | 2 / 25 |
+| 4p orta öde | 0% | 100% | 13% | 0% | 830 (826) | 1584 (1581) | 1703 (1698) | 1751 (1749) | 3056 (3030) | 1756 | 4 / 24 |
+| 5p orta öde | 0% | 100% | 31% | 0% | 1106 (1094) | 2304 (2294) | 2745 (2728) | 3321 (3289) | 5150 (5109) | 3662 | 13 / 61 |
+| 1p orta öde (barmen) | 0% | 0% | 0% | 0% | 323 (320) | 308 (305) | 63 (61) | 106 (105) | 222 (216) | 0 | 5 / 27 |
+| 1p orta dövüş (çamaşırhaneci) | 0% | 79% | 3% | 0% | 555 (555) | 808 (808) | 589 (589) | 420 (420) | 1083 (1083) | 75 | 7 / 49 |
+| 2p orta dövüş | 0% | 91% | 2% | 0% | 585 (585) | 958 (958) | 941 (941) | 699 (699) | 1554 (1554) | 419 | 12 / 55 |
+| 3p orta dövüş | 0% | 93% | 2% | 0% | 633 (633) | 1146 (1146) | 1009 (1009) | 845 (845) | 1761 (1761) | 497 | 12 / 42 |
+| 4p orta dövüş | 0% | 100% | 15% | 0% | 830 (826) | 1584 (1581) | 1527 (1527) | 1552 (1551) | 2885 (2877) | 1524 | 16 / 50 |
+| 5p orta dövüş | 0% | 100% | 29% | 0% | 1106 (1094) | 2304 (2294) | 2772 (2772) | 3297 (3269) | 5165 (5068) | 3635 | 31 / 69 |
+| 1p orta dövüş (barmen) | 0% | 0% | 0% | 0% | 323 (320) | 308 (305) | 56 (56) | 95 (95) | 222 (218) | 0 | 22 / 53 |
+| 1p kötü öde (çamaşırhaneci) | 0% | 100% | 6% | 0% | 566 (566) | 831 (831) | 953 (953) | 616 (616) | 1464 (1464) | 576 | 4 / 26 |
+| 2p kötü öde | 0% | 100% | 1% | 0% | 590 (590) | 954 (954) | 1022 (1022) | 717 (717) | 1563 (1563) | 657 | 6 / 47 |
+| 3p kötü öde | 0% | 99% | 3% | 0% | 614 (614) | 1069 (1069) | 986 (986) | 702 (702) | 1620 (1620) | 721 | 6 / 29 |
+| 4p kötü öde | 0% | 100% | 15% | 0% | 784 (780) | 1431 (1428) | 1427 (1425) | 1321 (1313) | 2524 (2505) | 909 | 15 / 46 |
+| 5p kötü öde | 0% | 100% | 22% | 0% | 919 (910) | 1781 (1778) | 1875 (1869) | 2034 (2024) | 3483 (3451) | 1511 | 26 / 94 |
+| 1p kötü öde (barmen) | 0% | 0% | 0% | 0% | 272 (272) | 221 (221) | 9 (8) | 38 (38) | 106 (105) | 0 | 8 / 27 |
+| 1p kötü dövüş (çamaşırhaneci) | 0% | 63% | 2% | 0% | 566 (566) | 831 (831) | 450 (450) | 458 (458) | 1010 (1010) | 124 | 17 / 48 |
+| 2p kötü dövüş | 0% | 64% | 2% | 0% | 590 (590) | 954 (954) | 503 (503) | 522 (522) | 1037 (1037) | 75 | 22 / 64 |
+| 3p kötü dövüş | 0% | 63% | 3% | 0% | 614 (614) | 1069 (1069) | 563 (563) | 621 (621) | 1240 (1240) | 129 | 23 / 65 |
+| 4p kötü dövüş | 0% | 94% | 10% | 0% | 784 (780) | 1431 (1428) | 985 (985) | 951 (947) | 2158 (2139) | 575 | 39 / 78 |
+| 5p kötü dövüş | 0% | 100% | 19% | 0% | 919 (910) | 1781 (1778) | 1379 (1379) | 1487 (1471) | 2951 (2913) | 1307 | 56 / 108 |
+| 1p kötü dövüş (barmen) | 0% | 0% | 0% | 0% | 272 (272) | 221 (221) | 1 (1) | 27 (27) | 78 (76) | 0 | 30 / 73 |
 
 ### Bulgular
 
-- **Eski sayılarla oyun çok kolaydı:** 1.500 ₺ başlangıç sermayesi tek başına 3. masa + CCTV'ye yetiyordu; her senaryo, kötü oyun bile, CCTV'yi 4. gün alıyordu ve kimse sıkışmıyordu. Ana düzeltme başlangıç sermayesi (300).
+- **Çamaşırhane ve gazino (oyun testi, 2026-12-27):** "Çamaşırhane gazinodan çok kazandırıyor" hissinin asıl nedeni gün sonu defteriydi: aklanan gazino parası çamaşırhane geliri diye toplanıyordu. Aklama artık ayrı bölüm. Ayrıca masa geliri arttı, yıkama ücreti azaldı: tek oyuncu 1. günde gazinodan ~250 ₺, çamaşırdan ~90 ₺; 5 kişilik ekip ~970'e karşı ~110 ₺ kazanır.
+- **Eski sayılarla oyun çok kolaydı:** 1.500 ₺ başlangıç sermayesi tek başına 3. masa + CCTV'ye yetiyordu; her senaryo, kötü oyun bile, CCTV'yi 4. gün alıyordu ve kimse sıkışmıyordu. Ana düzeltme başlangıç sermayesi (o gün 300, şimdi 250).
 - **5 kişilik ekip hâlâ rahat:** 5 oyuncuda müşteri iki kat, üstüne içki, bahşiş, bakılan masa ve kasa bonusları geliyor; 4. gün sonu ~5.000 ₺ temiz. Kötü 5 kişilik ekip de CCTV'yi alıyor (ama iyi ekibin yarısı kadar parayla). Geliştirme fiyatları oyuncu sayısıyla ölçeklenmediği sürece büyük ekipte para baskısı düşük kalır; bkz. [07-acik-sorular.md](07-acik-sorular.md).
-- **Tek oyuncu çamaşırhaneci olmalı:** tek oyunculu barmen beş işi birden yapmaya çalışınca tezgah tıkanıyor, müşteri kaçıyor (orta oyunda 4. gün CCTV %0). Çamaşırhaneci olarak iyi oyunda CCTV %92.
+- **Tek oyuncu çamaşırhaneci olmalı:** tek oyunculu barmen beş işi birden yapmaya çalışınca tezgah tıkanıyor, müşteri kaçıyor (orta oyunda 4. gün CCTV %0). Çamaşırhaneci olarak iyi oyunda CCTV %99; iyi oynayan tek barmende %32.
 - **Rüşvet ve baskın demo içinde neredeyse hiç olmuyor:** en kötü senaryoda (5 kişi, kötü, kavga) bile şüphe 5. gün ~50, tepe ~160 tek tük; rüşvet dönemi ≤ %1. Rüşvet sayıları ([#19](https://github.com/Metaton0/mr-washee-washee/issues/19)) değiştirilmedi.
 - **3. masa demo içinde nadiren gerekiyor:** 8 koltuk yalnızca 5 kişilik ekipte, o da günlerin ~%25'inde doluyor (simülasyonda 3. masa yalnızca koltuklar dolunca alınıyor).
-- **Oyunda eksik bulunanlar:** 2. günün senaryolu hilecisi için `Day2` gün tanımı repoda yok (`cheater_arrives` hiçbir günde planlanmamış; Ferhat'ın yerelindeki 2. ve 3. gün tanımlarıyla gelecek). Tanımlı ama yayınlanmayan üç şüphe olayı (normal çamaşır müşterisi −0,5, şifresiz biri gazinoya +3, polis yakınında aklama +5) artık Suspicion'daki `IncidentWatch` ile bağlı.
+- **Oyunda eksik bulunanlar (giderildi):** 2. günün senaryolu hilecisi `Day2` gün tanımında (`cheater_arrives`), geliyor. Masa başındaki oyuncuyu gören algılama sahnede yoktu, bakılan masa kazancı oyunda hiç işlemiyordu; eklendi (2026-12-27, `MrWashee/Kurulum/Masa başı algılama`). Tanımlı ama yayınlanmayan üç şüphe olayı (normal çamaşır müşterisi −0,5, şifresiz biri gazinoya +3, polis yakınında aklama +5) artık Suspicion'daki `IncidentWatch` ile bağlı.
 
 ## Oyuncu sayısına göre ölçek
 
@@ -253,7 +255,7 @@ Gün sütunları: gün sonu toplam kasa, parantezde temiz (geliştirmeler alınd
 
 Müşteri akışı 2026-12-17'de simülasyonla yükseltildi (eskiden 0,5 / 0,65 / 0,8 / 0,9): az kişide boş rollerin bonusları da (içki, bakılan masa, kasa) eksik olduğu için gelir iki kat düşüyordu.
 
-> **Öneri (#191): daha kalabalık dükkan.** Müşteri akışı 1-4 kişide yükseldi (eskiden 0,6 / 0,75 / 0,85 / 0,95). Çamaşır müşterisi 1-5. gün 14 / 16 / 16 / 18 / 18 (eskiden 10 / 12 / 12 / 14 / 14; `CustomerArrivalConfig`); eski müşteri ve ısrarcı sayısı aynı. Tek kişi 1. günde ~12 yerine ~18 müşteri görür. Gelir aynı kalsın diye yıkatma ücreti 20 ₺ yerine 12 ₺. Simülasyonun bütün denge hedefleri tutuyor (100 koşu). Yukarıdaki sonuç tabloları bu değişiklikten önceye aittir.
+> **Öneri (#191): daha kalabalık dükkan.** Müşteri akışı 1-4 kişide yükseldi (eskiden 0,6 / 0,75 / 0,85 / 0,95). Çamaşır müşterisi 1-5. gün 14 / 16 / 16 / 18 / 18 (eskiden 10 / 12 / 12 / 14 / 14; `CustomerArrivalConfig`); eski müşteri ve ısrarcı sayısı aynı. Tek kişi 1. günde ~12 yerine ~18 müşteri görür. Gelir aynı kalsın diye yıkatma ücreti 20 ₺ yerine 12 ₺. Ücret oyun testinden sonra 8 ₺'ye indi; yukarıdaki sonuç tablosu son sayılarladır.
 
 Geliştirme fiyatları değişmez (az kişiyle büyüme biraz daha yavaş, ama baskı çok daha az). Senaryolu olaylar (2. gün ilk hileci, 3. gün çete, 4. gün polis, 5. gün sepet) her oyuncu sayısında olur.
 

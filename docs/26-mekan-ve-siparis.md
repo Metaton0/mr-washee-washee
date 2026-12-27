@@ -58,7 +58,8 @@
 > - Depo ayrı alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
 > - Müşteriler dolaba yaklaşınca dolap kendiliğinden açılır, yakında kimse kalmayınca kapanır (oyuncunun açtığı açık kalır). Yoksa müşteri gazinoya ulaşamaz.
 > - Ses: dolap açıkken çamaşırhaneden müzik en az %60 açıklıkla duyulur (`AudioConfig.OpenPassageAudibility`); kapalıyken eski derinlik kuralı.
-> - Yapılmadı: polisin açık dolaptan gazinoyu görmesi ve kırılabilir dolap (60 ₺). İkisi Police/Props görevlerine kaldı.
+> - Arkaya bakan polis kapalı dolabı raf sanır, açık dolaptan gazinoyu bulur ([04 · Alarm](04-sistemler.md#alarm)).
+> - Yapılmadı: kırılabilir dolap (60 ₺). Props görevine kaldı.
 
 ## 3. Build modu ve duvar yıkma
 
@@ -129,6 +130,7 @@
 > - Hırsız zarı paket başına bir kez atılır (45 sn sonra, %40).
 > - Gün sonunda bekleyen paketler açılmış sayılır. Kaçmakta olan hırsızın paketi kaybolur.
 > - Tezgah bilgisayarını herkes kullanabilir.
+> - Kurye paketi bırakınca iki laf eder; açılan paketin üstünde ne çıktığı ve nereye gittiği yazar (oyun testi, 2026-12-27).
 > - Yapılmadı:
 >   - stoğun kullanılması (Bar ve Laundering'de stok yok)
 >   - paketin kırılması

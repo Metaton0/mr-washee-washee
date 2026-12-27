@@ -2,7 +2,7 @@
 
 ## Her oyunda rastgele değişenler
 
-- Gazino **şifresi**
+- Gazino **şifresi** (öneri: her gün başka kelime, [04](04-sistemler.md#şifre-ve-kapı))
 - Polislerin **kılıkları**
 - **Hile yöntemleri**
 - **Sepetlerin içeriği**

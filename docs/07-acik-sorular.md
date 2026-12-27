@@ -17,6 +17,16 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 - Tek oyuncuya hangi rol önerilsin? Simülasyonda tek başına barmen çok zorlanıyor, çamaşırhaneci rahat bitiriyor ([10-denge.md](10-denge.md#bulgular)).
 - Görsel stil ve asset üretim yolu: tartışmaya açık (müzik kaynağı karar: [22-muzik-ve-ses.md](22-muzik-ve-ses.md)). Adaylar ve öneri: [12-gorsel-ve-assetler.md](12-gorsel-ve-assetler.md). Efe + Claude önerisi (2026-12-21): 4. aday Cozy pastel stilize.
 
+### Oyun testi değişiklikleri (Efe, 2026-12-27; Ferhat'ın onayı bekleniyor)
+
+Hepsi dokümanlarda `Öneri` olarak işaretli. Onaylanınca buradan silinir.
+
+- Yıkama ücreti makineye gönderilirken alınsın mı, bitince mi? (Yapılan: gönderilirken.)
+- Masada tek kalan müşteri barda beklesin mi? (Yapılan: evet, barda az içki parası bırakır; bkz. [11](11-npc.md#müşteri-tipleri).)
+- Yakalanan hileci kendisi kalkıp gitsin mi, yoksa kavgacı atana kadar otursun mu? (Yapılan: kendisi gider.)
+- Kapalı dolap baskında tek başına yetsin mi? (Yapılan: zil çaldıysa evet; bkz. [04 · Alarm](04-sistemler.md#alarm).)
+- Siparişle gelen içki kasası, deterjan ve çip takımı ne işe yarasın? Depoya giriyor ama hiçbir sistem kullanmıyor ([26](26-mekan-ve-siparis.md#hırsız)).
+
 ### Faz 2 (Efe'nin kapsamı, öneri; Ferhat'ın onayı bekleniyor)
 
 Ayrıntı ve issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslaklari.md).

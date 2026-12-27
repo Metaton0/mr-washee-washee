@@ -31,6 +31,7 @@ Hesap defteri gibi okunur, şu kalemleri gösterir:
 
 - Çamaşırhane geliri
 - Gazino geliri
+- Öneri (oyun testi): aklanan para ayrı bölümde, "Aklama (kirliden temize)"; gelir sayılmaz
 - Yakalanmayan hilecilerin cezası
 - Ödenen haraç
 - Şüphe durumu
