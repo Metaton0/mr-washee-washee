@@ -47,7 +47,7 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Kurallar
 
-- **Bozuk makine yıkama almaz, gelir üretmez.** Ücret yıkama **başlarken** kasaya **temiz** girer (`laundry_fee`; öneri, oyun testi: müşteri makineye gönderilirken öder). Yıkama bitince bozulma zarı atılır.
+- **Bozuk makine yıkama almaz, gelir üretmez.** Ücret yıkama **başlarken** kasaya **temiz** girer (`laundry_fee`; oyun testi, Efe 2026-12-27: müşteri makineye gönderilirken öder). Yıkama bitince bozulma zarı atılır.
 - Bozulma zarı `RunSeed.Derive("Machines")`; aynı tohum aynı bozulmaları üretir.
 - Makine sırası 0'dan: Venue'daki `MachineSlot_N` için `N-1`.
 - > **Öneri:** docs/10 makine sayısını ve 1. gün bozukları `DayDefinition`'a yazıyor; DayCycle'a dokunmamak için şimdilik `MachineConfig`'te.

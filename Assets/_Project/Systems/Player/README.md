@@ -59,7 +59,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 - > **Öneri (doğurma, docs'ta yok):** Oyuncu mekan yüklenince doğar, lobide karakter yoktur. Doğma noktası = oyuncu sırası (`PlayerId`, host 0 → `PlayerSpawn_1`); dolu ise ilk boş nokta. Karakter `Venue` sahnesine taşınıp öyle doğurulur.
 - > **Öneri (ağsız gezinti):** "Mekanı gez" tek kişilik yerel host'tur (Tugboat, Steam yok); oturum ve rol servisi kurulmaz. Önceki lobiden kalmış durmuş `NetworkManager` varsa kaldırılır, yerel yönetici `DontDestroyOnLoad` değildir (ana menüye dönünce kendiliğinden gider).
 
-## Seçenek listesi ve basılı tutma (öneri, oyun testi)
+## Seçenek listesi ve basılı tutma (oyun testi, Efe 2026-12-27)
 
 - `IChoiceInteractable` (Shared): E önce seçenek listesini açar (`Logic/ChoiceMenu.cs`), 1 / 2 / 3 ya da tekerlek + E seçer, host'a yalnızca seçim gider. Tek ya da hiç seçenek yoksa E eskisi gibi çalışır. Başka yere bakınca liste kapanır.
 - `ICarryByHold` (Shared): hem kullanılan hem taşınan eşya (paket). Kısa bas = kullan, basılı tut = ele al (`Logic/TapOrHold.cs`, `PlayerConfig` > `_holdToCarrySeconds`).

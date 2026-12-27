@@ -8,7 +8,7 @@ Eski müşteriler gazinoya şifreyle girer. Kapı oyunun şifresini tutar, tezga
 ## Akış (host)
 
 1. Kapı kurulunca tezgahı devralır (`ICustomerDesk.ExternalRouting = true`). Çamaşırhaneci rolü doluyken müşteri artık kendiliğinden geçmez, yönlendirilmeyi bekler. Rol boşsa Customers'ın "kapı kendi işler" kuralı geçerli (docs/10).
-2. **Şifre** oyunun tohumundan ve günden seçilir (`RunSeed` alt dizisi `Entry/password`, `EntryDesk.SetDay`): aynı tohumun aynı günü aynı şifre, ertesi gün başka kelime (öneri, oyun testi). Tohum kayıtta durduğu için şifre ayrıca kaydedilmez.
+2. **Şifre** oyunun tohumundan ve günden seçilir (`RunSeed` alt dizisi `Entry/password`, `EntryDesk.SetDay`): aynı tohumun aynı günü aynı şifre, ertesi gün başka kelime (oyun testi, Efe 2026-12-27). Tohum kayıtta durduğu için şifre ayrıca kaydedilmez.
 3. Şifre **tezgahın altındaki kağıtta** yazar (`PasswordNote`). Deftere yazılmaz (docs/21); görmek için tezgahın arkasına geçip eğilmek ya da sesli sormak gerekir.
 4. Sıranın başındaki müşteri tezgaha varınca **cümlesini söyler** (`CounterSpeech` balonu, `CustomerSpoke` olayı). Cümle tipine göre seçilir (`Entry/lines` alt dizisi):
    - `laundry` (çamaşır müşterisi): kelimesiz ("Bir yıkama lütfen.").

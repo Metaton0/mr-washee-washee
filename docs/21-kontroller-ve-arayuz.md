@@ -11,8 +11,8 @@
 | Zıpla | Space | Fizik komedisi için var; kavgada abartılı değil |
 | Eğil | Sol Ctrl (basılı) | Tezgah altı, masa altı bakmak |
 | Bak | Fare | |
-| Etkileşim / tut | E | Bakılan nesne. Tutarken tekrar E = bırak. Öneri (oyun testi): pakette kısa bas = aç, basılı tut = ele al; elindeki içkiyi boşluğa bakıp E ile bırakırsın |
-| Seçenek listesi | 1 / 2 / 3, fare tekerleği + E | Öneri (oyun testi): müşteriye E → liste; başka yere bakınca kapanır |
+| Etkileşim / tut | E | Bakılan nesne. Tutarken tekrar E = bırak. Karar (oyun testi, Efe 2026-12-27): pakette kısa bas = aç, basılı tut = ele al; elindeki içkiyi boşluğa bakıp E ile bırakırsın |
+| Seçenek listesi | 1 / 2 / 3, fare tekerleği + E | Karar (oyun testi, Efe 2026-12-27): müşteriye E → liste; başka yere bakınca kapanır |
 | Yumruk / fırlat | Sol tık | Basılı tut = güçlü yumruk (bkz. [13-kavga-fizik.md](13-kavga-fizik.md#eylemler-öneri)) |
 | İtme | Sağ tık | |
 | Defter | Tab | Eline defteri alır, tekrar Tab kapatır |

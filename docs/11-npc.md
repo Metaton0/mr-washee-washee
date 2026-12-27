@@ -22,7 +22,7 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 
 | Tip | Tezgahta ne yapar | Doğru davranış | Yanlış davranışın bedeli |
 |---|---|---|---|
-| **Çamaşır müşterisi** | Torbayı bırakır, "Bir yıkama lütfen" | Boş makineye yönlendir | Gazinoya yollarsan: +3 şüphe, şaşırır (öneri: dükkanı terk etmez, bakıp döner ya da oynamaya kalır) |
+| **Çamaşır müşterisi** | Torbayı bırakır, "Bir yıkama lütfen" | Boş makineye yönlendir | Gazinoya yollarsan: +3 şüphe, şaşırır ama dükkanı terk etmez, bakıp tezgaha döner (öneri: bazen oynamaya kalır) |
 | **Eski müşteri** | Selamın içinde şifreyi söyler | Gazinoya yönlendir | Çamaşıra yollarsan: kırılır, o gün gelir kaybı |
 | **Israrcı / meraklı** | "Arkada ne var?", şifreyi yanlış ya da yarım söyler | Reddet; ısrar ederse kavgacı dışarı atar | İçeri alırsan +3 şüphe |
 | **Hileci** | Eski müşteri gibi gelir (şifreyi bilir) | Kapıda ayırt edilemez; masada yakalanır | Bkz. [Hileciler](#hileciler) |
@@ -37,11 +37,11 @@ Oyuncunun okuduğu her şey **görülebilir ya da duyulabilir bir işarettir**: 
 > - Masada aç kaldıkça keyfi düşer, ikram gelmezse söylenip kalkar.
 > - Günde bir tane gelir. Kapıda şifreyi yemekle karıştırarak söyler. Sayılar: [10-denge.md](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition).
 
-> **Öneri (oyun testi, Efe 2026-12-27): müşteriler boş boş durmaz.**
+> **Karar (oyun testi, Efe 2026-12-27): müşteriler boş boş durmaz.** "Öneri" yazan ayrıntılar ve sayılar henüz karar değil ([07](07-acik-sorular.md#oyun-testi-değişiklikleri-efe-2026-12-27)).
 >
 > - **Çamaşır müşterisi** makineye çamaşırını koyar, ödemesini başta yapar. Sonra ortadaki minderli adaya oturur, makinesinin önünde yere çöker ya da ayakta bekler; bitince çamaşırını alıp çıkar.
-> - **Boş makine yoksa** "otursun, beklesin" denebilir. Makine boşalınca kendisi geçer. Çok beklerse kalkıp gider.
-> - **Yanlışlıkla perdeden geçirilen çamaşır müşterisi** dükkanı terk etmez: içeri bakar, şaşırır, tezgaha geri döner. Bazen masaya oturup oynamaya karar verir. Şüphe kuralı aynıdır.
+> - Öneri: **boş makine yoksa** "otursun, beklesin" denebilir. Makine boşalınca kendisi geçer. Çok beklerse kalkıp gider.
+> - **Yanlışlıkla perdeden geçirilen çamaşır müşterisi** dükkanı terk etmez: içeri bakar, şaşırır, tezgaha geri döner. Öneri: bazen masaya oturup oynamaya karar verir. Şüphe kuralı aynıdır.
 > - **Kimse tek başına oynamaz.** Eski müşteri önce oynayan birinin yanına oturur. Masada 12 sn yalnız kalırsa barda bekler ve daha az para bırakır (10 sn'de 2 ₺). Başka müşteri gelince ya da bir oyuncu masanın başına geçince oyuna döner.
 > - **Kırık ya da çekilmiş sandalyeye oturulmaz.** Sandalyesi giden başka koltuğa, yer yoksa bara geçer.
 >

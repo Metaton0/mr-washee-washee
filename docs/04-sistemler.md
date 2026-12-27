@@ -9,7 +9,7 @@ Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yönt
 - Çamaşırhaneci şifreyi söyleyeni içeri yönlendirir.
 - Şifreyi bilmeyen biri ısrar ederse **kavgacı** onu dışarı atar.
 
-> **Öneri (oyun testi, Efe 2026-12-27):**
+> **Karar (oyun testi, Efe 2026-12-27):**
 >
 > - **Şifre her gün değişir**; dünkü kelime üst üste gelmez. Aynı oyunun aynı günü hep aynı kelimeyi verir.
 > - **Müşteriyle yüz yüze konuşulur.** Tezgahtaki düğmeler kalktı. Müşteriye E'ye basınca üç seçenek çıkar: makineye gönder, perdeden içeri al, reddet. Seçenek kapalıysa nedeni yazar (boş makine yok, boş koltuk yok).
@@ -34,7 +34,7 @@ Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yönt
 > - **Ortadaki kirli para:** üstüne çamaşır yığılır.
 > - **Dönen dolap:** açık bırakılmaz.
 >
-> **Dolap odayı saklar (oyun testi, Efe 2026-12-27).** Zil çalmış (müzik kesilmiş) ve dolap kapalıysa polis yalnızca bir deterjan rafı görür, odayı bulamaz, tezgaha dönüp çıkar; hiçbir şeyi örtmek gerekmez. Örtüler ikinci plandır: dolap açık kaldıysa ya da polis içeri girdiyse işe yarar. Zil çalmadıysa polis rafın arkasındaki müziği duyar ve içeri girer.
+> **Öneri: dolap odayı saklar (oyun testi, 2026-12-27; karar Efe'de, [07](07-acik-sorular.md#oyun-testi-değişiklikleri-efe-2026-12-27)).** Zil çalmış (müzik kesilmiş) ve dolap kapalıysa polis yalnızca bir deterjan rafı görür, odayı bulamaz, tezgaha dönüp çıkar; hiçbir şeyi örtmek gerekmez. Örtüler ikinci plandır: dolap açık kaldıysa ya da polis içeri girdiyse işe yarar. Zil çalmadıysa polis rafın arkasındaki müziği duyar ve içeri girer.
 >
 > Her iş tek tuş ve kısa bir animasyon. Süre dolduktan sonra da polis o köşeye bakana kadar örtülebilir. Eksik her oyuncu için süre 6 sn uzar (3 oyuncu 15 sn, 2 oyuncu 21 sn, tek oyuncu 27 sn), tek kişi de yetişir.
 >
