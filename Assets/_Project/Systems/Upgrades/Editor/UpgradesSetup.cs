@@ -1,5 +1,6 @@
 using FishNet.Object;
 using MrWashee.Shared;
+using MrWashee.Venue;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -27,13 +28,43 @@ namespace MrWashee.Upgrades.Editor
         public const string ScreenName = "Upgrades_Screen";
         public const string DecorConfigPath = "Assets/_Project/Systems/Upgrades/Data/DecorConfig.asset";
         public const string DecorRootName = "Upgrades_Decor";
+        public const string LayoutConfigPath = "Assets/_Project/Systems/Venue/Data/VenueLayoutConfig.asset";
+        public const string KitModelFolder = "Assets/_Project/Systems/Venue/Art/Kit/Models/";
+
+        /// <summary>Satın alınan parça → kit modeli.</summary>
+        public static readonly (string id, string model)[] DecorModels =
+        {
+            (UpgradeIds.DecorLamp, "Decor_Lamp"), (UpgradeIds.DecorRug, "Decor_Rug"), (UpgradeIds.DecorPainting, "Painting")
+        };
+
         private const string MaterialFolder = "Assets/_Project/Systems/Upgrades/Data";
 
-        // Öneri: dekor yerleri tasarımda yok. Gazino (arka oda) x -5..5, z 8..17; masalar (-1,8; 11), (2; 11,5), (0,6; 14,3).
-        // Lamba sol arka köşede, halı sol arkada masaların dışında, tablo arka duvarda.
-        private static readonly Vector3 LampPosition = new Vector3(-4.4f, 0f, 16.4f);
-        private static readonly Vector3 RugPosition = new Vector3(-2.9f, 0f, 15.2f);
-        private static readonly Vector3 PaintingPosition = new Vector3(2.6f, 1.7f, 16.97f);
+        // Öneri: dekor yerleri tasarımda yok. Hepsi gazinonun baştan açık ön bölümünde (z 14 - 19,3; arka bölüm ve yan oda
+        // kapalıyken de görünür, duvar yıkılınca yerinde kalır). Lamba sol duvarda koridorun başında, halı dolap girişinin
+        // önünde, tablo girişin yanındaki ön duvarda. Yer işaretlerine göre: oda ölçüsü VenueLayoutConfig'ten.
+        private const float LampFromPassage = -5.5f;
+        private const float LampFromStart = 0.6f;
+        private const float RugFromStart = 1.15f;
+        private const float PaintingFromPassage = 1.95f;
+        private const float PaintingHeight = 1.85f;
+
+        /// <summary>Dekor parçasının Venue'deki yeri (dünya).</summary>
+        public static Pose DecorPose(string id, VenueLayoutConfig config)
+        {
+            var l = config.CreateLayout();
+            switch (id)
+            {
+                case UpgradeIds.DecorLamp:
+                    return new Pose(new Vector3(l.PassageX + LampFromPassage, 0f, l.CasinoStartZ + LampFromStart), Quaternion.identity);
+                case UpgradeIds.DecorRug:
+                    return new Pose(new Vector3(l.PassageX, 0f, l.CasinoStartZ + RugFromStart), Quaternion.identity);
+                case UpgradeIds.DecorPainting:
+                    // Ön duvarın gazino yüzü; tablo odaya (+Z) bakar.
+                    return new Pose(new Vector3(l.PassageX + PaintingFromPassage, PaintingHeight, l.CasinoStartZ + config.WallThickness), Quaternion.identity);
+                default:
+                    throw new System.ArgumentException(id);
+            }
+        }
 
         // DayReportBook'un kullandığı TMP font (Shared/Localization/Fonts): Türkçe harfler var.
         private const string FontGuid = "5ce2f249f1caa164ca289e1d6b3f6b9f";
@@ -77,6 +108,24 @@ namespace MrWashee.Upgrades.Editor
             BuildSetup.EnsureTexts(LocTables.UI, ScreenTexts);
         }
 
+        /// <summary>Yalnızca dekor yerlerini kurar (<see cref="DecorRootName"/>); ekrana ve öteki bağlantılara dokunmaz.</summary>
+        [MenuItem("MrWashee/Kurulum/Upgrades (yalnızca dekor)")]
+        public static void RunDecor()
+        {
+            var scene = OpenVenue();
+            var logic = FindOrCreate(scene, LogicName);
+            var controller = GetOrAdd<UpgradesController>(logic);
+            var so = new SerializedObject(controller);
+            so.FindProperty("_decor").objectReferenceValue = AssetDatabase.LoadAssetAtPath<DecorConfig>(DecorConfigPath);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BuildDecor(scene, controller);
+            EnsureSceneIds(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[UpgradesSetup] Dekor tamam: {DecorRootName} ({ScenePath}).");
+        }
+
         [MenuItem("MrWashee/Kurulum/Upgrades")]
         public static void Run()
         {
@@ -100,6 +149,7 @@ namespace MrWashee.Upgrades.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             BuildDecor(scene, controller);
+            EnsureSceneIds(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -125,30 +175,79 @@ namespace MrWashee.Upgrades.Editor
             SceneManager.MoveGameObjectToScene(decorRoot, scene);
 
             var ghost = MakeMaterial("DecorGhost", new Color(0.75f, 0.85f, 0.9f));
-            var brass = MakeMaterial("DecorLampBrass", new Color(0.75f, 0.6f, 0.25f));
-            var shade = MakeMaterial("DecorLampShade", new Color(0.95f, 0.85f, 0.6f));
-            var rug = MakeMaterial("DecorRug", new Color(0.55f, 0.1f, 0.12f));
-            var frame = MakeMaterial("DecorFrame", new Color(0.45f, 0.3f, 0.12f));
-            var canvas = MakeMaterial("DecorCanvas", new Color(0.2f, 0.35f, 0.3f));
+            var config = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(LayoutConfigPath);
 
-            // Lamba: ayaklı, 1,6 m.
-            var lamp = Spot(decorRoot.transform, controller, UpgradeIds.DecorLamp, LampPosition, Quaternion.identity,
-                new Vector3(0f, 0.8f, 0f), new Vector3(0.5f, 1.6f, 0.5f));
-            LampShape(lamp.Ghost, ghost, ghost);
-            LampShape(lamp.Placed, brass, shade);
+            // Görünüş mekanın kendi kit modelleri (#198): greybox küpler döşenmiş gazinoda eşya gibi durmuyordu.
+            foreach (var (id, model) in DecorModels)
+            {
+                var spot = Spot(decorRoot.transform, controller, id, DecorPose(id, config));
+                AddModel(spot.Placed, model, null);
+                AddModel(spot.Ghost, model, ghost);
+                FitCollider(spot.Placed);
+            }
+        }
 
-            // Halı: 2,0 × 1,4 m, yerde.
-            var rugSpot = Spot(decorRoot.transform, controller, UpgradeIds.DecorRug, RugPosition, Quaternion.identity,
-                new Vector3(0f, 0.05f, 0f), new Vector3(2f, 0.1f, 1.4f));
-            Cube(rugSpot.Ghost, "Rug", new Vector3(0f, 0.01f, 0f), new Vector3(2f, 0.02f, 1.4f), ghost);
-            Cube(rugSpot.Placed, "Rug", new Vector3(0f, 0.01f, 0f), new Vector3(2f, 0.02f, 1.4f), rug);
+        /// <summary>
+        /// FishNet sahne kimliğini en çok 0,25 sn'de bir üretir; art arda eklenen nesneler 0 kalır ve istemcide görünmez.
+        /// Aynı üretici burada bir kez, bütün sahne için çağrılır; var olan kimlikler değişmez.
+        /// </summary>
+        private static void EnsureSceneIds(Scene scene)
+        {
+            var create = typeof(NetworkObject).GetMethod("CreateSceneId", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            if (create == null)
+            {
+                throw new System.MissingMethodException("NetworkObject.CreateSceneId yok (FishNet sürümü değişti mi?)");
+            }
 
-            // Tablo: 0,9 × 0,7 m, arka duvarda, odaya (-Z) bakar.
-            var painting = Spot(decorRoot.transform, controller, UpgradeIds.DecorPainting, PaintingPosition,
-                Quaternion.Euler(0f, 180f, 0f), Vector3.zero, new Vector3(0.9f, 0.7f, 0.1f));
-            Cube(painting.Ghost, "Frame", Vector3.zero, new Vector3(0.9f, 0.7f, 0.04f), ghost);
-            Cube(painting.Placed, "Frame", Vector3.zero, new Vector3(0.9f, 0.7f, 0.04f), frame);
-            Cube(painting.Placed, "Canvas", new Vector3(0f, 0f, 0.025f), new Vector3(0.78f, 0.58f, 0.01f), canvas);
+            create.Invoke(null, new object[] { scene, false, 0 });
+        }
+
+        private static void AddModel(Transform parent, string model, Material material)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(KitModelFolder + model + ".fbx");
+            if (asset == null)
+            {
+                Debug.LogError($"[UpgradesSetup] Model yok: {model}");
+                return;
+            }
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);
+                r.receiveGI = ReceiveGI.LightProbes;
+                if (material != null)
+                {
+                    var slots = new Material[r.sharedMaterials.Length];
+                    System.Array.Fill(slots, material);
+                    r.sharedMaterials = slots;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+            }
+        }
+
+        /// <summary>Bakış kutusu modelin ölçüsünde; ince parçada (halı, tablo) nişan alınabilsin diye en az 10 cm.</summary>
+        private static void FitCollider(Transform placed)
+        {
+            var root = placed.parent;
+            var box = root.GetComponent<BoxCollider>();
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            foreach (var filter in placed.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh.bounds;
+                for (var i = 0; i < 8; i++)
+                {
+                    var corner = mesh.center + Vector3.Scale(mesh.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    var p = root.InverseTransformPoint(filter.transform.TransformPoint(corner));
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                }
+            }
+
+            box.isTrigger = true; // Yalnızca bakış için: soluk parça kimseyi ya da sandalyeyi itmesin.
+            box.center = (min + max) / 2f;
+            box.size = Vector3.Max(max - min, Vector3.one * 0.1f);
         }
 
         private readonly struct SpotParts
@@ -164,16 +263,13 @@ namespace MrWashee.Upgrades.Editor
             public Transform Placed { get; }
         }
 
-        private static SpotParts Spot(Transform parent, UpgradesController controller, string id, Vector3 position, Quaternion rotation,
-            Vector3 colliderCenter, Vector3 colliderSize)
+        private static SpotParts Spot(Transform parent, UpgradesController controller, string id, Pose pose)
         {
             var go = new GameObject("Decor_" + id);
             go.transform.SetParent(parent, false);
-            go.transform.SetPositionAndRotation(position, rotation);
+            go.transform.SetPositionAndRotation(pose.position, pose.rotation);
             go.AddComponent<NetworkObject>();
             var box = go.AddComponent<BoxCollider>();
-            box.center = colliderCenter;
-            box.size = colliderSize;
             var ghost = new GameObject("Ghost").transform;
             ghost.SetParent(go.transform, false);
             var placed = new GameObject("Placed").transform;
@@ -191,25 +287,6 @@ namespace MrWashee.Upgrades.Editor
             placed.gameObject.SetActive(false);
             box.enabled = false;
             return new SpotParts(ghost, placed);
-        }
-
-        private static void LampShape(Transform parent, Material pole, Material shade)
-        {
-            Cube(parent, "Base", new Vector3(0f, 0.02f, 0f), new Vector3(0.35f, 0.04f, 0.35f), pole);
-            Cube(parent, "Pole", new Vector3(0f, 0.75f, 0f), new Vector3(0.05f, 1.45f, 0.05f), pole);
-            Cube(parent, "Shade", new Vector3(0f, 1.45f, 0f), new Vector3(0.45f, 0.3f, 0.45f), shade);
-        }
-
-        private static Transform Cube(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = material;
-            return go.transform;
         }
 
         private static Material MakeMaterial(string name, Color color)

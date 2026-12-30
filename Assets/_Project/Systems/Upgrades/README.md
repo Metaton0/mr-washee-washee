@@ -51,6 +51,8 @@ Unity.exe -batchmode -nographics -projectPath . -executeMethod MrWashee.Upgrades
 
 `Venue` sahnesine `Upgrades_Logic` (NetworkObject + `UpgradesController` + katalog + `DecorConfig`), altında `Upgrades_Screen` ve gazinoya 3 dekor yeri `Upgrades_Decor` kurar. Tekrar çalıştırmak güvenli. Bağlamayı `Session/VenueSession` yapar.
 
+Yalnızca dekor yerleri: menü `MrWashee/Kurulum/Upgrades (yalnızca dekor)` ya da `-executeMethod MrWashee.Upgrades.Editor.UpgradesSetup.RunDecor`. Gün sonu ekranını yeniden kurmaz (renkleri Menüler kurulumundan gelir). Oda ölçüsü değişince yeniden çalıştır. Test: `Tests/DecorSpotsTests.cs`.
+
 Dene: Venue'de günü başlat, bitir, defterde "Devam" → ekran açılır, "3. masa" alınca temiz para 400 düşer ve 3. masaya müşteri oturur. CCTV'yi hemen denemek için 4. gün sonunu beklemeden host'ta `Bus.Publish(new DayReportConfirmed(4))`.
 
 ## Metinler
@@ -120,7 +122,7 @@ Olaylar (Shared `BuildEvents.cs`): `BuildModeChanged`, `RoomOpened`, `BuildItemC
 
 ## Dekor önerileri (tasarımda yok)
 
-> **Öneri:** Demoda 3 parça: lamba 50 ₺, halı 100 ₺, tablo 150 ₺; her biri bir kez alınır (docs/10 "50-150 ₺" aralığı). Yerleri gazinoda sabit: lamba sol arka köşe, halı sol arka, tablo arka duvar.
+> **Öneri:** Demoda 3 parça: lamba 50 ₺, halı 100 ₺, tablo 150 ₺; her biri bir kez alınır (docs/10 "50-150 ₺" aralığı). Yerleri gazinonun baştan açık ön bölümünde sabit (#198): lamba ön duvarda neon panonun yanında, halı dolap girişinin önünde, tablo girişin sağındaki boş ön duvarda. Yerler `VenueLayoutConfig` ölçülerinden hesaplanır (`UpgradesSetup.DecorPose`); arka bölüm ya da yan oda açılınca değişmez. Görünüş kit modelleridir (`Decor_Lamp`, `Decor_Rug`, `Painting`); alınmış ama yerleşmemiş parça aynı modelin soluk hali.
 
 > **Öneri:** Yerleştirme tek E ile başlar ve 5 sn sürer (`DecorConfig.placeSeconds`); tespitçi o sırada masalara bakmıyorsa hileci kaçabilir (docs/02 "dekor yaparken gözü kayar"). Barmen ancak tespitçi boşken yerleştirebildiği ve o durumda herkes yerleştirebildiği için vekil yavaşlığı yok.
 
