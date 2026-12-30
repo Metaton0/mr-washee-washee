@@ -22,7 +22,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 Efe'nin görevi, karar da Efe'de ([18](18-ekip-is-akisi.md#pr)). Efe'nin notlarında istediği şeyler karardır, ilgili dokümanda yazar. Aşağıdakiler notlarda yoktu, uygulanırken dolduruldu; Efe karar verince buradan silinir.
 
 - Yakalanan hileci kendisi kalkıp gitsin mi, yoksa kavgacı atana kadar otursun mu? (Yapılan: kendisi gider.)
-- Kapalı dolap baskında tek başına yetsin mi? (Yapılan: zil çaldıysa evet; bkz. [04 · Alarm](04-sistemler.md#alarm).)
+- Gazino girişine perde gelince (karar Ferhat, 2026-12-30) kapalı dolabın odayı saklaması kalktı; baskında yalnızca örtüler saklasın mı? (Yapılan: evet; bkz. [04 · Alarm](04-sistemler.md#alarm).)
 - Perdeden geçirilen çamaşır müşterisi bazen kalıp oynasın mı? (Yapılan: evet.)
 - Boş makine yokken müşteri oturup sıra beklesin mi? (Yapılan: evet, makine boşalınca kendisi geçer.)
 - Sayılar: yıkama 8 ₺, masa 4 ₺ ve bar 2 ₺ (kişi başı 10 sn'de), başlangıç parası 250 ₺, fırlatma 17 m/sn. Bkz. [10](10-denge.md), [13](13-kavga-fizik.md).
@@ -32,7 +32,7 @@ Efe'nin görevi, karar da Efe'de ([18](18-ekip-is-akisi.md#pr)). Efe'nin notlar�
 
 Ayrıntı ve issue sırası: [29-faz2-issue-taslaklari.md](29-faz2-issue-taslaklari.md).
 
-- Mekan ~1,5 kat, perde yerine depo + gizli dolap geçidi, build modu, duvar yıkma ([26](26-mekan-ve-siparis.md)). Perde kalkarsa 3. gün "perde yırtılır" satırı dolap kapısına geçer; uygun mu?
+- Mekan ~1,5 kat, depo, build modu, duvar yıkma ([26](26-mekan-ve-siparis.md)).
 - Gün içinde online sipariş, kurye, hırsız ve sigorta ([26](26-mekan-ve-siparis.md#4-online-sipariş)).
 - Her gün sonunda tüm oyunculara gazete biçiminde ödül ekranı ([27](27-gun-sonu-odul-ekrani.md)); hesap defterinden önce mi sonra mı? (Öneri: önce.)
 - Gün sonu olay kartları (2-3 seçenek) ([27](27-gun-sonu-odul-ekrani.md#gün-sonu-olay-kartı)).

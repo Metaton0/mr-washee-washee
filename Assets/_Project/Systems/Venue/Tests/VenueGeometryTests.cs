@@ -1,5 +1,5 @@
-using FishNet.Object;
-using MrWashee.Shared;
+using System.Collections.Generic;
+using MrWashee.Venue.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -126,27 +126,39 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
-        public void VenueScene_HasNetworkedCabinet()
+        public void CasinoEntrance_HasTheSameCurtainAsTheLaundromatDoor()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(LaundromatPath);
+            var curtains = new List<Transform>();
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "CurtainDoor" && t.parent.name.StartsWith(CozyKitSetup.KitRootName))
+                {
+                    curtains.Add(t);
+                }
+            }
+
+            curtains.Sort((a, b) => a.position.z.CompareTo(b.position.z));
+            Assert.AreEqual(2, curtains.Count, "Depo kapısı ve gazino girişi");
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(3f, 0f, 10f), curtains[0].position), 0.01f);
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(3f, 0f, 14f), curtains[1].position), 0.01f);
+            Assert.AreSame(Mesh(curtains[0]), Mesh(curtains[1]));
+            Assert.AreEqual(0f, Quaternion.Angle(curtains[0].rotation, curtains[1].rotation), 0.1f);
+            Assert.IsNull(curtains[1].GetComponentInChildren<Collider>(true), "Perde geçişi kapatmaz.");
+        }
+
+        private static Mesh Mesh(Transform t) => t.GetComponentInChildren<MeshFilter>(true).sharedMesh;
+
+        [Test]
+        public void VenueScene_HasNoCabinetAtTheCasinoEntrance()
         {
             var scene = EditorSceneManager.OpenScene(VenueScene, OpenSceneMode.Additive);
             try
             {
-                SecretCabinet cabinet = null;
                 foreach (var root in scene.GetRootGameObjects())
                 {
-                    if (root.name == "Depot_Cabinet")
-                    {
-                        cabinet = root.GetComponent<SecretCabinet>();
-                    }
+                    Assert.IsNull(root.GetComponentInChildren<SecretCabinet>(true), root.name);
                 }
-
-                Assert.IsNotNull(cabinet, "Depot_Cabinet yok");
-                Assert.IsNotNull(cabinet.GetComponent<NetworkObject>());
-                Assert.IsInstanceOf<IInteractable>(cabinet);
-                Assert.IsInstanceOf<IPassageState>(cabinet);
-                var so = new SerializedObject(cabinet);
-                Assert.IsNotNull(so.FindProperty("_config").objectReferenceValue);
-                Assert.IsNotNull(so.FindProperty("_leaf").objectReferenceValue);
             }
             finally
             {

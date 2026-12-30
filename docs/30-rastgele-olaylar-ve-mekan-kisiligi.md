@@ -38,7 +38,7 @@ Her gün aynı akışta geçerse yayında sıkıcı görünür. Olay tohumdan se
 
 İnsanlar mekana bağlanır, yayıncılar kendi mekanlarından söz eder.
 
-- **Mekan kedisi (maskot):** çamaşırhanede gezen, makinenin üstünde uyuyan, bazen raftan eşya düşüren bir kedi. E ile sevilir (gün sonu "Kedi sever" ödülü, [27](27-gun-sonu-odul-ekrani.md)). Polis içerideyken kedi gazino dolabının önüne oturur (küçük bir ipucu). Kedi kırılabilir eşya düşürebilir ama dövülemez.
+- **Mekan kedisi (maskot):** çamaşırhanede gezen, makinenin üstünde uyuyan, bazen raftan eşya düşüren bir kedi. E ile sevilir (gün sonu "Kedi sever" ödülü, [27](27-gun-sonu-odul-ekrani.md)). Polis içerideyken kedi gazino perdesinin önüne oturur (küçük bir ipucu). Kedi kırılabilir eşya düşürebilir ama dövülemez.
 - **Sabit müdavimler:** her oyunda tohumdan seçilen 3 isimli eski müşteri (ör. "Kemal Abi"). Her gün gelirler, kendi masaları ve huyları vardır; iyi bakılırlarsa sadık kalırlar, kötü bakılırlarsa başka gazinoya giderler.
 - **Mekanın müzisyeni:** tam sürümde müzisyen kararıyla ([22](22-muzik-ve-ses.md)) bağlantılı; gazinoda sahnede çalan bir NPC. Polis gelince müzik değişir (açık soru [07](07-acik-sorular.md)).
 - **Mekan adı:** yeni oyunda ekip mekana ad verir; gazete manşetlerinde bu ad geçer.

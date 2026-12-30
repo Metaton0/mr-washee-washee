@@ -37,29 +37,27 @@
 > - Kapalı kısımlar arsada hazır durur, yalnızca duvarla ayrılır; açılınca kayıtta oda id'si tutulur.
 > - 3. masa ve CCTV geliştirmeleri arka bölümde durduğu için o bölüm açılmadan satın alınamaz.
 > - Bar baştan açıktır (barmen ve içki servisi ilk günden çalışır).
-> - Gazino küçükken bile dolap → gazino geçidi aynı yerde kalır.
+> - Gazino küçükken bile depo → gazino geçidi aynı yerde kalır.
 >
 > **Uygulanan hali (#155):** gazinoda ara duvar gazino başından 5,4 m sonra, bar koridoru 3,6 m. Çamaşırhanede ara duvar ön duvardan 4,85 m sonra, kapalı bölüm 3,4 m genişliğinde; tezgahın arkasına iki ucundan da girilir (`VenueLayoutConfig`). Eski kayıtlarda iki bölüm de açık sayılır (`saveVersion` 4 ve 6).
 - Yer işaretleri (`VenueAnchors`) adlarını korur; yalnızca konumları değişir. Diğer sistemler etkilenmez.
 
 ## 2. Depo ve gizli geçit
 
-> **Öneri:** Perde yerine **depo** gelir. "Gizli gazino" fikri korunur, daha da gizli olur.
+> **Karar (Ferhat, 2026-12-30, #203):** Depodan gazinoya geçişte dolap değil **perde** var: çamaşırhanenin iç kapısındaki perdenin aynısı, hep iki yana açık.
+>
+> **Öneri:** Çamaşırhane ile gazino arasına **depo** gelir.
 
 - Çamaşırhanenin arka duvarında sıradan bir **depo kapısı** açılır. Depo: deterjan rafları, çamaşır torbaları, kargo paketleri.
-- Deponun arka duvarında **raf/dolap kapısı** vardır. Dolap E ile döner ve gazinoya açılır (gizli geçit).
-- Dolap kapalıyken çamaşırhaneden gazino görünmez ve duyulmaz. Açıkken ses geçer; ses kısması [15](15-sesli-sohbet.md) ve `Audio` `CurtainMuffle` ile aynı kurala bağlanır (perde yerine dolap kapısı).
-- **Şüphe:** Sivil polis depoya girerse ve dolap açıksa gazinoyu görür. Kural mevcut "şifresiz biri gazinoya" olayıyla aynıdır (+3, [10](10-denge.md#artıranlar)).
-- Perdenin kırılabilir eşya satırı ([13](13-kavga-fizik.md#kırılabilir-eşyalar)) dolap kapısına geçer: kırılınca açık kalır, tamir 60 ₺.
+- Deponun arka duvarındaki geçitte perde asılıdır; oyuncu ve müşteri içinden yürür.
+- Ses perdenin önünde boğuk, arkasında nettir ([15](15-sesli-sohbet.md), `Audio` `CurtainMuffle`).
+- **Şüphe:** Sivil polis depoya girerse gazinoyu görür. Kural mevcut "şifresiz biri gazinoya" olayıyla aynıdır (+3, [10](10-denge.md#artıranlar)).
 - Depo ayrıca **teslim noktası**dır (bkz. 4. bölüm).
 
 > **Öneri (uygulanan hali, #141 / PR #148):**
-> - Ölçüler: genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Depo kapısı ve dolap x = 3'te.
+> - Ölçüler: genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Depo kapısı ve gazino girişi x = 3'te.
 > - Depo ayrı alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
-> - Müşteriler dolaba yaklaşınca dolap kendiliğinden açılır, yakında kimse kalmayınca kapanır (oyuncunun açtığı açık kalır). Yoksa müşteri gazinoya ulaşamaz.
-> - Ses: dolap açıkken çamaşırhaneden müzik en az %60 açıklıkla duyulur (`AudioConfig.OpenPassageAudibility`); kapalıyken eski derinlik kuralı.
-> - Arkaya bakan polis kapalı dolabı raf sanır, açık dolaptan gazinoyu bulur ([04 · Alarm](04-sistemler.md#alarm)).
-> - Yapılmadı: kırılabilir dolap (60 ₺). Props görevine kaldı.
+> - Arkaya bakan polis perdeden geçer ve gazinoyu görür ([04 · Alarm](04-sistemler.md#alarm)).
 >
 > **Öneri (#199):** Çamaşırhanenin giriş kapısı menteşeli ve yaylıdır: üstüne yürüyünce öbür yana açılır, bırakınca sallanarak kapanır. Karakterler kanada takılmaz, fırlatılan eşya savurur. Fizik host'ta. Depo girişinde perde kalır.
 
@@ -77,7 +75,7 @@
   - Sat: alış fiyatının **%50**'si temiz para olarak geri gelir.
 - **Grid:** 0,5 m kare, 90° döndürme (R). Eşyanın kapladığı hücreler doluysa ya da kapı/yol önünü kesiyorsa yerleşmez (kırmızı hayalet).
 - Yürüme yolu: yerleştirmeden sonra NavMesh yeniden pişirilir; müşteri kapıdan masalara ve makinelere ulaşamıyorsa yerleştirme reddedilir.
-- Taşınabilir eşyalar: masalar, makineler, dekor, bar tabureleri. Sabit: kapı, tezgah, bar tezgahı, depo dolabı, gün düğmesi.
+- Taşınabilir eşyalar: masalar, makineler, dekor, bar tabureleri. Sabit: kapı, tezgah, bar tezgahı, gün düğmesi.
 
 ### Duvar yıkma ve oda ekleme
 
@@ -95,7 +93,7 @@
 > - Build modu hesap defteri onayıyla açılır, yeni gün başlarken kapanır. Host B ile paneli açar; R döndürür, E koyar, Esc vazgeçer.
 > - Bugün yalnızca build moduyla gelen eşya (siparişten gelen bar taburesi) taşınır ve satılır. Masalar, makineler ve dekor kendi sistemlerine bağlı olduğu için henüz taşınmıyor.
 > - "Müşteri kapıdan masalara ulaşamıyorsa reddet" kuralı yerine şu iki denetim kullanılır:
->   - sabit "boş kalacak yol" alanları (dolabın önü, yıkılan duvarın iki yanı)
+>   - sabit "boş kalacak yol" alanları (gazino girişinin önü, yıkılan duvarın iki yanı)
 >   - fiziksel çarpışma denetimi (masa, makine, tezgah)
 >
 >   Değişiklikten sonra müşteri NavMesh'i yeniden kurulur.
@@ -157,7 +155,7 @@
 
 > **Öneri.** Bugünkü "Tamir" satırı ([13](13-kavga-fizik.md#kırılabilir-eşyalar), Economy `RepairPayment`) genişler:
 
-- Yeni kırılabilirler: depo dolabı (60 ₺), kargo paketi (içeriği kadar), raf (40 ₺).
+- Yeni kırılabilirler: kargo paketi (içeriği kadar), raf (40 ₺).
 - Çete makineyi devirirse ([#132](https://github.com/Metaton0/mr-washee-washee/issues/132)) bugünkü bakım kuralı aynen kalır.
 - Gün sonu defterinde tamir satırı **kim kırdı** bilgisini de taşır (`PropBroken` olayına oyuncu kimliği eklenir; ödül ekranı bunu kullanır).
 - Ödeme kuralı değişmez: önce kirli, yetmezse temiz ([07](07-acik-sorular.md) öneri).
@@ -190,7 +188,7 @@
 
 | İş                                         | Sistem                        | Not                                                              |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------- |
-| Ölçü, depo, gizli dolap, yıkılabilir duvar | `Venue`                       | Prefab + kurulum scripti                                         |
+| Ölçü, depo, gazino girişi (perde), yıkılabilir duvar | `Venue`                       | Prefab + kurulum scripti                                         |
 | Build modu (grid, yerleştir/taşı/sat)      | `Upgrades`                    | Dekor yerleştirme (`DecorPlacement`) genişler                    |
 | Sipariş, kurye, paket, hırsız              | `Orders` (yeni)               | [08](08-teknik-mimari.md#sistem-listesi-öneri) listesine eklenir |
 | Hasar kimliği                              | `Props` + `Shared` olay alanı | Mevcut olaya **ekleme**; var olanı değiştirmez                   |

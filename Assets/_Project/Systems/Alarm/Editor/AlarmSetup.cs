@@ -106,7 +106,7 @@ namespace MrWashee.Alarm.Editor
             {
                 root.AddComponent<NetworkObject>();
                 var controller = root.AddComponent<AlarmController>();
-                var spots = new List<AlarmSpot> { Cabinet(root.transform), Money(root.transform) };
+                var spots = new List<AlarmSpot> { Money(root.transform) };
                 for (var i = 0; i < Tables.Length; i++)
                 {
                     spots.Add(Table(root.transform, i));
@@ -127,14 +127,6 @@ namespace MrWashee.Alarm.Editor
             {
                 Object.DestroyImmediate(root);
             }
-        }
-
-        private static AlarmSpot Cabinet(Transform root)
-        {
-            var spot = Child(root, "Spot_Cabinet", new Vector3(3f, 0f, 14f), 0f);
-            var marker = Marker(spot, new Vector3(0f, 2.55f, 0f), 1.2f);
-            return Spot(spot, "venue.cabinet.close", null, default, default, null, marker, null,
-                new Vector3(0f, 0f, -3.1f), new Vector3(0f, 1.2f, 0f), default);
         }
 
         private static AlarmSpot Money(Transform root)

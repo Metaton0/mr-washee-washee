@@ -45,7 +45,7 @@ namespace MrWashee.Audio
                 return;
             }
 
-            if (_curtain == null || _passageState == null)
+            if (_curtain == null)
             {
                 Search();
                 if (_curtain == null)

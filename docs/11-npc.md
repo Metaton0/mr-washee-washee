@@ -89,7 +89,7 @@ Kılık yalnızca görünüştür; polisi ele veren işaretlerdir.
 | Kaba reddeder / kavgacı dışarı atar | **+8 şüphe** |
 | Polis çamaşırhanedeyken bir makinede aklama var | Yük başına **+5 şüphe** (kasiyerle iletişim önemli) |
 
-> **Öneri (#164):** Bazı polisler tezgahta "Arkada ne var? Bir bakacağım." der. Artık yönlendirilemez; ekip gizli zille gazinoyu saklar, polis sırayla dolaba, paraya, masalara ve bara bakar. Kural ve sayılar: [04 · Alarm](04-sistemler.md#alarm). Kovulursa kaba reddetme sayılır (+8).
+> **Öneri (#164):** Bazı polisler tezgahta "Arkada ne var? Bir bakacağım." der. Artık yönlendirilemez; ekip gizli zille gazinoyu saklar, polis sırayla paraya, masalara ve bara bakar. Kural ve sayılar: [04 · Alarm](04-sistemler.md#alarm). Kovulursa kaba reddetme sayılır (+8).
 >
 > **Müşterilerin alarm tepkisi:** masadakilerden biri elleri havada donar, biri masanın altına girer, biri tişört katlıyormuş gibi yapar. Hangisini yapacağı müşteriye göre değişir; alarm bitince oyuna dönerler.
 
