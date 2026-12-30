@@ -44,12 +44,12 @@
 
 ## 2. Depo ve gizli geçit
 
-> **Karar (Ferhat, 2026-12-30, #203):** Depodan gazinoya geçişte dolap değil **perde** var: çamaşırhanenin iç kapısındaki perdenin aynısı, hep iki yana açık.
+> **Karar (Ferhat, 2026-12-30, #203):** Depodan gazinoya geçişte dolap değil **perde** var: çamaşırhanenin iç kapısındaki perdenin aynısı. Gazino tarafındaki perde **kapalı** durur ve kumaş gibi davranır (#209); çamaşırhanenin iç kapısındaki iki yana açık kalır.
 >
 > **Öneri:** Çamaşırhane ile gazino arasına **depo** gelir.
 
 - Çamaşırhanenin arka duvarında sıradan bir **depo kapısı** açılır. Depo: deterjan rafları, çamaşır torbaları, kargo paketleri.
-- Deponun arka duvarındaki geçitte perde asılıdır; oyuncu ve müşteri içinden yürür.
+- Deponun arka duvarındaki geçitte kapalı perde asılıdır; oyuncu ve müşteri içinden yürür. İki kanat geçen kişinin önünde aralanır, arkasından sallanıp kapanır; atılan eşya da aralar. Kapalıyken depodan gazino görünmez.
 - Ses perdenin önünde boğuk, arkasında nettir ([15](15-sesli-sohbet.md), `Audio` `CurtainMuffle`).
 - **Şüphe:** Sivil polis depoya girerse gazinoyu görür. Kural mevcut "şifresiz biri gazinoya" olayıyla aynıdır (+3, [10](10-denge.md#artıranlar)).
 - Depo ayrıca **teslim noktası**dır (bkz. 4. bölüm).
