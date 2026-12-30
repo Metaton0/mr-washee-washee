@@ -20,6 +20,18 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun perd
 
 Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, perdeden gazinoya geçebildiğini kontrol eder (sokak → depo → perde → gazino).
 
+### Yaylı giriş kapısı (#199)
+
+- `Runtime/SpringDoor.cs` (`NetworkBehaviour`): çamaşırhane girişinde menteşeli kanat (`HingeJoint` + yay). Üstüne yürüyenin önünden öbür yana açılır, kapı ağzı boşalınca yay geri getirir ve kapı sönerek sallanır. Kimin hangi yöne ittiği düz C#'ta: `Layout/SpringDoorLogic.cs`.
+- Fizik yalnızca host'ta; açı `SyncVar` ile gider, istemcide kanat kinematiktir ve açıyı yumuşatarak izler.
+- Oyuncu, müşteri ve ragdoll kanada takılmaz, kapıyı yaklaşınca iter: müşteri yolu ve kapıdan atılan NPC'nin "dışarı atıldı" sayılması ([docs/13](../../../../docs/13-kavga-fizik.md)) değişmez. Fırlatılan eşya kanada gerçekten çarpar.
+- Sahne: `Venue` içinde `Door_Entrance` (ağ nesnesi, NavMesh saymaz). Kasa `Laundromat` prefab'ında `Ext_DoorFrame`. Modeller `Art/Kit/~Source/kit_door.py` ile `Ext_Door`'dan ayrıldı.
+- Ayarlar: `Data/SpringDoorConfig.asset` (yay, sönüm, en büyük açı, itme mesafesi, ağ adımı).
+- Kurulum: `Editor/SpringDoorSetup.cs`, menü `MrWashee/Kurulum/Yaylı Kapılar`. Tekrar çalıştırılabilir.
+- Testler: `Tests/SpringDoorTests.cs` (itme kuralı, menteşe fiziği, sahne bağlantıları).
+
+> **Öneri (#199):** docs'ta kapının davranışı yazmıyor; iki yöne açılma, kimsenin kanada takılmaması ve sayılar öneridir. Depo girişinde kadife perde (`CurtainDoor`) kalır; `SpringDoorSetup.Doors`'a satır eklenerek ikinci kapı kurulabilir.
+
 ### Depo görünüşü (#170)
 
 `Editor/DepotLookSetup.cs`, menü `MrWashee/Kurulum/Depo görünüşü` (kapalıyken `-executeMethod MrWashee.Venue.Editor.DepotLookSetup.Run`). `Laundromat.prefab` içindeki düz raf ve koli kutularının yalnızca çizimini kapatır, çarpıştırıcıları kalır; `Depot/DepotLook` altına dolu rafları, kolileri, kazanı, kayıp çoraplar panosunu ve lambaları kurar. `Venue Buyut` yeniden çalıştırılırsa ardından bu da çalıştırılır. Modeller: `Art/Kit/~Source/kit_build.py` (`depot_*`).

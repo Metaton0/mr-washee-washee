@@ -533,7 +533,9 @@
    "maske": "Ext_Door",
    "boy": 1024,
    "modeller": [
-    "Ext_Door"
+    "Ext_Door",
+    "Ext_DoorFrame",
+    "Ext_DoorLeaf"
    ]
   },
   {

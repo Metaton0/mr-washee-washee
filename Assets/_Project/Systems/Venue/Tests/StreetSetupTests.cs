@@ -16,7 +16,7 @@ namespace MrWashee.Venue.Tests
         {
             var scenery = Laundromat().Find(StreetSetup.RootName);
             Assert.IsNotNull(scenery, "Sokak ve Cephe kurulumunu çalıştır.");
-            Assert.IsNotNull(scenery.Find("Ext_Door"));
+            Assert.IsNotNull(scenery.Find("Ext_DoorFrame"));
             Assert.IsNotNull(scenery.Find("Ext_ShopSign"));
             Assert.IsNull(scenery.GetComponentInChildren<Collider>(true), "Manzara çarpışma eklemez.");
             foreach (var r in scenery.GetComponentsInChildren<MeshRenderer>(true))

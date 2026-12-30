@@ -58,6 +58,8 @@
 > - Ölçüler: genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Depo kapısı ve gazino girişi x = 3'te.
 > - Depo ayrı alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
 > - Arkaya bakan polis perdeden geçer ve gazinoyu görür ([04 · Alarm](04-sistemler.md#alarm)).
+>
+> **Öneri (#199):** Çamaşırhanenin giriş kapısı menteşeli ve yaylıdır: üstüne yürüyünce öbür yana açılır, bırakınca sallanarak kapanır. Karakterler kanada takılmaz, fırlatılan eşya savurur. Fizik host'ta. Depo girişinde perde kalır.
 
 ## 3. Build modu ve duvar yıkma
 

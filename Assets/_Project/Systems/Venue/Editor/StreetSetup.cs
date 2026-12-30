@@ -28,7 +28,8 @@ namespace MrWashee.Venue.Editor
         {
             ("Ext_ShopFacade", new Vector3(0f, 0f, FrontZ), 180f, true),
             ("Ext_ShopSign", new Vector3(0f, 2.78f, FrontZ - 0.15f), 180f, false),
-            ("Ext_Door", new Vector3(0f, 0f, FrontZ), 180f, true),
+            // Kanat ayrı: SpringDoorSetup (#199) yaylı kapıyı Venue sahnesine koyar.
+            ("Ext_DoorFrame", new Vector3(0f, 0f, FrontZ), 180f, true),
             // Bitişik komşular
             ("Ext_BuildingD", new Vector3(9.5f, 0f, FrontZ), 180f, false),
             ("Ext_BuildingB", new Vector3(-9.3f, 0f, FrontZ), 180f, false)
@@ -124,7 +125,7 @@ namespace MrWashee.Venue.Editor
             }
         }
 
-        private static void Place(Transform parent, string model, Vector3 position, float yaw, bool shadow)
+        internal static void Place(Transform parent, string model, Vector3 position, float yaw, bool shadow)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CozyKitSetup.ModelPath(model));
             if (asset == null)

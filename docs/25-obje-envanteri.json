@@ -534,6 +534,20 @@
       "durum": "hazir"
     },
     {
+      "id": "door_entrance",
+      "ad": "Çamaşırhane giriş kapısı (yaylı)",
+      "oda": "camasirhane",
+      "olcu": "1,2 × 2,2 m kanat, 1,4 × 2,3 m boşluk",
+      "etkilesim": "Yürüyünce öbür yana açılır, bırakınca yay geri getirir; fırlatılan eşya da savurur",
+      "gun": 1,
+      "prefab": "",
+      "yerlesim": "mekan",
+      "sahneAdi": "Door_Entrance",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "casino_curtain",
       "ad": "Gazino girişindeki perde (çamaşırhanenin iç kapısındakiyle aynı)",
       "oda": "depo",
