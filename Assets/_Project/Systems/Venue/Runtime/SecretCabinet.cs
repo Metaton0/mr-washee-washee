@@ -7,7 +7,8 @@ using UnityEngine.AI;
 namespace MrWashee.Venue
 {
     /// <summary>
-    /// Depodan gazinoya açılan dönen dolap (docs/26 §2, Öneri): perdenin yerini alan gizli geçit. E ile döner; müşteri
+    /// <b>Sahnede yok (#203):</b> gazino girişinde artık çamaşırhanedeki perdenin aynısı var. Kod, baskın kuralı kesinleşene kadar duruyor.
+    /// Depodan gazinoya açılan dönen dolap (docs/26 §2, Öneri). E ile döner; müşteri
     /// yaklaşınca kendiliğinden açılır (<see cref="CabinetLogic"/>). Açık/kapalı host'tan <see cref="SyncVar{T}"/> ile gider;
     /// kapak her makinede yerelde döner. Ses boğukluğu <see cref="IPassageState"/> üzerinden okur.
     /// </summary>
