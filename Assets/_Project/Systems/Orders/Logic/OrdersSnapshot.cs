@@ -28,6 +28,7 @@ namespace MrWashee.Orders
         public static readonly OrdersSnapshot Empty = new OrdersSnapshot(new List<Line>(), new Dictionary<string, int>(), 0);
 
         public IReadOnlyList<Line> Lines { get; }
+        /// <summary>Sarf malzemesi: id → kalan kullanım (içki, yıkama, el).</summary>
         public IReadOnlyDictionary<string, int> Stock { get; }
         public int PendingPlacements { get; }
 
@@ -56,11 +57,12 @@ namespace MrWashee.Orders
             }
 
             var stock = new Dictionary<string, int>();
-            foreach (var pair in book.Stock)
+            foreach (var item in book.Catalog)
             {
-                if (pair.Value > 0)
+                var left = book.UsesLeft(item.Id);
+                if (left > 0)
                 {
-                    stock[pair.Key] = pair.Value;
+                    stock[item.Id] = left;
                 }
             }
 

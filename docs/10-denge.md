@@ -298,6 +298,11 @@ Rol kilidi yok ([docs/02](02-roller.md), karar Ferhat 2026-12-19): her oyuncu he
 | Hırsız gelme olasılığı (bekleme dolunca) | %40 | `thiefChance` |
 | Sigorta | fiyatın %15'i | `insuranceRatio` |
 | Hırsızı dövmek | +2 şüphe (sokak olayı, mevcut) | `SuspicionConfig` |
+| İçki kasası (120 ₺ temiz) | 12 içki, her biri +20 ₺ kirli (toplam 240 ₺) | `uses`, `BarConfig._crateDrinkBonus` |
+| Deterjan (60 ₺ temiz) | 15 yıkama, her biri +8 ₺ temiz (toplam 120 ₺) | `uses`, `MachineConfig._detergentBonus` |
+| Çip takımı (150 ₺ temiz) | 150 el, her biri +2 ₺ kirli (toplam 300 ₺) | `uses`, `TableConfig._chipSetBonus` |
+
+> **Öneri:** Üç malzeme de sonuna kadar kullanılınca fiyatının iki katını getirir; kazanç zamana yayılır ve paket hırsıza kaptırılabilir. Denge simülasyonuna henüz girmedi.
 
 ### Gün sonu ödülleri (`AwardsConfig`)
 

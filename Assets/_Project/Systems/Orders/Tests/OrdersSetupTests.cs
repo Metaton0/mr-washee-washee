@@ -139,6 +139,14 @@ namespace MrWashee.Orders.Tests
                 foreach (var item in config.CatalogEntries)
                 {
                     Assert.IsNotEmpty(ui.GetEntry("orders.item." + item.id)?.Value ?? string.Empty, item.id);
+                    Assert.IsNotEmpty(ui.GetEntry("orders.gives." + item.id)?.Value ?? string.Empty, "gives " + item.id);
+                    if (!item.placeable)
+                    {
+                        // Sarf malzemesinin ne işe yaradığı ve ne kadar kaldığı yazar.
+                        StringAssert.Contains("{0}", ui.GetEntry("orders.effect." + item.id)?.Value ?? string.Empty);
+                        StringAssert.Contains("{0}", ui.GetEntry("orders.left." + item.id)?.Value ?? string.Empty);
+                        Assert.Greater(item.uses, 1, item.id);
+                    }
                 }
             }
         }

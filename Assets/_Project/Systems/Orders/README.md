@@ -38,7 +38,10 @@ Gün içi online sipariş: tezgahtaki eski bilgisayardan katalog, teslimat süre
    - **Yakalanırsa:** kavga sistemiyle yere serilince paket düşer (`OrderRecovered`); hırsız kalkınca elleri boş kaçar. Sokakta dövmenin şüphesi Combat/Suspicion'ın mevcut kuralıdır.
    - **Kaçarsa:** paket kayıp (`OrderLost`). Sigortalıysa fiyatı temiz para olarak geri gelir (kalem `order_refund`, gün sonu defterinde "Sigorta ödemesi").
 5. Pakete bakıp E'ye kısa bas: açılır (`OrderOpened`), basılı tut: ele alınır (`ICarryByHold`). Açılınca üstünde ne çıktığı ve nereye gittiği yazar (`OrderBubble`). İçerik iki yere gider:
-   - **Sarf** (içki kasası, deterjan, çip takımı): `Stock`'a girer. Host adetleri `state.orders.stock` içinde sabit katalog id’siyle saklar.
+   - **Sarf** (içki kasası, deterjan, çip takımı): `Stock`'a girer. Host adetleri `state.orders.stock` (el değmemiş) ve `state.orders.open` (yarım paketin kalan kullanımı) içinde sabit katalog id’siyle saklar.
+     - `OrderBook`, `Shared.ISupplies`'ı uygular: `Use(id, adet)` kullanım harcar, harcadığı kadarını döner. `VenueSession` bunu Bar'a, Machines'e ve Tables'a verir.
+     - Bir pakette kaç kullanım olduğu `OrdersConfig` > katalog > `uses`; kullanım başına ek kazanç `BarConfig`, `MachineConfig` ve `TableConfig`'te. Kurallar: [docs/26](../../../../docs/26-mekan-ve-siparis.md#sarf-malzemeleri).
+     - Yeni sarf malzemesi: `SupplyIds`'e id, kataloğa satır, UI tablosuna `orders.item/gives/left/effect.<id>`.
    - **Eşya** (tabure): `PendingPlacements`'a girer. Yerleştirme başarılı olunca bir adet düşer. Devamda liste mekan envanterinden yüklenir. Eşya build modunu ([#143](https://github.com/Metaton0/mr-washee-washee/issues/143)) bekler.
 
 ## Olaylar (Shared, `OrderEvents.cs`)
@@ -77,12 +80,7 @@ Doğan üç prefab `Assets/DefaultPrefabObjects.asset`'e (FishNet ağ prefab lis
 
 ## Henüz yapılmayanlar
 
-- **Stok kullanımı:** içki kasasının barmen stoğuna, deterjanın çamaşır gelirine, çip takımının masalara etkisi.
-  - Bar'da ve Laundering'de stok kavramı yok; `OrderOpened` olayı ve `OrderBook.TryUseStock` hazır.
-  - Ayrı görevlerde yapılacak.
 - **Paketin kırılması** (içindeki şişeler, docs/26 §5): Props görevinde.
-- **Stok ve yerleştirilecek eşyaların kaydı:** şimdilik gün içinde tutuluyor, kayda girmiyor.
-  - Kayda girerse `state.orders` anahtarı ve `saveVersion` gerekir.
 - **"Hırsıza kaçıran" ödülü** (docs/27): `OrderLost` hazır; ödül ekranına bağlanmadı.
 - **Ağ üzerinden iki oyuncuyla denenmedi.** Yalnızca EditMode testleri var.
 

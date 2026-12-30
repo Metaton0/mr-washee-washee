@@ -328,7 +328,7 @@ namespace MrWashee.Orders.Tests
             var loaded = Book();
             loaded.Restore(state);
             Assert.AreEqual(1, loaded.Stock.Count);
-            Assert.IsTrue(loaded.TryUseStock(Crate));
+            Assert.IsTrue(loaded.Use(Crate, 1) == 1);
             loaded.Restore(null);
             Assert.IsEmpty(loaded.Stock);
         }
@@ -355,6 +355,42 @@ namespace MrWashee.Orders.Tests
             Assert.AreEqual(-1, OrderRules.EscapeIndex(1, 2, 2));
             Assert.AreEqual(1, OrderRules.EscapeIndex(1, 3, 2));
             Assert.AreEqual(-1, OrderRules.EscapeIndex(1, 0, 0));
+        }
+
+        private OrderBook SupplyBook()
+        {
+            var catalog = new[] { new OrderCatalogItem(Crate, 120, 1, false, uses: 12), new OrderCatalogItem(Stool, 80, 1, true) };
+            return new OrderBook(catalog, new OrderRules(0f, 0f, 45f, 0f, 0.15f, 5), new EventBus(), new Treasury(1000, new EventBus(), isAuthority: true),
+                new System.Random(1));
+        }
+
+        [Test]
+        public void Supplies_AreUsedOnePackAtATime_AndRunOut()
+        {
+            var book = SupplyBook();
+            book.Restore(Newtonsoft.Json.Linq.JObject.Parse("{ \"stock\": { \"" + Crate + "\": 2 } }"));
+
+            Assert.AreEqual(24, book.UsesLeft(Crate), "Eski kayıttaki kasa dolu sayılır.");
+            Assert.AreEqual(1, book.Use(Crate, 1));
+            Assert.AreEqual(1, book.Stock[Crate], "Bir kasa açıldı, biri duruyor.");
+            Assert.AreEqual(23, OrdersSnapshot.From(book, 0f, 0).Stock[Crate]);
+            Assert.AreEqual(23, book.Use(Crate, 30), "Kalan kadarı verilir.");
+            Assert.AreEqual(0, book.Use(Crate, 1));
+            Assert.IsFalse(OrdersSnapshot.From(book, 0f, 0).Stock.ContainsKey(Crate));
+            Assert.AreEqual(0, book.Use("unknown", 1));
+        }
+
+        [Test]
+        public void Save_KeepsTheOpenPack()
+        {
+            var book = SupplyBook();
+            book.Restore(Newtonsoft.Json.Linq.JObject.Parse("{ \"stock\": { \"" + Crate + "\": 2 } }"));
+            book.Use(Crate, 5);
+
+            var loaded = SupplyBook();
+            loaded.Restore(Newtonsoft.Json.Linq.JToken.FromObject(book.Capture()));
+
+            Assert.AreEqual(19, loaded.UsesLeft(Crate));
         }
     }
 }

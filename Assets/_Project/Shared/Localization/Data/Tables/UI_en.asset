@@ -442,7 +442,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974464
-    m_Localized: "Wholesale orders \xB7 delivered to the storeroom"
+    m_Localized: "Wholesale orders \u00b7 to the storeroom in {0}-{1} min"
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974465
@@ -450,7 +450,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974466
-    m_Localized: "\u20BA{0} clean \xB7 {1}-{2} min"
+    m_Localized: "\u20ba{0} clean \u00b7 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974467
@@ -1228,6 +1228,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514912985391104
     m_Localized: 'Inside: {0} x{1}. Place it in build mode.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991104
+    m_Localized: "{0} pricier drinks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991105
+    m_Localized: "{0} pricier washes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991106
+    m_Localized: "{0} higher bets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991107
+    m_Localized: "place it yourself"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991108
+    m_Localized: "{0} good drinks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991109
+    m_Localized: "detergent for {0} washes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991110
+    m_Localized: "chips for {0} hands"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991111
+    m_Localized: "The next {0} drinks sell for more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991112
+    m_Localized: "The next {0} washes earn more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991113
+    m_Localized: "The next {0} hands at the tables earn more."
     m_Metadata:
       m_Items: []
   references:
