@@ -406,6 +406,18 @@ namespace MrWashee.Session
                 // Sonuç ziyaret anında okunur: kayıt bu bağlamadan sonra yüklenir.
                 oldMan.Bind(bus, isHost, fact => StoryFactReader.IsTrue(fact, storyGang != null ? storyGang.Director?.Outcomes : null));
                 Register(oldMan.Saveable);
+                if (isHost)
+                {
+                    // 1. gün (docs/05): yaşlı adam anahtarları verip gidene kadar gün saati de müşteriler de bekler.
+                    var keyGiver = oldMan;
+                    graph.HoldOpeningWhile(() => keyGiver != null && keyGiver.HoldsOpening);
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.HoldArrivalsWhile(() => graph.OpeningHeld);
+                        var entrance = director;
+                        oldMan.UseDoor(() => entrance != null && entrance.TryGetDoor(out var door) ? door : (Pose?)null);
+                    }
+                }
             }
 
             foreach (var props in FindObjectsByType<PropsController>(FindObjectsSortMode.None))

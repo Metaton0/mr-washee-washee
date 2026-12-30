@@ -4,10 +4,12 @@ Demo kapsamı **ilk 5 gün**. 1-2. günler öğretici (tutorial) işlevi görür
 
 ## 1. gün: Anahtarlar
 
-- Yaşlı adam anahtarları teslim eder.
+- Yaşlı adam **kapıdan girer**, anahtarları teslim eder ve gider. **O gidene kadar müşteri gelmez** (Ferhat, 2026-12-30).
 - Çamaşırhanede **bozuk makineler** var.
 - Perdenin arkasında **2-3 tahta masa**.
 - Şifre tezgahın altında; eski müşteriler şifreyle gelmeye başlar.
+
+> **Öneri:** Beklerken gün saati de durur, yani konuşmanın süresi günden yemez. Yaşlı adam kapıdan çıkınca saat ve müşteriler başlar. "Günü bitir" beklerken de çalışır.
 
 ## 2. gün: İlk sorunlar
 

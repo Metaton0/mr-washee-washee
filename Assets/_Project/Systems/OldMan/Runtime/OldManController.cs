@@ -8,9 +8,9 @@ using UnityEngine;
 namespace MrWashee.OldMan
 {
     /// <summary>
-    /// Yaşlı adamı sahneye bağlar. Host'ta <see cref="OldManDirector"/>'ı kurar; ziyaret gelince
-    /// <see cref="OldManNpc"/>'yi <see cref="_standSpot"/>'ta doğurur (ağ nesnesi), cümleleri ona yazar, ziyaret bitince kaldırır.
-    /// Karar vermez.
+    /// Yaşlı adamı sahneye bağlar. Host'ta <see cref="OldManDirector"/>'ı kurar; ziyaret gelince <see cref="OldManNpc"/>'yi
+    /// sokakta doğurur (ağ nesnesi), kapıdan <see cref="_standSpot"/>'a yürütür, cümleleri ona yazar, ziyaret bitince
+    /// kapıdan çıkarıp kaldırır. Karar vermez.
     /// </summary>
     public sealed class OldManController : MonoBehaviour
     {
@@ -23,12 +23,19 @@ namespace MrWashee.OldMan
         private NetworkManager _manager;
         private OldManNpc _npc;
         private bool _npcNetworked;
+        private Func<Pose?> _door;
 
         /// <summary>Host'ta yaşlı adam mantığı; istemcide null.</summary>
         public OldManDirector Director { get; private set; }
 
         /// <summary>Host'ta kayıt kaynağı (Save sistemine verilir); istemcide null.</summary>
         public OldManSaveable Saveable { get; private set; }
+
+        /// <summary>Host: anahtarı veren yaşlı adam gidene kadar gün bekler. Adam sahnede yoksa beklenmez.</summary>
+        public bool HoldsOpening => _npc != null && Director != null && Director.HoldsOpening;
+
+        /// <summary>Host: giriş kapısı (ileri yönü içeri bakar). Bilinmiyorsa yaşlı adam doğrudan yerinde belirir.</summary>
+        public void UseDoor(Func<Pose?> door) => _door = door;
 
         /// <summary>Gün döngüsünün olay yoluna bağlar. Yalnızca host'ta mantık kurulur.</summary>
         /// <param name="isFact">Host: hikaye bilgisi doğru mu (<see cref="StoryFacts"/>).</param>
@@ -49,7 +56,7 @@ namespace MrWashee.OldMan
             Saveable = new OldManSaveable(Director);
             _subscriptions.Add(bus.Subscribe<OldManArrived>(_ => Spawn()));
             _subscriptions.Add(bus.Subscribe<OldManSpoke>(e => _npc?.SetLine(e.LineKey)));
-            _subscriptions.Add(bus.Subscribe<OldManLeft>(_ => Despawn()));
+            _subscriptions.Add(bus.Subscribe<OldManLeft>(_ => WalkOut()));
         }
 
         private void Update() => Director?.Tick(Time.deltaTime);
@@ -70,17 +77,45 @@ namespace MrWashee.OldMan
             Saveable = null;
         }
 
+        /// <summary>Kapının dışında, sokakta belirdiği ve kaybolduğu yer; kapı bilinmiyorsa <c>null</c>.</summary>
+        private Pose? Street()
+        {
+            var door = _door?.Invoke();
+            if (door == null)
+            {
+                return null;
+            }
+
+            var inward = Vector3.ProjectOnPlane(door.Value.forward, Vector3.up).normalized;
+            return new Pose(door.Value.position - inward * _config.StreetDistance, Quaternion.LookRotation(inward));
+        }
+
+        private void WalkOut()
+        {
+            if (_npc != null)
+            {
+                _npc.WalkOut(Street()?.position, Despawn);
+            }
+        }
+
         private void Spawn()
         {
-            Despawn();
             if (_prefab == null)
             {
                 return;
             }
 
             var spot = _standSpot != null ? _standSpot : transform;
-            _npc = Instantiate(_prefab, spot.position, spot.rotation);
-            _npc.Setup(actor => Director != null && Director.Talk(actor));
+            var stand = new Pose(spot.position, spot.rotation);
+            if (_npc != null)
+            {
+                _npc.WalkIn(stand); // Çıkarken yeni ziyaret başladı: kapıdan geri döner.
+                return;
+            }
+
+            var from = Street() ?? stand;
+            _npc = Instantiate(_prefab, from.position, from.rotation);
+            _npc.Setup(actor => Director != null && Director.Talk(actor), _config);
 
             _manager = _manager != null ? _manager : InstanceFinder.NetworkManager;
             _npcNetworked = _manager != null && _manager.IsServerStarted;
@@ -88,6 +123,8 @@ namespace MrWashee.OldMan
             {
                 _manager.ServerManager.Spawn(_npc.gameObject);
             }
+
+            _npc.WalkIn(stand);
         }
 
         private void Despawn()
@@ -113,6 +150,7 @@ namespace MrWashee.OldMan
 
             _npc = null;
             _npcNetworked = false;
+            Director?.ReportGone();
         }
     }
 }

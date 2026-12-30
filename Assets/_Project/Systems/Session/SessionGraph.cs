@@ -105,6 +105,14 @@ namespace MrWashee.Session
                 new DayCycleController(bus, false, default), plans);
         }
 
+        private Func<bool> _openingHeld;
+
+        /// <summary>Host: bu koşul doğruyken gün saati ve gün olayları bekler (1. gün, yaşlı adam gidene kadar).</summary>
+        public void HoldOpeningWhile(Func<bool> held) => _openingHeld = held;
+
+        /// <summary>Gün açıldı ama saati henüz işlemiyor. Müşteri akışı da buna bakar.</summary>
+        public bool OpeningHeld => DayRunning && _openingHeld != null && _openingHeld();
+
         /// <summary>Host: sıradaki günü açar (<c>DayStarted</c>). Açılamıyorsa false.</summary>
         public bool StartNextDay()
         {
@@ -139,7 +147,7 @@ namespace MrWashee.Session
 
         public void Tick(float deltaSeconds)
         {
-            if (IsHost && !IsRaided && deltaSeconds > 0f)
+            if (IsHost && !IsRaided && deltaSeconds > 0f && !OpeningHeld)
             {
                 Days.Tick(deltaSeconds);
             }

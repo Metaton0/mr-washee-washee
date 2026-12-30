@@ -102,6 +102,11 @@ namespace MrWashee.Customers
         /// <summary>Host: müşterinin sahnedeki gövdesi.</summary>
         public bool TryGetAgent(int customerId, out CustomerAgent agent) => _agents.TryGetValue(customerId, out agent) && agent != null;
 
+        private Func<bool> _arrivalsHeld;
+
+        /// <summary>Host: bu koşul doğruyken yeni müşteri gelmez, geliş planı kaldığı yerden sürer. Oturum bağlar.</summary>
+        public void HoldArrivalsWhile(Func<bool> held) => _arrivalsHeld = held;
+
         private IVenueMoodBonus _moodBonus;
         private Transform _extraTable;
         private IInspectionSite _inspectionSite;
@@ -454,6 +459,7 @@ namespace MrWashee.Customers
             TickTestDay();
             TickTestCop();
             var deltaTime = Time.deltaTime * _config.TestTimeScale;
+            _flow.ArrivalsHeld = _arrivalsHeld != null && _arrivalsHeld();
             _flow.Tick(deltaTime, SelfService());
             DriveAgents(Time.deltaTime);
             _carriers.Tick(deltaTime);

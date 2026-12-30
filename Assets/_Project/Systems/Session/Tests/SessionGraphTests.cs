@@ -105,6 +105,29 @@ namespace MrWashee.Session.Tests
         }
 
         [Test]
+        public void Host_HeldOpening_StopsTheDayClock_ButTheDayCanStillEnd()
+        {
+            var held = true;
+            var graph = CreateHost(lastCompletedDay: 2);
+            graph.HoldOpeningWhile(() => held);
+            Assert.IsFalse(graph.OpeningHeld, "Gün açılmadan bekleme yok.");
+            graph.StartNextDay();
+
+            graph.Tick(500f);
+            Assert.IsTrue(graph.OpeningHeld);
+            Assert.AreEqual(0f, graph.Days.ElapsedSeconds);
+            Assert.IsEmpty(_events.OfType<DayEventTriggered>());
+
+            held = false;
+            graph.Tick(5f);
+            Assert.AreEqual(5f, graph.Days.ElapsedSeconds);
+
+            held = true;
+            Assert.IsTrue(graph.RequestEndDay(Host));
+            Assert.IsFalse(graph.OpeningHeld);
+        }
+
+        [Test]
         public void Host_BrokenProps_ArePaidWhenTheDayEnds()
         {
             const int bill = 180;

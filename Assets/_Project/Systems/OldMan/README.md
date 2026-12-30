@@ -15,19 +15,23 @@ Görev: #24.
 1. Ziyaret iki yoldan biriyle gelir:
    - Gününün başında (`DayStarted`).
    - Gün olayıyla (`DayEventTriggered`, olay kimliği ziyaret tanımında yazılır).
-2. Ziyaret gelince `OldManArrived` ve ilk cümle (`OldManSpoke`) yayınlanır. `OldManController` yaşlı adamı `_standSpot`'ta doğurur; bu bir ağ nesnesidir.
+2. Ziyaret gelince `OldManArrived` ve ilk cümle (`OldManSpoke`) yayınlanır. `OldManController` yaşlı adamı kapının dışında, sokakta doğurur (ağ nesnesi); kapıdan girip `_standSpot`'a yürür, ilk cümlesi varınca görünür (Ferhat, 2026-12-30).
 3. Cümle başının üstündeki altyazı balonunda görünür. Metin `OldMan` tablosundan gelir ve her oyuncu kendi dilinde okur.
 4. Bir oyuncu ona bakıp **E**'ye bastığında bir sonraki cümleye geçilir.
 5. Son cümleden sonra **E**'ye basılınca ziyaret biter. Sırasıyla şunlar olur:
    - Ziyaret anahtar veriyorsa `KeysHandedOver(oyuncu)` yayınlanır.
    - Ziyaretin notu varsa deftere yazılır (`OldManNoteAdded`).
-   - `OldManLeft` yayınlanır ve yaşlı adam kaldırılır.
+   - `OldManLeft` yayınlanır; yaşlı adam kapıdan çıkar, sokakta kaldırılır.
 6. Biten ziyaret bir daha gelmez. Bu bilgi kayıtta tutulur.
 7. Aynı anda yalnızca tek ziyaret olur. Bir ziyaret sürerken gelen öteki sıraya girer ve ilki bitince başlar.
 
 **1. gün:** `Data/Visits/Day1Keys.asset` (`day1_keys`) gün başında gelir, 3 cümle söyler, anahtarları verir ve deftere `oldman.note.day1` notunu yazar.
 
+Anahtar veren ziyaret günü bekletir (`HoldsOpening`): yaşlı adam kapıdan çıkana kadar gün saati işlemez, müşteri gelmez (docs/05). Yaşlı adam sahnede doğamadıysa bekletme olmaz.
+
 **2-5. gün (#161):** her sabah bir ziyaret ve deftere bir ipucu. 4. gün sözü çetenin kayıtlı sonucuna göre dallanır: `Day4Paid`, `Day4Won`, `Day4Lost`, `Day4Quiet`. Koşul, tanımdaki `_requiredFact`'tir (`StoryFacts`); cevabı `Session/StoryFactReader` verir. Kurulum: `MrWashee/Kurulum/Yasli Adam Ziyaretleri`.
+
+**Yürüme:** yalnızca host, NavMesh ile (müşterilerle aynı yüzey); kapının yerini oturum verir (`UseDoor`). Hız, sokak uzaklığı ve vazgeçme süresi `OldManConfig`'te (öneri). Yol kapalıysa takılmaz: girerken yerine geçer, çıkarken kaybolur.
 
 ## Yeni ipucu/görev eklemek (kod gerekmez)
 
@@ -92,4 +96,3 @@ Dinlediği olaylar: `DayStarted`, `DayEventTriggered`, `DayEnded`.
 
 - **Defter (UI):** "Notlar" sayfası `Director.Notes` / `OldManNoteAdded` verisini gösterir. Notların istemcilere taşınması da bu kapsamda.
 - **Anahtarın etkisi:** `KeysHandedOver` alındığında dükkanın açılması ya da öğretici adımı ilgili sistemin işi (Entry / Tutorial).
-- **Yürüme:** Yaşlı adam şu an `_standSpot`'ta belirip kayboluyor. Kapıdan yürüyerek gelmesi Customers'taki NavMesh akışıyla yapılabilir.
