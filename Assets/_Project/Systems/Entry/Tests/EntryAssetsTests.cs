@@ -43,6 +43,8 @@ namespace MrWashee.Entry.Tests
             keys.AddRange(spec.PasswordWordKeys);
             keys.AddRange(spec.DecoyWordKeys);
             keys.AddRange(spec.LineSets.SelectMany(s => s.LineKeys));
+            Assert.Greater(spec.CallLineKeys.Count, 0, "Tezgahta kimse yokken müşteri seslenebilmeli.");
+            keys.AddRange(spec.CallLineKeys);
 
             Check(keys, "Customers");
             Check(new[] { EntryText.NoteKey, "entry.prompt.machine", "entry.prompt.casino", "entry.prompt.refuse" }, "UI");
@@ -76,16 +78,12 @@ namespace MrWashee.Entry.Tests
             Assert.IsNotNull(so.FindProperty("_speech").objectReferenceValue, "Balon atanmamış.");
             Assert.IsNotNull(so.FindProperty("_note").objectReferenceValue, "Şifre kağıdı atanmamış.");
 
-            var buttons = desk.GetComponentsInChildren<RouteButton>();
-            CollectionAssert.AreEquivalent(
-                new[] { CustomerDestination.Machine, CustomerDestination.Casino, CustomerDestination.Outside },
-                buttons.Select(b => (CustomerDestination)new SerializedObject(b).FindProperty("_destination").intValue).ToArray());
-            foreach (var button in buttons)
-            {
-                Assert.IsNotNull(button.GetComponent<FishNet.Object.NetworkObject>(), button.name);
-                Assert.IsNotNull(button.GetComponent<UnityEngine.Collider>(), button.name);
-                Assert.AreSame(controller, new SerializedObject(button).FindProperty("_controller").objectReferenceValue, button.name);
-            }
+            // Seçim müşterinin kendisinde (E → liste, CustomerTalk); tezgahtaki eski düğmeler kapalı.
+            var buttons = desk.GetComponentsInChildren<RouteButton>(true);
+            Assert.AreEqual(3, buttons.Length);
+            CollectionAssert.IsEmpty(desk.GetComponentsInChildren<RouteButton>());
+            CollectionAssert.IsEmpty(buttons.Where(b => new SerializedObject(b.GetComponent<FishNet.Object.NetworkObject>()).FindProperty("WasActiveDuringEdit").boolValue).Select(b => b.name),
+                "Kapalı düğme ağda doğmamalı.");
         }
 
         private static void Check(IEnumerable<string> keys, string table)

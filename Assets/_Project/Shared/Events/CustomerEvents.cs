@@ -59,6 +59,44 @@ namespace MrWashee.Shared
         }
     }
 
+    /// <summary>Gazinoya alınmış müşteri şu an nerede.</summary>
+    public enum CasinoPlace
+    {
+        /// <summary>Masada oynuyor (ya da masasına yürüyor).</summary>
+        Table = 0,
+
+        /// <summary>Masada kimse yok: barda içkisini içip arkadaş bekliyor.</summary>
+        Bar = 1,
+
+        /// <summary>Gazinoda ama masada yeri yok (ör. yanlışlıkla girip etrafa bakan).</summary>
+        Away = 2
+    }
+
+    /// <summary>
+    /// Gazinodaki müşteri yer değiştirdi: masadan bara, bardan masaya ya da başka masaya. Yayıncı: <c>Customers</c> (yalnızca host).
+    /// Hiç yayınlanmazsa müşteri <see cref="CustomerRouted"/>'daki koltuğunda oynuyordur.
+    /// </summary>
+    public readonly struct CustomerPlaceChanged : IGameEvent
+    {
+        public int CustomerId { get; }
+
+        public string TypeId { get; }
+
+        public CasinoPlace Place { get; }
+
+        /// <summary>Ayrılmış koltuğu (<see cref="CustomerRouted.SlotIndex"/> ile aynı sayım); yoksa <see cref="CustomerRouted.NoSlot"/>.</summary>
+        public int SeatIndex { get; }
+
+        /// <exception cref="ArgumentException"><paramref name="typeId"/> boşsa.</exception>
+        public CustomerPlaceChanged(int customerId, string typeId, CasinoPlace place, int seatIndex)
+        {
+            CustomerId = customerId;
+            TypeId = CustomerEventRules.RequireTypeId(typeId);
+            Place = place;
+            SeatIndex = seatIndex < 0 ? CustomerRouted.NoSlot : seatIndex;
+        }
+    }
+
     /// <summary>Müşteri mekandan çıktı. Yayıncı: <c>Customers</c> (yalnızca host).</summary>
     public readonly struct CustomerLeft : IGameEvent
     {

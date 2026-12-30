@@ -31,6 +31,17 @@ namespace MrWashee.Customers
         [Tooltip("Israrcı: reddedilince bir kez daha ısrar etme olasılığı (0-1). docs/11: 0,5. Diğer tiplerde 0.")]
         [SerializeField, Range(0f, 1f)] private float _insistChance;
 
+        [Header("Gazinoda (öneri, oyun testi)")]
+        [Tooltip("Masada tek başına oynamaz: kimse yoksa barda bekler.")]
+        [SerializeField] private bool _needsCompany;
+
+        [Tooltip("Yanlışlıkla perdeden geçirilince kalıp oynama olasılığı (0-1).")]
+        [SerializeField, Range(0f, 1f)] private float _casinoCuriosity;
+
+        [Tooltip("Gazinoyu görüp ilgilenmezse tezgaha geri döner; kapalıysa dükkandan çıkar.")]
+        [SerializeField] private bool _comesBack;
+
+        [Header("Yürüyüş")]
         [Tooltip("Yürüme hızı (m/sn).")]
         [SerializeField, Min(0.1f)] private float _walkSpeed = 1.4f;
 
@@ -71,6 +82,6 @@ namespace MrWashee.Customers
 
         public CustomerTypeSpec ToSpec() =>
             new CustomerTypeSpec(_id, _destination, _baseMood, _waitMoodLossPer10s, _serviceSecondsMin, _serviceSecondsMax, _insistChance,
-                _tableMoodLossPer10s);
+                _tableMoodLossPer10s, _needsCompany, _casinoCuriosity, _comesBack);
     }
 }

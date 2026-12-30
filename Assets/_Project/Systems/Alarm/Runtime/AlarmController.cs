@@ -67,7 +67,7 @@ namespace MrWashee.Alarm
             }
 
             _players = players;
-            Logic = new AlarmLogic(bus, _config.CreateRules(), _spots.Length);
+            Logic = new AlarmLogic(bus, _config.CreateRules(), _spots.Length, Array.FindIndex(_spots, s => s.IsGate));
         }
 
         public bool CanRing => IsServerInitialized ? Logic != null && Logic.CanRing : !Ringing;
@@ -103,6 +103,13 @@ namespace MrWashee.Alarm
                 return;
             }
 
+            ReadPassages();
+            Logic.Tick(Time.deltaTime);
+            Sync();
+        }
+
+        private void ReadPassages()
+        {
             for (var i = 0; i < _spots.Length; i++)
             {
                 if (_spots[i].Passage != null)
@@ -110,9 +117,6 @@ namespace MrWashee.Alarm
                     Logic.SetHidden(i, !_spots[i].Passage.IsOpen);
                 }
             }
-
-            Logic.Tick(Time.deltaTime);
-            Sync();
         }
 
         private void Sync()
@@ -144,8 +148,11 @@ namespace MrWashee.Alarm
         {
             for (var i = 0; i < _spots.Length; i++)
             {
+                _spots[i].FindPassage();
                 Logic.SetPresent(i, _spots[i].IsPresent());
             }
+
+            ReadPassages();
         }
 
         private void Unbind()
@@ -176,10 +183,20 @@ namespace MrWashee.Alarm
 
         bool IInspectionSite.MayEnter(float waitedSeconds) => Logic == null || Logic.MayEnter(waitedSeconds);
 
-        string IInspectionSite.Look(int index) =>
-            Logic != null && Logic.Look(index) ? _config.ExposedLine(index) : _config.HiddenLine(index);
+        string IInspectionSite.Look(int index)
+        {
+            var gate = Logic != null && Logic.IsGate(index);
+            if (Logic != null && Logic.Look(index))
+            {
+                return _config.ExposedLine(index);
+            }
+
+            return !gate ? _config.HiddenLine(index) : Logic.RoomFound ? _config.HeardLine : _config.ShelfLine;
+        }
 
         string IInspectionSite.Verdict() => Logic != null && Logic.Verdict() ? _config.CleanLine : _config.CaughtLine;
+
+        bool IInspectionSite.StayedOutside => Logic != null && Logic.StayedOutside;
 
         void IInspectionSite.Finish() => Logic?.FinishInspection();
 

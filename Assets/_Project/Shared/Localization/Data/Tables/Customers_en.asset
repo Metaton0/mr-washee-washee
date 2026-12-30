@@ -346,6 +346,134 @@ MonoBehaviour:
     m_Localized: Did you forget to pay the bill?
     m_Metadata:
       m_Items: []
+  - m_Id: 4513421692215296
+    m_Localized: Fine, I'll sit. I'll go when one frees up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129856
+    m_Localized: I can wait. So can my socks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129857
+    m_Localized: Oh good, a machine's free.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129858
+    m_Localized: My turn, nobody touch it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129859
+    m_Localized: Is this the drying section?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129860
+    m_Localized: All these tables just for folding laundry?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129861
+    m_Localized: Laundry can wait. One hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129862
+    m_Localized: I won't tell anyone. Make some room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324160
+    m_Localized: I only came to wash my clothes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324161
+    m_Localized: Wrong door. Where are the machines?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324162
+    m_Localized: Can't play alone. I'll wait at the bar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324163
+    m_Localized: I'll get up when someone sits down. Until then, I drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324164
+    m_Localized: Ah, somebody to play with.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324165
+    m_Localized: Leaving the glass, taking a seat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324166
+    m_Localized: That's not what I came for.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324167
+    m_Localized: You must have me mixed up with someone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324168
+    m_Localized: That's it, I'm going somewhere else.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324169
+    m_Localized: Nobody waits this long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758592
+    m_Localized: Wish someone would sit down so we could play.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758593
+    m_Localized: The drink's good. Cards are better.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758594
+    m_Localized: I once saw a man lose playing alone. Embarrassing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952896
+    m_Localized: Anyone here?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952897
+    m_Localized: Excuse me, a little help?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952898
+    m_Localized: You're open, right?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904827469824
+    m_Localized: Me? Tell me what you saw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904915550208
+    m_Localized: You've got no proof. Catch me in the act.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744512
+    m_Localized: You're calling me a cheat? I'm never coming back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744513
+    m_Localized: I was playing clean. Shame on you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744514
+    m_Localized: Alright, keep your voice down. I'm going.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744515
+    m_Localized: I have no idea how that card got there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410712629248
+    m_Localized: Just a shelf of detergent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410796515328
+    m_Localized: There's music coming from behind this shelf.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

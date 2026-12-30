@@ -36,6 +36,8 @@ Her oyuncu dövüşebilir; **kavgacı** rolü bunda belirgin şekilde daha iyidi
 
 > **Öneri (elde duruş, #186):** Eller tuttuğu, vurduğu ve bastığı şeye değer; öteki oyuncular da öyle görür. Büyük eşya iki elle yanlarından, ince eşya (şişe, sopa) sağ elle sapından, sersem kişi iki elle yakasından tutulur. Fırlatılan şey nişan alınan yere gider, fırlatılan kişi bütün bedeniyle uçar. Yere serilen oyuncu sırtüstü yatar ve elindeki öne savrulur. Sayılar `PlayerConfig` ve `CharacterSet`'te.
 
+> **Karar (daha güçlü fırlatma, oyun testi, Efe 2026-12-27; sayılar öneri):** Fırlatma hızı 12 yerine 17 m/sn; ağır eşya da en az hızın %55'iyle gider (eskiden %35). İki işi olan eşyada (paket) E'ye kısa basınca açılır, basılı tutunca ele alınır. Sayılar `PlayerConfig`'te.
+
 ### Durumlar
 
 ```
@@ -85,6 +87,7 @@ Video 0:12 ve 0:18'deki gibi: fırlayan beden ya da fırlatılan eşya çarptı�
 
 > **Öneri (eşyaya vuruş, #191, Efe'nin isteği 2026-12-24):** Yumruk, itme ve eldeki sopa/şişe eşyaya da değer. Serbest eşya bakılan yöne savrulur, itme hasar vermez. Sade yumruk şişeyi ve (iki vuruşta) sandalyeyi, sopa bunlara ek olarak vitrin camını, tam dolu güçlü yumruk masayı da kırar. Nişangahın altındaki hedef önce gelir; sandalyede oturana vurunca vuruş sandalyeye değil kişiye gider. Tamir bedeli ve şüphe kuralları aynıdır. Sayılar `CombatConfig`'te ("Eşyaya vuruş").
 
+- **Masası ya da sandalyesi kırılan müşteri** kalkıp başka yere geçer (oyun testi, Efe 2026-12-27, [11](11-npc.md#müşteri-tipleri)).
 - Kırılan eşyalar gün sonu hesabında **"Tamir"** satırı olarak çıkar (kirli ya da temiz paradan, bkz. [10-denge.md](10-denge.md)).
 - Teknik yol: her kırılabilir eşyanın **önceden parçalanmış** (pre-fractured) bir versiyonu olur. Sağlam model kırılınca kapanır, parçalar açılır ve fırlar. Gerçek zamanlı parçalama yok.
 - Enkaz **6 sn** sonra küçülüp kaybolur. Aynı anda en fazla ~40 enkaz parçası.

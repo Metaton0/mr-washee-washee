@@ -70,6 +70,39 @@ namespace MrWashee.Props.Editor
             }
         }
 
+        /// <summary>Kırılma hesabını (<see cref="PropsController"/>) mekana koyar; yoksa kırılan eşya ne tamir olur ne para keser.</summary>
+        public const string ControllerName = "PropsController";
+
+        [MenuItem("MrWashee/Kurulum/Props (kırılma hesabı)")]
+        public static void SetupController()
+        {
+            var scene = OpenVenue();
+            if (!EnsureController(scene))
+            {
+                Debug.Log("[VenuePropsSetup] Kırılma hesabı zaten mekanda.");
+                return;
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[VenuePropsSetup] Kırılma hesabı eklendi ({ScenePath}).");
+        }
+
+        private static bool EnsureController(Scene scene)
+        {
+            foreach (var sceneRoot in scene.GetRootGameObjects())
+            {
+                if (sceneRoot.GetComponentInChildren<PropsController>(true) != null)
+                {
+                    return false;
+                }
+            }
+
+            var holder = new GameObject(ControllerName, typeof(PropsController));
+            SceneManager.MoveGameObjectToScene(holder, scene);
+            return true;
+        }
+
         [MenuItem("MrWashee/Kurulum/Props (mekan eşyaları)")]
         public static void Run()
         {
@@ -99,6 +132,7 @@ namespace MrWashee.Props.Editor
             var tables = PlaceTables(root.transform, table, chair, chips, deck);
             var bottles = PlaceBottles(root.transform, bottle);
             var windows = PlaceWindows(root.transform, window);
+            EnsureController(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

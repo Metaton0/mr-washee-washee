@@ -59,6 +59,9 @@ namespace MrWashee.Tables
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly List<Group> _groups = new List<Group>();
         private readonly Dictionary<int, Cheater> _cheaters = new Dictionary<int, Cheater>();
+
+        // Bugün zarı atılanlar: bardan masaya dönen ya da masa değiştiren için bir daha atılmaz.
+        private readonly HashSet<int> _rolled = new HashSet<int>();
         private float _time;
         private int _day;
         private bool _dayOpen;
@@ -136,6 +139,9 @@ namespace MrWashee.Tables
                 }
             }
         }
+
+        /// <summary>Hilecinin yöntem id'si (görünüş için); hileci değilse boş.</summary>
+        public string MethodOf(int customerId) => _cheaters.TryGetValue(customerId, out var cheater) ? cheater.Method.Id : string.Empty;
 
         /// <summary>Bu oyuncu hileci suçlayabilir mi? Hile tespitçisi (ya da yerine geçen barmen); rol boşsa herkes (docs/10).</summary>
         public bool CanAccuse(PlayerId player) => true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
@@ -352,6 +358,7 @@ namespace MrWashee.Tables
 
             _groups.Clear();
             _cheaters.Clear();
+            _rolled.Clear();
             _day = e.DayNumber;
             _dayOpen = true;
             _scriptedPending = false;
@@ -408,6 +415,12 @@ namespace MrWashee.Tables
 
         private void OnSeated(int customerId, string typeId, int table)
         {
+            if (_dayOpen && _cheaters.TryGetValue(customerId, out var cheater))
+            {
+                ComeBack(cheater, table);
+                return;
+            }
+
             if (!_dayOpen || !IsEligible(customerId, typeId))
             {
                 return;
@@ -420,7 +433,28 @@ namespace MrWashee.Tables
                 return;
             }
 
-            RollForCheater(customerId, table);
+            if (_rolled.Add(customerId))
+            {
+                RollForCheater(customerId, table);
+            }
+        }
+
+        /// <summary>Hileci masaya döndü (barda bekliyordu ya da masa değiştirdi): işaretleri baştan sayılır.</summary>
+        private void ComeBack(Cheater cheater, int table)
+        {
+            cheater.Table = table;
+            if (!cheater.Gone || cheater.Caught)
+            {
+                return;
+            }
+
+            var alone = !HasLiveMember(cheater.Group);
+            cheater.Gone = false;
+            if (alone)
+            {
+                cheater.Group.SignActive = false;
+                cheater.Group.NextChange = _time + NextInterval(cheater.Group);
+            }
         }
 
         /// <summary>Elektrik gitti (docs/30, öneri): masadaki herkes için zar bir kez daha atılır, yani bu anda hile sıklığı iki katıdır.</summary>

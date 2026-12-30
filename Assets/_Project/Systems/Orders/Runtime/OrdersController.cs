@@ -262,8 +262,18 @@ namespace MrWashee.Orders
                 return;
             }
 
+            var item = Book.Find(package.OrderId).Item;
+            RpcOpened(package.transform.position, item.Id, item.Quantity, item.Placeable);
             _packages.Remove(package.OrderId);
             Despawn(package.gameObject);
+        }
+
+        /// <summary>Paketten ne çıktığı ve nereye gittiği herkese görünür (oyun testi: "açtım, bir şey demedi").</summary>
+        [ObserversRpc(RunLocally = true)]
+        private void RpcOpened(Vector3 point, string itemId, int quantity, bool placeable)
+        {
+            var text = string.Format(Loc.Get(LocTables.UI, _config.OpenedKey(placeable)), Loc.Get(LocTables.UI, "orders.item." + itemId), quantity);
+            OrderBubble.At(point, text, _config.PackageSpeechHeight, _config);
         }
 
         private void OnDayEnded()

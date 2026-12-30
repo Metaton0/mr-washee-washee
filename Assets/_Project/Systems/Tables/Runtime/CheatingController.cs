@@ -31,6 +31,7 @@ namespace MrWashee.Tables
         private readonly List<System.IDisposable> _subscriptions = new List<System.IDisposable>();
         private CasinoTables _boundTables;
         private float _sightTimer;
+        private float _syncTimer;
         private float _lastRefresh = float.NegativeInfinity;
 
         public TableCheating Cheating { get; private set; }
@@ -102,6 +103,7 @@ namespace MrWashee.Tables
             }
 
             Cheating.Tick(Time.deltaTime);
+            SyncSuspects();
             _sightTimer += Time.deltaTime;
             if (_sightTimer >= _config.SightCheckSeconds)
             {
@@ -143,12 +145,44 @@ namespace MrWashee.Tables
             }
         }
 
+        /// <summary>
+        /// Müşterideki suçlama noktasını masanın gerçek haliyle eşitler. Koltuk, müşteri daha yoldayken ayrılır ve gövdesi yeni
+        /// doğmuş olabilir; tek seferlik bildirim kaçınca o müşteri hiç suçlanamıyordu (oyun testi).
+        /// </summary>
+        private void SyncSuspects()
+        {
+            _syncTimer += Time.deltaTime;
+            if (_syncTimer < RefreshCooldownSeconds)
+            {
+                return;
+            }
+
+            _syncTimer = 0f;
+            Cheating.GetActiveSigns(_activeSigns);
+            foreach (var agent in FindObjectsByType<CustomerAgent>(FindObjectsSortMode.None))
+            {
+                if (!agent.TryGetComponent<CheatSuspect>(out var suspect))
+                {
+                    continue;
+                }
+
+                var id = agent.CustomerId;
+                suspect.Bind(this);
+                _suspects[id] = suspect;
+                var seated = agent.IsSeated && _boundTables.TryGetTable(id, out _);
+                suspect.SetSeated(seated);
+                var active = seated && _activeSigns.Contains(id);
+                if (suspect.IsSignActive != active)
+                {
+                    suspect.SetSign(active, active ? Cheating.MethodOf(id) : null);
+                }
+            }
+        }
+
         private void OnSeated(int customerId, string typeId, int table)
         {
-            if (TryGetSuspect(customerId, out var suspect))
-            {
-                suspect.SetSeated(true);
-            }
+            // Gövdesi sandalyeye oturunca SyncSuspects açar; o ana kadar E konuşma / yönlendirmedir.
+            TryGetSuspect(customerId, out _);
         }
 
         private void OnUnseated(int customerId, int table)

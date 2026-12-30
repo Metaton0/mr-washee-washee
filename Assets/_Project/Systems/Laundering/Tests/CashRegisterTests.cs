@@ -111,5 +111,15 @@ namespace MrWashee.Laundering.Tests
 
             Assert.AreEqual(0, _register.PendingTickets);
         }
+
+        [Test]
+        public void LaundryCustomerWhoOnlyLookedAtTheCasino_LeavesNoTicket()
+        {
+            Create(new FakeRoles().Set(Cashier, RoleId.Cashier));
+            _bus.Publish(new CustomerRouted(1, "laundry", CustomerDestination.Casino, false));
+            _bus.Publish(new CustomerRouted(1, "laundry", CustomerDestination.Machine, false, 0));
+            _bus.Publish(new CustomerLeft(1, "laundry", CustomerLeaveReason.Served, 60f));
+            Assert.AreEqual(0, _register.PendingTickets);
+        }
     }
 }

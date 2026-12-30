@@ -31,7 +31,7 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dön
 - `CurtainPassage` yer işareti adını korudu, artık dolabın önünde (3, 0, 14). Perde nesnesi kalktı. Müşteri NavMesh'i ağ nesnelerini saymadığı için dolabın boşluğundan yol geçer.
 - Ses: Audio'nun `CurtainMuffleDriver`'ı `IPassageState`'i bulur; dolap açıkken çamaşırhaneden de müzik az boğuk duyulur.
 
-> **Öneri:** (1) Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için. (2) Müşteriler dolabı kendiliğinden açar (docs'ta yok; yoksa gazinoya ulaşamazlar). (3) Kırılabilir dolap (60 ₺) ve "polis dolap açıkken gazinoyu görür" kuralı yapılmadı; Props/Police görevlerinde.
+> **Öneri:** (1) Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için. (2) Müşteriler dolabı kendiliğinden açar (docs'ta yok; yoksa gazinoya ulaşamazlar). (3) Kırılabilir dolap (60 ₺) yapılmadı; Props görevinde. Arkaya bakan polis dolabın açık olup olmadığına bakar ([Alarm](../Alarm/README.md)).
 
 ### Kurulum (`Editor/VenueLayoutSetup.cs`)
 
@@ -73,8 +73,10 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 | `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` (dolabın önü, z 14) | Entry, Customers, Combat, Audio |
 | `Laundromat` | `MachineSlot_1..6` (sağ duvar, ön yüz -X) | Machines, Laundering |
 | `Laundromat` | `PlayerSpawn_1..5` | Player, Networking |
+| `Laundromat` | `WaitingChair_1..5` (ortadaki minderli ada) | Customers |
 | `BackRoom` | `TableSlot_1..3` | Tables |
 | `Bar` | `BartenderSpot`, `BarServePoint` | Bar |
+| `Bar` | `BarStool_1..3` | Customers |
 
 `Placeholders` altındaki kutular (makineler, masalar) yalnızca görünsün diye var. İlgili sistem kendi prefab'ını yer işaretine koyduğunda bu kutuları **Venue görevi üzerinden** (ya da bu README'yi güncelleyerek) kaldırır.
 
@@ -153,7 +155,7 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 
 ### Çamaşırhanenin ortası (#182)
 
-`Editor/LaundromatCenterSetup.cs`, menü `MrWashee/Kurulum/Çamaşırhane ortası` (kapalıyken `-executeMethod MrWashee.Venue.Editor.LaundromatCenterSetup.Run`). `Laundromat.prefab` altında `CenterLook`: yuvarlak bekleme adası (minder ve tambur çarpıştırıcılı) ve tavana asılı iki çamaşır askısı (başların üstünde, çarpıştırıcısız). Yalnızca dekor; adaya oturulmaz. Script adayı `CatConfig` engel listesinin ilk satırına da yazar, kedi çevresinden dolaşır. Ada taşınırsa yalnızca scriptteki konum değişir. Modeller: `laundromat_island`, `ceiling_airer`.
+`Editor/LaundromatCenterSetup.cs`, menü `MrWashee/Kurulum/Çamaşırhane ortası` (kapalıyken `-executeMethod MrWashee.Venue.Editor.LaundromatCenterSetup.Run`). `Laundromat.prefab` altında `CenterLook`: yuvarlak bekleme adası (minder ve tambur çarpıştırıcılı) ve tavana asılı iki çamaşır askısı (başların üstünde, çarpıştırıcısız). Çamaşırını bekleyen müşteriler adaya oturur (`WaitingChair_N`, `Customers/Editor/HabitsSetup`). Script adayı `CatConfig` engel listesinin ilk satırına da yazar, kedi çevresinden dolaşır. Ada taşınırsa yalnızca scriptteki konum değişir. Modeller: `laundromat_island`, `ceiling_airer`.
 
 ## Mekan kedisi (#145)
 

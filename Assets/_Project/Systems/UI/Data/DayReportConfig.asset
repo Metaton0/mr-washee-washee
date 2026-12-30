@@ -16,7 +16,6 @@ MonoBehaviour:
   - TitleKey: section.laundry
     Categories:
     - laundry_fee
-    - laundering
   - TitleKey: section.casino
     Categories:
     - table_income
@@ -27,6 +26,9 @@ MonoBehaviour:
   - TitleKey: section.tips
     Categories:
     - tip
+  - TitleKey: section.laundering
+    Categories:
+    - laundering
   - TitleKey: section.deductions
     Categories:
     - uncaught_cheater_penalty

@@ -86,6 +86,24 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void RoomNotFound_ReturnsToTheCounter_NotThroughTheCurtain()
+        {
+            var cop = Arrive(CopVisits.TypeId);
+            _tour.Watch(cop.Id);
+            _site.Open = true;
+            _site.Outside = true;
+            _tour.Tick(3f);
+            _tour.Tick(0.1f);
+            WalkThrough(2);
+            Assert.AreEqual(CustomerTargetKind.CounterSide, cop.Target.Kind);
+            Assert.IsFalse(_site.Finished, "Tezgaha dönene kadar alarm sürer.");
+            _flow.ReportArrived(cop.Id);
+            _tour.Tick(0.1f);
+            Assert.IsTrue(_site.Finished);
+            Assert.AreEqual(CustomerLeaveReason.Inspected, _left[0].Reason);
+        }
+
+        [Test]
         public void ThrownOut_CancelsTour()
         {
             var cop = Arrive(CopVisits.TypeId);
@@ -142,6 +160,7 @@ namespace MrWashee.Customers.Tests
             public bool Open;
             public bool Finished;
             public bool Cancelled;
+            public bool Outside;
 
             public float AskDelaySeconds => 2f;
             public float LookSeconds => 1f;
@@ -152,6 +171,7 @@ namespace MrWashee.Customers.Tests
             public bool MayEnter(float waitedSeconds) => Open;
             public string Look(int index) => "look" + index;
             public string Verdict() => "verdict";
+            public bool StayedOutside => Outside;
             public void Finish() => Finished = true;
             public void Cancel() => Cancelled = true;
         }

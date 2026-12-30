@@ -68,7 +68,7 @@ static class Program
             TableIncomePerSeatPer10s = I(eco,"_tableIncomePerSeatPer10s"), AttendedTableBonus = F(eco,"_attendedTableBonus"),
             CaughtCheaterBounty = I(eco,"_caughtCheaterBounty"), UncaughtCheaterPenalty = I(eco,"_uncaughtCheaterPenalty"),
             DrinkPrice = I(bar,"_drinkPrice"), DrinkMoodGain = F(bar,"_drinkMoodGain"), DrinkPlayTimeBonus = F(bar,"_drinkPlayTimeBonus"),
-            MaxEffectiveDrinks = I(bar,"_maxEffectiveDrinks"), TipMin = I(bar,"_tipMin"), TipMax = I(bar,"_tipMax"), TipMoodThreshold = F(bar,"_tipMoodThreshold"),
+            MaxEffectiveDrinks = I(bar,"_maxEffectiveDrinks"), TipMin = I(bar,"_tipMin"), TipMax = I(bar,"_tipMax"), TipMoodThreshold = F(bar,"_tipMoodThreshold"), BarWaitIncome = I(bar,"_barWaitIncome",2), BarWaitSeconds = F(bar,"_barWaitSeconds",10f),
             StartingTables = I(tab,"_startingTables"), MaxTables = I(tab,"_maxTables"), SeatsPerTable = I(tab,"_seatsPerTable"), PayoutIntervalSeconds = F(tab,"_payoutIntervalSeconds"),
             RegularBaseMood = F(reg,"_baseMood"), RegularPlayMin = F(reg,"_serviceSecondsMin"), RegularPlayMax = F(reg,"_serviceSecondsMax"), WaitMoodLossPer10s = F(reg,"_waitMoodLossPer10s"),
             CopBaseMood = F(cop,"_baseMood"), CopWaitMoodLossPer10s = F(cop,"_waitMoodLossPer10s"), PersistentInsistChance = F(per,"_insistChance"),

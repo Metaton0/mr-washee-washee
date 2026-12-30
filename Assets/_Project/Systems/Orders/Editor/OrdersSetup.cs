@@ -73,10 +73,20 @@ namespace MrWashee.Orders.Editor
             new[] { "orders.result.full", "Çok fazla açık sipariş var.", "Too many open orders." },
             new[] { "orders.result.unknown", "Bu ürün yok.", "Unknown item." },
             new[] { "orders.package.open", "Paketi aç", "Open the package" },
+            new[] { "orders.package.stocked", "Paketten çıktı: {0} x{1}. Depoya girdi.", "Inside: {0} x{1}. Added to stock." },
+            new[] { "orders.package.placeable", "Paketten çıktı: {0} x{1}. Yapı modunda yerleştir.", "Inside: {0} x{1}. Place it in build mode." },
             new[] { "orders.item.drinks_crate", "İçki kasası", "Drinks crate" },
             new[] { "orders.item.detergent", "Deterjan", "Detergent" },
             new[] { "orders.item.chip_set", "Çip takımı", "Chip set" },
             new[] { "orders.item.stool", "Tabure", "Stool" }
+        };
+
+        /// <summary>Kuryenin paketi bırakınca söyledikleri (Dialogue tablosu).</summary>
+        public static readonly string[][] CourierTexts =
+        {
+            new[] { "orders.courier.line1", "Siparişiniz geldi. Açarsanız görürsünüz.", "Your order's here. Open it and see." },
+            new[] { "orders.courier.line2", "Paket burada. Göz önünde bırakmayın, bu sokakta kaybolur.", "Package is here. Don't leave it out, things vanish on this street." },
+            new[] { "orders.courier.line3", "İmza lazım değil. Bahşiş olurdu.", "No signature needed. A tip would do." }
         };
 
         /// <summary>Defter tablosu: kalem adları.</summary>
@@ -109,6 +119,7 @@ namespace MrWashee.Orders.Editor
 
             EnsureTexts(LocTables.UI, UiTexts);
             EnsureTexts(LocTables.Ledger, LedgerTexts);
+            BindSpeech();
 
             var scene = OpenVenue();
             var layout = AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(VenueLayoutPath);
@@ -117,6 +128,32 @@ namespace MrWashee.Orders.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[OrdersSetup] Tamam: sipariş bilgisayarı, kurye, hırsız ve paket kuruldu.");
+        }
+
+        /// <summary>
+        /// Kuryenin sözleri ve açılan paketin mesajı: metinler, yazı tipi ve balon (öneri, oyun testi). Sahneye dokunmaz.
+        /// Menü <c>MrWashee/Kurulum/Siparis sozleri</c>.
+        /// </summary>
+        [MenuItem("MrWashee/Kurulum/Siparis sozleri")]
+        public static void BindSpeech()
+        {
+            EnsureTexts(LocTables.UI, UiTexts);
+            EnsureTexts(LocTables.Dialogue, CourierTexts);
+            var config = new SerializedObject(AssetDatabase.LoadAssetAtPath<OrdersConfig>(ConfigPath));
+            var lines = config.FindProperty("_courierLines");
+            lines.arraySize = CourierTexts.Length;
+            for (var i = 0; i < CourierTexts.Length; i++)
+            {
+                lines.GetArrayElementAtIndex(i).stringValue = CourierTexts[i][0];
+            }
+
+            // Sokaktaki yayanın balonuyla aynı yazı tipi ve malzeme.
+            var street = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Systems/Street/Data/StreetLifeConfig.asset"));
+            config.FindProperty("_speechFont").objectReferenceValue = street.FindProperty("_speechFont").objectReferenceValue;
+            config.FindProperty("_speechBubble").objectReferenceValue = street.FindProperty("_speechBubble").objectReferenceValue;
+            config.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OrdersSetup] Sipariş sözleri kuruldu.");
         }
 
         /// <summary>Kurye ve hırsızın ellerini bağlar (#187); kurye, paketin kendi modelini taşır.</summary>

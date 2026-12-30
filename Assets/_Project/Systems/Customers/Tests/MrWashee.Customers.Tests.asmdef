@@ -2,6 +2,7 @@
     "name": "MrWashee.Customers.Tests",
     "rootNamespace": "MrWashee.Customers.Tests",
     "references": [
+        "Unity.Localization",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MrWashee.Customers",

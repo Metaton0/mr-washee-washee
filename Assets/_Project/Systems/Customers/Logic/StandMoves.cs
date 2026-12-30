@@ -16,7 +16,22 @@ namespace MrWashee.Customers
         CarryBasket = 2,
 
         /// <summary>Sepeti tezgaha koyar.</summary>
-        PutBasket = 3
+        PutBasket = 3,
+
+        /// <summary>Bekleme sandalyesinde oturur.</summary>
+        SitChair = 4,
+
+        /// <summary>Makinesinin önünde yere oturur.</summary>
+        SitFloor = 5,
+
+        /// <summary>Bar taburesinde içkisini içer.</summary>
+        SitStool = 6
+    }
+
+    public static class StandActs
+    {
+        /// <summary>Oturarak yapılan iş mi?</summary>
+        public static bool Sits(this StandAct act) => act == StandAct.SitChair || act == StandAct.SitFloor || act == StandAct.SitStool;
     }
 
     /// <summary>
@@ -130,6 +145,14 @@ namespace MrWashee.Customers
         [Tooltip("Tezgahın altına bakarken elin tezgahın kenarındaki yeri (sağ; sol aynalanır).")]
         [SerializeField] private Vector3 _counterEdge = new Vector3(0.24f, 1.06f, 0.56f);
 
+        [Header("Oturarak beklerken")]
+        [Tooltip("Ellerin dizdeki yeri (sağ; sol aynalanır), m: sandalyede, yerde otururken.")]
+        [SerializeField] private Vector3 _lapOnChair = new Vector3(0.13f, 0.62f, 0.3f);
+        [SerializeField] private Vector3 _kneeOnFloor = new Vector3(0.14f, 0.47f, 0.33f);
+
+        [Tooltip("Oturarak beklerken öne eğilme (derece): sandalyede, yerde.")]
+        [SerializeField] private Vector2 _restLean = new Vector2(4f, 8f);
+
         [Tooltip("Parmakların kapanması: açık el, sap tutan.")]
         [SerializeField, Range(0f, 1f)] private float _openCurl = 0.1f;
         [SerializeField, Range(0f, 1f)] private float _handleCurl = 0.95f;
@@ -153,6 +176,17 @@ namespace MrWashee.Customers
             pose.BagFloor = _bagOnFloor;
             pose.Laundry = Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(_laundrySpot, _laundryAside, Smooth(moment.Work)), _laundryOnCounter, peek),
                 _laundryOnFloor, Smooth(moment.Seat));
+            if (moment.Act == StandAct.SitChair || moment.Act == StandAct.SitFloor)
+            {
+                var floor = moment.Act == StandAct.SitFloor;
+                var hand = floor ? _kneeOnFloor : _lapOnChair;
+                pose.Left = pose.Right = true;
+                pose.Hands.Right = OnTop(hand, moment.Shoulder);
+                pose.Hands.Left = OnTop(Mirror(hand), Mirror(moment.Shoulder));
+                pose.Hands.Lean = floor ? _restLean.y : _restLean.x;
+                return pose;
+            }
+
             if (moment.Seat > 0f)
             {
                 return pose;

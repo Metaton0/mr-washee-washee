@@ -22,6 +22,8 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 - Masaya bakıp E'ye basar: içki o masada oturan ve en az içki almış müşteriye gider (eşitse küçük koltuk sırası). Kasaya 15 ₺ kirli (`drink`) girer, `DrinkServed` yayınlanır.
 - **Customers** `DrinkServed`'i dinler (`CustomerFlow.ApplyDrink`): mutluluk +30 (en fazla 100), oynama süresi hizmet süresinin %30'u kadar uzar; müşteri henüz oturmadıysa oturunca eklenir. 3. ve sonraki içkiler satılır ama etkisizdir.
 - Gazinoda oyununu bitirip (`Served`) mutluluğu ≥ 70 çıkan müşteri 10-25 ₺ kirli bahşiş bırakır (`tip`, `TipLeft`). Başlangıç mutluluğu 50 olduğu için bahşiş pratikte içkiyle gelir.
+- Elindeki içkiyi tezgaha E ile geri koyar; boşluğa bakıp E'ye basınca da bırakır (oyun testi, Efe 2026-12-27).
+- **Barda bekleyen müşteri** (masada oynayacak kimse yok) kendi içkisini alır: 10 sn'de 2 ₺ kirli (`_barWaitIncome`, `_barWaitSeconds`; oyun testi, Efe 2026-12-27, sayılar öneri). Alarm sürerken durur.
 - **Barmen yoksa** içki de bahşiş de yok (docs/10). Gün bitince eldeki içki düşer.
 
 > **Öneri:** İçki tek tek taşınır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. Bahşiş tutarı `RunSeed` "Bar" ile aralıktan seçilir.
@@ -35,7 +37,7 @@ Barmen içki alınca bardak elinde herkese görünür: `BarCounterInteractable` 
 
 ## Olaylar
 
-Dinlenen (host): `CustomerRouted` (gazino koltuğu), `CustomerLeft` (bahşiş), `DayStarted`, `DayEnded`.
+Dinlenen (host): `CustomerRouted` (gazino koltuğu), `CustomerPlaceChanged` (masa / bar), `CustomerLeft` (bahşiş), `DayStarted`, `DayEnded`.
 
 Yayınlanan (`Shared/Events/BarEvents.cs`): `DrinkServed { CustomerId, DrinkNumber, MoodGain, PlayTimeBonus }`, `TipLeft { CustomerId, Amount }`.
 

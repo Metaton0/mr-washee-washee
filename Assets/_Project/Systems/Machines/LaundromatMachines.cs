@@ -12,8 +12,8 @@ namespace MrWashee.Machines
     /// </summary>
     /// <remarks>
     /// Akış (host): tezgahta makineye yönlendirilen müşteri (<see cref="CustomerRouted"/>) boş ve çalışan bir makineye
-    /// alınır, yıkama süresi dolunca ücret kasaya (temiz) girer, <see cref="LaundryWashed"/> yayınlanır, sonra
-    /// bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
+    /// alınır ve ücretini o anda öder (temiz; öneri, oyun testi). Yıkama süresi dolunca <see cref="LaundryWashed"/> yayınlanır,
+    /// sonra bozulma zarı atılır. Bozuk makine yıkama almaz (gelir yok);
     /// çamaşırhaneci tamir edince tekrar çalışır.
     /// </remarks>
     public sealed class LaundromatMachines : ILaunderingMachines, IExpandableMachines, IKnockableMachines, IDisposable
@@ -23,7 +23,6 @@ namespace MrWashee.Machines
             public MachineStatus Status;
             public float Remaining;
             public int CustomerId;
-            public int WashFee;
 
             /// <summary>Dönen aklama yükünün numarası; 0 = aklama yok (çamaşır ya da boş).</summary>
             public int LoadId;
@@ -234,13 +233,19 @@ namespace MrWashee.Machines
             return false;
         }
 
+        /// <summary>Müşteri peşin öder: makine sonradan bozulsa da ücret kasada kalır.</summary>
         private void StartWash(int index, int customerId, bool selfService = false)
         {
             _machines[index].Status = MachineStatus.Washing;
             _machines[index].Remaining = _rules.WashCycleSeconds;
             _machines[index].CustomerId = customerId;
-            _machines[index].WashFee = selfService ? _rules.SelfServiceFee : _rules.LaundryFee;
             _machines[index].LoadId = 0;
+            var fee = selfService ? _rules.SelfServiceFee : _rules.LaundryFee;
+            if (fee > 0)
+            {
+                _treasury.Earn(MoneyKind.Clean, fee, MoneyCategories.LaundryFee);
+            }
+
             RaiseSnapshot();
         }
 
@@ -463,7 +468,7 @@ namespace MrWashee.Machines
             RaiseSnapshot();
         }
 
-        /// <summary>Yıkamayı bitirir: ücret ya da aklama yükü olayı. Bozulma zarı ve anlık görüntü çağıranın işi.</summary>
+        /// <summary>Yıkamayı bitirir: müşteri ya da aklama yükü olayı. Bozulma zarı ve anlık görüntü çağıranın işi.</summary>
         private void CompleteWash(int index, Machine machine)
         {
             var customerId = machine.CustomerId;
@@ -479,11 +484,6 @@ namespace MrWashee.Machines
             }
             else
             {
-                if (machine.WashFee > 0)
-                {
-                    _treasury.Earn(MoneyKind.Clean, machine.WashFee, MoneyCategories.LaundryFee);
-                }
-
                 _bus.Publish(new LaundryWashed(index, customerId));
             }
         }

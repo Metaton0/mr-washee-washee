@@ -21,6 +21,8 @@ namespace MrWashee.Alarm
     /// Gizli zil ve gazinoyu saklama (#164, öneri; docs/04 "Alarm"). Düz C#, yalnızca host. Zil geri sayımı başlatır; saklanacak
     /// şeyler (<c>spot</c>) tek tek örtülür. Polis bakarken açıkta olan her şey şüphe yazar, hiçbir şey bulamazsa şüphe düşer.
     /// Polis yokken basılan zil boşunadır: masadakilerin keyfi kaçar.
+    /// <para>Gizli geçit (dönen dolap) ilk duraktır: zil çalmış ve dolap kapalıysa polis yalnızca bir raf görür, odayı bulamaz.
+    /// Örtüler, oda bulunduysa ya da dolap açıkken gerekir (öneri, oyun testi).</para>
     /// </summary>
     public sealed class AlarmLogic : IDisposable
     {
@@ -30,13 +32,16 @@ namespace MrWashee.Alarm
         private readonly bool[] _present;
         private readonly List<int> _route = new List<int>();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+        private readonly int _gate;
         private bool _dayRunning;
         private float _cooldown;
         private int _exposed;
         private int _looked;
 
-        public AlarmLogic(EventBus bus, AlarmRules rules, int spotCount)
+        /// <param name="gate">Gazinoyu saklayan geçidin sırası (dönen dolap); yoksa -1.</param>
+        public AlarmLogic(EventBus bus, AlarmRules rules, int spotCount, int gate = -1)
         {
+            _gate = gate >= 0 && gate < spotCount ? gate : -1;
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _hidden = new bool[Math.Max(0, spotCount)];
@@ -62,6 +67,12 @@ namespace MrWashee.Alarm
         /// <summary>Polis istedi ve henüz gazinodan çıkmadı.</summary>
         public bool Inspecting { get; private set; }
 
+        /// <summary>Polis gizli odayı bu turda buldu mu: dolap açıktı ya da müzik kesilmediği için arkasını duydu.</summary>
+        public bool RoomFound { get; private set; }
+
+        /// <summary>Polis dolaba baktı, raf sandı ve arkaya geçmedi.</summary>
+        public bool StayedOutside => Inspecting && _gate >= 0 && _looked > 0 && !RoomFound && _route.Count > 0 && _route[0] == _gate;
+
         public int SpotCount => _hidden.Length;
 
         /// <summary>Polisin gezeceği duraklar (yerinde olan şeyler), sırayla.</summary>
@@ -71,8 +82,13 @@ namespace MrWashee.Alarm
 
         public bool IsHidden(int spot) => _hidden[spot];
 
-        /// <summary>Alarmda örtülmesi beklenen şey mi.</summary>
-        public bool NeedsHiding(int spot) => Ringing && _present[spot] && !_hidden[spot];
+        /// <summary>Alarmda örtülmesi beklenen şey mi. Dolap kapalı ve oda bulunmamışsa içeride örtülecek bir şey yoktur.</summary>
+        public bool NeedsHiding(int spot) => Ringing && _present[spot] && !_hidden[spot] && (spot == _gate || RoomVisible);
+
+        private bool RoomVisible => _gate < 0 || RoomFound || !_hidden[_gate];
+
+        /// <summary>Bu durak gizli geçit mi.</summary>
+        public bool IsGate(int stop) => stop >= 0 && stop < _route.Count && _route[stop] == _gate;
 
         /// <summary>Zile basıldı.</summary>
         public bool Ring(int players)
@@ -84,7 +100,7 @@ namespace MrWashee.Alarm
 
             Phase = AlarmPhase.Countdown;
             TimeLeft = _rules.SecondsFor(players);
-            Array.Clear(_hidden, 0, _hidden.Length);
+            Uncover();
             _bus.Publish(new AlarmStarted(TimeLeft));
             return true;
         }
@@ -140,6 +156,7 @@ namespace MrWashee.Alarm
         public void BeginInspection()
         {
             Inspecting = true;
+            RoomFound = false;
             _exposed = 0;
             _looked = 0;
             _route.Clear();
@@ -159,6 +176,15 @@ namespace MrWashee.Alarm
         public bool Look(int stop)
         {
             _looked++;
+            if (IsGate(stop))
+            {
+                RoomFound = !_hidden[_gate] || !Ringing;
+                if (!RoomFound)
+                {
+                    _route.RemoveRange(stop + 1, _route.Count - stop - 1); // Bir raf gördü, arkasını aramaz.
+                }
+            }
+
             if (stop < 0 || stop >= _route.Count || _hidden[_route[stop]])
             {
                 return false;
@@ -184,6 +210,7 @@ namespace MrWashee.Alarm
         public void FinishInspection()
         {
             Inspecting = false;
+            RoomFound = false;
             End(_exposed > 0 ? AlarmResult.Caught : AlarmResult.Clean, 0f);
         }
 
@@ -191,6 +218,7 @@ namespace MrWashee.Alarm
         public void CancelInspection()
         {
             Inspecting = false;
+            RoomFound = false;
             End(AlarmResult.Cancelled, 0f);
         }
 
@@ -204,10 +232,20 @@ namespace MrWashee.Alarm
             _subscriptions.Clear();
         }
 
+        /// <summary>Örtüler kalkar; dolabın durumu kendinden okunduğu için kalır.</summary>
+        private void Uncover()
+        {
+            for (var i = 0; i < _hidden.Length; i++)
+            {
+                _hidden[i] &= i == _gate;
+            }
+        }
+
         private void EndDay()
         {
             _dayRunning = false;
             Inspecting = false;
+            RoomFound = false;
             End(AlarmResult.Cancelled, 0f);
             _cooldown = 0f;
         }
@@ -222,7 +260,7 @@ namespace MrWashee.Alarm
             Phase = AlarmPhase.Idle;
             TimeLeft = 0f;
             _cooldown = _rules.CooldownSeconds;
-            Array.Clear(_hidden, 0, _hidden.Length);
+            Uncover();
             _bus.Publish(new AlarmEnded(result, _exposed, moodLoss));
             _exposed = 0;
         }

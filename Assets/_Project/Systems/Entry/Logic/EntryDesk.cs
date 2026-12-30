@@ -22,17 +22,37 @@ namespace MrWashee.Entry
         private readonly EntrySpec _spec;
         private readonly Random _random;
         private readonly List<string> _decoys = new List<string>();
+        private readonly RunSeed _seed;
+        private int _day;
         private int _customerId;
+        private string _typeId;
+        private bool _spoke;
+        private float _unheard;
 
         public EntryDesk(EventBus bus, EntrySpec spec, RunSeed seed)
         {
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _spec = spec ?? throw new ArgumentNullException(nameof(spec));
-            PasswordKey = PasswordPicker.Pick(spec.PasswordWordKeys, seed);
+            _seed = seed;
             _random = seed.CreateRandom(LinesSeedSystemId);
+            SetDay(1);
+        }
+
+        /// <summary>Host: yeni gün, yeni şifre (<see cref="PasswordPicker"/>). Aynı günde bir şey değişmez.</summary>
+        public void SetDay(int day)
+        {
+            day = Math.Max(1, day);
+            if (day == _day)
+            {
+                return;
+            }
+
+            _day = day;
+            PasswordKey = PasswordPicker.Pick(_spec.PasswordWordKeys, _seed, day);
 
             // Yanlış kelime: şifre olmayan her kelime (diğer şifre adayları + benzer kelimeler).
-            foreach (var key in Concat(spec.PasswordWordKeys, spec.DecoyWordKeys))
+            _decoys.Clear();
+            foreach (var key in Concat(_spec.PasswordWordKeys, _spec.DecoyWordKeys))
             {
                 if (!string.IsNullOrEmpty(key) && key != PasswordKey && !_decoys.Contains(key))
                 {
@@ -44,8 +64,8 @@ namespace MrWashee.Entry
         /// <summary>Tezgahta konuşan müşteri değişti (ya da tezgah boşaldı: <see cref="CustomerLine.IsEmpty"/>).</summary>
         public event Action<CustomerLine> LineChanged;
 
-        /// <summary>Bu oyunun şifresi (<c>Customers</c> tablosunda kelime anahtarı). Tezgah altındaki kağıtta yazar.</summary>
-        public string PasswordKey { get; }
+        /// <summary>Bugünün şifresi (<c>Customers</c> tablosunda kelime anahtarı). Tezgah altındaki kağıtta yazar.</summary>
+        public string PasswordKey { get; private set; }
 
         /// <summary>Tezgahta yönlendirilmeyi bekleyen müşteri var mı?</summary>
         public bool HasCustomer => _customerId != 0;
@@ -57,9 +77,11 @@ namespace MrWashee.Entry
 
         /// <summary>
         /// Her karede (host): tezgahı devralır (<see cref="ICustomerDesk.ExternalRouting"/>) ve sıranın başındaki
-        /// müşteri değiştiyse yeni cümlesini söyletir.
+        /// müşteri değiştiyse yeni cümlesini söyletir. Müşteri isteğini kendisini duyan biri varken söyler; yoksa bir süre
+        /// bekler, sonra seslenir (<see cref="EntrySpec.CallLineKeys"/>).
         /// </summary>
-        public void Tick(ICustomerDesk desk)
+        /// <param name="heard">Tezgahın yakınında bir oyuncu var mı.</param>
+        public void Tick(ICustomerDesk desk, bool heard = true, float deltaTime = 0f)
         {
             if (desk == null)
             {
@@ -76,7 +98,12 @@ namespace MrWashee.Entry
             {
                 if (id != _customerId)
                 {
-                    SetCustomer(id, typeId, SpeakAs(desk, id));
+                    SetCustomer(id, typeId);
+                }
+
+                if (!_spoke)
+                {
+                    Listen(desk, heard, deltaTime);
                 }
             }
             else
@@ -111,7 +138,7 @@ namespace MrWashee.Entry
         private static string SpeakAs(ICustomerDesk desk, int customerId) =>
             desk is ICustomerSpeakAs speakAs && speakAs.TryGetSpeakAs(customerId, out var asType) ? asType : null;
 
-        private void SetCustomer(int id, string typeId, string speakAsTypeId = null)
+        private void SetCustomer(int id, string typeId)
         {
             if (id == _customerId)
             {
@@ -119,14 +146,38 @@ namespace MrWashee.Entry
             }
 
             _customerId = id;
-            CurrentLine = id == 0 ? CustomerLine.Empty : MakeLine(id, typeId, speakAsTypeId ?? typeId);
+            _typeId = typeId;
+            _spoke = id == 0;
+            _unheard = 0f;
             if (!CurrentLine.IsEmpty)
             {
-                _bus.Publish(new CustomerSpoke(CurrentLine.CustomerId, CurrentLine.TypeId, CurrentLine.LineKey,
-                    CurrentLine.WordKey, CurrentLine.SaysPassword));
+                CurrentLine = CustomerLine.Empty;
+                LineChanged?.Invoke(CurrentLine);
+            }
+        }
+
+        private void Listen(ICustomerDesk desk, bool heard, float deltaTime)
+        {
+            if (heard)
+            {
+                _spoke = true;
+                CurrentLine = MakeLine(_customerId, _typeId, SpeakAs(desk, _customerId) ?? _typeId);
+                if (!CurrentLine.IsEmpty)
+                {
+                    _bus.Publish(new CustomerSpoke(CurrentLine.CustomerId, CurrentLine.TypeId, CurrentLine.LineKey,
+                        CurrentLine.WordKey, CurrentLine.SaysPassword));
+                }
+
+                LineChanged?.Invoke(CurrentLine);
+                return;
             }
 
-            LineChanged?.Invoke(CurrentLine);
+            _unheard += Math.Max(0f, deltaTime);
+            if (CurrentLine.IsEmpty && _spec.CallLineKeys.Count > 0 && _unheard >= _spec.CallAfterSeconds)
+            {
+                CurrentLine = new CustomerLine(_customerId, _typeId, _spec.CallLineKeys[_random.Next(_spec.CallLineKeys.Count)], null, false);
+                LineChanged?.Invoke(CurrentLine);
+            }
         }
 
         /// <param name="linesTypeId">Cümlenin seçildiği tip; olaydaki tip yine <paramref name="typeId"/>.</param>

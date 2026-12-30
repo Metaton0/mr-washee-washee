@@ -349,6 +349,135 @@ MonoBehaviour:
     m_Localized: "Faturay\u0131 \xF6demediniz mi?"
     m_Metadata:
       m_Items: []
+  - m_Id: 4513421692215296
+    m_Localized: "Tamam, otururum. Makine bo\u015Fal\u0131nca ge\xE7erim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129856
+    m_Localized: "Beklerim. \xC7oraplar\u0131m da bekler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129857
+    m_Localized: "Oh, makine bo\u015Fald\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129858
+    m_Localized: "S\u0131ra bende, kimse kapmas\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129859
+    m_Localized: "Buras\u0131 kurutma b\xF6l\xFCm\xFC m\xFC?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129860
+    m_Localized: "Bu kadar masa \xE7ama\u015F\u0131r katlamak i\xE7in mi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129861
+    m_Localized: "\xC7ama\u015F\u0131r bekler. Bir el oynar\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421755129862
+    m_Localized: "Kimseye s\xF6ylemem, bana da yer a\xE7\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324160
+    m_Localized: "Ben sadece \xE7ama\u015F\u0131r y\u0131katacakt\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324161
+    m_Localized: "Yanl\u0131\u015F kap\u0131. Makine nerede?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324162
+    m_Localized: "Tek ba\u015F\u0131ma oynanmaz. Barda beklerim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324163
+    m_Localized: "Masaya biri gelsin, kalkar\u0131m. O zamana kadar i\xE7erim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324164
+    m_Localized: Hah, oynayacak biri geldi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324165
+    m_Localized: "Barda\u011F\u0131 b\u0131rak\u0131yorum, masaya ge\xE7iyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324166
+    m_Localized: "Ben bunun i\xE7in gelmedim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324167
+    m_Localized: "Beni ba\u015Fkas\u0131yla kar\u0131\u015Ft\u0131rd\u0131n galiba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324168
+    m_Localized: "Yeter, ba\u015Fka yere gidiyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513421759324169
+    m_Localized: Bu kadar beklenmez.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758592
+    m_Localized: Masaya biri otursa da oynasak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758593
+    m_Localized: "\u0130\xE7ki iyi, kart daha iyi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427035758594
+    m_Localized: "Tek ba\u015F\u0131na oynay\u0131p kaybeden g\xF6rd\xFCm. Ay\u0131p
+      oluyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952896
+    m_Localized: Kimse yok mu?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952897
+    m_Localized: "Pardon, bakar m\u0131s\u0131n\u0131z?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513427039952898
+    m_Localized: "D\xFCkkan a\xE7\u0131k de\u011Fil mi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904827469824
+    m_Localized: "Ben mi? Ne g\xF6rd\xFCn, s\xF6yle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904915550208
+    m_Localized: "Kan\u0131t\u0131n yok. Elime bakarken yakala."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744512
+    m_Localized: Bana hileci diyorsun ha? Bir daha gelmem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744513
+    m_Localized: "Temiz oynuyordum. Ay\u0131p ettin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744514
+    m_Localized: "Tamam, ba\u011F\u0131rma. Gidiyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514904919744515
+    m_Localized: "O kart oraya nas\u0131l girdi ben de bilmiyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410712629248
+    m_Localized: "Deterjan raf\u0131ym\u0131\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4516410796515328
+    m_Localized: "Bu raf\u0131n arkas\u0131ndan m\xFCzik geliyor."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

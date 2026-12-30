@@ -33,5 +33,9 @@ namespace MrWashee.Shared
         Assaulted = 6,
         /// <summary>Arkaya bakmak isteyen polis turunu bitirip çıktı (#164). Şüphesini denetim olayları yazar.</summary>
         Inspected = 7,
+        /// <summary>Masumken hileci diye suçlandı, kırılıp çıktı (docs/11).</summary>
+        Accused = 8,
+        /// <summary>Hile yaparken yakalandı, masadan kalkıp gidiyor (öneri).</summary>
+        CaughtCheating = 9,
     }
 }

@@ -5,7 +5,7 @@ namespace MrWashee.Customers
 {
     /// <summary>
     /// Arkaya bakmak isteyen polisin turu (#164, öneri), düz C#, yalnızca host: tezgahta ister, izin süresini bekler, gazinodaki
-    /// durakları gezer, perdeye döner, çıkar. Ne gördüğüne <see cref="IInspectionSite"/> karar verir; yürütmeyi director yapar.
+    /// durakları gezer, perdeye döner (odayı bulamadıysa tezgaha), çıkar. Ne gördüğüne <see cref="IInspectionSite"/> karar verir; yürütmeyi director yapar.
     /// </summary>
     public sealed class InspectionTour
     {
@@ -127,7 +127,7 @@ namespace MrWashee.Customers
         private void TickArriving(Customer customer, float deltaTime)
         {
             var waiting = _flow.WaitingCustomer;
-            var atMachine = customer.State == CustomerState.AtDestination && customer.Target.Kind == CustomerTargetKind.Machine;
+            var atMachine = customer.State == CustomerState.AtDestination && customer.MachineSlot >= 0; // Yıkarken sandalyede oturuyor olabilir.
             if (!atMachine && (waiting == null || waiting.Id != customer.Id))
             {
                 if (customer.State == CustomerState.AtDestination)
@@ -176,7 +176,7 @@ namespace MrWashee.Customers
 
             Enter(Phase.Returning);
             Said?.Invoke(_customerId, _site.Verdict());
-            _flow.SendInspector(customer, new CustomerTarget(CustomerTargetKind.Curtain, 0));
+            _flow.SendInspector(customer, new CustomerTarget(_site.StayedOutside ? CustomerTargetKind.CounterSide : CustomerTargetKind.Curtain, 0));
         }
 
         private void Enter(Phase phase)

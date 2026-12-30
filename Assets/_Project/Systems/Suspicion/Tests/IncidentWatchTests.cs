@@ -137,5 +137,18 @@ namespace MrWashee.Suspicion.Tests
                 meter.Dispose();
             }
         }
+
+        [Test]
+        public void LaundryCustomerWhoStayedToPlay_IsNotAnOrdinaryLaundryVisit()
+        {
+            _bus.Publish(new CustomerRouted(1, CustomerTypeIds.Laundry, CustomerDestination.Casino, selfService: false));
+            _bus.Publish(new CustomerLeft(1, CustomerTypeIds.Laundry, CustomerLeaveReason.Served, 50f));
+            Assert.AreEqual(0, Count(SuspicionIncidentKind.LaundryCustomerServed));
+
+            _bus.Publish(new CustomerRouted(2, CustomerTypeIds.Laundry, CustomerDestination.Casino, selfService: false));
+            _bus.Publish(new CustomerRouted(2, CustomerTypeIds.Laundry, CustomerDestination.Machine, selfService: false));
+            _bus.Publish(new CustomerLeft(2, CustomerTypeIds.Laundry, CustomerLeaveReason.Served, 50f));
+            Assert.AreEqual(1, Count(SuspicionIncidentKind.LaundryCustomerServed), "Bakıp çamaşırına döndü.");
+        }
     }
 }

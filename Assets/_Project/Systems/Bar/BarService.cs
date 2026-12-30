@@ -23,10 +23,12 @@ namespace MrWashee.Bar
         private readonly IRoleService _roles;
         private readonly Random _random;
         private readonly Dictionary<int, int> _seatOf = new Dictionary<int, int>();
+        private readonly HashSet<int> _atBar = new HashSet<int>();
         private readonly Dictionary<int, string> _types = new Dictionary<int, string>();
         private readonly Dictionary<int, int> _drinks = new Dictionary<int, int>();
         private readonly HashSet<PlayerId> _carrying = new HashSet<PlayerId>();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+        private float _barTimer;
 
         /// <param name="roles">Rol servisi; <c>null</c> ise (test sahnesi) herkes barmenlik yapabilir.</param>
         public BarService(BarRules rules, EventBus bus, Treasury treasury, IRoleService roles, Random random)
@@ -39,6 +41,7 @@ namespace MrWashee.Bar
 
             _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnRouted));
             _subscriptions.Add(_bus.Subscribe<CustomerLeft>(OnLeft));
+            _subscriptions.Add(_bus.Subscribe<CustomerPlaceChanged>(OnPlaceChanged));
             _subscriptions.Add(_bus.Subscribe<PlayerLeft>(e =>
             {
                 if (_carrying.Remove(e.Player))
@@ -90,6 +93,41 @@ namespace MrWashee.Bar
             _carrying.Add(actor);
             CarryingChanged?.Invoke();
             return true;
+        }
+
+        /// <summary>Host: elindeki içkiyi bırakır (tezgaha geri koyar ya da yere). İçki satılmadığı için para değişmez.</summary>
+        public bool PutDown(PlayerId actor)
+        {
+            if (!_carrying.Remove(actor))
+            {
+                return false;
+            }
+
+            CarryingChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Masada oynayacak kimse bulamayıp barda bekleyen müşteri sayısı.</summary>
+        public int WaitingAtBar => _atBar.Count;
+
+        /// <summary>
+        /// Host: barda bekleyenler kendi içkisini alır; her aralıkta kişi başına <see cref="BarRules.BarWaitIncome"/> kirli gelir
+        /// (<c>drink</c>). Masadaki kumardan az kazandırır (öneri, oyun testi).
+        /// </summary>
+        public void Tick(float deltaSeconds)
+        {
+            if (_atBar.Count == 0 || _rules.BarWaitIncome <= 0 || !(deltaSeconds > 0f))
+            {
+                _barTimer = _atBar.Count == 0 ? 0f : _barTimer;
+                return;
+            }
+
+            _barTimer += deltaSeconds;
+            while (_barTimer >= _rules.BarWaitSeconds)
+            {
+                _barTimer -= _rules.BarWaitSeconds;
+                _treasury.Earn(MoneyKind.Dirty, _atBar.Count * _rules.BarWaitIncome, MoneyCategories.Drink);
+            }
         }
 
         /// <summary>Masada (0'dan) şu an oturan/yönlendirilmiş müşteri sayısı.</summary>
@@ -184,11 +222,30 @@ namespace MrWashee.Bar
                 _seatOf[e.CustomerId] = e.SlotIndex;
                 _types[e.CustomerId] = e.TypeId;
             }
+            else
+            {
+                _seatOf.Remove(e.CustomerId); // Gazinoya bakıp çamaşırına dönen artık masada değil.
+            }
+        }
+
+        private void OnPlaceChanged(CustomerPlaceChanged e)
+        {
+            _seatOf.Remove(e.CustomerId);
+            _atBar.Remove(e.CustomerId);
+            _types[e.CustomerId] = e.TypeId;
+            if (e.Place == CasinoPlace.Table && e.SeatIndex >= 0)
+            {
+                _seatOf[e.CustomerId] = e.SeatIndex;
+            }
+            else if (e.Place == CasinoPlace.Bar)
+            {
+                _atBar.Add(e.CustomerId);
+            }
         }
 
         private void OnLeft(CustomerLeft e)
         {
-            var wasSeated = _seatOf.Remove(e.CustomerId);
+            var wasSeated = _seatOf.Remove(e.CustomerId) | _atBar.Remove(e.CustomerId);
             _drinks.Remove(e.CustomerId);
             _types.Remove(e.CustomerId);
             if (!wasSeated || e.Reason != CustomerLeaveReason.Served || e.Mood < _rules.TipMoodThreshold || !HasBartender())
@@ -209,6 +266,8 @@ namespace MrWashee.Bar
         private void ClearDay()
         {
             _seatOf.Clear();
+            _atBar.Clear();
+            _barTimer = 0f;
             _drinks.Clear();
             _types.Clear();
             if (_carrying.Count > 0)

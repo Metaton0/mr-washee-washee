@@ -48,6 +48,9 @@ namespace MrWashee.UI.Editor
             new[] { LocTables.UI, "awards.screen.empty", "Bugün kimse manşete çıkmadı.", "Nobody made the papers today." },
             new[] { LocTables.UI, "awards.screen.row", "<b>{0}</b> — {1}\n<size=75%><i>{2}</i></size>", "<b>{0}</b> — {1}\n<size=75%><i>{2}</i></size>" },
 
+            // Defter bölümü: aklanan para gelir değil, kirlinin temize dönmesi (oyun testi: çamaşırhane geliri sanılıyordu).
+            new[] { LocTables.Ledger, "section.laundering", "Aklama (kirliden temize)", "Laundering (dirty to clean)" },
+
             new[] { LocTables.Ledger, "ledger.headline.raided", "BASKIN! Polis çamaşırhaneyi bastı", "RAID! Police storm the laundromat" },
             new[] { LocTables.Ledger, "ledger.headline.gang_won", "Çete kapı önüne kondu!", "Gang thrown out on the street!" },
             new[] { LocTables.Ledger, "ledger.headline.gang_lost", "Çete kasayı soydu", "Gang cleans out the till" },
@@ -123,6 +126,15 @@ namespace MrWashee.UI.Editor
             so.FindProperty("_awards").objectReferenceValue = config;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(session);
+        }
+
+        /// <summary>Yalnızca metinler; ekrana dokunmaz.</summary>
+        [MenuItem("MrWashee/Kurulum/Gun Sonu metinleri")]
+        public static void RunTexts()
+        {
+            EnsureTexts();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[DayAwardsSetup] Metinler tamam");
         }
 
         private static void EnsureTexts()

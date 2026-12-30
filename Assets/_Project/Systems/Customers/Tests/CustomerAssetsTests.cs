@@ -126,6 +126,65 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void EveryMoment_HasLinesInBothLanguages()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<CustomerFlowConfig>(Root + "Data/CustomerFlowConfig.asset");
+            foreach (var language in new[] { "tr", "en" })
+            {
+                var table = AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Tables.StringTable>(
+                    "Assets/_Project/Shared/Localization/Data/Tables/Customers_" + language + ".asset");
+                foreach (CustomerMoment moment in System.Enum.GetValues(typeof(CustomerMoment)))
+                {
+                    var lines = config.LinesFor(moment);
+                    Assert.Greater(lines.Length, 1, moment.ToString());
+                    foreach (var key in lines)
+                    {
+                        Assert.IsNotEmpty(table.GetEntry(key)?.Value ?? string.Empty, language + ": " + key);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Habits_AreConfigured_AndPlacesToSitExist()
+        {
+            var habits = AssetDatabase.LoadAssetAtPath<CustomerFlowConfig>(Root + "Data/CustomerFlowConfig.asset").Habits;
+            Assert.Greater(habits.LoadSeconds, 0f);
+            Assert.Greater(habits.AloneSeconds, 0f);
+            Assert.Greater(habits.ExploreSeconds, 0f);
+            Assert.LessOrEqual(habits.ChairShare + habits.FloorShare, 1f);
+
+            var chairs = Anchors("Laundromat", VenueAnchors.WaitingChairPrefix);
+            var stools = Anchors("Bar", VenueAnchors.BarStoolPrefix);
+            Assert.Greater(chairs, habits.SparedChairs, "Yıkaması sürene de yer kalmalı.");
+            Assert.AreEqual(3, stools, "Bar önündeki tabure sayısı.");
+        }
+
+        private static int Anchors(string prefab, string prefix)
+        {
+            var root = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Systems/Venue/Prefabs/" + prefab + ".prefab");
+            var anchors = root.transform.Find(VenueAnchors.Root);
+            var count = 0;
+            while (anchors.Find(VenueAnchors.Numbered(prefix, count + 1)) != null)
+            {
+                count++;
+            }
+
+            return count;
+        }
+
+        [Test]
+        public void Types_KnowHowTheyBehaveInTheCasino()
+        {
+            CustomerTypeSpec Spec(string file) => AssetDatabase.LoadAssetAtPath<CustomerTypeDefinition>(Root + "Data/" + file + ".asset").ToSpec();
+            Assert.IsTrue(Spec("RegularCustomer").NeedsCompany);
+            Assert.IsFalse(Spec("GluttonCustomer").NeedsCompany, "Oburun derdi yemek.");
+            Assert.IsTrue(Spec("LaundryCustomer").ComesBack, "Perdeden geçirilen çamaşır müşterisi dükkanı terk etmez.");
+            Assert.IsFalse(Spec("CopCustomer").ComesBack);
+            Assert.AreEqual(0f, Spec("CopCustomer").CasinoCuriosity, "Polis masaya oturmaz.");
+        }
+
+        [Test]
         public void VenueScene_HasCustomerDirector()
         {
             var scene = System.IO.File.ReadAllText("Assets/_Project/Scenes/Venue.unity");

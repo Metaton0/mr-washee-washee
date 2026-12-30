@@ -110,5 +110,37 @@ namespace MrWashee.Orders.Tests
                 EditorSceneManager.CloseScene(scene, true);
             }
         }
+
+        [Test]
+        public void CourierSpeaks_AndOpenedPackageSaysWhatIsInside()
+        {
+            var config = UnityEditor.AssetDatabase.LoadAssetAtPath<OrdersConfig>("Assets/_Project/Systems/Orders/Data/OrdersConfig.asset");
+            Assert.Greater(config.CourierLines.Count, 0);
+            Assert.IsNotNull(config.SpeechFont);
+            Assert.IsNotNull(config.SpeechBubble);
+            foreach (var language in new[] { "tr", "en" })
+            {
+                var dialogue = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Tables.StringTable>(
+                    "Assets/_Project/Shared/Localization/Data/Tables/Dialogue_" + language + ".asset");
+                foreach (var key in config.CourierLines)
+                {
+                    Assert.IsNotEmpty(dialogue.GetEntry(key)?.Value ?? string.Empty, language + ": " + key);
+                }
+
+                var ui = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Tables.StringTable>(
+                    "Assets/_Project/Shared/Localization/Data/Tables/UI_" + language + ".asset");
+                foreach (var placeable in new[] { true, false })
+                {
+                    var text = ui.GetEntry(config.OpenedKey(placeable))?.Value ?? string.Empty;
+                    StringAssert.Contains("{0}", text);
+                    StringAssert.Contains("{1}", text);
+                }
+
+                foreach (var item in config.CatalogEntries)
+                {
+                    Assert.IsNotEmpty(ui.GetEntry("orders.item." + item.id)?.Value ?? string.Empty, item.id);
+                }
+            }
+        }
     }
 }

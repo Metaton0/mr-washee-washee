@@ -249,6 +249,15 @@ namespace MrWashee.Session
             foreach (var tables in FindObjectsByType<TablesController>(FindObjectsSortMode.None))
             {
                 tables.Bind(bus, treasury, isHost);
+                if (isHost && tables.Tables != null)
+                {
+                    // Masanın başında duran oyuncu, yalnız müşteriye eşlik eder (oyun testi).
+                    var casino = tables.Tables;
+                    foreach (var director in FindObjectsByType<CustomerDirector>(FindObjectsSortMode.None))
+                    {
+                        director.UseTables(table => table < casino.MaxTables && casino.IsAttended(table));
+                    }
+                }
             }
 
             foreach (var cheating in FindObjectsByType<CheatingController>(FindObjectsSortMode.None))

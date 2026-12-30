@@ -2,6 +2,8 @@
     "name": "MrWashee.Orders.Tests",
     "rootNamespace": "MrWashee.Orders.Tests",
     "references": [
+        "Unity.Localization",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MrWashee.Orders",

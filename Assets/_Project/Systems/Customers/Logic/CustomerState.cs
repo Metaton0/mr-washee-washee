@@ -20,6 +20,10 @@ namespace MrWashee.Customers
         Lingering = 5,
         /// <summary>Arkaya bakmak isteyen polis: tezgahın yanında izin bekler, sonra gazinoyu gezer (#164, <see cref="InspectionTour"/>).</summary>
         Inspecting = 6,
+        /// <summary>Çamaşırı için geldi ama perdeden geçirildi: içeriye şaşkın şaşkın bakınıyor (öneri).</summary>
+        Exploring = 7,
+        /// <summary>Boş makine yok: bekleme sandalyesinde oturuyor, makine boşalınca kendisi geçer (öneri).</summary>
+        WaitingForMachine = 8,
     }
 
     /// <summary>Müşterinin yürüdüğü yer.</summary>
@@ -39,6 +43,12 @@ namespace MrWashee.Customers
         CounterSide = 5,
         /// <summary>Gazino turunun <c>Index</c>. durağı.</summary>
         Inspection = 6,
+        /// <summary><c>Index</c>. bekleme sandalyesi.</summary>
+        WaitingChair = 7,
+        /// <summary><c>Index</c>. bar taburesi.</summary>
+        BarStool = 8,
+        /// <summary>Perdenin hemen arkası (gazino tarafı).</summary>
+        InsideCurtain = 9,
     }
 
     /// <summary>Müşterinin şu anki hedefi.</summary>

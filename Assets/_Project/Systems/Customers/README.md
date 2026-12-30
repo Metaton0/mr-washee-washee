@@ -52,7 +52,7 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 1. `DayStarted` gelince plan üretilir. Müşteri kapı dışında (sokak) doğar, sıranın sonuna yürür.
 2. Sırada ve tezgahta beklerken mutluluk her 10 sn'de `waitMoodLossPer10s` (5) düşer; 0 olunca çıkar (`Impatient`). Önündeki çıkınca/yönlendirilince bir yer öne geçer.
 3. Sıranın başı tezgaha varınca yönlendirilmeyi bekler (`ICustomerDesk.TryGetWaitingCustomer`).
-4. Makine için yalnızca kurulu ve boş yer seçilir. `table_3` alındığında veya kayıttan yüklendiğinde üçüncü masanın koltukları açılır. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
+4. Tezgahta oyuncu müşteriye E ile seçenek verir (`CustomerTalk`, `IChoiceInteractable`); seçim `UseRouting` ile Entry'ye gider. Makine için yalnızca kurulu ve boş yer seçilir. `table_3` alındığında veya kayıttan yüklendiğinde üçüncü masanın koltukları açılır. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
 5. `DayEnded` gelince içerideki herkes çıkar ve kaldırılır (`DayEnded`).
 
 ## Olaylar (Shared)
@@ -71,9 +71,9 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 
 > **Öneri:** Kapı (#12) yokken ya da çamaşırhaneci rolü boşken **kapı kendi işler** (docs/10 "Boş rolün işi"): tezgaha varan müşteri 3 sn sonra doğru yere geçer (`selfServeDelaySeconds`), `CustomerRouted.SelfService = true`. Kapı sistemi `Desk.ExternalRouting = true` yapınca, çamaşırhaneci varken müşteri `Route` bekler. Self serviste çamaşır gelirinin yarıya düşmesi Economy'nin işidir (olaydaki `SelfService`'e bakar).
 
-> **Öneri:** Yanlış yere yönlendirilen müşteri (çamaşırcı gazinoya, eski müşteri makineye) çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem öder. `Outside` = reddedildi (`Refused`).
+> **Öneri:** Yanlış yere yönlendirilen eski müşteri (makineye) çıkar (`Misrouted`); şüphe/gelir bedelini ilgili sistem öder. `Outside` = reddedildi (`Refused`). Perdeden geçirilen çamaşır müşterisi çıkmaz: içeri bakar, tezgaha döner ya da oynamaya kalır (`CustomerTypeDefinition` > `ComesBack`, `CasinoCuriosity`).
 
-> **Öneri:** Boş makine/koltuk yoksa müşteri tezgahta beklemeye devam eder (mutluluğu düşer).
+> **Öneri:** Boş koltuk yoksa müşteri tezgahta beklemeye devam eder (mutluluğu düşer). Boş makine yoksa oturup beklemesi söylenebilir; makine boşalınca kendisi geçer, sabrı biterse çıkar.
 
 > **Öneri:** Sabır ayrı bir sayı değil, mutluluktur: 50 mutluluk, 10 sn'de −5 → en çok 100 sn bekler.
 
@@ -88,6 +88,15 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 > **Öneri:** NavMesh çalışma anında host'ta, mekanın fizik çarpıştırıcılarından kurulur; Venue prefab'larına dokunulmadı. Oyuncular ve müşteriler (ağ nesneleri) engel sayılmaz; müşteriler oyunculardan `NavMeshAgent` kaçınmasıyla değil, çarpıştırıcıyla ayrılır.
 
 > **Öneri:** Rastgelelik `RunSeed`'in `"Customers/dayN"` ve `"Customers/service"` alt dizilerinden. `Venue`'de oturum bağlayıcısı (`Session/VenueSession`, #101) host'ta `CustomerDirector.Bind(bus, seed)` çağırır: ortak olay yolu ve oyunun tohumu; günü gün düğmesi başlatır. Director'ın kendi `EventBus`'ı ve editör test günü yalnızca bağlayıcının olmadığı sahnelerde (sistemin kendi denemesi) çalışır.
+
+> **Öneri (oyun testi, 2026-12-27): alışkanlıklar.** Kurallar `Logic/CustomerFlow.cs` ve `Logic/CustomerFlowCasino.cs`'te, sayılar `CustomerFlowConfig` > `Alışkanlıklar` (`Logic/CustomerHabits.cs`).
+> - **Yıkarken:** çamaşırı koyar, sonra ortadaki minderli adaya oturur (`WaitingChair_N`), makinenin önünde yere çöker (`_floorSitBack` kadar geriye, ayağı makineye girmesin) ya da ayakta kalır; bitmeden kalkıp çamaşırını alır.
+> - **Tezgahta:** yakındaki oyuncuya döner (`_facePlayerDistance`); perdeye bakan ya da eğilen polis o an dönmez.
+> - **Gazinoda:** oynayan birinin yanına oturur. Yalnız kalırsa barda bekler (`BarStool_N`); müşteri ya da masanın başına geçen oyuncu bulununca masaya döner. Yer değişince `CustomerPlaceChanged` yayınlanır; Tables, Bar, Laundering ve Suspicion bunu dinler.
+> - **Kırık / çekilmiş sandalye:** `LoseSeat` başka koltuğa, yoksa bara geçirir. Sandalyesi olmayan koltuğa oturma pozu verilmez.
+> - **Anlar:** `CustomerMoment` (makine çıktı, şaşırdı, yalnız kaldı, inkar etti, yakalandı…) için balon cümleleri `CustomerFlowConfig` > `_momentLines`.
+> - **Hile suçlaması:** `CheatAccused` dinlenir. Masum kırılıp çıkar (`Accused`) ve aynı masadakiler −10 mutluluk; yakalanan kalkıp gider (`CaughtCheating`).
+> - Kurulum: `MrWashee/Kurulum/Müşteri Alışkanlıkları` (metinler, sayılar, oturma yerleri).
 
 ## Nasıl denenir
 

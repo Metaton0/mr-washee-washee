@@ -289,5 +289,33 @@ namespace MrWashee.Tables.Tests
         {
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<TableConfig>("Assets/_Project/Systems/Tables/Data/TableConfig.asset"));
         }
+
+        [Test]
+        public void PlaceChanged_MovesTheCustomer_BarGuestPaysNothingAtTheTable()
+        {
+            var tables = Host();
+            Seat(1);
+            var moves = new System.Collections.Generic.List<string>();
+            tables.CustomerSeated += (id, _, table) => moves.Add("+" + id + "@" + table);
+            tables.CustomerUnseated += (id, table) => moves.Add("-" + id + "@" + table);
+
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Table, 5));
+            Assert.IsTrue(tables.TryGetTable(1, out var second));
+            Assert.AreEqual(1, second);
+
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+            Assert.IsFalse(tables.TryGetTable(1, out _));
+            Assert.AreEqual(0, tables.GetIncomePerInterval(0) + tables.GetIncomePerInterval(1));
+            CollectionAssert.AreEqual(new[] { "-1@0", "+1@1", "-1@1" }, moves);
+        }
+
+        [Test]
+        public void CustomerWithoutASeat_IsNotSeated()
+        {
+            var tables = Host();
+            _bus.Publish(new CustomerRouted(1, "regular", CustomerDestination.Casino, false));
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+            Assert.AreEqual(0, tables.GetSeatedCount(0) + tables.GetSeatedCount(1), "Barda bekleyen koltuk doldurmaz.");
+        }
     }
 }

@@ -76,6 +76,20 @@ namespace MrWashee.Customers
             return -1;
         }
 
+        /// <summary>Yeri biliniyorsa onu ayırır; doluysa ya da öyle bir yer yoksa <c>false</c>.</summary>
+        public bool TryTake(int index, int customerId)
+        {
+            if (!IsFree(index))
+            {
+                return false;
+            }
+
+            _owners[index] = customerId;
+            return true;
+        }
+
+        public bool IsFree(int index) => index >= 0 && index < _owners.Length && _owners[index] < 0;
+
         public void Release(int index)
         {
             if (index >= 0 && index < _owners.Length)

@@ -30,14 +30,14 @@ Gün içi online sipariş: tezgahtaki eski bilgisayardan katalog, teslimat süre
    - Fiyat temiz paradan düşer (kalem `order`).
    - Sigorta açıksa ayrıca fiyatın %15'i (yukarı yuvarlanır) düşer (kalem `order_insurance`).
    - Kirli para kullanılmaz (docs/10: geliştirmeler temiz parayla).
-2. 120-240 sn sonra kurye sokakta doğar, koliyi iki eliyle depoya taşır. `DropPoint`'in önünde durur, eğilip bırakır (`OrderDelivered`), sonra sokağa döner. Orada paket varsa yanına bırakır (`dropSpacing` 0,9 m).
+2. 120-240 sn sonra kurye sokakta doğar, koliyi iki eliyle depoya taşır. `DropPoint`'in önünde durur, eğilip bırakır (`OrderDelivered`), sonra sokağa döner. Orada paket varsa yanına bırakır (`dropSpacing` 0,9 m). Bırakınca iki laf eder (`OrdersConfig` > `_courierLines`).
    - Yolda yere serilirse koli düştüğü yerde kalır; kalkınca gidip alır, yoluna devam eder.
 3. Paket 45 sn içinde **elle tutulmazsa** bir kez zar atılır. %40 olasılıkla hırsız gelir: sokaktan pakete yürür.
    - Paketi tutan oyuncu hırsızı vazgeçirir: hırsız boş elle döner.
 4. Hırsız eğilip paketi kaldırır (elleri değince `OrderStolen`) ve sokağın bir ucuna koşar. Koşusu oyuncunun koşusundan biraz yavaştır.
    - **Yakalanırsa:** kavga sistemiyle yere serilince paket düşer (`OrderRecovered`); hırsız kalkınca elleri boş kaçar. Sokakta dövmenin şüphesi Combat/Suspicion'ın mevcut kuralıdır.
    - **Kaçarsa:** paket kayıp (`OrderLost`). Sigortalıysa fiyatı temiz para olarak geri gelir (kalem `order_refund`, gün sonu defterinde "Sigorta ödemesi").
-5. Paketin önünde E: paket açılır (`OrderOpened`), içerik iki yere gider:
+5. Pakete bakıp E'ye kısa bas: açılır (`OrderOpened`), basılı tut: ele alınır (`ICarryByHold`). Açılınca üstünde ne çıktığı ve nereye gittiği yazar (`OrderBubble`). İçerik iki yere gider:
    - **Sarf** (içki kasası, deterjan, çip takımı): `Stock`'a girer. Host adetleri `state.orders.stock` içinde sabit katalog id’siyle saklar.
    - **Eşya** (tabure): `PendingPlacements`'a girer. Yerleştirme başarılı olunca bir adet düşer. Devamda liste mekan envanterinden yüklenir. Eşya build modunu ([#143](https://github.com/Metaton0/mr-washee-washee/issues/143)) bekler.
 

@@ -25,9 +25,6 @@ namespace MrWashee.Customers
         [Tooltip("Kart ve fişlerin yüksekliği (masa üstü, m).")]
         [SerializeField, Min(0f)] private float _tableHeight = 0.79f;
 
-        [Tooltip("Müşterinin altına konan greybox taburenin boyu (m).")]
-        [SerializeField] private Vector3 _stoolSize = new Vector3(0.4f, 0.46f, 0.4f);
-
         [Header("Oyun (el)")]
         [Tooltip("Bir elin bölümlerinin süreleri (sn).")]
         [SerializeField] private CardRoundTimes _round = new CardRoundTimes
@@ -94,6 +91,26 @@ namespace MrWashee.Customers
         private Transform _glass;
         private Transform _drink;
 
+        [Header("Oturarak bekleme (öneri)")]
+        [Tooltip("Bar taburesinde pelvisin inişi ve kalça ekleminin yüksekliği (m).")]
+        [SerializeField, Min(0f)] private float _stoolDrop = 0.1f;
+        [SerializeField, Min(0f)] private float _stoolHip = 0.84f;
+
+        [Tooltip("Yerde otururken kalça ekleminin yüksekliği (m).")]
+        [SerializeField, Min(0f)] private float _floorHip = 0.13f;
+
+        [Tooltip("Bar tezgahının üstü (m) ve bardağın yeri (x sağ, z öne; y tezgahtan).")]
+        [SerializeField, Min(0f)] private float _barTop = 1.11f;
+        [SerializeField] private Vector3 _barGlassSpot = new Vector3(0.2f, 0f, 0.54f);
+
+        [Tooltip("Barda biten bardağın yenilenme süresi (sn).")]
+        [SerializeField, Min(0f)] private float _refillSeconds = 5f;
+
+        private StandAct _rest;
+        private SeatSips _barSips;
+        private int _barGlasses;
+        private float _emptySeconds;
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -114,7 +131,6 @@ namespace MrWashee.Customers
         private Transform _cardA;
         private Transform _cardB;
         private Transform _chips;
-        private Transform _stool;
         private GameObject _plate;
         private Transform _food;
         private Transform _pastry;
@@ -125,7 +141,6 @@ namespace MrWashee.Customers
         private Vector3 _center;
         private bool _eats;
         private float _top;
-        private float _nextStoolCheck;
         private float _propsAt;
 
         // Aynı masadakiler aynı eli paylaşır (bu makinede). Anahtar: masanın yuvarlanmış yeri.
@@ -250,11 +265,85 @@ namespace MrWashee.Customers
             }
         }
 
-        private Vector3 GlassSpot => _glassSpot + Vector3.up * _top;
+        private Vector3 GlassSpot => (_rest == StandAct.SitStool ? _barGlassSpot : _glassSpot) + Vector3.up * _top;
 
-        private void PlaceGlass()
+        /// <summary>
+        /// Masada değil, bekleme sandalyesinde, yerde ya da bar taburesinde oturur; başka iş oturmayı bitirir. Barda önünde
+        /// bardağı durur, bitince yenilenir (yalnızca görünüş; geliri Bar yazar).
+        /// </summary>
+        public void SetRest(StandAct act)
         {
-            var has = _sips != null && _sips.HasGlass && _glassModel != null && _drinkModel != null;
+            var rest = act.Sits() ? act : StandAct.None;
+            if (rest == _rest)
+            {
+                return;
+            }
+
+            _rest = rest;
+            ApplyPose();
+            if (_view != null)
+            {
+                _view.SetActing(null);
+                _view.LookAt(null);
+                _view.SetSeatHip(rest == StandAct.SitStool ? _stoolHip : rest == StandAct.SitFloor ? _floorHip : (float?)null, rest == StandAct.SitFloor);
+            }
+
+            if (rest != StandAct.SitStool)
+            {
+                if (_props != null && !_seated)
+                {
+                    _props.SetActive(false);
+                }
+
+                return;
+            }
+
+            _top = _barTop;
+            EnsureProps();
+            _barSips = new SeatSips(_sipTimes);
+            _barGlasses = 1;
+            _barSips.SetServed(_barGlasses);
+            _emptySeconds = 0f;
+            _propsAt = Time.time + _propsDelay;
+            _props.SetActive(false);
+        }
+
+        /// <summary>Taburede: bardağı önünde, ara ara içer.</summary>
+        private void PlayBar()
+        {
+            _props.SetActive(Time.time >= _propsAt);
+            foreach (var part in new[] { _cardA, _cardB, _chips, _bet })
+            {
+                part.gameObject.SetActive(false);
+            }
+
+            if (_plate != null)
+            {
+                _plate.SetActive(false);
+            }
+
+            _barSips.Tick(Time.deltaTime, true);
+            _emptySeconds = _barSips.IsSipping || _barSips.Level > 0.02f ? 0f : _emptySeconds + Time.deltaTime;
+            if (_emptySeconds > _refillSeconds)
+            {
+                _emptySeconds = 0f;
+                _barSips.SetServed(++_barGlasses);
+            }
+
+            if (_view != null)
+            {
+                var pose = _moves.Pose(new SeatMoment(SeatAct.Rest, 0f, null, 0, false, false), _top, _view.HeadLocal, false);
+                var sipping = _barSips.IsSipping && _glassModel != null;
+                var tilt = sipping ? Mathf.Lerp(_glassTilt.y, _glassTilt.x, _barSips.Level) : 0f;
+                _view.SetActing(sipping ? _moves.Sip(pose, _barSips.Phase, GlassSpot, _view.MouthLocal, _glassShape, tilt) : pose, sipping);
+            }
+
+            PlaceGlass(_barSips);
+        }
+
+        private void PlaceGlass(SeatSips sips)
+        {
+            var has = sips != null && sips.HasGlass && _glassModel != null && _drinkModel != null;
             if (_glass == null)
             {
                 if (!has)
@@ -277,16 +366,16 @@ namespace MrWashee.Customers
                 return;
             }
 
-            var level = _sips.Level;
+            var level = sips.Level;
             _drink.gameObject.SetActive(level > 0.02f);
             _drink.localScale = new Vector3(1f, Mathf.Max(0.02f, level), 1f);
             var table = _moves.GlassOnTable(GlassSpot);
             var place = new Pose(transform.TransformPoint(table.position), transform.rotation * table.rotation);
-            if (_sips.IsSipping && _view != null && _view.TryGetHand(false, out var wrist, out var hand))
+            if (sips.IsSipping && _view != null && _view.TryGetHand(false, out var wrist, out var hand))
             {
                 // Bardak elin gerçekten vardığı yerde durur: kol yetişemese de avuçtan ayrılmaz.
                 var held = GlassGrip.Glass(wrist, hand, _glassShape);
-                var grip = SeatMoves.Gripped(_sips.Phase);
+                var grip = SeatMoves.Gripped(sips.Phase);
                 place = new Pose(Vector3.Lerp(place.position, held.position, grip), Quaternion.Slerp(place.rotation, held.rotation, grip));
             }
 
@@ -319,7 +408,6 @@ namespace MrWashee.Customers
                 _top = MeasureTop(TableCenter);
                 EnsureProps();
                 _chips.localPosition = _chipSpot + Vector3.up * _top;
-                _nextStoolCheck = 0f;
                 JoinTable();
                 if (eats && _plate == null && _plateModel != null)
                 {
@@ -342,28 +430,10 @@ namespace MrWashee.Customers
             {
                 _propsAt = Time.time + _propsDelay;
                 _props.SetActive(false);
-                // Koltukta gerçek bir sandalye varsa (Props) greybox tabure çıkmaz.
-                _stool.gameObject.SetActive(seated && !ChairUnder());
             }
         }
 
         private static readonly Collider[] Hits = new Collider[8];
-
-        /// <summary>Oturduğu yerde (kendi gövdesi dışında) bir oturak var mı.</summary>
-        private bool ChairUnder()
-        {
-            var center = transform.position + Vector3.up * (_stoolSize.y * 0.9f);
-            var count = Physics.OverlapSphereNonAlloc(center, _stoolSize.x * 0.6f, Hits, ~0, QueryTriggerInteraction.Ignore);
-            for (var i = 0; i < count; i++)
-            {
-                if (!Hits[i].transform.IsChildOf(transform))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
 
         private void FindBones()
         {
@@ -392,18 +462,20 @@ namespace MrWashee.Customers
                 return;
             }
 
-            _pelvis.localPosition = _seated ? _pelvisPos + Vector3.down * _pelvisDrop : _pelvisPos;
-            Rotate(_legL, _legLRot, _legPitch);
-            Rotate(_legR, _legRRot, _legPitch);
-            Rotate(_armL, _armLRot, _armPitch);
-            Rotate(_armR, _armRRot, _armPitch);
+            var sits = _seated || _rest != StandAct.None;
+            var atTable = _seated || _rest == StandAct.SitStool; // Dizinde duran eli CustomerHands koyar.
+            _pelvis.localPosition = sits ? _pelvisPos + Vector3.down * (_seated || _rest != StandAct.SitStool ? _pelvisDrop : _stoolDrop) : _pelvisPos;
+            Rotate(_legL, _legLRot, _legPitch, sits);
+            Rotate(_legR, _legRRot, _legPitch, sits);
+            Rotate(_armL, _armLRot, _armPitch, atTable);
+            Rotate(_armR, _armRRot, _armPitch, atTable);
         }
 
-        private void Rotate(Transform bone, Quaternion rest, float pitch)
+        private static void Rotate(Transform bone, Quaternion rest, float pitch, bool on)
         {
             if (bone != null)
             {
-                bone.localRotation = _seated ? rest * Quaternion.Euler(pitch, 0f, 0f) : rest;
+                bone.localRotation = on ? rest * Quaternion.Euler(pitch, 0f, 0f) : rest;
             }
         }
 
@@ -468,18 +540,18 @@ namespace MrWashee.Customers
         private void LateUpdate()
         {
             TickCrawl();
+            if (_rest == StandAct.SitStool && !_seated)
+            {
+                PlayBar();
+                return;
+            }
+
             if (!_seated || _props == null || _table == null)
             {
                 return;
             }
 
             _props.SetActive(Time.time >= _propsAt);
-            if (Time.time >= _nextStoolCheck && _stool.gameObject.activeSelf)
-            {
-                _nextStoolCheck = Time.time + 1f;
-                _stool.gameObject.SetActive(!ChairUnder()); // Sandalye ağdan sonradan gelebilir.
-            }
-
             if (PlayPanic())
             {
                 return;
@@ -500,7 +572,7 @@ namespace MrWashee.Customers
 
             PlaceCards(moment, holds);
             PlaceBet(moment);
-            PlaceGlass();
+            PlaceGlass(_sips);
             PlaceFood(_eats);
         }
 
@@ -610,8 +682,6 @@ namespace MrWashee.Customers
             _props = new GameObject("TablePlay");
             _props.AddComponent<CustomerPropTint>(); // Kart, fiş ve tabak müşterinin rengine boyanmaz.
             _props.transform.SetParent(transform, false);
-            _stool = Prop(PrimitiveType.Cube, "Stool", new Vector3(0f, _stoolSize.y * 0.5f, -0.05f), _stoolSize,
-                new Color(0.4f, 0.28f, 0.18f), transform);
             if (_cardModel != null && _chipsModel != null)
             {
                 _cardA = Model(_cardModel, "CardA");

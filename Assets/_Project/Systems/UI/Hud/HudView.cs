@@ -24,6 +24,7 @@ namespace MrWashee.UI
         [SerializeField] private RectTransform _promptBody;
         [SerializeField] private TMP_Text _note;
         [SerializeField] private HudHintView[] _hints = new HudHintView[0];
+        [SerializeField] private HudChoiceView _choices;
 
         private readonly HudPrompt _model = new HudPrompt();
         private PlayerInteractor _interactor;
@@ -55,18 +56,25 @@ namespace MrWashee.UI
             var focused = visible ? Focused() : null;
             var held = visible ? _grabber.Held : null;
             var next = visible
-                ? HudPrompt.Situation(held != null, held != null && held.IsMeleeWeapon, _grabber.Target != null, focused != null)
+                ? HudPrompt.Situation(held != null, held != null && held.IsMeleeWeapon,
+                    _grabber.Target != null && !PlayerGrabber.CarriesByHold(_grabber.Target), focused != null,
+                    _interactor.CarryTarget != null, _interactor.CanPutDown, _interactor.Menu.IsOpen)
                 : HudSituation.None;
-            var key = next == HudSituation.Interact ? focused.PromptKey : null;
+            var key = next == HudSituation.Interact || next == HudSituation.UseOrCarry ? focused.PromptKey : null;
+            if (_choices != null)
+            {
+                _choices.Show(next == HudSituation.Choosing ? _interactor.Menu : null, i => Label(_input.SlotAction(i)), _stale);
+            }
 
-            if (next != HudSituation.None && (_stale || next != _situation || key != _promptKey))
+            var hint = next != HudSituation.None && next != HudSituation.Choosing;
+            if (hint && (_stale || next != _situation || key != _promptKey))
             {
                 Draw(next, key);
             }
 
             _situation = next;
             _promptKey = key;
-            Animate(visible, next != HudSituation.None);
+            Animate(visible, hint);
         }
 
         private void Draw(HudSituation situation, string key)

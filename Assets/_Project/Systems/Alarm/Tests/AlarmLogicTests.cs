@@ -169,5 +169,83 @@ namespace MrWashee.Alarm.Tests
             Assert.AreEqual(0f, _ended[0].MoodLoss);
             Assert.IsFalse(_alarm.Inspecting);
         }
+
+        // ---- Gizli geçit (dönen dolap, öneri) ----
+
+        private const int Gate = 0;
+
+        private void WithGate()
+        {
+            _alarm.Dispose();
+            _alarm = new AlarmLogic(_bus, Rules(), Spots, Gate);
+            _bus.Publish(new DayStarted(4));
+        }
+
+        [Test]
+        public void BellRang_AndCabinetClosed_RoomIsNeverFound()
+        {
+            WithGate();
+            _alarm.SetHidden(Gate, true);
+            _alarm.BeginInspection();
+            _alarm.Ring(1);
+            for (var i = 0; i < Spots; i++)
+            {
+                Assert.IsFalse(_alarm.NeedsHiding(i), "Dolap kapalı: örtülecek bir şey yok.");
+            }
+
+            Assert.IsTrue(_alarm.IsGate(0));
+            Assert.IsFalse(_alarm.Look(0));
+            Assert.IsFalse(_alarm.RoomFound);
+            Assert.AreEqual(new[] { Gate }, _alarm.Route, "Rafa bakıp döner.");
+            Assert.IsTrue(_alarm.StayedOutside);
+            Assert.IsTrue(_alarm.Verdict());
+            _alarm.FinishInspection();
+            Assert.AreEqual(new[] { SuspicionIncidentKind.InspectionClean }, _incidents);
+            Assert.AreEqual(AlarmResult.Clean, _ended[0].Result);
+        }
+
+        [Test]
+        public void CabinetLeftOpen_CoversAreThePlanB()
+        {
+            WithGate();
+            _alarm.BeginInspection();
+            _alarm.Ring(1);
+            Assert.IsTrue(_alarm.NeedsHiding(Gate));
+            Assert.IsTrue(_alarm.Hide(1));
+            Assert.IsTrue(_alarm.Look(0), "Açık dolap");
+            _alarm.SetHidden(Gate, true);
+            Assert.IsTrue(_alarm.NeedsHiding(2), "İçeri girdi: dolabı arkasından kapatmak yetmez.");
+            Assert.IsTrue(_alarm.Hide(2));
+            Assert.AreEqual(Spots, _alarm.Route.Count);
+            Assert.IsFalse(_alarm.Look(1));
+            Assert.IsFalse(_alarm.Look(2));
+            Assert.IsTrue(_alarm.Look(3));
+            Assert.IsFalse(_alarm.Verdict());
+        }
+
+        [Test]
+        public void NoBell_HeHearsTheMusicBehindTheClosedCabinet()
+        {
+            WithGate();
+            _alarm.SetHidden(Gate, true);
+            _alarm.BeginInspection();
+            Assert.IsFalse(_alarm.Look(0), "Dolabın kendisi şüphe yazmaz.");
+            Assert.IsTrue(_alarm.RoomFound);
+            Assert.IsFalse(_alarm.StayedOutside);
+            Assert.AreEqual(Spots, _alarm.Route.Count);
+            Assert.IsTrue(_alarm.Ring(1), "İçeri yürürken hâlâ örtülebilir.");
+            Assert.IsTrue(_alarm.NeedsHiding(1));
+        }
+
+        [Test]
+        public void ClosedCabinet_StaysClosed_WhenTheBellRings()
+        {
+            WithGate();
+            _alarm.SetHidden(Gate, true);
+            _alarm.Ring(3);
+            Assert.IsTrue(_alarm.IsHidden(Gate));
+            _alarm.Tick(15f);
+            Assert.IsTrue(_alarm.IsHidden(Gate), "Alarm bitince örtüler kalkar, dolap olduğu gibi kalır.");
+        }
     }
 }

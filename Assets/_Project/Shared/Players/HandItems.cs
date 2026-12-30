@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,7 +16,22 @@ namespace MrWashee.Shared
         private static readonly Dictionary<int, string> Items = new Dictionary<int, string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => Items.Clear();
+        private static void Reset()
+        {
+            Items.Clear();
+            PutDownAsked = null;
+            Dropped = null;
+        }
+
+        /// <summary>Yerel oyuncu elindekini bırakmak istiyor. Eşyanın sahibi olan sistem dinler ve host'a sorar.</summary>
+        public static event Action PutDownAsked;
+
+        /// <summary>Oyuncu (numarası) elindekini yere bıraktı, her makinede: eldeki görüntü düşer.</summary>
+        public static event Action<int> Dropped;
+
+        public static void AskPutDown() => PutDownAsked?.Invoke();
+
+        public static void NotifyDropped(int player) => Dropped?.Invoke(player);
 
         /// <summary>Oyuncunun elindekini yazar; boş id elini boşaltır.</summary>
         public static void Set(int player, string item)

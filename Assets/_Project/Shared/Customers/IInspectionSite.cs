@@ -35,6 +35,12 @@ namespace MrWashee.Shared
         /// <summary>Son duraktan sonra söylediği; hiçbir şey bulamadıysa utanır ve şüphe düşer.</summary>
         string Verdict();
 
+        /// <summary>
+        /// Son duraktan sonra: odayı bulamadı, perdenin arkasına hiç geçmedi mi? O zaman perdeye değil tezgaha döner (dolap ona
+        /// kendiliğinden açılmasın).
+        /// </summary>
+        bool StayedOutside => false;
+
         /// <summary>Gazinodan çıktı; örtüler açılabilir.</summary>
         void Finish();
 

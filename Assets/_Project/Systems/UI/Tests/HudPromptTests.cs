@@ -10,7 +10,8 @@ namespace MrWashee.UI.Tests
         private static readonly Dictionary<string, string> Table = new Dictionary<string, string>
         {
             ["day"] = "E \u00B7 Günü başlat", ["cabinet"] = "Dolabı çevir", ["approve"] = "Arkadaşın bitirmek istiyor\nE \u00B7 Onayla",
-            [HudPrompt.GrabKey] = "Tut", [HudPrompt.DropKey] = "Bırak", [HudPrompt.ThrowKey] = "Fırlat", [HudPrompt.SwingKey] = "Vur"
+            [HudPrompt.GrabKey] = "Tut", [HudPrompt.DropKey] = "Bırak", [HudPrompt.ThrowKey] = "Fırlat", [HudPrompt.SwingKey] = "Vur",
+            [HudPrompt.CarryKey] = "Taşı", [HudPrompt.PutDownKey] = "İçkiyi bırak", [HudPrompt.HoldFormatKey] = "{0} basılı tut", ["open"] = "E \u00B7 Paketi aç"
         };
 
         [TestCase(false, false, false, false, HudSituation.None)]
@@ -20,6 +21,23 @@ namespace MrWashee.UI.Tests
         [TestCase(true, true, false, false, HudSituation.HoldingMelee)]
         public void Situation_FollowsTheGamesKeyPriority(bool holding, bool melee, bool grab, bool focus, HudSituation expected) =>
             Assert.AreEqual(expected, HudPrompt.Situation(holding, melee, grab, focus));
+
+        [TestCase(false, true, true, false, false, HudSituation.UseOrCarry)]
+        [TestCase(true, true, true, false, false, HudSituation.Holding)]
+        [TestCase(false, false, false, true, false, HudSituation.PutDown)]
+        [TestCase(false, true, false, true, false, HudSituation.Interact)]
+        [TestCase(false, true, false, false, true, HudSituation.Choosing)]
+        public void Situation_PackageDrinkAndChoices(bool holding, bool focus, bool carryByHold, bool putDown, bool choosing, HudSituation expected) =>
+            Assert.AreEqual(expected, HudPrompt.Situation(holding, false, false, focus, carryByHold, putDown, choosing));
+
+        [Test]
+        public void Package_ShowsBothWaysToPress()
+        {
+            var prompt = Fill(HudSituation.UseOrCarry, "open");
+
+            CollectionAssert.AreEqual(new[] { "E", "E basılı tut" }, prompt.Hints.Select(h => h.Key));
+            CollectionAssert.AreEqual(new[] { "Paketi aç", "Taşı" }, prompt.Hints.Select(h => h.Text));
+        }
 
         [TestCase("day", "", "Günü başlat")]
         [TestCase("cabinet", "", "Dolabı çevir")]

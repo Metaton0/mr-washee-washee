@@ -1210,6 +1210,34 @@ MonoBehaviour:
     m_Localized: "Sigortay\u0131 kald\u0131r"
     m_Metadata:
       m_Items: []
+  - m_Id: 4509786400858112
+    m_Localized: "Ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298624
+    m_Localized: "\u0130\xE7kiyi b\u0131rak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298625
+    m_Localized: "{0} bas\u0131l\u0131 tut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298626
+    m_Localized: "\u0130\xE7kiyi geri koy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513424317849600
+    m_Localized: "Otursun, makine bo\u015Fal\u0131nca ge\xE7sin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912905699328
+    m_Localized: "Paketten \xE7\u0131kt\u0131: {0} x{1}. Depoya girdi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912985391104
+    m_Localized: "Paketten \xE7\u0131kt\u0131: {0} x{1}. Yap\u0131 modunda yerle\u015Ftir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

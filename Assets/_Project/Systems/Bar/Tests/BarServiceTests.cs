@@ -59,6 +59,46 @@ namespace MrWashee.Bar.Tests
         }
 
         [Test]
+        public void PutDown_EmptiesTheHand_CostsNothing()
+        {
+            Create(WithBartender());
+            var changes = 0;
+            _bar.TakeDrink(Bartender);
+            _bar.CarryingChanged += () => changes++;
+
+            Assert.IsTrue(_bar.PutDown(Bartender));
+            Assert.IsFalse(_bar.IsCarrying(Bartender));
+            Assert.IsFalse(_bar.PutDown(Bartender), "Elinde içki yok.");
+            Assert.AreEqual(1, changes);
+            Assert.AreEqual(0, _treasury.DirtyBalance);
+            Assert.IsTrue(_bar.TakeDrink(Bartender), "Yeniden alabilir.");
+        }
+
+        [Test]
+        public void GuestWaitingAtTheBar_BuysHisOwnDrinks_LessThanATableSeat()
+        {
+            _bar = new BarService(new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 4, null, barWaitIncome: 2, barWaitSeconds: 10f),
+                _bus, _treasury, WithBartender(), new Random(3));
+            _bus.Publish(new CustomerRouted(1, "regular", CustomerDestination.Casino, false));
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+            _bus.Publish(new CustomerPlaceChanged(2, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
+            Assert.AreEqual(2, _bar.WaitingAtBar);
+
+            _bar.Tick(9f);
+            Assert.AreEqual(0, _treasury.DirtyBalance);
+            _bar.Tick(1f);
+            Assert.AreEqual(4, _treasury.DirtyBalance);
+
+            _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Table, 0));
+            _bus.Publish(new CustomerLeft(2, "regular", CustomerLeaveReason.Impatient, 0f));
+            Assert.AreEqual(0, _bar.WaitingAtBar);
+            _bar.Tick(60f);
+            Assert.AreEqual(4, _treasury.DirtyBalance);
+            Assert.IsTrue(_bar.TakeDrink(Bartender));
+            Assert.AreEqual(1, _bar.Serve(Bartender, 0), "Masaya geçince servis alır.");
+        }
+
+        [Test]
         public void PlayerLeft_ReleasesOnlyTheirDrinkAndNotifiesOnce()
         {
             Create(WithBartender());

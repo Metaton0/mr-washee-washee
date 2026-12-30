@@ -104,6 +104,10 @@ namespace MrWashee.Laundering
             {
                 _casinoCustomers.Add(e.CustomerId);
             }
+            else
+            {
+                _casinoCustomers.Remove(e.CustomerId); // Gazinoya bakıp çamaşırına dönen fiş bırakmaz.
+            }
         }
 
         private void OnLeft(CustomerLeft e)

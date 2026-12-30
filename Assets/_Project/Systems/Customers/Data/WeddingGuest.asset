@@ -19,6 +19,9 @@ MonoBehaviour:
   _serviceSecondsMin: 110
   _serviceSecondsMax: 150
   _insistChance: 0
+  _needsCompany: 1
+  _casinoCuriosity: 0
+  _comesBack: 0
   _walkSpeed: 1.3
   _lookId: 
   _tableMoodLossPer10s: 3

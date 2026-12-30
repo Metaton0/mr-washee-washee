@@ -110,5 +110,29 @@ namespace MrWashee.UI.Tests
 
         private static string Flatten(DayReport report) => string.Join("|",
             report.Sections.SelectMany(s => s.Rows.Select(r => $"{s.TitleKey}:{r.Category}:{r.Kind}:{r.Income}:{r.Expense}")));
+
+        [Test]
+        public void ReportAsset_ShowsLaunderedMoneyApartFromLaundryIncome()
+        {
+            // Oyun testi: aklanan kumarhane parası çamaşırhane geliri gibi görünüyordu.
+            var layout = UnityEditor.AssetDatabase.LoadAssetAtPath<DayReportConfig>("Assets/_Project/Systems/UI/Data/DayReportConfig.asset").CreateLayout();
+            var report = DayReportModel.Build(1, Snapshot(
+                new LedgerLine(MoneyCategories.LaundryFee, MoneyKind.Clean, 112, 0),
+                new LedgerLine(MoneyCategories.TableIncome, MoneyKind.Dirty, 300, 0),
+                new LedgerLine(MoneyCategories.Laundering, MoneyKind.Clean, 300, 0),
+                new LedgerLine(MoneyCategories.Laundering, MoneyKind.Dirty, 0, 300)), layout);
+
+            Assert.AreEqual(MoneyCategories.LaundryFee, report.Sections.Single(s => s.TitleKey == "section.laundry").Rows.Single().Category);
+            Assert.AreEqual(2, report.Sections.Single(s => s.TitleKey == "section.laundering").Rows.Count);
+            foreach (var language in new[] { "tr", "en" })
+            {
+                var table = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Localization.Tables.StringTable>(
+                    "Assets/_Project/Shared/Localization/Data/Tables/Ledger_" + language + ".asset");
+                foreach (var section in layout.Sections)
+                {
+                    Assert.IsNotEmpty(table.GetEntry(section.TitleKey)?.Value ?? string.Empty, language + ": " + section.TitleKey);
+                }
+            }
+        }
     }
 }

@@ -34,9 +34,51 @@ namespace MrWashee.Player
             Left = new HandPose(new Vector3(-0.27f, 0.8f, 0.04f), new Vector3(0f, -1f, 0.15f), new Vector3(1f, 0f, 0f), 0.3f)
         };
 
+        [Header("Bırakınca")]
+        [Tooltip("Yere bırakılan bardak bu kadar sonra kaybolur (sn).")]
+        [SerializeField, Min(0f)] private float _droppedSeconds = 6f;
+
+        [Tooltip("Bardak elden bu hızla öne çıkar (m/sn).")]
+        [SerializeField, Min(0f)] private float _dropPush = 1.1f;
+
         private bool _shown;
 
         private void Awake() => Show(false);
+
+        private void OnEnable() => HandItems.Dropped += OnDropped;
+
+        private void OnDisable() => HandItems.Dropped -= OnDropped;
+
+        /// <summary>Bardağın bir kopyası elden düşüp yuvarlanır. Yalnızca görünüş; hiçbir şeye çarpıp kırmaz.</summary>
+        private void OnDropped(int player)
+        {
+            if (_avatar == null || _worldDrink == null || player != _avatar.Id.Value)
+            {
+                return;
+            }
+
+            var body = _avatar.transform;
+            var turn = Quaternion.LookRotation(body.forward);
+            var glass = Instantiate(_worldDrink.gameObject, body.position + turn * _drinkSpot, turn);
+            glass.name = "DroppedDrink";
+            glass.transform.localScale = _worldDrink.lossyScale;
+            glass.SetActive(true);
+            var solid = glass.AddComponent<CapsuleCollider>();
+            var scale = Mathf.Max(0.0001f, glass.transform.lossyScale.y);
+            solid.radius = _glass.Radius / scale;
+            solid.height = _glass.Height / scale;
+            solid.center = Vector3.up * (_glass.Height * 0.5f / scale);
+            var rigid = glass.AddComponent<Rigidbody>();
+            rigid.mass = 0.2f;
+            foreach (var own in GetComponentsInParent<Collider>())
+            {
+                Physics.IgnoreCollision(solid, own);
+            }
+
+            rigid.linearVelocity = body.forward * _dropPush;
+            rigid.angularVelocity = body.right * 3f;
+            Destroy(glass, _droppedSeconds);
+        }
 
         private void LateUpdate()
         {

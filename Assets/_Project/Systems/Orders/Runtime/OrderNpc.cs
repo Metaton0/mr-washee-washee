@@ -314,6 +314,7 @@ namespace MrWashee.Orders
             if (Act == BoxAct.PutDown)
             {
                 _controller.CourierArrived(this);
+                SayDelivered();
                 Leave();
                 _pause = _hands.Moves.RiseSeconds;
                 return;
@@ -330,6 +331,25 @@ namespace MrWashee.Orders
 
             _phase = Phase.Carrying;
             _agent.speed = _config.ThiefRunSpeed;
+        }
+
+        private void SayDelivered()
+        {
+            var lines = _config.CourierLines;
+            if (lines.Count > 0)
+            {
+                RpcSay(lines[Random.Range(0, lines.Count)]);
+            }
+        }
+
+        [ObserversRpc(RunLocally = true)]
+        private void RpcSay(string lineKey)
+        {
+            var config = _config != null ? _config : FindFirstObjectByType<OrdersController>()?.Config;
+            if (config != null)
+            {
+                OrderBubble.Over(gameObject, Loc.Get(LocTables.Dialogue, lineKey), config.CourierSpeechHeight, config);
+            }
         }
 
         /// <summary>Yere serildi: taşıdığı paket düşer; işi yarım kaldıysa kalkınca baştan yapar.</summary>

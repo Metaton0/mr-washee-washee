@@ -23,6 +23,8 @@ namespace MrWashee.Customers
         private readonly List<Vector3> _brokenTables = new List<Vector3>();
         private readonly HashSet<int> _lostChairs = new HashSet<int>();
         private readonly List<Vector3> _seatTables = new List<Vector3>();
+        private readonly List<Pose> _chairs = new List<Pose>();
+        private readonly List<Pose> _stools = new List<Pose>();
 
         /// <param name="counter">Tezgahın müşteri tarafı (<c>CounterCustomer</c>); ileri yönü işçiye bakar.</param>
         /// <param name="door">Giriş kapısı (<c>EntranceDoor</c>); ileri yönü içeri bakar.</param>
@@ -54,6 +56,9 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Müşteri başka yere geçti: kırılan sandalyesi artık onun değil.</summary>
+        public void ForgetChair(int customerId) => _lostChairs.Remove(customerId);
+
         /// <summary>Gün başında eşyalar tamir edilir.</summary>
         public void ResetFurniture()
         {
@@ -65,7 +70,8 @@ namespace MrWashee.Customers
         public bool CanSit(int customerId, Vector3 table) =>
             !_lostChairs.Contains(customerId) && !IsBroken(table);
 
-        private bool IsBroken(Vector3 table)
+        /// <summary>Bu yerdeki masa bugün kırıldı mı?</summary>
+        public bool IsBroken(Vector3 table)
         {
             foreach (var broken in _brokenTables)
             {
@@ -86,11 +92,38 @@ namespace MrWashee.Customers
         public Vector3 Curtain { get; private set; }
 
         /// <summary>Perde geçidi; ısrarcı <paramref name="standOff"/> m önünde (çamaşırhane tarafında) durur.</summary>
-        public void SetCurtain(Pose passage, float standOff)
+        /// <param name="inside">Yanlışlıkla giren müşterinin perdenin arkasında durduğu uzaklık (m).</param>
+        public void SetCurtain(Pose passage, float standOff, float inside = 0f)
         {
             _curtainFacing = Flat(passage.forward);
             Curtain = passage.position - _curtainFacing * standOff;
+            InsideCurtain = passage.position + _curtainFacing * inside;
             _hasCurtain = true;
+        }
+
+        /// <summary>Perdenin hemen arkası (gazino tarafı).</summary>
+        public Vector3 InsideCurtain { get; private set; }
+
+        public int ChairCount => _chairs.Count;
+
+        public int StoolCount => _stools.Count;
+
+        /// <summary>Bekleme sandalyesi: minderin zemindeki izdüşümü, ileri yönü oturanın baktığı yön.</summary>
+        public void AddChair(Pose seat) => _chairs.Add(seat);
+
+        /// <summary>Bar taburesi; ileri yönü tezgaha bakar.</summary>
+        public void AddStool(Pose seat) => _stools.Add(seat);
+
+        /// <summary>Oturmak için sandalyeye / tabureye ne kadar yaklaşılır (m); eşya NavMesh'te engel olduğu için gövde oradan kayar.</summary>
+        public float RestStandOff { get; set; } = 0.65f;
+
+        /// <summary>Hedef bir sandalye ya da tabureyse oturulacak yer.</summary>
+        public bool TryGetRest(CustomerTarget target, out Pose seat)
+        {
+            var list = target.Kind == CustomerTargetKind.WaitingChair ? _chairs : target.Kind == CustomerTargetKind.BarStool ? _stools : null;
+            var ok = list != null && target.Index >= 0 && target.Index < list.Count;
+            seat = ok ? list[target.Index] : default;
+            return ok;
         }
 
         /// <summary>İzin bekleyen polisin tezgaha göre yana uzaklığı (m).</summary>
@@ -199,9 +232,10 @@ namespace MrWashee.Customers
                 case CustomerTargetKind.Machine:
                     return target.Index >= 0 && target.Index < _machineFacings.Count ? _machineFacings[target.Index] : (Vector3?)null;
                 case CustomerTargetKind.Curtain:
+                case CustomerTargetKind.InsideCurtain:
                     return _hasCurtain ? _curtainFacing : Flat(_counter.forward);
                 default:
-                    return null;
+                    return TryGetRest(target, out var seat) ? Flat(seat.forward) : (Vector3?)null;
             }
         }
 
@@ -221,6 +255,13 @@ namespace MrWashee.Customers
                     return CounterSide(InspectorSide);
                 case CustomerTargetKind.Inspection:
                     return InspectionPoint != null ? InspectionPoint(target.Index) : QueueSlot(0);
+                case CustomerTargetKind.InsideCurtain:
+                    return _hasCurtain ? InsideCurtain : QueueSlot(0);
+                case CustomerTargetKind.WaitingChair:
+                    // Sandalyeye önünden, tabureye arkasından yanaşılır.
+                    return TryGetRest(target, out var chair) ? chair.position + Flat(chair.forward) * RestStandOff : Street;
+                case CustomerTargetKind.BarStool:
+                    return TryGetRest(target, out var stool) ? stool.position - Flat(stool.forward) * RestStandOff : Street;
                 default:
                     return Street;
             }

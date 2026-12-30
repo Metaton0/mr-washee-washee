@@ -693,7 +693,32 @@ namespace MrWashee.Balance
                             continue;
                         }
 
-                        var multiplier = Roll(attended) ? 1f + _p.AttendedTableBonus : 1f;
+                        var isAttended = Roll(attended);
+                        if (seated == 1 && !isAttended)
+                        {
+                            // Tek kalan başka masaya katılır; yoksa barda oyalanır ve daha az bırakır.
+                            var company = CompanyTable(table);
+                            if (company >= 0)
+                            {
+                                foreach (var c in _customers)
+                                {
+                                    if (c.State == State.Seated && c.Table == table)
+                                    {
+                                        c.Table = company;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                var bar = (int)Math.Round(_p.BarWaitIncome * _p.PayoutIntervalSeconds / Math.Max(1f, _p.BarWaitSeconds), MidpointRounding.AwayFromZero);
+                                _dirty += bar;
+                                _d.Drinks += bar;
+                            }
+
+                            continue;
+                        }
+
+                        var multiplier = isAttended ? 1f + _p.AttendedTableBonus : 1f;
                         var income = (int)Math.Round(seated * _p.TableIncomePerSeatPer10s * multiplier, MidpointRounding.AwayFromZero);
                         _dirty += income;
                         _d.TableIncome += income;
@@ -857,28 +882,13 @@ namespace MrWashee.Balance
 
         private void Seat(Customer c, float spotEff, float barEff, float t, ref bool scriptedCheaterDone)
         {
-            // En boş masaya oturur.
-            var best = 0;
-            var bestCount = int.MaxValue;
-            for (var table = 0; table < _tables; table++)
+            // Kimse tek başına oynamaz: önce oyuncusu olan masa (CustomerFlow.PickSeat).
+            c.Table = CompanyTable(-1);
+            if (c.Table < 0)
             {
-                var n = 0;
-                foreach (var other in _customers)
-                {
-                    if (other.State == State.Seated && other.Table == table)
-                    {
-                        n++;
-                    }
-                }
-
-                if (n < bestCount)
-                {
-                    best = table;
-                    bestCount = n;
-                }
+                c.Table = 0;
             }
 
-            c.Table = best;
             c.State = State.Seated;
             c.BasePlay = Uniform(_p.RegularPlayMin, _p.RegularPlayMax);
             c.Timer = c.BasePlay;
@@ -928,6 +938,44 @@ namespace MrWashee.Balance
             }
         }
 
+        private int PlayersAt(int table)
+        {
+            var count = 0;
+            foreach (var c in _customers)
+            {
+                if (c.State == State.Seated && c.Table == table)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>Oturan biri ve boş koltuğu olan masa: önce tek kalanın yanı, sonra en kalabalık. Yoksa -1.</summary>
+        private int CompanyTable(int except)
+        {
+            var best = -1;
+            var bestScore = 0;
+            for (var table = 0; table < _tables; table++)
+            {
+                var players = PlayersAt(table);
+                if (table == except || players == 0 || players >= _p.SeatsPerTable)
+                {
+                    continue;
+                }
+
+                var score = players == 1 ? 100 : players;
+                if (score > bestScore)
+                {
+                    best = table;
+                    bestScore = score;
+                }
+            }
+
+            return best;
+        }
+
         // ---------------- Makineler ----------------
 
         private float RepairerEff() => Eff(SimRole.Laundromat);
@@ -964,8 +1012,6 @@ namespace MrWashee.Balance
                             var c = m.Customer;
                             m.Customer = null;
                             m.State = MachineState.Idle;
-                            _clean += _p.LaundryFee;
-                            _d.LaundryIncome += _p.LaundryFee;
                             if (c != null)
                             {
                                 c.State = State.Gone;
@@ -1035,6 +1081,10 @@ namespace MrWashee.Balance
                 free.State = MachineState.Wash;
                 free.Remaining = _p.WashCycleSeconds;
                 free.Customer = c;
+
+                // Ödeme makineye gönderilirken alınır (LaundromatMachines.StartWash).
+                _clean += _p.LaundryFee;
+                _d.LaundryIncome += _p.LaundryFee;
             }
         }
 

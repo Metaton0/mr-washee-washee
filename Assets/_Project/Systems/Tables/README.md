@@ -49,6 +49,9 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - > **Öneri:** Fiş çalma masada oyuncu varken işaret aralığı ×2 (docs/11: "daha az yapar").
 - > **Öneri:** Barmen yerine geçtiğinde yakalamada yavaşlık yok (suçlama anlık, süre yok).
 
+- Suçlama noktası her 0,5 sn'de masanın gerçek haliyle eşitlenir (`SyncSuspects`): müşteri sandalyesine oturunca açılır, kalkınca kapanır. Müşterinin cevabını ve gidişini Customers yapar.
+- Müşteri yer değiştirirse (`CustomerPlaceChanged`) koltuğu boşalır / taşınır. Barda hile yapılmaz; masaya dönen hileci hâlâ hilecidir, zar yeniden atılmaz.
+
 ## CCTV'den işaretleme (#23)
 
 - `RecordCameraSighting(id)`: CCTV kamerası açık işareti gördü (Cctv, `CheatingController.ScanCamera` ile). `TryMark(id, 6, 20)`: son 6 sn içinde kameradan görüldüyse 20 sn işaretli → `CheaterMarkChanged`.
@@ -61,16 +64,16 @@ Tasarım: [docs/04](../../../../docs/04-sistemler.md#hileciler-ve-cctv), [docs/1
 - `Venue` > `Tables`: `TablesController` (`TableConfig`, `EconomyConfig`) + `CheatingController` (`CheatingConfig`, `EconomyConfig`, `TablesController`, `Roles/Data/PlayerScalingConfig`).
 - Bağlama: oturum bağlayıcısı (`Session/VenueSession`, #101) önce `tablesController.Bind(...)`, hemen ardından `cheatingController.Bind(bus, treasury, isHost, seed, roles)` çağırır; kasa oturumun tek kasasıdır. Kendi kendine bağlanma yok.
 - `Customer.prefab` kökünde `CheatSuspect`; `ArmR` altında kapalı sarı küp `CheatSign` → `Sign Indicator`.
+- `Venue` > `Tables` > `TableZone_1..3`: `TableAttendanceZone` (masanın başındaki oyuncu). Kurulum: `MrWashee/Kurulum/Masa başı algılama`. Oyun testine kadar sahnede yoktu; masa bonusu hiç işlemiyordu.
 - `Tests/TablesWiringTests`: prefab ve sahne bağlantısı.
 - Dene: host'ta `CustomerDirector.Bus.Publish(new DayEventTriggered(gün, "cheater_arrives"))` → sonraki eski müşteri masada hileci olur; küp yanıp sönerken 6 m içinden bak, E → yakalandı. Gün sonunda yakalanmayan sayısı `UncaughtCheatersCounted` ile cezalanır.
 
 ## Henüz yapılmayanlar (başka görevler)
 
-- **Customers (müşteri davranışı):** `CheaterCaught` → hileci dışarı çıkar (kavgacı ya da yakalayan götürür); `CheatAccused` `FalseAccusation` → müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk; masada yakalanmamış hileci varken masadakiler −10 (`cheaterTableMoodLoss`, docs/10). Hepsi Customers'ın mutluluk/çıkış mantığında.
+- **Customers (müşteri davranışı):** masada yakalanmamış hileci varken masadakiler −10 (`cheaterTableMoodLoss`, docs/10). Hepsi Customers'ın mutluluk/çıkış mantığında.
 
 - **CCTV'den işaretleme** (docs/21, #23/#30): `TableCheating.ReportSighting` aynı yoldan çağrılır.
 
-- **Sahne:** her `TableSlot_N`'e `TableAttendanceZone` konması (krupiye/masa başı takibi).
 - **Ağ:** masa durumu istemciye gerekmiyor (gelir kasadan senkron gelir); oyuncu algılama yalnızca host'ta.
 - Bar/içki (#21), masa ekleme düğmesi (Upgrades, #23).
 

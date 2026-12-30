@@ -56,6 +56,7 @@ namespace MrWashee.Customers
         /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
         private const int CarrierFirstId = 100000;
         private IDisposable _drinkServed;
+        private IDisposable _cheatAccused;
         private IDisposable _alarmStarted;
         private IDisposable _alarmEnded;
         private IDisposable _powerChanged;
@@ -77,6 +78,29 @@ namespace MrWashee.Customers
 
         /// <summary>Kapı sistemi (#12) buradan yönlendirir. Host hazır olana kadar <c>null</c>.</summary>
         public ICustomerDesk Desk => _flow;
+
+        private Func<PlayerId, CustomerDestination, bool> _route;
+        private Func<int, bool> _tableAttended;
+        private readonly Dictionary<int, float> _momentLines = new Dictionary<int, float>();
+        private readonly List<int> _momentKeys = new List<int>();
+        private readonly Dictionary<int, float> _unseated = new Dictionary<int, float>();
+        private float[] _seatCheckedAt = Array.Empty<float>();
+        private bool[] _seatUsable = Array.Empty<bool>();
+
+        // Teknik ayar (oyun sayısı değil): sandalye araması en sık bu kadar sürede bir yapılır (sn).
+        private const float SeatCheckSeconds = 0.5f;
+
+        /// <summary>Host: tezgahtaki seçim kime gider (kapı, Entry). Bağlanmazsa doğrudan akışa.</summary>
+        public void UseRouting(Func<PlayerId, CustomerDestination, bool> route) => _route = route;
+
+        /// <summary>Host: masanın başında oyuncu var mı (Tables). Varsa yalnız müşteri onunla oynar.</summary>
+        public void UseTables(Func<int, bool> attended)
+        {
+            _tableAttended = attended;
+        }
+
+        /// <summary>Host: müşterinin sahnedeki gövdesi.</summary>
+        public bool TryGetAgent(int customerId, out CustomerAgent agent) => _agents.TryGetValue(customerId, out agent) && agent != null;
 
         private IVenueMoodBonus _moodBonus;
         private Transform _extraTable;
@@ -202,6 +226,7 @@ namespace MrWashee.Customers
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
+            _cheatAccused = _bus.Subscribe<CheatAccused>(OnCheatAccused);
             _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
             _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
             _powerChanged = _bus.Subscribe<PowerChanged>(OnPowerChanged);
@@ -318,6 +343,38 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Suçlamanın karşılığı (docs/11): kanıtsızsa inkar eder, masumsa kırılıp çıkar, yakalandıysa kalkıp gider.</summary>
+        private void OnCheatAccused(CheatAccused e)
+        {
+            var customer = _flow?.Get(e.CustomerId);
+            if (customer == null)
+            {
+                return;
+            }
+
+            switch (e.Result)
+            {
+                case CheatAccusationResult.Denied:
+                    OnMoment(customer, CustomerMoment.DeniesCheating);
+                    break;
+                case CheatAccusationResult.FalseAccusation:
+                    if (_flow.LeaveAccused(e.CustomerId, false))
+                    {
+                        _flow.LowerTableMood(e.TableIndex, _config.FalseAccusationMoodLoss);
+                        OnMoment(customer, CustomerMoment.FalselyAccused);
+                    }
+
+                    break;
+                case CheatAccusationResult.Caught:
+                    if (_flow.LeaveAccused(e.CustomerId, true))
+                    {
+                        OnMoment(customer, CustomerMoment.CaughtCheating);
+                    }
+
+                    break;
+            }
+        }
+
         private void Awake()
         {
             _seed = RunSeed.CreateNew();
@@ -358,6 +415,8 @@ namespace MrWashee.Customers
             _dayEnded?.Dispose();
             _dayEvent?.Dispose();
             _drinkServed?.Dispose();
+            _cheatAccused?.Dispose();
+            _cheatAccused = null;
             _alarmStarted?.Dispose();
             _alarmEnded?.Dispose();
             _powerChanged?.Dispose();
@@ -402,6 +461,7 @@ namespace MrWashee.Customers
             DriveCops(deltaTime);
             DriveInspection(deltaTime);
             DriveTableLines(deltaTime);
+            DriveMoments(deltaTime);
             DriveTalk(deltaTime);
             DriveDark(deltaTime);
         }
@@ -443,9 +503,12 @@ namespace MrWashee.Customers
             var curtain = laundromat.Find(VenueAnchors.CurtainPassage);
             if (curtain != null)
             {
-                _spots.SetCurtain(ToPose(curtain), _config.CurtainStandOff);
+                _spots.SetCurtain(ToPose(curtain), _config.CurtainStandOff, _config.ExploreDepth);
                 _curtain = ToPose(curtain);
             }
+
+            AddRests(laundromat, VenueAnchors.WaitingChairPrefix, _spots.AddChair);
+            AddRests(FindAnchors(VenueAnchors.Numbered(VenueAnchors.BarStoolPrefix, 1)), VenueAnchors.BarStoolPrefix, _spots.AddStool);
 
             if (!RuntimeNavMesh.Build(_navigationBounds, _agentRadius, ref _navMesh))
             {
@@ -482,9 +545,13 @@ namespace MrWashee.Customers
             _cops = new CopVisits(_bus);
 
             _flow = new CustomerFlow(_bus, specs,
-                new CustomerFlowSettings(_config.SelfServeDelaySeconds, _spots.MachineCount, _spots.SeatCount),
+                new CustomerFlowSettings(_config.SelfServeDelaySeconds, _spots.MachineCount, _spots.SeatCount,
+                    _config.SeatOffsets.Length, _spots.ChairCount, _spots.StoolCount, _config.Habits),
                 _seed.CreateRandom(SeedSystemId + "/service"));
             _flow.BindServices(() => _laundryMachines, () => _moodBonus, _cops);
+            _flow.SeatAvailable = SeatUsable;
+            _flow.TableAttended = table => _tableAttended != null && _tableAttended(table);
+            _flow.Happened += OnMoment;
             _flow.Spawned += SpawnAgent;
             _flow.Despawned += DespawnAgent;
             CreateTour();
@@ -504,6 +571,42 @@ namespace MrWashee.Customers
             }
 #endif
             return true;
+        }
+
+        private static void AddRests(Transform anchors, string prefix, Action<Pose> add)
+        {
+            for (var i = 1; anchors != null && anchors.Find(VenueAnchors.Numbered(prefix, i)) is { } spot; i++)
+            {
+                add(ToPose(spot));
+            }
+        }
+
+        /// <summary>Koltuğa oturulabilir mi: masası kırılmamış, yanında sağlam ve boş bir sandalye var.</summary>
+        private bool SeatUsable(int index)
+        {
+            if (_seatCheckedAt.Length < _spots.SeatCount)
+            {
+                var from = _seatCheckedAt.Length;
+                Array.Resize(ref _seatCheckedAt, _spots.SeatCount);
+                Array.Resize(ref _seatUsable, _spots.SeatCount);
+                for (var i = from; i < _seatCheckedAt.Length; i++)
+                {
+                    _seatCheckedAt[i] = float.NegativeInfinity;
+                }
+            }
+
+            if (!_spots.TryGetSeatTable(index, out var table) || _spots.IsBroken(table))
+            {
+                return false;
+            }
+
+            if (Time.time - _seatCheckedAt[index] >= SeatCheckSeconds)
+            {
+                _seatCheckedAt[index] = Time.time;
+                _seatUsable[index] = _config.CustomerPrefab.HasChairFor(table, _spots.PositionOf(new CustomerTarget(CustomerTargetKind.Seat, index)));
+            }
+
+            return _seatUsable[index];
         }
 
         private void TickTestDay()
@@ -573,7 +676,7 @@ namespace MrWashee.Customers
             _agents[customer.Id] = agent;
             if (agent.TryGetComponent<CustomerTalk>(out var talk))
             {
-                talk.Bind(OnTalk);
+                talk.Bind(OnTalk, OnRouteAsked);
             }
         }
 
@@ -642,6 +745,76 @@ namespace MrWashee.Customers
                 : SmallTalk.TopicFor(customer, waiting != null && waiting.Id == customer.Id, _config.SmallTalk.UpsetBelow);
         }
 
+        /// <summary>Tezgahtaki müşteriye oyuncunun seçimi (E → liste). Müşteri artık tezgahta değilse bir şey olmaz.</summary>
+        private void OnRouteAsked(int customerId, PlayerId actor, CustomerDestination destination)
+        {
+            var waiting = _flow?.WaitingCustomer;
+            if (waiting == null || waiting.Id != customerId)
+            {
+                return;
+            }
+
+            if (_route != null)
+            {
+                _route(actor, destination);
+            }
+            else
+            {
+                _flow.Route(customerId, destination);
+            }
+        }
+
+        private CustomerTalk.CounterState CounterStateOf(Customer customer)
+        {
+            var waiting = _flow.WaitingCustomer;
+            if (waiting == null || waiting.Id != customer.Id)
+            {
+                return CustomerTalk.CounterState.None;
+            }
+
+            return CustomerTalk.CounterState.AtCounter
+                | (_flow.HasRoom(CustomerDestination.Machine) ? CustomerTalk.CounterState.MachineFree : 0)
+                | (_flow.CanWaitForMachine ? CustomerTalk.CounterState.CanWait : 0)
+                | (_flow.HasRoom(CustomerDestination.Casino) ? CustomerTalk.CounterState.SeatFree : 0);
+        }
+
+        // ---- Kendi kendine söyledikleri (öneri) ----
+
+        private void OnMoment(Customer customer, CustomerMoment moment)
+        {
+            var lines = _config.LinesFor(moment);
+            if (lines.Length == 0 || !_agents.TryGetValue(customer.Id, out var agent) || agent == null)
+            {
+                return;
+            }
+
+            _talk.Stop(customer.Id);
+            agent.Say(lines[_talkRandom.Next(lines.Length)]);
+            _momentLines[customer.Id] = _config.MomentSeconds;
+        }
+
+        private void DriveMoments(float deltaTime)
+        {
+            _momentKeys.Clear();
+            _momentKeys.AddRange(_momentLines.Keys);
+            var waiting = _flow.WaitingCustomer;
+            foreach (var id in _momentKeys)
+            {
+                var left = _momentLines[id] - deltaTime;
+                if (left > 0f && (waiting == null || waiting.Id != id)) // Tezgahta asıl cümlesini söyler.
+                {
+                    _momentLines[id] = left;
+                    continue;
+                }
+
+                _momentLines.Remove(id);
+                if (_agents.TryGetValue(id, out var agent) && agent != null)
+                {
+                    agent.Say(string.Empty);
+                }
+            }
+        }
+
         private void OnTalk(int customerId, PlayerId actor)
         {
             var customer = _flow?.Get(customerId);
@@ -663,6 +836,7 @@ namespace MrWashee.Customers
                 _flow.Cheer(customerId, _config.SmallTalk.MoodGain);
             }
 
+            _momentLines.Remove(customerId);
             agent.Say(lines[line]);
             if (topic != TalkTopic.AtMachine) // Makinedekinin elleri işte; sırtını dönmeden konuşur.
             {
@@ -692,6 +866,19 @@ namespace MrWashee.Customers
             return best;
         }
 
+        /// <summary>Tezgahtaki müşteri yanına gelen oyuncuya döner; sırtına konuşulmaz (öneri, oyun testi).</summary>
+        private Vector3? FacePlayer(Customer customer, CustomerAgent agent)
+        {
+            var waiting = _flow.WaitingCustomer;
+            if (waiting == null || waiting.Id != customer.Id)
+            {
+                return null;
+            }
+
+            var way = NearestPlayer(agent.transform.position);
+            return way.HasValue && way.Value.magnitude <= _config.FacePlayerDistance ? way : null;
+        }
+
         private void DriveTalk(float deltaTime)
         {
             if (_config.SmallTalk == null)
@@ -712,6 +899,11 @@ namespace MrWashee.Customers
                     continue;
                 }
 
+                if (!_copBehaviour.ContainsKey(customer.Id))
+                {
+                    agent.Glance(FacePlayer(customer, agent));
+                }
+
                 var topic = TopicOf(customer, agent);
                 var speaking = _talk.IsSpeaking(customer.Id);
                 if (speaking && topic == TalkTopic.None)
@@ -722,7 +914,7 @@ namespace MrWashee.Customers
                     speaking = false;
                 }
 
-                talk.SetOpen(!speaking && topic != TalkTopic.None);
+                talk.SetOpen(!speaking && topic != TalkTopic.None, agent.Suspended ? CustomerTalk.CounterState.None : CounterStateOf(customer));
             }
         }
 
@@ -783,8 +975,6 @@ namespace MrWashee.Customers
                     }
                 }
 
-                agent.Glance(glance); // Bakış bitince işine (tezgaha, makineye) geri döner.
-
                 var peek = false;
                 if (CopSigns.Has(signs, CopSigns.CounterPeek) && atCounter)
                 {
@@ -798,6 +988,7 @@ namespace MrWashee.Customers
                     peek = cop.PeekTimer >= _config.CopPeekInterval;
                 }
 
+                agent.Glance(glance ?? (peek ? null : FacePlayer(customer, agent))); // Bakış bitince işine (tezgaha, makineye) geri döner.
                 agent.SetPeeking(peek);
 
                 if (atCounter && !cop.Spoke)
@@ -871,6 +1062,8 @@ namespace MrWashee.Customers
         private void DespawnAgent(Customer customer)
         {
             _talk.Forget(customer.Id);
+            _momentLines.Remove(customer.Id);
+            _unseated.Remove(customer.Id);
             _tableLines.Remove(customer.Id);
             _tableLineEnds.Remove(customer.Id);
             _sentTargets.Remove(customer.Id);
@@ -1056,19 +1249,70 @@ namespace MrWashee.Customers
                     continue;
                 }
 
-                var busy = !agent.Suspended && customer.AtTarget && customer.State == CustomerState.AtDestination;
-                if (busy && customer.Target.Kind == CustomerTargetKind.Seat && _spots.TryGetSeatTable(customer.Target.Index, out var table) &&
-                    _spots.CanSit(customer.Id, table))
-                {
-                    agent.SetSeated(true, table, _spots.PositionOf(customer.Target));
-                }
-                else
+                var busy = !agent.Suspended && customer.AtTarget &&
+                    (customer.State == CustomerState.AtDestination || customer.State == CustomerState.WaitingForMachine);
+                var atTable = busy && customer.Target.Kind == CustomerTargetKind.Seat && _spots.TryGetSeatTable(customer.Target.Index, out _);
+                _spots.TryGetSeatTable(customer.Target.Index, out var table);
+                var seated = atTable && _spots.CanSit(customer.Id, table) && agent.SetSeated(true, table, _spots.PositionOf(customer.Target));
+                if (!seated)
                 {
                     agent.SetSeated(false, default, default);
                 }
 
-                var working = busy && customer.Target.Kind == CustomerTargetKind.Machine;
-                agent.SetStand(working ? StandAct.Machine : StandAct.None, working ? _spots.MachineFront(customer.Target.Index) : default);
+                if (atTable && !seated)
+                {
+                    _unseated.TryGetValue(customer.Id, out var since);
+                    _unseated[customer.Id] = since + deltaTime;
+                    agent.TurnToTalk(table - agent.transform.position);
+                }
+                else if (_unseated.Remove(customer.Id))
+                {
+                    agent.TurnToTalk(null);
+                }
+
+                Rest(customer, agent, busy);
+            }
+
+            // Ayrı döngü: masası ya da sandalyesi kırılan biraz bakınır, sonra başka yere geçer.
+            _momentKeys.Clear();
+            _momentKeys.AddRange(_unseated.Keys);
+            foreach (var id in _momentKeys)
+            {
+                if (_unseated[id] >= SeatCheckSeconds * 2f)
+                {
+                    _unseated[id] = 0f;
+                    if (_flow.LoseSeat(id))
+                    {
+                        _spots.ForgetChair(id);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Makinede çalışır; yıkama sürerken, boş makine beklerken ya da barda oturur (görünüş).</summary>
+        private void Rest(Customer customer, CustomerAgent agent, bool busy)
+        {
+            var target = customer.Target;
+            if (!busy)
+            {
+                agent.SetStand(StandAct.None);
+            }
+            else if (_spots.TryGetRest(target, out var seat))
+            {
+                agent.SetStand(target.Kind == CustomerTargetKind.BarStool ? StandAct.SitStool : StandAct.SitChair, seat.position, seat.forward);
+            }
+            else if (target.Kind != CustomerTargetKind.Machine)
+            {
+                agent.SetStand(StandAct.None);
+            }
+            else if (customer.OnFloor)
+            {
+                var facing = _spots.FacingOf(target) ?? Vector3.forward;
+                agent.SetStand(StandAct.SitFloor, _spots.PositionOf(target) - facing * _config.FloorSitBack, facing);
+            }
+            else
+            {
+                agent.SetStand(StandAct.Machine, _spots.MachineFront(target.Index));
             }
         }
 

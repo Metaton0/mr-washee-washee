@@ -210,6 +210,10 @@ MonoBehaviour:
     m_Localized: "Hi\xE7 kavgaya kar\u0131\u015Fmad\u0131"
     m_Metadata:
       m_Items: []
+  - m_Id: 4516414361673728
+    m_Localized: Aklama (kirliden temize)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

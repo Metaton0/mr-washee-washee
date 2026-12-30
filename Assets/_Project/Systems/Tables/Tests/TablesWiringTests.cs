@@ -31,5 +31,20 @@ namespace MrWashee.Tables.Tests
             StringAssert.Contains(controllerGuid, text, "Venue'de CheatingController yok.");
             StringAssert.Contains(tablesGuid, text, "Venue'de TablesController yok.");
         }
+
+        [Test]
+        public void VenueScene_SeesThePlayerAtEveryTable()
+        {
+            // Algılayıcı sahnede olmayınca masa bonusu sessizce hiç işlemiyordu (oyun testi).
+            var text = System.IO.File.ReadAllText("Assets/_Project/Scenes/Venue.unity");
+            var zoneGuid = AssetDatabase.AssetPathToGUID("Assets/_Project/Systems/Tables/Runtime/TableAttendanceZone.cs");
+            var config = AssetDatabase.LoadAssetAtPath<TableConfig>("Assets/_Project/Systems/Tables/Data/TableConfig.asset");
+            var maxTables = new SerializedObject(config).FindProperty("_maxTables").intValue;
+            Assert.AreEqual(maxTables, System.Text.RegularExpressions.Regex.Matches(text, zoneGuid).Count, "Her masada bir TableAttendanceZone olmalı.");
+            for (var i = 0; i < maxTables; i++)
+            {
+                StringAssert.Contains("_tableIndex: " + i, text);
+            }
+        }
     }
 }

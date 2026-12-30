@@ -19,5 +19,13 @@ MonoBehaviour:
   _serviceSecondsMin: 120
   _serviceSecondsMax: 180
   _insistChance: 0.5
+  _needsCompany: 1
+  _casinoCuriosity: 0
+  _comesBack: 0
   _walkSpeed: 1.5
+  _lookId: 
+  _tableMoodLossPer10s: 0
+  _tableLineKeys: []
+  _tableLineInterval: {x: 9, y: 16}
+  _tableLineSeconds: 4
   _greyboxColor: {r: 0.85, g: 0.25, b: 0.3, a: 1}

@@ -1191,6 +1191,34 @@ MonoBehaviour:
     m_Key: venue.prompt.fuse
     m_Metadata:
       m_Items: []
+  - m_Id: 4509786400858112
+    m_Key: player.prompt.carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298624
+    m_Key: player.prompt.put_down_drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298625
+    m_Key: player.key.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4509786518298626
+    m_Key: bar.prompt.return_drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4513424317849600
+    m_Key: entry.choice.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912905699328
+    m_Key: orders.package.stocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514912985391104
+    m_Key: orders.package.placeable
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

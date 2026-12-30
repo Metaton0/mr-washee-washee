@@ -22,6 +22,7 @@ namespace MrWashee.Customers
         [SerializeField] private string[] _atMachine = Array.Empty<string>();
         [SerializeField] private string[] _leavingHappy = Array.Empty<string>();
         [SerializeField] private string[] _leavingUpset = Array.Empty<string>();
+        [SerializeField] private string[] _atBar = Array.Empty<string>();
 
         public float MoodGain => _moodGain;
 
@@ -37,6 +38,7 @@ namespace MrWashee.Customers
             TalkTopic.AtMachine => _atMachine,
             TalkTopic.LeavingHappy => _leavingHappy,
             TalkTopic.LeavingUpset => _leavingUpset,
+            TalkTopic.AtBar => _atBar,
             _ => Array.Empty<string>()
         };
     }

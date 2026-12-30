@@ -105,12 +105,40 @@ namespace MrWashee.Entry
                 CreateDesk();
             }
 
-            Desk.Tick(_customers.Desk);
+            Desk.SetDay(_customers.Flow != null ? _customers.Flow.DayNumber : 1);
+            Desk.Tick(_customers.Desk, IsHeard(), Time.deltaTime);
             if (_writtenPassword != Desk.PasswordKey && _note != null && _note.IsServerInitialized)
             {
                 _note.Write(Desk.PasswordKey);
                 _writtenPassword = Desk.PasswordKey;
             }
+        }
+
+        /// <summary>Tezgahtaki müşteriyi duyacak kadar yakında bir oyuncu var mı (boş tezgaha derdini anlatmaz)?</summary>
+        private bool IsHeard()
+        {
+            if (!_customers.Desk.TryGetWaitingCustomer(out var id, out _) || !_customers.TryGetAgent(id, out var customer))
+            {
+                return true;
+            }
+
+            var range = _config.ListenRange * _config.ListenRange;
+            foreach (var client in _manager.ServerManager.Clients.Values)
+            {
+                if (client.FirstObject == null)
+                {
+                    continue;
+                }
+
+                var way = client.FirstObject.transform.position - customer.transform.position;
+                way.y = 0f;
+                if (way.sqrMagnitude <= range)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void CreateDesk()
@@ -125,6 +153,7 @@ namespace MrWashee.Entry
             Desk = new EntryDesk(_bus, _config.CreateSpec(), _seed.Value);
             Desk.LineChanged += ShowLine;
             _writtenPassword = null;
+            _customers.UseRouting(TryRoute); // Tezgahtaki müşteriye E → seçim buraya gelir.
             ShowLine(Desk.CurrentLine);
         }
 
@@ -132,7 +161,8 @@ namespace MrWashee.Entry
         {
             if (_speech != null)
             {
-                _speech.Show(line, Desk != null && Desk.HasCustomer);
+                var speaker = _customers != null && _customers.TryGetAgent(line.CustomerId, out var agent) ? agent.NetworkObject : null;
+                _speech.Show(line, Desk != null && Desk.HasCustomer, speaker);
             }
         }
 

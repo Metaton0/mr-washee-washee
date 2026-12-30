@@ -56,6 +56,8 @@ namespace MrWashee.Balance.Tests
                 TipMin = Int(bar, "_tipMin"),
                 TipMax = Int(bar, "_tipMax"),
                 TipMoodThreshold = Float(bar, "_tipMoodThreshold"),
+                BarWaitIncome = Int(bar, "_barWaitIncome"),
+                BarWaitSeconds = Float(bar, "_barWaitSeconds"),
 
                 StartingTables = Int(tab, "_startingTables"),
                 MaxTables = Int(tab, "_maxTables"),

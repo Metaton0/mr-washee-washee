@@ -20,6 +20,8 @@ MonoBehaviour:
   _tipMax: 25
   _tipMoodThreshold: 70
   _seatsPerTable: 4
+  _barWaitIncome: 2
+  _barWaitSeconds: 10
   _appetites:
   - TypeId: glutton
     Price: 12

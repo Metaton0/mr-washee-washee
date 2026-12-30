@@ -71,6 +71,18 @@ MonoBehaviour:
     m_Localized: Your cat was inspecting the pavement again.
     m_Metadata:
       m_Items: []
+  - m_Id: 4514910921793536
+    m_Localized: Your order's here. Open it and see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262528
+    m_Localized: Package is here. Don't leave it out, things vanish on this street.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514911018262529
+    m_Localized: No signature needed. A tip would do.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
