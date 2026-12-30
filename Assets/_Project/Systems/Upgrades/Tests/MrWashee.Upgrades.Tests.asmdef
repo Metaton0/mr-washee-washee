@@ -7,6 +7,7 @@
         "MrWashee.Shared",
         "MrWashee.Economy",
         "MrWashee.Upgrades",
+        "MrWashee.Upgrades.Editor",
         "MrWashee.Venue",
         "FishNet.Runtime",
         "Unity.Localization"
