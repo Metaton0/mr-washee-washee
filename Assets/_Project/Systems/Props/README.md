@@ -22,6 +22,7 @@ Fırlayan beden, fırlatılan eşya ya da oyuncunun yumruğu ve sopası çarptı
    - `PropBroken(id, tür, bedel, yer)` yayınlanır.
 4. **Enkaz (her makinede yerel, ağda senkron yok).**
    - Her makine önceden parçalanmış kopyayı açar ve parçaları çarpma yönünde fırlatır (`Shatter`, `ObserversRpc`).
+   - Görünüşü seviyeyle değişen eşyada (gazino masası ve sandalyesi: köhne, düzgün, Cozy) o an görünen modelin kırık kopyası açılır (`BreakableProp.Variants`, `ChooseDebris`). Böylece köhne plastik masadan Cozy masanın parçaları düşmez.
    - Parçalar 6 sn sonra küçülüp kaybolur.
    - Aynı anda en fazla 40 parça olur; yenisi gelince en eskisi silinir (`DebrisQueue`).
    - Sonradan katılan oyuncu enkazı görmez, kırık eşyayı kırık görür.
@@ -58,6 +59,15 @@ Yeni eşya eklemek için kod gerekmez:
 - Çamaşırhane ön duvarlarına 2 × 1,5 m kırılabilir vitrin; `Laundromat.prefab`'taki düz ön duvarlar pencere boşluklu parçalara bölünür.
 
 Müşteri gerçek sandalyeye oturunca greybox tabure çıkmaz (Customers `CustomerSeatPose`).
+
+### Seviye enkazı
+
+`Editor/TierDebrisSetup.cs`, menü `MrWashee/Kurulum/Props (seviye enkazı)` (ya da `-executeMethod MrWashee.Props.Editor.TierDebrisSetup.Run`). Tekrar çalıştırılabilir. Sıra: Props (mekan eşyaları), Venue seviyeleri (`VenueTierSetup`), sonra bu.
+
+- Kırık modeller Blender'da oyundaki pişmiş modelin kendisinden kesilir (aynı UV, aynı `Kit_B_*` malzemesi; masa ya da sandalye modeli değişince yeniden çalıştır): `Venue/Art/Kit/~Source/kit_fracture.py` → `Venue/Art/Kit/Models/Fractured/*_Fractured.fbx` (LFS).
+- Script parçalara kit malzemelerini bağlar, `Prefabs/Fractured/Tier/*_Fractured.prefab` kurar (parça başına kutu çarpıştırıcı ve `Rigidbody`, kütle hacme göre), `Venue.unity`'deki 15 masa ve sandalyeye seviye başına bir kırık kopya yazar.
+- Testler: `Tests/TierDebrisTests.cs`.
+- Gözle kontrol: `MrWashee/Kurulum/Props (seviye enkazı önizleme)` her modelin sağlam ve dağıtılmış halini PNG olarak yazar.
 
 > **Öneri:** Vitrin her ön duvarın ortasında, yerden 50 cm yukarıda. Şişeler barın arka rafında. 3. masa geliştirme alınmadan da görünür (masa sayısı Tables'ta).
 
