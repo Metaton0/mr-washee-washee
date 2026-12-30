@@ -119,5 +119,14 @@ namespace MrWashee.Save.Tests
             Assert.AreEqual(0, (int)state["suspicion"]["currentDay"]);
             Assert.AreEqual(55, (int)state["suspicion"]["value"]);
         }
+
+        [Test]
+        public void V7_KeepsStockAndStartsWithNoOpenPack()
+        {
+            var state = new JObject { ["orders"] = new JObject { ["stock"] = new JObject { ["drinks_crate"] = 2 } } };
+            new SaveV7ToV8().Migrate(new JObject { ["state"] = state });
+            Assert.AreEqual(2, (int)state["orders"]["stock"]["drinks_crate"]);
+            Assert.IsFalse(state["orders"]["open"].HasValues);
+        }
     }
 }

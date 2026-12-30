@@ -22,6 +22,7 @@ MonoBehaviour:
   _seatsPerTable: 4
   _barWaitIncome: 2
   _barWaitSeconds: 10
+  _crateDrinkBonus: 20
   _appetites:
   - TypeId: glutton
     Price: 12

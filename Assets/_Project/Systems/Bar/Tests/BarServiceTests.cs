@@ -38,6 +38,36 @@ namespace MrWashee.Bar.Tests
 
         private static FakeRoles WithBartender() => new FakeRoles().Set(Bartender, RoleId.Bartender).Set(Cashier, RoleId.Cashier);
 
+        /// <summary>Depoda belli sayıda kullanım olan sahte stok.</summary>
+        private sealed class FakeSupplies : ISupplies
+        {
+            public string Id;
+            public int Left;
+
+            public int Use(string supplyId, int amount)
+            {
+                var used = supplyId == Id ? Math.Min(Left, amount) : 0;
+                Left -= used;
+                return used;
+            }
+        }
+
+        [Test]
+        public void OrderedCrate_MakesDrinksPricier_UntilItRunsOut()
+        {
+            _bar = new BarService(new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 4, crateDrinkBonus: 20), _bus, _treasury, WithBartender(), new Random(3));
+            _bar.UseSupplies(new FakeSupplies { Id = SupplyIds.DrinksCrate, Left = 1 });
+            Seat(9, 0);
+
+            _bar.TakeDrink(Cashier);
+            _bar.Serve(Cashier, 0);
+            Assert.AreEqual(35, _treasury.DirtyBalance, "Kasadan: 15 + 20. Her rol yapabilir.");
+
+            _bar.TakeDrink(Bartender);
+            _bar.Serve(Bartender, 0);
+            Assert.AreEqual(50, _treasury.DirtyBalance, "Kasa bitti: eski fiyat, servis sürer.");
+        }
+
         private void Seat(int customerId, int slot) =>
             _bus.Publish(new CustomerRouted(customerId, "regular", CustomerDestination.Casino, false, slot));
 

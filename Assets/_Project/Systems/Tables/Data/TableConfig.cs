@@ -31,6 +31,9 @@ namespace MrWashee.Tables
         [Tooltip("Oyuncu algılama sıklığı (sn).")]
         [Min(0.05f)] [SerializeField] private float _attendanceCheckSeconds = 0.25f;
 
+        [Tooltip("Siparişle gelen çip takımıyla oynanan el başına ek kirli gelir (₺; öneri). Bir el = oturan bir müşteri, bir ödeme aralığı.")]
+        [Min(0)] [SerializeField] private int _chipSetBonus = 2;
+
         /// <summary>Sıradandan farklı oynayan müşteri tipi.</summary>
         [Serializable]
         public struct PlayShareRow
@@ -65,7 +68,7 @@ namespace MrWashee.Tables
         public TableRules CreateRules(EconomyConfig economy) => new TableRules(
             Mathf.Min(_startingTables, _maxTables), _maxTables, _seatsPerTable, _payoutIntervalSeconds,
             economy != null ? economy.TableIncomePerSeatPer10s : 0,
-            economy != null ? economy.AttendedTableBonus : 0f, PlayShares());
+            economy != null ? economy.AttendedTableBonus : 0f, PlayShares(), _chipSetBonus);
 
         public CasinoTables CreateTables(EconomyConfig economy, EventBus bus, Treasury treasury, bool isAuthority) =>
             new CasinoTables(CreateRules(economy), bus, treasury, isAuthority);

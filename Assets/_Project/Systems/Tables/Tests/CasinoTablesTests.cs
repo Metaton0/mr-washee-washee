@@ -317,5 +317,38 @@ namespace MrWashee.Tables.Tests
             _bus.Publish(new CustomerPlaceChanged(1, "regular", CasinoPlace.Bar, CustomerRouted.NoSlot));
             Assert.AreEqual(0, tables.GetSeatedCount(0) + tables.GetSeatedCount(1), "Barda bekleyen koltuk doldurmaz.");
         }
+
+        /// <summary>Depoda belli sayıda kullanım olan sahte stok.</summary>
+        private sealed class FakeSupplies : ISupplies
+        {
+            public string Id;
+            public int Left;
+
+            public int Use(string supplyId, int amount)
+            {
+                var used = supplyId == Id ? Math.Min(Left, amount) : 0;
+                Left -= used;
+                return used;
+            }
+        }
+
+        [Test]
+        public void OrderedChips_AddIncomePerHand_AndWearOnlyWhilePlaying()
+        {
+            var supplies = new FakeSupplies { Id = SupplyIds.ChipSet, Left = 3 };
+            _tables = new CasinoTables(new TableRules(2, 3, 4, Interval, Income, Bonus, null, chipSetBonus: 2), _bus, _treasury, isAuthority: true);
+            _tables.UseSupplies(supplies);
+
+            _tables.Tick(Interval);
+            Assert.AreEqual(3, supplies.Left, "Boş masada çip eskimez.");
+
+            Seat(1);
+            Seat(2);
+            _tables.Tick(Interval);
+            Assert.AreEqual(2 * Income + 2 * 2, _treasury.DirtyBalance);
+
+            _tables.Tick(Interval);
+            Assert.AreEqual(4 * Income + 3 * 2, _treasury.DirtyBalance, "Son elde yalnızca kalan çip kadar.");
+        }
     }
 }

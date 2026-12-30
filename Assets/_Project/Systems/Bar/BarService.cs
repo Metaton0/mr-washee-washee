@@ -53,6 +53,11 @@ namespace MrWashee.Bar
             _subscriptions.Add(_bus.Subscribe<DayEnded>(_ => ClearDay()));
         }
 
+        private ISupplies _supplies;
+
+        /// <summary>Host: depodaki sarf malzemesi (Orders). Verilmezse ek kazanç yok.</summary>
+        public void UseSupplies(ISupplies supplies) => _supplies = supplies;
+
         /// <summary>Elinde içki taşıyan oyuncular değişti (ağ katmanı herkese gösterir).</summary>
         public event Action CarryingChanged;
 
@@ -186,9 +191,15 @@ namespace MrWashee.Bar
             var number = DrinksOf(target) + 1;
             _drinks[target] = number;
             var appetite = AppetiteOf(target);
-            if (appetite.Price > 0)
+            var price = appetite.Price;
+            if (_supplies != null && _rules.CrateDrinkBonus > 0)
             {
-                _treasury.Earn(MoneyKind.Dirty, appetite.Price, MoneyCategories.Drink);
+                price += _supplies.Use(SupplyIds.DrinksCrate, 1) * _rules.CrateDrinkBonus;
+            }
+
+            if (price > 0)
+            {
+                _treasury.Earn(MoneyKind.Dirty, price, MoneyCategories.Drink);
             }
 
             var effective = number <= appetite.MaxEffective;

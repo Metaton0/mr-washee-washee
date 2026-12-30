@@ -72,6 +72,11 @@ namespace MrWashee.Machines
             }
         }
 
+        private ISupplies _supplies;
+
+        /// <summary>Host: depodaki sarf malzemesi (Orders). Verilmezse ek kazanç yok.</summary>
+        public void UseSupplies(ISupplies supplies) => _supplies = supplies;
+
         /// <summary>Her değişiklikten sonra (host'ta) ağ katmanının istemcilere yollaması için.</summary>
         public event Action<MachineStatus[]> SnapshotReady;
 
@@ -241,6 +246,11 @@ namespace MrWashee.Machines
             _machines[index].CustomerId = customerId;
             _machines[index].LoadId = 0;
             var fee = selfService ? _rules.SelfServiceFee : _rules.LaundryFee;
+            if (_supplies != null && _rules.DetergentBonus > 0)
+            {
+                fee += _supplies.Use(SupplyIds.Detergent, 1) * _rules.DetergentBonus;
+            }
+
             if (fee > 0)
             {
                 _treasury.Earn(MoneyKind.Clean, fee, MoneyCategories.LaundryFee);

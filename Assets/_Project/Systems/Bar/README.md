@@ -31,6 +31,8 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 
 > **Öneri (#159):** Müşteri tipine göre iştah: `BarConfig` > `_appetites` (`BarAppetite.cs`). Obur misafir ikram başına kendi fiyatını öder ve çok daha fazla ikramdan etkilenir. Masada sıra, doyma oranı en düşük olanındır; listede olmayan tip eski kurala uyar.
 
+> **Öneri:** Siparişle gelen içki kasası varken verilen içki `BarConfig` > `_crateDrinkBonus` kadar pahalı satılır (`UseSupplies`, [docs/26](../../../../docs/26-mekan-ve-siparis.md#sarf-malzemeleri)). Kasa yoksa eski fiyat.
+
 ## Bardak (yalnızca görünüş)
 
 Barmen içki alınca bardak elinde herkese görünür: `BarCounterInteractable` taşıyanı `HandItems`'a (Shared) yazar, oyuncudaki `HandItemView` gösterir. Müşteriye verilen içki önüne konur, yudum yudum azalır (`Customers`: `SeatSips`, `SeatMoves.Sip`).

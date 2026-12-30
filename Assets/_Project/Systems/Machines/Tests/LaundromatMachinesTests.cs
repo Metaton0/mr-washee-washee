@@ -314,5 +314,42 @@ namespace MrWashee.Machines.Tests
             _bus.Publish(new DayEventTriggered(2, RandomEventIds.MachineLeak));
             Assert.AreEqual(2, _broke.Count, "Tek çalışan makineye dokunulmaz.");
         }
+
+        /// <summary>Depoda belli sayıda kullanım olan sahte stok.</summary>
+        private sealed class FakeSupplies : ISupplies
+        {
+            public string Id;
+            public int Left;
+
+            public int Use(string supplyId, int amount)
+            {
+                var used = supplyId == Id ? Math.Min(Left, amount) : 0;
+                Left -= used;
+                return used;
+            }
+        }
+
+        [Test]
+        public void OrderedDetergent_RaisesTheFee_UntilItRunsOut()
+        {
+            _machines = new LaundromatMachines(new MachineRules(3, 0, Wash, 0f, Repair, Fee, detergentBonus: 8), _bus, _treasury, isAuthority: true, new Random(1));
+            _machines.UseSupplies(new FakeSupplies { Id = SupplyIds.Detergent, Left = 1 });
+
+            Route(1, 0);
+            Assert.AreEqual(StartMoney + Fee + 8, _treasury.CleanBalance);
+            Route(2, 1);
+            Assert.AreEqual(StartMoney + Fee + 8 + Fee, _treasury.CleanBalance, "Deterjan bitti: eski ücret.");
+        }
+
+        [Test]
+        public void LaunderLoad_DoesNotUseDetergent()
+        {
+            var supplies = new FakeSupplies { Id = SupplyIds.Detergent, Left = 1 };
+            _machines = new LaundromatMachines(new MachineRules(3, 0, Wash, 0f, Repair, Fee, detergentBonus: 8), _bus, _treasury, isAuthority: true, new Random(1));
+            _machines.UseSupplies(supplies);
+
+            Assert.IsTrue(_machines.TryStartLaunderLoad(0, 1));
+            Assert.AreEqual(1, supplies.Left);
+        }
     }
 }

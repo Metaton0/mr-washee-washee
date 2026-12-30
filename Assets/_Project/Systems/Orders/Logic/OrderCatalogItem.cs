@@ -15,7 +15,10 @@ namespace MrWashee.Orders
 
         public bool Placeable { get; }
 
-        public OrderCatalogItem(string id, int price, int quantity, bool placeable)
+        /// <summary>Sarf malzemesinin bir adedi kaç kez kullanılır (kasada kaç içki, kutuda kaç yıkama).</summary>
+        public int Uses { get; }
+
+        public OrderCatalogItem(string id, int price, int quantity, bool placeable, int uses = 1)
         {
             if (string.IsNullOrEmpty(id))
             {
@@ -26,6 +29,7 @@ namespace MrWashee.Orders
             Price = price < 0 ? 0 : price;
             Quantity = quantity < 1 ? 1 : quantity;
             Placeable = placeable;
+            Uses = uses < 1 ? 1 : uses;
         }
     }
 }
