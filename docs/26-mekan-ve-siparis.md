@@ -134,10 +134,24 @@
 > - Tezgah bilgisayarını herkes kullanabilir.
 > - Kurye paketi bırakınca iki laf eder; açılan paketin üstünde ne çıktığı ve nereye gittiği yazar (oyun testi, 2026-12-27).
 > - Yapılmadı:
->   - stoğun kullanılması (Bar ve Laundering'de stok yok)
 >   - paketin kırılması
->   - stoğun kayda yazılması
 >   - "Hırsıza kaçıran" ödülü
+
+### Sarf malzemeleri
+
+> **Öneri (uygulanan hali, 2026-12-30; Ferhat boşluğun kapatılmasını istedi, etkiyi ve sayıları Claude seçti):**
+>
+> | Malzeme | Ne yapar | Ne zaman harcanır |
+> |---|---|---|
+> | İçki kasası | Masaya verilen içki daha pahalıya satılır (kirli) | Verilen her içkide 1 |
+> | Deterjan | Müşterinin yıkaması daha çok kazandırır (temiz) | Başlayan her müşteri yıkamasında 1; aklama yükü harcamaz |
+> | Çip takımı | Masadaki her el daha çok kazandırır (kirli) | Her ödeme aralığında oynayan müşteri başına 1; boş masada eskimez |
+>
+> - Malzeme **ek kazançtır, şart değildir**: bitince bar, makineler ve masalar eski fiyatla çalışır. Sipariş vermeyen ekip kilitlenmez.
+> - Paketi açmak yeter; malzeme ilgili işte kendiliğinden harcanır. Rol şartı yok.
+> - Tezgah bilgisayarı satın almadan önce kaç kullanım geldiğini, sonra depoda kaç kullanım kaldığını gösterir. Açılan paketin üstünde ne işe yaradığı yazar.
+> - Kalan malzeme ertesi güne geçer ve kayda girer (`state.orders.stock` el değmemiş, `state.orders.open` yarım paket; `saveVersion` 8).
+> - Sayılar: [10](10-denge.md#sipariş-ve-hırsız-ordersconfig).
 
 ## 5. Hasar
 

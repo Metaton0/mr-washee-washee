@@ -75,7 +75,7 @@ namespace MrWashee.Orders
     /// <see cref="ThiefDue"/> → <see cref="Steal"/> → <see cref="Recover"/> (yere serildi) ya da <see cref="Escape"/> (kayıp, sigortalıysa bedel geri).
     /// Paket her an <see cref="PickUp"/> (hırsız gelmez) ve <see cref="Open"/> (içerik stoğa).
     /// </remarks>
-    public sealed class OrderBook : ISaveable
+    public sealed class OrderBook : ISaveable, ISupplies
     {
         public const string CategoryOrder = "order";
         public const string CategoryInsurance = "order_insurance";
@@ -88,6 +88,7 @@ namespace MrWashee.Orders
         private readonly Random _random;
         private readonly List<Order> _orders = new List<Order>();
         private readonly Dictionary<string, int> _stock = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _open = new Dictionary<string, int>();
         private readonly List<string> _pendingPlacements = new List<string>();
         private int _nextId = 1;
 
@@ -113,7 +114,7 @@ namespace MrWashee.Orders
 
         public IReadOnlyList<Order> Orders => _orders;
 
-        /// <summary>Açılmış sarf malzemesi (içki kasası, deterjan, çip takımı): id → adet.</summary>
+        /// <summary>Depodaki el değmemiş sarf malzemesi (içki kasası, deterjan, çip takımı): id → adet.</summary>
         public IReadOnlyDictionary<string, int> Stock => _stock;
 
         /// <summary>Açılmış, build modunda yerleştirilmeyi bekleyen eşyalar (docs/26 §3).</summary>
@@ -123,30 +124,55 @@ namespace MrWashee.Orders
         public string SaveKey => "orders";
 
         /// <inheritdoc/>
-        public object Capture() => new { stock = new Dictionary<string, int>(_stock) };
+        public object Capture() => new { stock = new Dictionary<string, int>(_stock), open = new Dictionary<string, int>(_open) };
 
         /// <inheritdoc/>
         public void Restore(JToken state)
         {
             _stock.Clear();
-            if (state is JObject data && data["stock"] is JObject stock)
+            _open.Clear();
+            foreach (var item in _catalog)
             {
-                foreach (var item in _catalog)
+                if (item.Placeable)
                 {
-                    if (item.Placeable)
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    var count = stock[item.Id];
-                    if (count?.Type == JTokenType.Integer && int.TryParse(count.ToString(), out var amount) && amount > 0)
-                    {
-                        _stock[item.Id] = amount;
-                    }
+                var stock = SavedCount(state, "stock", item.Id);
+                if (stock > 0)
+                {
+                    _stock[item.Id] = stock;
+                }
+
+                // Denge değişip paket küçüldüyse yarım paket yeni boyu aşmaz.
+                var open = Math.Min(SavedCount(state, "open", item.Id), item.Uses);
+                if (open > 0)
+                {
+                    _open[item.Id] = open;
                 }
             }
 
             Changed?.Invoke();
+        }
+
+        private static int SavedCount(JToken state, string field, string id)
+        {
+            var count = ((state as JObject)?[field] as JObject)?[id];
+            return count?.Type == JTokenType.Integer && int.TryParse(count.ToString(), out var amount) ? amount : 0;
+        }
+
+        /// <summary>Malzemenin kalan kullanımı: açık paket + el değmemişler.</summary>
+        public int UsesLeft(string itemId)
+        {
+            _stock.TryGetValue(itemId, out var packs);
+            _open.TryGetValue(itemId, out var open);
+            return open + packs * UsesPerPack(itemId);
+        }
+
+        private int UsesPerPack(string itemId)
+        {
+            var index = _catalog.FindIndex(i => i.Id == itemId);
+            return index < 0 ? 1 : _catalog[index].Uses;
         }
 
         public int ActiveCount
@@ -396,17 +422,21 @@ namespace MrWashee.Orders
             Changed?.Invoke();
         }
 
-        /// <summary>Stoktan harcar (ör. ileride barmen içki kasası). Yetmezse false.</summary>
-        public bool TryUseStock(string itemId, int amount = 1)
+        /// <summary>Kullanım harcar; açık paket bitince sıradaki açılır. Stok yetmezse kalan kadarını verir.</summary>
+        public int Use(string supplyId, int amount)
         {
-            if (amount <= 0 || !_stock.TryGetValue(itemId, out var have) || have < amount)
+            var used = Math.Min(amount, UsesLeft(supplyId));
+            if (used <= 0)
             {
-                return false;
+                return 0;
             }
 
-            _stock[itemId] = have - amount;
+            var left = UsesLeft(supplyId) - used;
+            var perPack = UsesPerPack(supplyId);
+            _stock[supplyId] = left / perPack;
+            _open[supplyId] = left % perPack;
             Changed?.Invoke();
-            return true;
+            return used;
         }
 
         private void Unpack(Order order)

@@ -317,6 +317,26 @@ namespace MrWashee.Session
             {
                 orders.Bind(bus, treasury, isHost, seed);
                 Register(orders.Book);
+                if (orders.Book == null)
+                {
+                    continue;
+                }
+
+                // Siparişle gelen sarf malzemesi: içki kasası barda, deterjan makinede, çip takımı masada harcanır (docs/26).
+                foreach (var barService in FindObjectsByType<BarController>(FindObjectsSortMode.None))
+                {
+                    barService.Service?.UseSupplies(orders.Book);
+                }
+
+                foreach (var machines in FindObjectsByType<MachinesController>(FindObjectsSortMode.None))
+                {
+                    machines.Machines?.UseSupplies(orders.Book);
+                }
+
+                foreach (var tables in FindObjectsByType<TablesController>(FindObjectsSortMode.None))
+                {
+                    tables.Tables?.UseSupplies(orders.Book);
+                }
             }
 
             // Gün sonu build modu ve duvar yıkma (#143, docs/26 §3). Siparişten sonra: açılan paketteki eşya envantere girer.

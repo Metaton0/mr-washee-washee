@@ -19,3 +19,4 @@ MonoBehaviour:
   _breakChancePerCycle: 0.08
   _repairSeconds: 8
   _standInRepairScale: 1.5
+  _detergentBonus: 8

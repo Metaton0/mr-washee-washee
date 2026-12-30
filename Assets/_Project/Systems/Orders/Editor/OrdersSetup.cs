@@ -49,9 +49,9 @@ namespace MrWashee.Orders.Editor
         public static readonly string[][] UiTexts =
         {
             new[] { "orders.terminal.prompt", "Bilgisayardan sipariş ver", "Order on the computer" },
-            new[] { "orders.terminal.title", "Toptan sipariş · depoya teslim", "Wholesale orders · delivered to the storeroom" },
+            new[] { "orders.terminal.title", "Toptan sipariş · {0}-{1} dk'da depoya teslim", "Wholesale orders · to the storeroom in {0}-{1} min" },
             new[] { "orders.terminal.hint", "Tıkla: sipariş ver · E/Esc: kalk", "Click: order · E/Esc: leave" },
-            new[] { "orders.terminal.row", "{0} ₺ temiz · {1}-{2} dk", "₺{0} clean · {1}-{2} min" },
+            new[] { "orders.terminal.row", "{0} ₺ temiz · {1}", "₺{0} clean · {1}" },
             new[] { "orders.terminal.order", "Sipariş ver", "Order" },
             new[] { "orders.terminal.close", "Kalk", "Leave" },
             new[] { "orders.terminal.insurance_on", "Sigorta: açık (+%{0})", "Insurance: on (+{0}%)" },
@@ -78,7 +78,17 @@ namespace MrWashee.Orders.Editor
             new[] { "orders.item.drinks_crate", "İçki kasası", "Drinks crate" },
             new[] { "orders.item.detergent", "Deterjan", "Detergent" },
             new[] { "orders.item.chip_set", "Çip takımı", "Chip set" },
-            new[] { "orders.item.stool", "Tabure", "Stool" }
+            new[] { "orders.item.stool", "Tabure", "Stool" },
+            new[] { "orders.gives.drinks_crate", "{0} pahalı içki", "{0} pricier drinks" },
+            new[] { "orders.gives.detergent", "{0} pahalı yıkama", "{0} pricier washes" },
+            new[] { "orders.gives.chip_set", "{0} yüksek bahis", "{0} higher bets" },
+            new[] { "orders.gives.stool", "yerleştirilir", "place it yourself" },
+            new[] { "orders.left.drinks_crate", "{0} iyi içki", "{0} good drinks" },
+            new[] { "orders.left.detergent", "{0} yıkamalık deterjan", "detergent for {0} washes" },
+            new[] { "orders.left.chip_set", "{0} ellik çip", "chips for {0} hands" },
+            new[] { "orders.effect.drinks_crate", "Sıradaki {0} içki daha pahalıya satılır.", "The next {0} drinks sell for more." },
+            new[] { "orders.effect.detergent", "Sıradaki {0} yıkama daha çok kazandırır.", "The next {0} washes earn more." },
+            new[] { "orders.effect.chip_set", "Masalarda sıradaki {0} el daha çok kazandırır.", "The next {0} hands at the tables earn more." }
         };
 
         /// <summary>Kuryenin paketi bırakınca söyledikleri (Dialogue tablosu).</summary>

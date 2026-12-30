@@ -11,7 +11,7 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `SaveService.cs` | Kayda katılan sistemleri (`Shared.ISaveable`) toplar: `Capture(meta)` → `SaveFile`, `Restore(file)`. Sistemlerin içini bilmez. |
 | `SaveFile.cs`, `SaveMeta.cs` | Kayıt içeriği (docs/19 kök alanları) ve sistem dışı kök bilgiler (`runId`, seed, gün, sürüm). |
 | `SaveSerializer.cs` | JSON yaz/oku: checksum → `saveVersion` → migration → kök alanlar. Sonuç `SaveReadResult` (`SaveReadStatus`). |
-| `SaveFormat.cs` | `CurrentVersion` (şu an 7) ve `runId` biçim denetimi. |
+| `SaveFormat.cs` | `CurrentVersion` (şu an 8) ve `runId` biçim denetimi. |
 | `ISaveMigration.cs`, `SaveMigrator.cs` | Sürüm yükseltme zinciri (v1 → v2 → …). Üretimdeki liste `SaveMigrator.ProductionMigrations`. |
 | `SaveV1ToV2.cs` | v1 → v2 (#143): `state.venue` (açılan odalar, build modu yerleşimleri, yerleşmemiş eşyalar) eklendi; eski kayda boş mekan yazılır. Sahibi Upgrades (`VenueSaveable`). Fixture: `Tests/Fixtures/save_v2.json` (genişletme açık, bir tabure yerleşmiş, biri envanterde). |
 | `SaveV2ToV3.cs` | v2 → v3 (#144): `state.debt` (büyük mafya vadesi) eklendi; eski kayda varsayılan yazılır (haber verilmedi, ilk vade sırada, ödenemeyen yok). Sahibi Economy (`DebtSaveable`). Fixture: `Tests/Fixtures/save_v3.json` (11. gün, bir vade ödenememiş, makineye el konulmuş). |
@@ -19,6 +19,7 @@ Kayıt: JSON format, sürüm yükseltme, dosya yeri, kaydın istemcilere dağıt
 | `SaveV4ToV5.cs` | v4 → v5 (#156): eşya seviyeleri (`state.venue.tiers`, `tierDefault`). Eski kayıtta mekan Cozy'ydi: seviye 3 yazılır. Fixture: `Tests/Fixtures/save_v5.json` (4. gün, köhne mekan, iki eşya yenilenmiş). |
 | `SaveV5ToV6.cs` | v5 → v6 (#155): çamaşırhanenin sol bölümü (`room.laundromat_left`) da kapalı başlar. Eski kayıtta orası açıktı: oda `state.venue.rooms`'a açık yazılır. Fixture: `Tests/Fixtures/save_v6.json` (4. gün, sol bölüm kapalı). |
 | `SaveV6ToV7.cs` | v6 → v7. Eski kayıtta sipariş stoku boş başlar. Gece düşüşünün uygulandığı gün bilinmediği için ilk yüklemede eski davranış korunur. Örnek dosya `Tests/Fixtures/save_v7.json`. |
+| `SaveV7ToV8.cs` | v7 → v8. Sarf malzemesinin yarım paketi (`state.orders.open`) eklendi; eski kayıtta boş başlar, `stock` aynen kalır. Örnek dosya `Tests/Fixtures/save_v8.json`. |
 | `SaveStorage.cs` | `<kök>/Saves/<runId>/day_<N>.json`: `.tmp` + yerine koyma, son 3 gün, en yeni kayıt, "Devam et" listesi (`ListRuns`). |
 | `ISaveFileSystem.cs`, `DiskSaveFileSystem.cs` | Dosya işlemleri soyutlaması ve gerçek disk uygulaması. |
 | `SaveSync.cs` | `Shared.ISaveBlobSource` (host: son kaydın baytları) + `ISaveBlobStore` (istemci: gelen kaydı doğrula ve sakla). |

@@ -62,6 +62,11 @@ namespace MrWashee.Tables
             }
         }
 
+        private ISupplies _supplies;
+
+        /// <summary>Host: depodaki sarf malzemesi (Orders). Verilmezse ek kazanç yok.</summary>
+        public void UseSupplies(ISupplies supplies) => _supplies = supplies;
+
         /// <summary>Host: müşteri bir masaya oturdu (müşteri no, tip id, masa).</summary>
         public event Action<int, string, int> CustomerSeated;
 
@@ -194,9 +199,17 @@ namespace MrWashee.Tables
         private void PayOut()
         {
             var total = 0;
+            var hands = 0f;
             for (var t = 0; t < TableCount; t++)
             {
                 total += GetIncomePerInterval(t);
+                hands += PlayingSeats(t);
+            }
+
+            if (_supplies != null && _rules.ChipSetBonus > 0)
+            {
+                var played = (int)Math.Round(hands, MidpointRounding.AwayFromZero);
+                total += _supplies.Use(SupplyIds.ChipSet, played) * _rules.ChipSetBonus;
             }
 
             if (total > 0)

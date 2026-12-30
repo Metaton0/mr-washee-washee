@@ -445,7 +445,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974464
-    m_Localized: "Toptan sipari\u015F \xB7 depoya teslim"
+    m_Localized: "Toptan sipari\u015f \u00b7 {0}-{1} dk'da depoya teslim"
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974465
@@ -453,7 +453,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974466
-    m_Localized: "{0} \u20BA temiz \xB7 {1}-{2} dk"
+    m_Localized: "{0} \u20ba temiz \u00b7 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 2557309526974467
@@ -1236,6 +1236,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514912985391104
     m_Localized: "Paketten \xE7\u0131kt\u0131: {0} x{1}. Yap\u0131 modunda yerle\u015Ftir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991104
+    m_Localized: "{0} pahal\u0131 i\u00e7ki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991105
+    m_Localized: "{0} pahal\u0131 y\u0131kama"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991106
+    m_Localized: "{0} y\u00fcksek bahis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991107
+    m_Localized: "yerle\u015ftirilir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991108
+    m_Localized: "{0} iyi i\u00e7ki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991109
+    m_Localized: "{0} y\u0131kamal\u0131k deterjan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991110
+    m_Localized: "{0} ellik \u00e7ip"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991111
+    m_Localized: "S\u0131radaki {0} i\u00e7ki daha pahal\u0131ya sat\u0131l\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991112
+    m_Localized: "S\u0131radaki {0} y\u0131kama daha \u00e7ok kazand\u0131r\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991113
+    m_Localized: "Masalarda s\u0131radaki {0} el daha \u00e7ok kazand\u0131r\u0131r."
     m_Metadata:
       m_Items: []
   references:

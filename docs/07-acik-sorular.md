@@ -26,7 +26,7 @@ Efe'nin görevi, karar da Efe'de ([18](18-ekip-is-akisi.md#pr)). Efe'nin notlar�
 - Perdeden geçirilen çamaşır müşterisi bazen kalıp oynasın mı? (Yapılan: evet.)
 - Boş makine yokken müşteri oturup sıra beklesin mi? (Yapılan: evet, makine boşalınca kendisi geçer.)
 - Sayılar: yıkama 8 ₺, masa 4 ₺ ve bar 2 ₺ (kişi başı 10 sn'de), başlangıç parası 250 ₺, fırlatma 17 m/sn. Bkz. [10](10-denge.md), [13](13-kavga-fizik.md).
-- Siparişle gelen içki kasası, deterjan ve çip takımı ne işe yarasın? Depoya giriyor ama hiçbir sistem kullanmıyor ([26](26-mekan-ve-siparis.md#hırsız)).
+- Siparişle gelen içki kasası, deterjan ve çip takımı ne kadar kazandırsın? (Yapılan: malzeme varken içki, yıkama ve masa daha çok kazandırır; yokken iş eskisi gibi yürür. Bkz. [26](26-mekan-ve-siparis.md#sarf-malzemeleri), [10](10-denge.md#sipariş-ve-hırsız-ordersconfig).)
 
 ### Faz 2 (Efe'nin kapsamı, öneri; Ferhat'ın onayı bekleniyor)
 

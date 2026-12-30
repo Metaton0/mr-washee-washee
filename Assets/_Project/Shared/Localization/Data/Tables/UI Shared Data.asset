@@ -1219,6 +1219,46 @@ MonoBehaviour:
     m_Key: orders.package.placeable
     m_Metadata:
       m_Items: []
+  - m_Id: 4514913394991104
+    m_Key: orders.gives.drinks_crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991105
+    m_Key: orders.gives.detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991106
+    m_Key: orders.gives.chip_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991107
+    m_Key: orders.gives.stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991108
+    m_Key: orders.left.drinks_crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991109
+    m_Key: orders.left.detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991110
+    m_Key: orders.left.chip_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991111
+    m_Key: orders.effect.drinks_crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991112
+    m_Key: orders.effect.detergent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394991113
+    m_Key: orders.effect.chip_set
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

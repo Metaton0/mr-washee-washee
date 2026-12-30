@@ -32,6 +32,21 @@ namespace MrWashee.Props
         [Tooltip("Önceden parçalanmış kopya (ağ nesnesi değil; parçalarında Rigidbody olur).")]
         [SerializeField] private GameObject _fracturedPrefab;
 
+        [Tooltip("Görünüşü değişen eşyada (Venue seviyeleri: köhne/düzgün/Cozy masa) o an görünen modelin kırık kopyası. " +
+                 "İlk görünen (renderer'ı açık) seçilir; hiçbiri görünmüyorsa Fractured Prefab.")]
+        [SerializeField] private List<DebrisVariant> _variants = new List<DebrisVariant>();
+
+        /// <summary>Bir görünüşün kırık kopyası: <see cref="Model"/> görünürken enkaz onun yerinde ve şeklinde açılır.</summary>
+        [Serializable]
+        public sealed class DebrisVariant
+        {
+            [Tooltip("Intact altındaki görünüş modeli (FBX örneğinin kökü). Enkaz bu çerçeveye konur.")]
+            public Transform Model;
+
+            [Tooltip("Bu modelden kesilmiş parçalar (ağ nesnesi değil; parçalarında Rigidbody).")]
+            public GameObject Fractured;
+        }
+
         private readonly SyncVar<bool> _broken = new SyncVar<bool>();
         private PropDamage _damage;
         private NetworkObject _networkObject;
@@ -57,6 +72,40 @@ namespace MrWashee.Props
         {
             player = _breaker;
             return _hasBreaker;
+        }
+
+        public IReadOnlyList<DebrisVariant> Variants => _variants;
+
+        /// <summary>
+        /// Enkazın kopyası ve yeri: görünen ilk görünüşün kırık kopyası, yoksa genel kopya. Kırılma sağlam modeli kapatmadan
+        /// önce seçilir (renderer'ın kendi açık/kapalı durumuna bakılır, nesnenin etkinliğine değil).
+        /// </summary>
+        public void ChooseDebris(out GameObject fractured, out Transform pose)
+        {
+            foreach (var variant in _variants)
+            {
+                if (variant == null || variant.Model == null || variant.Fractured == null)
+                {
+                    continue;
+                }
+
+                var shown = false;
+                foreach (var r in variant.Model.GetComponentsInChildren<Renderer>(true))
+                {
+                    // TierOnly gizlerken forceRenderingOff yazar; FishNet gizlinin enabled'ını geri açabilir.
+                    shown |= r.enabled && !r.forceRenderingOff;
+                }
+
+                if (shown)
+                {
+                    fractured = variant.Fractured;
+                    pose = variant.Model;
+                    return;
+                }
+            }
+
+            fractured = _fracturedPrefab;
+            pose = _intact != null ? _intact.transform : transform;
         }
 
         private PropDamage Damage => _damage ??= new PropDamage(_definition.CreateRules());
@@ -232,7 +281,8 @@ namespace MrWashee.Props
         [ObserversRpc]
         private void Shatter(Vector3 direction)
         {
-            DebrisField.Spawn(_fracturedPrefab, _intact != null ? _intact.transform : transform, direction, _config);
+            ChooseDebris(out var fractured, out var pose);
+            DebrisField.Spawn(fractured, pose, direction, _config);
         }
 
         private void OnBrokenChanged(bool previous, bool next, bool asServer) => ApplyBroken(next);

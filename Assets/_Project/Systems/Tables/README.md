@@ -31,6 +31,7 @@ Gazino masaları: eski müşteri oturur, masa kirli para üretir, başında oyun
 - `TryAddTable()` geliştirmeyle (Upgrades) bir masa açar; sınır `TableConfig` en fazla masa.
 - Koltuk: `CustomerRouted.SlotIndex` (Customers'ın ayırdığı koltuk) açık ve boşsa o, değilse ilk boş koltuk. Oturunca/kalkınca `CustomerSeated`/`CustomerUnseated` (C# olayı, hile sistemi dinler).
 - > **Öneri (#159):** Az oynayan tip masaya payı kadar para bırakır (`TableConfig` > `_playShares`; obur misafir 0,1). Koltuğu yine kaplar.
+- > **Öneri:** Siparişle gelen çip takımı varken oynanan el başına `TableConfig` > `_chipSetBonus` eklenir (`UseSupplies`, [docs/26](../../../../docs/26-mekan-ve-siparis.md#sarf-malzemeleri)).
 - > **Öneri:** Oyuncu algılama `CharacterController` ile; müşteriler `NavMeshAgent` kullandığı için sayılmaz.
 
 ## Hileciler (#15)
