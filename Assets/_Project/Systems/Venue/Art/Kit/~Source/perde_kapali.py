@@ -187,7 +187,12 @@ def doku():
                 for j in range(30):
                     a = int((j + 0.12) / 30 * GEN)
                     cikti[y - 1:y + 2, a:a + int(0.55 / 30 * GEN)] = (214, 178, 104)
-        Image.fromarray(np.clip(cikti, 0, 255).astype(np.uint8)).save(os.path.join(bake, "CurtainCloth" + k + ".png"), optimize=True)
+        son = Image.fromarray(np.clip(cikti, 0, 255).astype(np.uint8))
+        if k == "_M":
+            # Alfa parlaklıktır (URP Lit); atılırsa kadife ayna gibi yansıtır.
+            alfa = np.asarray(Image.open(os.path.join(bake, "CurtainDoor_M.png")).convert("RGBA"))[..., 3]
+            son.putalpha(int(alfa[int(0.10 * h):int(0.25 * h), int(0.60 * w):int(0.68 * w)].mean()))
+        son.save(os.path.join(bake, "CurtainCloth" + k + ".png"), optimize=True)
 
 
 def kumas():
