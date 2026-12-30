@@ -60,6 +60,8 @@
 > - Ses: dolap açıkken çamaşırhaneden müzik en az %60 açıklıkla duyulur (`AudioConfig.OpenPassageAudibility`); kapalıyken eski derinlik kuralı.
 > - Arkaya bakan polis kapalı dolabı raf sanır, açık dolaptan gazinoyu bulur ([04 · Alarm](04-sistemler.md#alarm)).
 > - Yapılmadı: kırılabilir dolap (60 ₺). Props görevine kaldı.
+>
+> **Öneri (#199):** Çamaşırhanenin giriş kapısı menteşeli ve yaylıdır: üstüne yürüyünce öbür yana açılır, bırakınca sallanarak kapanır. Karakterler kanada takılmaz, fırlatılan eşya savurur. Fizik host'ta. Depo girişinde perde kalır.
 
 ## 3. Build modu ve duvar yıkma
 
