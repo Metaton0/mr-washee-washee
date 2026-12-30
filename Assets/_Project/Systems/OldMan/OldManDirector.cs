@@ -69,6 +69,21 @@ namespace MrWashee.OldMan
         /// <summary>Şu an tezgahta bir ziyaret var mı?</summary>
         public bool IsVisiting => _active != null;
 
+        /// <summary>
+        /// Anahtarları veren yaşlı adam hâlâ burada, gün beklemeli mi (docs/05, 1. gün)? Konuşma bitince değil, kapıdan
+        /// çıkınca (<see cref="ReportGone"/>) ya da gün kapanınca biter.
+        /// </summary>
+        public bool HoldsOpening { get; private set; }
+
+        /// <summary>Sahne: yaşlı adam mekandan çıktı.</summary>
+        public void ReportGone()
+        {
+            if (_active == null)
+            {
+                HoldsOpening = false;
+            }
+        }
+
         public string ActiveVisitId => _active?.VisitId;
 
         /// <summary>Şu an söylenen cümlenin sırası; ziyaret yoksa -1.</summary>
@@ -184,6 +199,8 @@ namespace MrWashee.OldMan
                 Begin(_pending.Dequeue());
                 Finish(default, fromConversation: false);
             }
+
+            HoldsOpening = false;
         }
 
         private void Enqueue(OldManVisitSpec visit)
@@ -212,6 +229,7 @@ namespace MrWashee.OldMan
         {
             _active = visit;
             ActiveLineIndex = -1;
+            HoldsOpening |= visit.GivesKeys;
             _bus.Publish(new OldManArrived(visit.VisitId));
             Say(0);
         }

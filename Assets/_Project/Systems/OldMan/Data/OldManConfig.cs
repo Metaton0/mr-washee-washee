@@ -13,6 +13,26 @@ namespace MrWashee.OldMan
         [Tooltip("Bir cümle en az bu kadar saniye ekranda kalmadan sonrakine geçilmez (iki oyuncu aynı anda E'ye basarsa cümle atlanmasın).")]
         [Min(0f)] [SerializeField] private float _minLineSeconds = 0.5f;
 
+        [Header("Yürüme")]
+        [Tooltip("Sokakta belirdiği ve kaybolduğu yerin kapıya uzaklığı (m).")]
+        [Min(0.5f)] [SerializeField] private float _streetDistance = 3f;
+
+        [Min(0.1f)] [SerializeField] private float _walkSpeed = 1.1f;
+
+        [Tooltip("Yerine varınca oyunculara dönme hızı (derece/sn).")]
+        [Min(1f)] [SerializeField] private float _turnSpeed = 240f;
+
+        [Tooltip("Bu sürede varamazsa (yolu kapalı) beklemez: girerken yerine geçer, çıkarken kaybolur (sn).")]
+        [Min(1f)] [SerializeField] private float _walkGiveUpSeconds = 25f;
+
+        public float StreetDistance => _streetDistance;
+
+        public float WalkSpeed => _walkSpeed;
+
+        public float TurnSpeed => _turnSpeed;
+
+        public float WalkGiveUpSeconds => _walkGiveUpSeconds;
+
         public float MinLineSeconds => _minLineSeconds;
 
         public IReadOnlyList<OldManVisitDefinition> Visits => _visits;

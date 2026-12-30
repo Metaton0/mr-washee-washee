@@ -22,3 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ea531f1587a2843419fd69001aa4de82, type: 2}
   - {fileID: 11400000, guid: ec972c5f35c432a4baa4af9be9457d38, type: 2}
   _minLineSeconds: 0.5
+  _streetDistance: 3
+  _walkSpeed: 1.1
+  _turnSpeed: 240
+  _walkGiveUpSeconds: 25

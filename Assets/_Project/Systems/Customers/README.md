@@ -79,6 +79,8 @@ Tip id'leri (kayıt ve olaylarda bu durur): `laundry` (çamaşır müşterisi), 
 
 > **Öneri:** Ölçekli adet en yakın tam sayıya yuvarlanır, tabloda 0'dan büyükse en az 1. Oyuncu sayısı oturum rehberinden (`ISessionDirectory.PlayerCount`), yoksa bağlı istemci sayısından.
 
+`CustomerDirector.HoldArrivalsWhile(koşul)` (oturum bağlar): koşul doğruyken geliş saati durur; 1. gün yaşlı adam gidince plan baştan işler, bekleyenler birden gelmez.
+
 > **Öneri:** Gelişler gün başından 10 sn sonra başlar, son geliş açık sürenin %85'inde (son müşteri kapanıştan önce işini bitirsin). Tablo dışındaki günler son satırı tekrarlar.
 
 > **Öneri:** Hizmet süreleri: çamaşır müşterisi makine başında 60-80 sn (yıkama 60 sn, docs/10), eski müşteri masada 120-180 sn (docs/10). Makine sayısı 3 (docs/10 başlangıç), masa 2 (3. masa 1. gün sonunda alınır); Machines/Tables sistemleri gelince bu sayılar onlardan gelir. Masa başına 4 koltuk, masa merkezinden 1,3 m.

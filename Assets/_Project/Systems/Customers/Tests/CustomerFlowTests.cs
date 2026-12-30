@@ -75,6 +75,23 @@ namespace MrWashee.Customers.Tests
         }
 
         [Test]
+        public void HeldArrivals_NobodyComes_ThenThePlanStartsFromTheBeginning()
+        {
+            var flow = Create();
+            flow.ArrivalsHeld = true;
+            flow.StartDay(1, Plan((10f, "laundry"), (100f, "regular")));
+            flow.Tick(500f, false);
+            Assert.IsEmpty(_spawned);
+            Assert.AreEqual(0f, flow.Elapsed);
+
+            flow.ArrivalsHeld = false;
+            flow.Tick(9f, false);
+            Assert.IsEmpty(_spawned);
+            flow.Tick(2f, false);
+            Assert.AreEqual(1, _spawned.Count, "Bekleyen müşteriler yığılıp birden gelmez.");
+        }
+
+        [Test]
         public void BoundFlow_UsesLateDecorWithoutMachines()
         {
             var flow = Create();

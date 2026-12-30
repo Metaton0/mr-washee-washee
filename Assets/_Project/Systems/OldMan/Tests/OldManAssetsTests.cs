@@ -71,5 +71,18 @@ namespace MrWashee.OldMan.Tests
             Assert.IsNotNull(prefab.GetComponentInChildren<TMPro.TMP_Text>());
             Assert.IsNotNull(prefab.GetComponentInChildren<UnityEngine.Collider>());
         }
+
+        [Test]
+        public void Prefab_WalksOnTheHost_AndClientsFollow()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<OldManNpc>(PrefabPath);
+
+            var agent = prefab.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            Assert.IsNotNull(agent);
+            Assert.IsFalse(agent.enabled, "İstemcide NavMesh yok; ajanı yalnızca host açar.");
+            var sync = prefab.GetComponent<FishNet.Component.Transforming.NetworkTransform>();
+            Assert.IsNotNull(sync);
+            Assert.IsFalse(new SerializedObject(sync).FindProperty("_clientAuthoritative").boolValue);
+        }
     }
 }
