@@ -17,18 +17,22 @@ MonoBehaviour:
     price: 120
     quantity: 1
     placeable: 0
+    uses: 12
   - id: detergent
     price: 60
     quantity: 1
     placeable: 0
+    uses: 15
   - id: chip_set
     price: 150
     quantity: 1
     placeable: 0
+    uses: 150
   - id: stool
     price: 80
     quantity: 1
     placeable: 1
+    uses: 1
   _deliveryMinSeconds: 120
   _deliveryMaxSeconds: 240
   _unattendedSeconds: 45

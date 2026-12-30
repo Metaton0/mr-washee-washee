@@ -51,6 +51,7 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 - Bozulma zarı `RunSeed.Derive("Machines")`; aynı tohum aynı bozulmaları üretir.
 - Makine sırası 0'dan: Venue'daki `MachineSlot_N` için `N-1`.
 - > **Öneri:** docs/10 makine sayısını ve 1. gün bozukları `DayDefinition`'a yazıyor; DayCycle'a dokunmamak için şimdilik `MachineConfig`'te.
+- > **Öneri:** Siparişle gelen deterjan varken müşteri yıkaması `MachineConfig` > `_detergentBonus` kadar fazla kazandırır (`UseSupplies`, [docs/26](../../../../docs/26-mekan-ve-siparis.md#sarf-malzemeleri)). Aklama yükü deterjan harcamaz.
 - > **Öneri:** docs/10 "çamaşırhaneci basılı tutar" diyor; oyuncu sistemi tek basış taşıdığı için E tamiri başlatır, 8 sn sonra makine çalışır.
 
 ## Henüz yapılmayanlar (başka görevler)

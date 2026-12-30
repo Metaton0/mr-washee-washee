@@ -41,6 +41,9 @@ namespace MrWashee.Machines
         [Range(0f, 1f)] [SerializeField] private float _selfServiceFeeScale = DefaultSelfServiceFeeScale;
         internal const float DefaultSelfServiceFeeScale = 0.5f;
 
+        [Tooltip("Siparişle gelen deterjanla yapılan yıkamanın ek temiz ücreti (₺; öneri). Kutuda kaç yıkama olduğu OrdersConfig'te.")]
+        [Min(0)] [SerializeField] private int _detergentBonus = 8;
+
         public int MachineCount => _machineCount;
         public int MaxMachines => Mathf.Max(_machineCount, _maxMachines);
         public int BrokenOnFirstDay => _brokenOnFirstDay;
@@ -51,7 +54,7 @@ namespace MrWashee.Machines
 
         public MachineRules CreateRules(EconomyConfig economy) => new MachineRules(
             _machineCount, Mathf.Min(_brokenOnFirstDay, _machineCount), _washCycleSeconds, _breakChancePerCycle, _repairSeconds,
-            economy != null ? economy.LaundryFee : 0, MaxMachines, _selfServiceFeeScale);
+            economy != null ? economy.LaundryFee : 0, MaxMachines, _selfServiceFeeScale, _detergentBonus);
 
         /// <summary>Makineleri kurar. Bozulma zarı oyunun tohumundan (<c>"Machines"</c> alt dizisi).</summary>
         public LaundromatMachines CreateMachines(EconomyConfig economy, EventBus bus, Treasury treasury, bool isAuthority, RunSeed seed) =>

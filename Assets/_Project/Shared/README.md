@@ -33,6 +33,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Tests/SaveableTests.cs`             | `ISaveable` gidiş-dönüş, bilinmeyen/eksik alan EditMode testleri.      |
 | `Tests/NetworkEventsTests.cs`        | Ağ olayları ve `PlayerId` EditMode testleri.                           |
 | `Economy/MoneyKind.cs`               | Para türü: `Clean` (temiz) ve `Dirty` (kirli). Sayıları sabit.         |
+| `Economy/ISupplies.cs` | Depodaki sarf malzemesi (Orders uygular; Bar, Machines, Tables harcar) ve sabit id'leri (`SupplyIds`). |
 | `Events/EconomyEvents.cs`            | `MoneyChanged`: bakiye değişti (tür, fark, kalem kimliği, yeni bakiyeler). |
 | `Tests/EconomyEventsTests.cs`        | `MoneyChanged` ve `MoneyKind` EditMode testleri.                       |
 | `Events/OrderEvents.cs`              | Gün içi sipariş (#142, Orders): `OrderPlaced`, `OrderDelivered`, `OrderStolen`, `OrderRecovered`, `OrderLost`, `OrderOpened`. |

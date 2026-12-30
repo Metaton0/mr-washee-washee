@@ -10,7 +10,7 @@ namespace MrWashee.Tables
     public sealed class TableRules
     {
         public TableRules(int startingTables, int maxTables, int seatsPerTable, float payoutIntervalSeconds, int incomePerSeatPerInterval, float attendedBonus,
-            IReadOnlyDictionary<string, float> playShares = null)
+            IReadOnlyDictionary<string, float> playShares = null, int chipSetBonus = 0)
         {
             if (maxTables < 1)
             {
@@ -49,6 +49,7 @@ namespace MrWashee.Tables
             IncomePerSeatPerInterval = incomePerSeatPerInterval;
             AttendedBonus = attendedBonus;
             _playShares = playShares;
+            ChipSetBonus = Math.Max(0, chipSetBonus);
         }
 
         private readonly IReadOnlyDictionary<string, float> _playShares;
@@ -56,6 +57,9 @@ namespace MrWashee.Tables
         /// <summary>Bu tipin ne kadar oynadığı (1 = sıradan müşteri, 0,1 = on elde bir). Masa geliriyle çarpılır (öneri, #159).</summary>
         public float PlayShareOf(string typeId) =>
             typeId != null && _playShares != null && _playShares.TryGetValue(typeId, out var share) ? Math.Max(0f, share) : 1f;
+
+        /// <summary>Siparişle gelen çip takımıyla oynanan el başına ek kirli gelir (₺; öneri).</summary>
+        public int ChipSetBonus { get; }
 
         public int StartingTables { get; }
 

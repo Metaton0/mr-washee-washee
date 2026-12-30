@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
 
@@ -22,15 +23,17 @@ namespace MrWashee.Orders
             [Min(1)] public int quantity = 1;
             [Tooltip("Build modunda yerleştirilen eşya (tabure, masa…); değilse sarf (stoğa girer).")]
             public bool placeable;
+            [Tooltip("Sarf malzemesinin bir adedi kaç kez kullanılır (içki, yıkama, el). Etkisi Bar, Machines ve Tables ayarında.")]
+            [Min(1)] public int uses = 1;
         }
 
         [Header("Katalog (Öneri: docs/26 §4)")]
         [SerializeField]
         private List<CatalogEntry> _catalog = new List<CatalogEntry>
         {
-            new CatalogEntry { id = "drinks_crate", price = 120, quantity = 1 },
-            new CatalogEntry { id = "detergent", price = 60, quantity = 1 },
-            new CatalogEntry { id = "chip_set", price = 150, quantity = 1 },
+            new CatalogEntry { id = SupplyIds.DrinksCrate, price = 120, quantity = 1, uses = 12 },
+            new CatalogEntry { id = SupplyIds.Detergent, price = 60, quantity = 1, uses = 15 },
+            new CatalogEntry { id = SupplyIds.ChipSet, price = 150, quantity = 1, uses = 150 },
             new CatalogEntry { id = "stool", price = 80, quantity = 1, placeable = true }
         };
 
@@ -114,7 +117,7 @@ namespace MrWashee.Orders
             {
                 if (entry != null && !string.IsNullOrEmpty(entry.id))
                 {
-                    list.Add(new OrderCatalogItem(entry.id, entry.price, entry.quantity, entry.placeable));
+                    list.Add(new OrderCatalogItem(entry.id, entry.price, entry.quantity, entry.placeable, entry.uses));
                 }
             }
 

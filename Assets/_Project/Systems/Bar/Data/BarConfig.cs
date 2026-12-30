@@ -41,6 +41,9 @@ namespace MrWashee.Bar
         [Tooltip("Barda bekleyenin geliri kaç saniyede bir yazılır.")]
         [Min(0.1f)] [SerializeField] private float _barWaitSeconds = 10f;
 
+        [Tooltip("Siparişle gelen içki kasasından verilen içkinin ek kirli geliri (₺; öneri). Kasada kaç içki olduğu OrdersConfig'te.")]
+        [Min(0)] [SerializeField] private int _crateDrinkBonus = 20;
+
         /// <summary>Bir müşteri tipinin ikram satırı.</summary>
         [Serializable]
         public struct AppetiteRow
@@ -76,6 +79,6 @@ namespace MrWashee.Bar
         }
 
         public BarRules CreateRules() => new BarRules(_drinkPrice, _drinkMoodGain, _drinkPlayTimeBonus, _maxEffectiveDrinks,
-            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable, Appetites(), _barWaitIncome, _barWaitSeconds);
+            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable, Appetites(), _barWaitIncome, _barWaitSeconds, _crateDrinkBonus);
     }
 }

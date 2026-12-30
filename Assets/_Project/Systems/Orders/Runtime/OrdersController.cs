@@ -263,16 +263,22 @@ namespace MrWashee.Orders
             }
 
             var item = Book.Find(package.OrderId).Item;
-            RpcOpened(package.transform.position, item.Id, item.Quantity, item.Placeable);
+            RpcOpened(package.transform.position, item.Id, item.Quantity, item.Placeable, item.Uses);
             _packages.Remove(package.OrderId);
             Despawn(package.gameObject);
         }
 
         /// <summary>Paketten ne çıktığı ve nereye gittiği herkese görünür (oyun testi: "açtım, bir şey demedi").</summary>
         [ObserversRpc(RunLocally = true)]
-        private void RpcOpened(Vector3 point, string itemId, int quantity, bool placeable)
+        private void RpcOpened(Vector3 point, string itemId, int quantity, bool placeable, int uses)
         {
             var text = string.Format(Loc.Get(LocTables.UI, _config.OpenedKey(placeable)), Loc.Get(LocTables.UI, "orders.item." + itemId), quantity);
+            if (!placeable)
+            {
+                // Ne işe yaradığını da söyler: "sıradaki 12 içki daha pahalı".
+                text += "\n" + string.Format(Loc.Get(LocTables.UI, "orders.effect." + itemId), quantity * uses);
+            }
+
             OrderBubble.At(point, text, _config.PackageSpeechHeight, _config);
         }
 

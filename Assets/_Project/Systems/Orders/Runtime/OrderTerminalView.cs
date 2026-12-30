@@ -80,7 +80,7 @@ namespace MrWashee.Orders
                 _root.SetActive(true);
             }
 
-            SetText(_title, Loc.Get(LocTables.UI, "orders.terminal.title"));
+            SetText(_title, Title());
             SetText(_hint, Loc.Get(LocTables.UI, "orders.terminal.hint"));
             SetText(_closeLabel, Loc.Get(LocTables.UI, "orders.terminal.close"));
             SetText(_status, string.Empty);
@@ -154,20 +154,24 @@ namespace MrWashee.Orders
                 return;
             }
 
-            var rules = config.CreateRules();
-            var minutesMin = Mathf.RoundToInt(rules.DeliveryMinSeconds / 60f);
-            var minutesMax = Mathf.RoundToInt(rules.DeliveryMaxSeconds / 60f);
             foreach (var item in config.CreateCatalog())
             {
                 var row = Instantiate(_rowTemplate, _rowsParent);
                 row.gameObject.SetActive(true);
                 var id = item.Id;
                 row.Set(ItemName(id),
-                    Format("orders.terminal.row", item.Price, minutesMin, minutesMax),
+                    Format("orders.terminal.row", item.Price, Format("orders.gives." + id, item.Quantity * item.Uses)),
                     Loc.Get(LocTables.UI, "orders.terminal.order"),
                     () => _onOrder?.Invoke(id, _insured));
                 _rows.Add(row);
             }
+        }
+
+        private string Title()
+        {
+            var rules = _controller != null && _controller.Config != null ? _controller.Config.CreateRules() : null;
+            return rules == null ? string.Empty : Format("orders.terminal.title",
+                Mathf.RoundToInt(rules.DeliveryMinSeconds / 60f), Mathf.RoundToInt(rules.DeliveryMaxSeconds / 60f));
         }
 
         private void ToggleInsurance()
@@ -195,7 +199,7 @@ namespace MrWashee.Orders
             var parts = new List<string>();
             foreach (var pair in snapshot.Stock)
             {
-                parts.Add(ItemName(pair.Key) + " ×" + pair.Value.ToString(CultureInfo.InvariantCulture));
+                parts.Add(Format("orders.left." + pair.Key, pair.Value));
             }
 
             var text = new StringBuilder();

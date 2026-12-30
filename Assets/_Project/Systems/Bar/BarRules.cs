@@ -11,7 +11,7 @@ namespace MrWashee.Bar
     {
         public BarRules(int drinkPrice, float drinkMoodGain, float drinkPlayTimeBonus, int maxEffectiveDrinks,
             int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable, IEnumerable<BarAppetite> appetites = null,
-            int barWaitIncome = 0, float barWaitSeconds = 10f)
+            int barWaitIncome = 0, float barWaitSeconds = 10f, int crateDrinkBonus = 0)
         {
             if (drinkPrice < 0)
             {
@@ -48,6 +48,7 @@ namespace MrWashee.Bar
                 throw new ArgumentOutOfRangeException(nameof(barWaitIncome), "Barda bekleyenin geliri negatif, aralığı sıfır olamaz.");
             }
 
+            CrateDrinkBonus = Math.Max(0, crateDrinkBonus);
             BarWaitIncome = barWaitIncome;
             BarWaitSeconds = barWaitSeconds;
             DrinkPrice = drinkPrice;
@@ -79,6 +80,9 @@ namespace MrWashee.Bar
         public int BarWaitIncome { get; }
 
         public float BarWaitSeconds { get; }
+
+        /// <summary>Siparişle gelen kasadan verilen içkinin ek kirli geliri (₺; öneri).</summary>
+        public int CrateDrinkBonus { get; }
 
         /// <summary>İçki başına kirli gelir (₺). docs/10: 15.</summary>
         public int DrinkPrice { get; }
