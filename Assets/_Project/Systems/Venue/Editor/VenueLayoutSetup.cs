@@ -20,7 +20,7 @@ namespace MrWashee.Venue.Editor
     /// <item>Depo, Laundromat prefab'ının <c>Depot</c> çocuğudur (yeni alt sahne açmamak için: build ayarlarına dokunulmaz).</item>
     /// <item>Bir kerelik: eski düzendeki nesneleri (yer işaretleri, yer tutucular, bar, ışıklar ve Venue sahnesindeki
     /// mobilya/makine/masa) <see cref="VenueLayout.LegacyDelta"/> ile taşır. <see cref="VenueLayoutConfig.LegacyMigrated"/> işaretlenir.</item>
-    /// <item>Venue sahnesine dönen dolabı (<c>Depot_Cabinet</c>, ağ nesnesi) ve perde boğukluğunu (<c>Audio_CurtainMuffle</c>) koyar;
+    /// <item>Venue sahnesine perde boğukluğunu (<c>Audio_CurtainMuffle</c>) koyar, eski dönen dolap kaldıysa siler (#203);
     /// müşteri NavMesh sınırını büyütür.</item>
     /// </list>
     /// </remarks>
@@ -33,7 +33,7 @@ namespace MrWashee.Venue.Editor
         public const string BarPath = "Assets/_Project/Systems/Venue/Prefabs/Bar.prefab";
         public const string LightsPath = "Assets/_Project/Systems/Venue/Prefabs/VenueLights.prefab";
         public const string MuffleAudioPath = "Assets/_Project/Audio/Prefabs/Audio_CurtainMuffle.prefab";
-        public const string CabinetName = "Depot_Cabinet";
+        public const string OldCabinetName = "Depot_Cabinet";
         public const string MuffleName = "Audio_CurtainMuffle";
         public const string DepotName = "Depot";
 
@@ -196,7 +196,7 @@ namespace MrWashee.Venue.Editor
                 }
             }
 
-            BuildCabinet(scene, layout, AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath));
+            DestroyRoots(scene, OldCabinetName); // Girişte artık perde var (CozyKitConfig, #203).
             EnsureMuffle(scene);
             WidenNavigation(scene, layout, AssetDatabase.LoadAssetAtPath<VenueLayoutConfig>(ConfigPath));
             EnsureTexts();
@@ -434,40 +434,6 @@ namespace MrWashee.Venue.Editor
             lamp.color = new Color(1f, 0.86f, 0.66f);
         }
 
-        // ---- Dolap ----
-
-        private static void BuildCabinet(Scene scene, VenueLayout l, VenueLayoutConfig c)
-        {
-            DestroyRoots(scene, CabinetName);
-            var hinge = new Vector3(l.PassageX - c.CabinetWidth / 2f, 0f, l.CasinoStartZ);
-            var root = new GameObject(CabinetName);
-            SceneManager.MoveGameObjectToScene(root, scene);
-            root.transform.position = hinge;
-            root.AddComponent<NetworkObject>();
-            var cabinet = root.AddComponent<SecretCabinet>();
-
-            var leaf = new GameObject("Leaf").transform;
-            leaf.SetParent(root.transform, false);
-            var wood = Mat("Greybox_Wood");
-            var panelDepth = c.WallThickness + 0.1f;
-            BoxLocal(leaf, "Panel", new Vector3(c.CabinetWidth / 2f, c.DoorHeight / 2f, 0f), new Vector3(c.CabinetWidth - 0.02f, c.DoorHeight, panelDepth), wood);
-
-            // Depo yüzü: raf görünümü (raflar ve kutular), dolap olduğu anlaşılmasın.
-            var counter = Mat("Greybox_Counter");
-            for (var i = 0; i < 4; i++)
-            {
-                var y = 0.35f + i * 0.55f;
-                BoxLocal(leaf, "ShelfBoard_" + (i + 1), new Vector3(c.CabinetWidth / 2f, y, -panelDepth / 2f - 0.12f), new Vector3(c.CabinetWidth - 0.1f, 0.04f, 0.24f), wood);
-                BoxLocal(leaf, "Box_" + (i + 1), new Vector3(c.CabinetWidth / 2f + (i % 2 == 0 ? -0.35f : 0.3f), y + 0.15f, -panelDepth / 2f - 0.12f),
-                    new Vector3(0.35f, 0.26f, 0.2f), counter);
-            }
-
-            var so = new SerializedObject(cabinet);
-            so.FindProperty("_config").objectReferenceValue = c;
-            so.FindProperty("_leaf").objectReferenceValue = leaf;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         private static void EnsureMuffle(Scene scene)
         {
             foreach (var root in scene.GetRootGameObjects())
@@ -620,13 +586,6 @@ namespace MrWashee.Venue.Editor
                 go.GetComponent<MeshRenderer>().sharedMaterial = material;
             }
 
-            return go;
-        }
-
-        private static GameObject BoxLocal(Transform parent, string name, Vector3 localCenter, Vector3 size, Material material)
-        {
-            var go = Box(parent, name, Vector3.zero, size, material);
-            go.transform.localPosition = localCenter;
             return go;
         }
 

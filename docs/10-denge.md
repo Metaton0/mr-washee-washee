@@ -287,7 +287,6 @@ Rol kilidi yok ([docs/02](02-roller.md), karar Ferhat 2026-12-19): her oyuncu he
 | VIP oda | 3.000 ₺ temiz, 10. gün sonu | aynı |
 | İkinci depo | 800 ₺ temiz, 8. gün sonu | aynı |
 | Yıkım günü şüphesi | +10 | `RoomDefinition.suspicionOnBuild` |
-| Depo dolabı tamiri | 60 ₺ | `BreakablePropDefinition` |
 
 ### Sipariş ve hırsız (`OrdersConfig`)
 

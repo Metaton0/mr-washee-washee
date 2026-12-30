@@ -251,6 +251,11 @@ MonoBehaviour:
     _position: {x: -2.5, y: 3.2, z: 2.5}
     _yaw: 0
     _collider: 0
+  - _model: CurtainDoor
+    _room: depot
+    _position: {x: 3, y: 0, z: 4}
+    _yaw: 180
+    _collider: 0
   - _model: BoxStack
     _room: depot
     _position: {x: -4, y: 0, z: 3.4}

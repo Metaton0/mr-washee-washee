@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace MrWashee.Venue.Editor
 {
     /// <summary>
-    /// Oyuncunun kullandığı şeylerin (sipariş bilgisayarı, kasa, kapı düğmeleri, dolap, kamera masası, sepet, koli, zarf, şişe,
+    /// Oyuncunun kullandığı şeylerin (sipariş bilgisayarı, kasa, kapı düğmeleri, kamera masası, sepet, koli, zarf, şişe,
     /// kart, fiş) greybox kutularını Blender modelleriyle değiştirir (#159). Çarpışma, tıklama ve ağ bileşenlerine dokunmaz:
     /// eski çizici kapanır, yanına <see cref="ModelName"/> çocuğu eklenir. Tekrar çalıştırılabilir; Siparis, Laundering ya da Cctv
     /// kurulumu yeniden çalıştırılırsa bundan sonra bir kez daha çalıştırılır.
@@ -38,11 +38,6 @@ namespace MrWashee.Venue.Editor
         {
             new Swap { Owner = "Orders_Terminal", Model = "Dev_Terminal", Hide = new[] { "Monitor", "Keyboard" } },
             new Swap { Owner = "Laundering_CashRegister", Model = "Dev_CashRegister", Hide = new[] { "Body" } },
-            new Swap
-            {
-                Owner = "Depot_Cabinet", Path = "Leaf", Model = "Dev_Cabinet", Yaw = 180f,
-                Hide = new[] { "Panel", "ShelfBoard_1", "ShelfBoard_2", "ShelfBoard_3", "ShelfBoard_4", "Box_1", "Box_2", "Box_3", "Box_4" }
-            },
             new Swap { Owner = "Cctv_Monitor", Model = "Dev_CctvDesk", Hide = new[] { "Desk", "Frame" } }
         };
 

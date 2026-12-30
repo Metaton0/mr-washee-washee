@@ -1,8 +1,8 @@
 # Venue
 
-Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dönen dolabının arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
+Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun perdesinin arkasında gazino odası, odanın köşesinde bar. Görsel değil, yerleşim ve ölçek. Assembly: `MrWashee.Venue`. Tasarım: [docs/05](../../../../docs/05-demo-gunler.md#1-gün-anahtarlar), sahne düzeni [docs/14](../../../../docs/14-git-ve-unity.md#çakışma-önleme-kuralları).
 
-> **Durum (#141):** Mekan Faz 2 ölçüsünde ([docs/26](../../../../docs/26-mekan-ve-siparis.md)): genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Eski perde yerine depo kapısı + dönen dolap. Kurulum: `Editor/VenueLayoutSetup.cs` (bkz. aşağıda).
+> **Durum (#141):** Mekan Faz 2 ölçüsünde ([docs/26](../../../../docs/26-mekan-ve-siparis.md)): genişlik 12 m; çamaşırhane z 0-10, depo z 10-14, gazino z 14-25. Çamaşırhane ile gazino arasında depo var. Kurulum: `Editor/VenueLayoutSetup.cs` (bkz. aşağıda).
 >
 > **Durum (#5, #6):** Greybox yerleşim ve yer işaretleri var. `Venue` sahnesinde geçici yürüyücü yerine Player sisteminin `PlayerSpawner`'ı duruyor: lobiden "Oyunu başlat" ile gelinince her oyuncuya karakter doğar; ana menüdeki "Mekanı gez" (#62) ağsız açar, yerel host kurulur ve aynı yoldan tek oyuncu doğar.
 
@@ -12,30 +12,30 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun dön
 
 | Sahne | Prefab | İçerik |
 | ----- | ------ | ------ |
-| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil), `Depot_Cabinet`, `Audio_CurtainMuffle` (Audio prefab'ı) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README); dönen dolap (ağ nesnesi); müzik boğukluğu. |
-| `Venue_Laundromat` | `Laundromat` | 12 × 10 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m) ve iki vitrin, tezgah, bekleme bankı, arka duvarda depo kapısı (x 3, 1,4 m). `Depot` çocuğu: 12 × 4 m depo, raflar, çamaşır torbaları, kargo paketleri; arka duvarında dolap boşluğu (x 3, 1,6 m). |
+| `Venue` | `VenueRoot`, `PlayerSpawner` (Player sistemi, prefab değil), `CustomerDirector` (Customers sistemi, prefab değil), `Audio_CurtainMuffle` (Audio prefab'ı) | Alt sahne yükleyici; oyuncu doğurucu (`PlayerSpawner` + `LocalPlaySession`, bkz. Player README); müşteri akışı ve çalışma anında NavMesh (bkz. Customers README); müzik boğukluğu. |
+| `Venue_Laundromat` | `Laundromat` | 12 × 10 m çamaşırhane, sokak, giriş kapısı (1,4 × 2,3 m) ve iki vitrin, tezgah, bekleme bankı, arka duvarda depo kapısı (x 3, 1,4 m). `Depot` çocuğu: 12 × 4 m depo, raflar, çamaşır torbaları, kargo paketleri; arka duvarında perdeli gazino geçidi (x 3, 1,6 m). |
 | `Venue_BackRoom` | `BackRoom` | 12 × 11 m gazino odası, 3 tahta masa + tabureler. |
 | `Venue_Bar` | `Bar` | Gazinonun sol arka köşesinde bar tezgahı ve raf (arka ve sol duvara yaslı). |
 | `Venue_Lighting` | `VenueLights` | Güneş + odalara nokta ışıklar (çamaşırhane soğuk beyaz, arka oda sıcak). Gerçek zamanlı, bake yok. Depoda loş sıcak `Light_Depot`. |
 
-Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, dolabın boşluğundan gazinoya geçebildiğini kontrol eder (sokak → depo → dolap → gazino).
+Ölçek: tavan 3,2 m; oyuncu kapsülü 1,8 m boy, 0,3 m yarıçap kabul edildi. Test, bu kapsülün sokaktan kapıdan girip depo kapısından depoya, perdeden gazinoya geçebildiğini kontrol eder (sokak → depo → perde → gazino).
 
 ### Depo görünüşü (#170)
 
 `Editor/DepotLookSetup.cs`, menü `MrWashee/Kurulum/Depo görünüşü` (kapalıyken `-executeMethod MrWashee.Venue.Editor.DepotLookSetup.Run`). `Laundromat.prefab` içindeki düz raf ve koli kutularının yalnızca çizimini kapatır, çarpıştırıcıları kalır; `Depot/DepotLook` altına dolu rafları, kolileri, kazanı, kayıp çoraplar panosunu ve lambaları kurar. `Venue Buyut` yeniden çalıştırılırsa ardından bu da çalıştırılır. Modeller: `Art/Kit/~Source/kit_build.py` (`depot_*`).
 
-### Depo ve dönen dolap (#141)
+### Depo ve gazino girişi (#141, #203)
 
-- `Runtime/SecretCabinet.cs` (`NetworkBehaviour`, `IInteractable`, `IPassageState`): E ile döner (açılır/kapanır). Durum `SyncVar`, yalnızca host değiştirir; kapak (`Leaf`) her istemcide yerelde döner. Depo yüzü raf görünümünde.
-- Mantık düz C#: `Layout/CabinetLogic.cs`. Yaklaşan müşteri (etkin `NavMeshAgent`) dolabı kendiliğinden açar, yakında kimse kalmayınca `NpcCloseDelay` sonra kapanır; oyuncunun açtığı dolap açık kalır.
-- `CurtainPassage` yer işareti adını korudu, artık dolabın önünde (3, 0, 14). Perde nesnesi kalktı. Müşteri NavMesh'i ağ nesnelerini saymadığı için dolabın boşluğundan yol geçer.
-- Ses: Audio'nun `CurtainMuffleDriver`'ı `IPassageState`'i bulur; dolap açıkken çamaşırhaneden de müzik az boğuk duyulur.
+- Gazino girişinde (3, 0, 14) çamaşırhanenin iç kapısındaki perdenin aynısı (`CurtainDoor`) durur (karar Ferhat, 2026-12-30). Yeri `CozyKitConfig` `depot` satırında. Hep iki yana açık, çarpıştırıcısız.
+- `CurtainPassage` yer işareti perdenin yerindedir. Müzik boğukluğu yalnızca derinliğe göre değişir.
+- Yeni perde henüz ışık pişirmesine girmedi, ışık probundan aydınlanır; bir sonraki `Cozy Stil` pişirir.
+- Eski dönen dolabın kodu (`SecretCabinet`, `CabinetLogic`) sahnede kullanılmıyor.
 
-> **Öneri:** (1) Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için. (2) Müşteriler dolabı kendiliğinden açar (docs'ta yok; yoksa gazinoya ulaşamazlar). (3) Kırılabilir dolap (60 ₺) yapılmadı; Props görevinde. Arkaya bakan polis dolabın açık olup olmadığına bakar ([Alarm](../Alarm/README.md)).
+> **Öneri:** Depo yeni alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
 
 ### Kurulum (`Editor/VenueLayoutSetup.cs`)
 
-Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, dolabı ve depo ışığını yeniler, UI metinlerini (`venue.cabinet.open/close`) ekler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
+Unity açıkken `MrWashee/Kurulum/Venue Buyut`, kapalıyken `-batchmode -executeMethod MrWashee.Venue.Editor.VenueLayoutSetup.Run`. Tekrar çalıştırılabilir: kabukları (duvar, zemin, tavan) `VenueLayoutConfig` ölçüleriyle baştan kurar, depo ışığını yeniler. **Bir kerelik taşıma:** eski düzendeki yer işaretleri, yer tutucular, bar, ışıklar ve `Venue` sahnesindeki eşyalar `VenueLayout.LegacyDelta` ile yeni yerine kayar (yan duvardakiler duvarla, gazinodakiler +6 m, bar köşesi arka-sol duvara); `VenueLayoutConfig.LegacyMigrated` işaretlenir. `CustomerDirector._navigationBounds` yeni mekanı kapsayacak şekilde büyütülür.
 
 ### Gazino görünüşü (#174)
 
@@ -56,7 +56,7 @@ Mekan küçük başlar (karar Efe, docs/26 §1). İki bölüm L biçimli ara duv
 
 | Oda id'si | Neresi | Baştan açık kalan | Ölçü (`VenueLayoutConfig`) |
 | --------- | ------ | ----------------- | -------------------------- |
-| `room.casino_back` | Gazinonun arka-sağı: 3. masa ve CCTV yeri | Ön bölüm (masa 1 ve 2, yazar kasa, dolap) ve bara giden sol koridor | `_casinoBackStart` 5,4 m, `_casinoBackCorridor` 3,6 m; `CasinoBackArea()`, `CasinoOpenAreas()` |
+| `room.casino_back` | Gazinonun arka-sağı: 3. masa ve CCTV yeri | Ön bölüm (masa 1 ve 2, yazar kasa, gazino girişi) ve bara giden sol koridor | `_casinoBackStart` 5,4 m, `_casinoBackCorridor` 3,6 m; `CasinoBackArea()`, `CasinoOpenAreas()` |
 | `room.laundromat_left` | Çamaşırhanenin sol arkası: bekleme köşesi (sandalyeler, su sebili, şişe rafı) | Tezgahın arkası (iki ucundan girilir), makineler, bekleme adası | `_laundromatLeftStart` 4,85 m, `_laundromatLeftWidth` 3,4 m; `LaundromatLeftArea()` |
 
 - Odayı build modu (Upgrades) açar; sırası ve fiyatı `BuildConfig`'te. Açık odalar her makinede `Layout/VenueRoomState.cs`'te durur; oyun yokken hepsi kapalıdır.
@@ -70,7 +70,7 @@ Her prefab'ta `Anchors` altında boş `Transform`'lar. Adlar `VenueAnchors.cs`'t
 
 | Prefab | Yer işareti | Kullanacak sistem |
 | ------ | ----------- | ----------------- |
-| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` (dolabın önü, z 14) | Entry, Customers, Combat, Audio |
+| `Laundromat` | `EntranceDoor`, `CounterWorker`, `CounterCustomer`, `PasswordNote` (tezgah altı), `CurtainPassage` (gazino girişi, z 14) | Entry, Customers, Combat, Audio |
 | `Laundromat` | `MachineSlot_1..6` (sağ duvar, ön yüz -X) | Machines, Laundering |
 | `Laundromat` | `PlayerSpawn_1..5` | Player, Networking |
 | `Laundromat` | `WaitingChair_1..5` (ortadaki minderli ada) | Customers |
@@ -141,7 +141,7 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 
 ## Cihaz modelleri (#159)
 
-- Oyuncunun kullandığı şeyler artık kutu değil: sipariş bilgisayarı, yazar kasa, dönen dolap, kamera masası, kapı düğmeleri, gün düğmesi, sepet (para çıkınca desteler), koli, zarf, şişe, kart, fiş, sopa.
+- Oyuncunun kullandığı şeyler artık kutu değil: sipariş bilgisayarı, yazar kasa, kamera masası, kapı düğmeleri, gün düğmesi, sepet (para çıkınca desteler), koli, zarf, şişe, kart, fiş, sopa.
 - Modeller `kit_build.py` "Cihazlar" bölümünde (`Dev_*`), bağlama `Editor/DeviceSetup.cs`, menü `MrWashee/Kurulum/Cihaz Modelleri`. Işık pişirmez.
 - Yalnızca görünüş değişir: kutunun çizicisi kapanır, `Model` çocuğu eklenir; collider ve ağ bileşenleri aynı kalır.
 - Siparis, Laundering ya da Cctv kurulumu yeniden çalıştırılırsa bu menü de bir kez daha çalıştırılır.
@@ -159,7 +159,7 @@ Onaylanan stil denemesindeki (stil4) çamaşırhanenin gerçek mekandaki hali: p
 
 ## Mekan kedisi (#145)
 
-> **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino dolabının önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
+> **Öneri:** Çamaşırhanenin kedisi. Gezer, makine üstünde uyur, raftan eşya iter, polis içerideyken gazino perdesinin önüne oturup "nöbet tutar". E ile sevilir (mırlar). Oyun durumunu değiştirmez; ödül ekranına ("kedi sever") bağlamak açık iş.
 
 - **Mantık:** `Cat/CatBrain.cs` (düz C#, durum makinesi: Idle, Walking, Sleeping, Knocking, Guarding, Purring), `Cat/CatSpot.cs`, `Cat/CatRules.cs`.
 - **Beden (#187):** `Cat/CatBody.cs` (düz C#): zeminde yürür, engelin çevresinden dolaşır, öbür odaya `Cat/CatDoor.cs` geçidinden gider. Yüksekteki durağa dibinden (`CatSpot` ayak noktası) çömelip zıplar, inerken önce dibine atlar. Dönmeden yan ya da geri yürümez. İstemci aynı hesabı kendi yapar, host'a yetişir.
