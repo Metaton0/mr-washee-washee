@@ -16,7 +16,8 @@ namespace MrWashee.Venue
         [Min(1f)] [Tooltip("Kumaşın enine açılabildiği oran (kıvrımlar düzleşir).")] public float MaxStretch = 1.15f;
         [Range(0.01f, 1f)] [Tooltip("Kumaşın enine toplanabildiği oran (kıvrımlar sıkışır).")] public float MinWidth = 0.08f;
         [Min(0f)] [Tooltip("Gövdenin çevresinde bırakılan boşluk (m).")] public float Padding = 0.05f;
-        [Min(0.01f)] [Tooltip("Perde, gövde bu kadar yaklaşınca aralanmaya başlar (m).")] public float Reach = 0.22f;
+        [Min(0.02f)] [Tooltip("Gövdenin önden arkaya yarı kalınlığı (m); kumaşa tam burası değer.")] public float ContactDepth = 0.18f;
+        [Min(0.01f)] [Tooltip("Değen gövde kumaşı bu kadar öne iter, sonra kanatlar tam yana kaymış olur (m).")] public float SlipDistance = 0.12f;
         [Range(0f, 1f)] [Tooltip("Geçen gövdenin kumaşı kendi yönünde sürükleme payı.")] public float Drag = 0.65f;
         [Min(0f)] [Tooltip("Koşan biri kumaşa en çok bu hızı verir (m/sn).")] public float MaxDragSpeed = 2.2f;
         [Min(0.05f)] [Tooltip("Kumaş geçiş yönünde en çok bu kadar sürüklenir (m).")] public float MaxSwing = 0.45f;
@@ -55,6 +56,7 @@ namespace MrWashee.Venue
         private readonly int _stride;
         private readonly Vector3[][] _points = new Vector3[Panels][];
         private readonly Vector3[][] _previous = new Vector3[Panels][];
+        private readonly List<CurtainBody> _moving = new();
         private float _time;
         private int _calmSteps;
 
@@ -126,7 +128,7 @@ namespace MrWashee.Venue
             while (_time >= step)
             {
                 _time -= step;
-                Step(step, bodies);
+                Step(step, _time, bodies);
                 moved = true;
             }
 
@@ -137,13 +139,22 @@ namespace MrWashee.Venue
         public bool Touches(Vector3 center, float radius)
         {
             radius = Mathf.Min(radius, _settings.MaxBodyRadius) + _settings.Padding;
-            return Mathf.Abs(center.x) < _outer + radius && Mathf.Abs(center.z) < radius + _settings.Reach + _settings.MaxSwing;
+            return Mathf.Abs(center.x) < _outer + radius && Mathf.Abs(center.z) < radius + _settings.MaxSwing;
         }
 
         private static float Side(int panel) => panel == 0 ? -1f : 1f;
 
-        private void Step(float dt, IReadOnlyList<CurtainBody> bodies)
+        private void Step(float dt, float remaining, IReadOnlyList<CurtainBody> bodies)
         {
+            // Kare uzunsa gövde ara adımlarda yol üstündedir; yoksa koşan biri kumaşın içinden atlar.
+            _moving.Clear();
+            for (var b = 0; b < bodies.Count; b++)
+            {
+                var body = bodies[b];
+                body.Center -= body.Velocity * remaining;
+                _moving.Add(body);
+            }
+
             var kept = Mathf.Pow(_settings.VelocityKept, dt);
             var fall = new Vector3(0f, -9.81f * dt * dt, 0f);
             var fastest = 0f;
@@ -158,17 +169,17 @@ namespace MrWashee.Venue
                     previous[i] = now;
                 }
 
-                for (var b = 0; b < bodies.Count; b++)
+                for (var b = 0; b < _moving.Count; b++)
                 {
-                    DragAlong(p, bodies[b], dt);
+                    DragAlong(p, _moving[b], dt);
                 }
 
                 for (var n = 0; n < _settings.Iterations; n++)
                 {
                     Constrain(points);
-                    for (var b = 0; b < bodies.Count; b++)
+                    for (var b = 0; b < _moving.Count; b++)
                     {
-                        PushAside(p, bodies[b]);
+                        PushAside(p, _moving[b]);
                     }
 
                     KeepInDoorway(p);
@@ -234,20 +245,14 @@ namespace MrWashee.Venue
             return overEnd <= 0f ? radius + _settings.Padding : Mathf.Sqrt(radius * radius - overEnd * overEnd) + _settings.Padding;
         }
 
-        /// <summary>Kanadın bu yükseklikte aralanacağı kenar (ortaya uzaklık). Gövde uzaksa kapalı kenar.</summary>
-        private float OpenEdge(float side, in CurtainBody body, float radius, float z)
-        {
-            var away = Mathf.Abs(z - body.Center.z);
-            var needed = Mathf.Min(side * body.Center.x + radius, _outer - _cellWidth * 0.5f);
-            if (radius <= 0f || needed <= _inner || away >= radius + _settings.Reach)
-            {
-                return _inner;
-            }
+        /// <summary>Gövdenin aynı yükseklikteki yarı kalınlığı: insan yandan daha incedir.</summary>
+        private float DepthAt(in CurtainBody body, float radius) =>
+            radius * Mathf.Min(1f, _settings.ContactDepth / (Mathf.Min(body.Radius, _settings.MaxBodyRadius) + _settings.Padding));
 
-            var t = Mathf.Clamp01((radius + _settings.Reach - away) / _settings.Reach);
-            return Mathf.Lerp(_inner, needed, t * t * (3f - 2f * t));
-        }
-
+        /// <summary>
+        /// Gövde değmeden kumaş kıpırdamaz. Değince kumaş önünde itilir; gövde geçidi aştıkça kanatlar yana kayıp yol verir.
+        /// Gövde ilerledikten sonra arkada kalan kumaş aynı yoldan serbest kalır.
+        /// </summary>
         private void PushAside(int panel, in CurtainBody body)
         {
             var side = Side(panel);
@@ -255,20 +260,35 @@ namespace MrWashee.Venue
             for (var i = _stride; i < points.Length; i++)
             {
                 var p = points[i];
-                var edge = OpenEdge(side, body, RadiusAt(body, p.y), p.z);
-                if (edge <= _inner)
+                var radius = RadiusAt(body, p.y);
+                if (radius <= 0f)
                 {
                     continue;
                 }
 
-                // Kanat akordeon gibi dışa toplanır: her sütunun payı korunur.
-                var share = i % _stride / (float)_settings.Columns;
-                var least = Mathf.Lerp(_outer, edge, share);
-                if (side * p.x < least)
+                var depth = DepthAt(body, radius);
+                var ahead = p.z >= body.Center.z ? 1f : -1f;
+                var carried = ahead * body.Center.z + depth;
+                var needed = Mathf.Min(side * body.Center.x + radius, _outer - _cellWidth * 0.5f);
+                var t = 0f;
+                if (carried > 0f && needed > _inner)
                 {
-                    p.x = side * least;
-                    points[i] = p;
+                    t = Mathf.Clamp01(carried / (depth + _settings.SlipDistance));
+                    // Kanat akordeon gibi dışa toplanır: her sütunun payı korunur.
+                    var edge = Mathf.Lerp(_inner, needed, t * t * (3f - 2f * t));
+                    var least = Mathf.Lerp(_outer, edge, i % _stride / (float)_settings.Columns);
+                    p.x = side * Mathf.Max(side * p.x, least);
                 }
+
+                var across = (p.x - body.Center.x) / radius;
+                var through = (p.z - body.Center.z) / depth;
+                // Tam kaymış kanat (direğe sıkışmış olsa da) artık sürüklenmez.
+                if (t < 1f && across * across + through * through < 1f)
+                {
+                    p.z = body.Center.z + ahead * depth * Mathf.Sqrt(1f - across * across);
+                }
+
+                points[i] = p;
             }
         }
 
@@ -282,7 +302,7 @@ namespace MrWashee.Venue
             {
                 var p = points[i];
                 var radius = RadiusAt(body, p.y);
-                if (radius <= 0f || Mathf.Abs(p.z - body.Center.z) >= radius)
+                if (radius <= 0f || Mathf.Abs(p.z - body.Center.z) >= DepthAt(body, radius) + _settings.Padding)
                 {
                     continue;
                 }

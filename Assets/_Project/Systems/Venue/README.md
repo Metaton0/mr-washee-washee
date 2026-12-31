@@ -40,7 +40,7 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun perd
 
 - Gazino girişinde (3, 0, 14) çamaşırhanenin iç kapısındaki perdenin **kapalı** hali durur (karar Ferhat, 2026-12-30, #203, #209): `CurtainFrame` (çerçeve, boru, halkalar) ve `CurtainCloth` (iki kanat kumaş). Yerleri `CozyKitConfig` `depot` satırlarında, çarpıştırıcı yok.
 - `CurtainPassage` yer işareti perdenin yerindedir. Müzik boğukluğu yalnızca derinliğe göre değişir.
-- Kumaş: `Runtime/ClothCurtain.cs` yakındaki `Rigidbody` ve `CharacterController`'ları bulur, `Layout/CurtainSim.cs` (Verlet noktaları + uzaklık kısıtları, Jakobsen) kanatları yana aralar, `Layout/CurtainSkin.cs` modeli ızgaraya bindirir. Ayarlar `Data/CurtainConfig.asset`. Her makinede kendi başına çalışır, ağa bir şey yazmaz; kimse yokken hesap durur.
+- Kumaş: `Runtime/ClothCurtain.cs` yakındaki `Rigidbody` ve `CharacterController`'ları bulur, `Layout/CurtainSim.cs` (Verlet noktaları + uzaklık kısıtları, Jakobsen) gövde kumaşa **değince** kumaşı öne iter ve kanatları yana kaydırır (yaklaşınca açılmaz, karar Ferhat, 2026-12-31), `Layout/CurtainSkin.cs` modeli ızgaraya bindirir. Ayarlar `Data/CurtainConfig.asset`. Her makinede kendi başına çalışır, ağa bir şey yazmaz; kimse yokken hesap durur.
 - Unity'nin `Cloth` bileşeni kullanılmadı: yalnızca elle atanan küre ve kapsüllere tepki verir, gelen geçen müşteri ve eşya için listeyi sürekli değiştirmek gerekir; geçen kişi kumaşın yanlış tarafında kalınca perde takılır. Bizimki kumaşı hep yana iter, takılmaz.
 - Model ve doku `Art/Kit/~Source/perde_kapali.py` ile `CurtainDoor`'dan üretilir. Işık probundan aydınlanır.
 - Eski dönen dolabın kodu (`SecretCabinet`, `CabinetLogic`) sahnede kullanılmıyor.

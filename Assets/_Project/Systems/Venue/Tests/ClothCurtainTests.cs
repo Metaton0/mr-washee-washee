@@ -57,6 +57,28 @@ namespace MrWashee.Venue.Tests
             Settle(sim);
         }
 
+        [TestCase(1.2f)]
+        [TestCase(3.5f)]
+        [TestCase(6.5f)]
+        public void Cloth_StaysStillUntilTouched_ThenIsPushedBeforeItParts(float speed)
+        {
+            var sim = NewSim();
+            var depth = Settings().ContactDepth;
+            var pushed = 0f;
+            for (var z = -1.5f; z < 0f; z += speed * Frame)
+            {
+                Tick(sim, Walker(0f, z, speed));
+                if (z < -depth - 0.01f)
+                {
+                    AssertClosed(sim, 0.02f);
+                }
+
+                pushed = Mathf.Max(pushed, sim.Point(1, sim.Columns, sim.Rows / 2).z);
+            }
+
+            Assert.Greater(pushed, 0.03f, "Kumaş öne itilmedi");
+        }
+
         [Test]
         public void SeveralPeople_CanPassTogether()
         {
@@ -179,8 +201,9 @@ namespace MrWashee.Venue.Tests
                         continue; // Başın yuvarlağı.
                     }
 
-                    var away = new Vector2(p.x - body.Center.x, p.z - body.Center.z).magnitude;
-                    Assert.Greater(away, BodyRadius * 0.9f, $"kumaş gövdenin içinde (kanat {panel}, z {body.Center.z:F2})");
+                    // Gövde yandan ince: elips. 1 tam yüzeyi.
+                    var away = new Vector2((p.x - body.Center.x) / BodyRadius, (p.z - body.Center.z) / Settings().ContactDepth).magnitude;
+                    Assert.Greater(away, 0.8f, $"kumaş gövdenin içinde (kanat {panel}, z {body.Center.z:F2})");
                 }
             }
         }

@@ -21,7 +21,8 @@ MonoBehaviour:
     MaxStretch: 1.15
     MinWidth: 0.08
     Padding: 0.05
-    Reach: 0.22
+    ContactDepth: 0.18
+    SlipDistance: 0.12
     Drag: 0.65
     MaxDragSpeed: 2.2
     MaxSwing: 0.45
