@@ -126,13 +126,13 @@ namespace MrWashee.Venue.Tests
         }
 
         [Test]
-        public void CasinoEntrance_HasTheSameCurtainAsTheLaundromatDoor()
+        public void CasinoEntrance_HasTheLaundromatCurtain_DrawnClosed()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(LaundromatPath);
             var curtains = new List<Transform>();
             foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
             {
-                if (t.name == "CurtainDoor" && t.parent.name.StartsWith(CozyKitSetup.KitRootName))
+                if ((t.name == "CurtainDoor" || t.name == "CurtainFrame") && t.parent.name.StartsWith(CozyKitSetup.KitRootName))
                 {
                     curtains.Add(t);
                 }
@@ -142,12 +142,12 @@ namespace MrWashee.Venue.Tests
             Assert.AreEqual(2, curtains.Count, "Depo kapısı ve gazino girişi");
             Assert.AreEqual(0f, Vector3.Distance(new Vector3(3f, 0f, 10f), curtains[0].position), 0.01f);
             Assert.AreEqual(0f, Vector3.Distance(new Vector3(3f, 0f, 14f), curtains[1].position), 0.01f);
-            Assert.AreSame(Mesh(curtains[0]), Mesh(curtains[1]));
+            Assert.AreEqual("CurtainDoor", curtains[0].name, "Depo kapısındaki perde iki yana açık kalır");
+            Assert.AreEqual("CurtainFrame", curtains[1].name, "Gazino girişindeki perde kapalıdır");
+            Assert.AreSame(curtains[0].GetComponent<MeshRenderer>().sharedMaterial, curtains[1].GetComponent<MeshRenderer>().sharedMaterial);
             Assert.AreEqual(0f, Quaternion.Angle(curtains[0].rotation, curtains[1].rotation), 0.1f);
             Assert.IsNull(curtains[1].GetComponentInChildren<Collider>(true), "Perde geçişi kapatmaz.");
         }
-
-        private static Mesh Mesh(Transform t) => t.GetComponentInChildren<MeshFilter>(true).sharedMesh;
 
         [Test]
         public void VenueScene_HasNoCabinetAtTheCasinoEntrance()

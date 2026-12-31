@@ -549,10 +549,10 @@
     },
     {
       "id": "casino_curtain",
-      "ad": "Gazino girişindeki perde (çamaşırhanenin iç kapısındakiyle aynı)",
+      "ad": "Gazino girişindeki kapalı perde (çamaşırhanenin iç kapısındakinin kapalı hali)",
       "oda": "depo",
       "olcu": "1,6 × 2,3 m",
-      "etkilesim": "yok (hep açık, içinden geçilir)",
+      "etkilesim": "yok (içinden geçilir, kumaş aralanır)",
       "gun": 1,
       "prefab": "Systems/Venue/Prefabs/Laundromat.prefab",
       "yerlesim": "mekan",

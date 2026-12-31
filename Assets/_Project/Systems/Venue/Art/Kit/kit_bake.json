@@ -301,7 +301,16 @@
    "maske": "CurtainDoor",
    "boy": 2048,
    "modeller": [
-    "CurtainDoor"
+    "CurtainDoor",
+    "CurtainFrame"
+   ]
+  },
+  {
+   "ad": "CurtainCloth",
+   "maske": "CurtainCloth",
+   "boy": 2048,
+   "modeller": [
+    "CurtainCloth"
    ]
   },
   {

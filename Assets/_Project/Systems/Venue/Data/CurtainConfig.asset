@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae22481d69d94729a3b6af5277f16ce7, type: 3}
+  m_Name: CurtainConfig
+  m_EditorClassIdentifier: MrWashee.Venue::MrWashee.Venue.CurtainConfig
+  _settings:
+    Columns: 8
+    Rows: 14
+    Iterations: 6
+    StepsPerSecond: 60
+    VelocityKept: 0.2
+    MaxStretch: 1.15
+    MinWidth: 0.08
+    Padding: 0.05
+    ContactDepth: 0.18
+    SlipDistance: 0.12
+    Drag: 0.65
+    MaxDragSpeed: 2.2
+    MaxSwing: 0.45
+    MaxBodyRadius: 0.45
+    SleepSpeed: 0.02
+  _probe: {x: 0.9, y: 1.15, z: 1.3}
