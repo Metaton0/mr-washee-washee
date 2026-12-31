@@ -105,7 +105,8 @@ namespace MrWashee.Venue
             new("PendantLamp", "laundromat", new Vector3(-2.5f, 3.2f, 2.5f), 0f, false),
 
             // Depo; gazino girişinde çamaşırhanenin iç kapısındaki perdenin aynısı (karar Ferhat, #203).
-            new("CurtainDoor", "depot", new Vector3(3f, 0f, 4f), 180f, false),
+            new("CurtainFrame", "depot", new Vector3(3f, 0f, 4f), 180f, false),
+            new("CurtainCloth", "depot", new Vector3(3f, 0f, 4f), 180f, false),
             new("BoxStack", "depot", new Vector3(-4f, 0f, 3.4f), 10f, true),
             new("WireCart", "depot", new Vector3(5.1f, 0f, 2.5f), 90f, true),
             new("LaundryBasket_Mint", "depot", new Vector3(5.3f, 0f, 3.5f), 20f, true),

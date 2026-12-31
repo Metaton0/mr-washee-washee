@@ -22,7 +22,7 @@ Henüz karar verilmemiş konular. Bir karar alındığında ilgili dokümana ta�
 Efe'nin görevi, karar da Efe'de ([18](18-ekip-is-akisi.md#pr)). Efe'nin notlarında istediği şeyler karardır, ilgili dokümanda yazar. Aşağıdakiler notlarda yoktu, uygulanırken dolduruldu; Efe karar verince buradan silinir.
 
 - Yakalanan hileci kendisi kalkıp gitsin mi, yoksa kavgacı atana kadar otursun mu? (Yapılan: kendisi gider.)
-- Gazino girişine perde gelince (karar Ferhat, 2026-12-30) kapalı dolabın odayı saklaması kalktı; baskında yalnızca örtüler saklasın mı? (Yapılan: evet; bkz. [04 · Alarm](04-sistemler.md#alarm).)
+- Gazino girişine perde gelince (karar Ferhat, 2026-12-30) kapalı dolabın odayı saklaması kalktı. Perde artık kapalı duruyor, ama polis yine içinden geçip bakıyor; baskında yalnızca örtüler saklasın mı? (Yapılan: evet; bkz. [04 · Alarm](04-sistemler.md#alarm).)
 - Perdeden geçirilen çamaşır müşterisi bazen kalıp oynasın mı? (Yapılan: evet.)
 - Boş makine yokken müşteri oturup sıra beklesin mi? (Yapılan: evet, makine boşalınca kendisi geçer.)
 - Sayılar: yıkama 8 ₺, masa 4 ₺ ve bar 2 ₺ (kişi başı 10 sn'de), başlangıç parası 250 ₺, fırlatma 17 m/sn. Bkz. [10](10-denge.md), [13](13-kavga-fizik.md).

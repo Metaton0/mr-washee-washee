@@ -33,9 +33,9 @@ Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yönt
 > - **Bar:** önüne çamaşır asılır.
 > - **Ortadaki kirli para:** üstüne çamaşır yığılır.
 >
-> **Karar (Ferhat, 2026-12-30, #203):** Gazino girişindeki dönen dolap (kitaplık) kalktı, yerinde çamaşırhanenin iç kapısındaki perdenin aynısı var. Perde hep iki yana açık durur, kapanmaz.
+> **Karar (Ferhat, 2026-12-30, #203):** Gazino girişindeki dönen dolap (kitaplık) kalktı, yerinde çamaşırhanenin iç kapısındaki perdenin aynısı var. Perde **kapalı** durur (#209): geçen kişi kumaşı aralar, perde arkasından yeniden kapanır ([26](26-mekan-ve-siparis.md#2-depo-ve-gizli-geçit)).
 >
-> **Öneri (bunun sonucu):** Geçit artık odayı saklamaz. Polis arkaya geçince gazinoyu görür; zilden sonra masaları, barı ve parayı örtmek şarttır. Eskiden zil çalmış ve dolap kapalıysa polis raf görüp dönüyordu.
+> **Öneri (bunun sonucu):** Kapalı perde kuralda odayı saklamaz. Polis arkaya geçince gazinoyu görür; zilden sonra masaları, barı ve parayı örtmek şarttır. Eskiden zil çalmış ve dolap kapalıysa polis raf görüp dönüyordu.
 >
 > Her iş tek tuş ve kısa bir animasyon. Süre dolduktan sonra da polis o köşeye bakana kadar örtülebilir. Eksik her oyuncu için süre 6 sn uzar (3 oyuncu 15 sn, 2 oyuncu 21 sn, tek oyuncu 27 sn), tek kişi de yetişir.
 >

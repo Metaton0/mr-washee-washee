@@ -17,6 +17,7 @@ namespace MrWashee.Venue.Editor
     public static class CozyKitSetup
     {
         public const string ConfigPath = "Assets/_Project/Systems/Venue/Data/CozyKitConfig.asset";
+        public const string CurtainConfigPath = "Assets/_Project/Systems/Venue/Data/CurtainConfig.asset";
         public const string KitFolder = "Assets/_Project/Systems/Venue/Art/Kit";
         public const string ModelFolder = KitFolder + "/Models";
         public const string MaterialFolder = KitFolder + "/Materials";
@@ -819,6 +820,14 @@ namespace MrWashee.Venue.Editor
             }
 
             AddLights(go, p.Model, config, LightmapBakeType.Mixed);
+            if (p.Model == ClothCurtain.ModelName)
+            {
+                // Kumaş oynar: ışığa pişmez, köşelerini ClothCurtain yazar.
+                GameObjectUtility.SetStaticEditorFlags(go, 0);
+                go.GetComponent<MeshRenderer>().receiveGI = ReceiveGI.LightProbes;
+                go.AddComponent<ClothCurtain>().Configure(AssetDatabase.LoadAssetAtPath<CurtainConfig>(CurtainConfigPath));
+            }
+
             if (p.Collider)
             {
                 var filter = go.GetComponentInChildren<MeshFilter>();
