@@ -7,7 +7,7 @@ Bu işte kullanılan araçların listesi. Sürümlerin tek kaynağı [`tools/age
 | Araç | Ne için | Nasıl |
 | --- | --- | --- |
 | Unity 6000.3.30f1 (URP) | Oyun, kurulum menüleri, testler | Proje kökünü Unity Hub'dan aç |
-| UnityMCP 10.3.0 | Derleme, menü çalıştırma, test, konsol, oyun içi görüntü | `.mcp.json` içinde tanımlı |
+| UnityMCP 10.4.1 | Derleme, menü çalıştırma, test, konsol, oyun içi görüntü | `.mcp.json` içinde tanımlı |
 | Blender 5.3 | Karakter, eşya ve sokak modelleri | Arka planda script ile (`-b --factory-startup -P`) |
 | Python (Blender içindeki) + numpy | Heykel (SDF), doku pişirme, FBX çıktısı | Ayrı kurulum gerekmez |
 | Git + Git LFS | `.fbx`, `.png`, ses dosyaları | `tools/git-setup.ps1` bir kez çalıştırılır |

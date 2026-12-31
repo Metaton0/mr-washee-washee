@@ -2,8 +2,8 @@
   "_not": "Ekibin sabit sürüm listesi. Tek kaynak burası; docs/17-gelistirme-ortami.md ve tools/agent-env/agent_env.py bunu okur. Değiştirmek ekip kararıdır, PR'da belirt.",
   "exact": {
     "unity": "6000.3.30f1",
-    "mcp-for-unity-package": "10.3.0",
-    "mcpforunityserver": "10.3.0",
+    "mcp-for-unity-package": "10.4.1",
+    "mcpforunityserver": "10.4.1",
     "blender": "5.3",
     "mcp-for-blender": "2.4.1",
     "fishnet": "4.7.4",
