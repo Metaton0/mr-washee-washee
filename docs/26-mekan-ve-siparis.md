@@ -59,7 +59,7 @@
 > - Depo ayrı alt sahne değil, `Laundromat` prefab'ının `Depot` çocuğu: build ayarlarına dokunmamak için.
 > - Arkaya bakan polis perdeden geçer ve gazinoyu görür ([04 · Alarm](04-sistemler.md#alarm)).
 >
-> **Öneri (#199):** Çamaşırhanenin giriş kapısı menteşeli ve yaylıdır: üstüne yürüyünce öbür yana açılır, bırakınca sallanarak kapanır. Karakterler kanada takılmaz, fırlatılan eşya savurur. Fizik host'ta. Depo girişinde perde kalır.
+> **Öneri (#199):** Çamaşırhanenin giriş kapısı menteşeli ve yaylıdır: yalnızca biri kanada değince öbür yana açılır (yaklaşmak açmaz, Ferhat 2026-12-31), bırakınca sallanarak kapanır. Karakterler kanada takılmaz, fırlatılan eşya savurur. Fizik host'ta. Depo girişinde perde kalır.
 
 ## 3. Build modu ve duvar yıkma
 

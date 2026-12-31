@@ -1,5 +1,5 @@
 # Mr Washee Washee - yaylı kapının çerçevesi ve kanadı (#199). Pişmiş ../Models/Ext_Door.fbx'i ikiye ayırır:
-# aynı şekil, aynı UV, aynı Kit_B_Ext_Door malzemesi. Kapı modeli değişince yeniden çalıştır.
+# aynı şekil (iç kol düzeltmesi hariç), aynı UV, aynı Kit_B_Ext_Door malzemesi. Kapı modeli değişince yeniden çalıştır.
 #   blender -b --factory-startup -P kit_door.py [-- <çıktı klasörü>]
 # Ext_DoorFrame: köken Ext_Door ile aynı (boşluğun yerdeki ortası, duvarın dış yüzü y=0).
 # Ext_DoorLeaf: köken menteşe ekseninin yerdeki noktası; kapalı duruşta kanat +X'e uzanır.
@@ -66,6 +66,31 @@ def save(objs, name, matrix):
     print("DOOR", name, len(objs), [round(min(v[i] for v in vs), 3) for i in range(3)], [round(max(v[i] for v in vs), 3) for i in range(3)])
 
 
+def fix_handle(matrix):
+    """Ext_Door'da iç yüzün kolu serbest kenardan dışarı taşar (#213); dış yüzdeki gibi menteşeye bakacak biçimde aynalanır."""
+    def span(o):
+        xs = [(matrix @ v.co).x for v in o.data.vertices]
+        return min(xs), max(xs)
+
+    edge = span(max(leaf, key=lambda o: o.dimensions.x * o.dimensions.y * o.dimensions.z))[1]
+    over = [o for o in leaf if span(o)[1] > edge + 0.005]
+    if len(over) != 1:
+        raise RuntimeError("Kenardan taşan tek kol bekleniyordu: %d" % len(over))
+    lever = over[0]
+    # Dış yüzdeki eşi aynı köşe sayısında; ikisinin ortası kolun mili.
+    twin = next(o for o in leaf if o is not lever and len(o.data.vertices) == len(lever.data.vertices))
+    axis = (span(lever)[1] + span(twin)[0]) / 2
+    flip = Matrix.Translation((axis, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) @ Matrix.Translation((-axis, 0, 0))
+    local = matrix.inverted() @ flip @ matrix
+    me = lever.data
+    normals = {(p.index, me.loops[i].vertex_index): local.to_3x3() @ me.corner_normals[i].vector for p in me.polygons for i in p.loop_indices}
+    me.transform(local)
+    me.flip_normals()
+    me.normals_split_custom_set([normals[(p.index, me.loops[i].vertex_index)].normalized() for p in me.polygons for i in p.loop_indices])
+    print("DOOR kol", [round(v, 3) for v in span(lever)], "kenar", round(edge, 3))
+
+
 matrix = closed()
+fix_handle(matrix)
 save(frame, "Ext_DoorFrame", Matrix.Identity(4))
 save(leaf, "Ext_DoorLeaf", matrix)

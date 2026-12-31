@@ -145,6 +145,7 @@ namespace MrWashee.Venue.Tests
                     {
                         CollectionAssert.AllItemsAreNotNull(r.sharedMaterials);
                         Assert.Less(Mathf.Abs(r.bounds.center.x - expected.x), 0.05f, "kanat boşluğun ortasında değil");
+                        Assert.Less(r.bounds.max.x, root.transform.position.x + SpringDoorSetup.LeafWidth, "kol serbest kenardan dışarı taşıyor (#213)");
                         Assert.Less(r.bounds.max.y, layout.DoorHeight);
                         Assert.Greater(r.bounds.min.y, 0.01f, "kanat zemine sürtüyor");
                     }

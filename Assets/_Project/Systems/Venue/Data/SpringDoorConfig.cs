@@ -26,20 +26,20 @@ namespace MrWashee.Venue
         [Min(0f)][SerializeField] private float _pushDamper = 30f;
 
         [Header("İtme")]
-        [Tooltip("Kapıya yürüyen kişi bu mesafeden itmeye başlar (m).")]
-        [Min(0.1f)][SerializeField] private float _pushReach = 0.9f;
+        [Tooltip("Kapıya yürüyen kişi kanada bu kadar yaklaşınca (değince) iter; ölçü kişinin merkezinden kanat düzlemine (m).")]
+        [Min(0.1f)][SerializeField] private float _pushReach = 0.5f;
 
         [Tooltip("Bu kadar yakındaki kişi durup beklese de kapıyı açık tutar (m).")]
-        [Min(0f)][SerializeField] private float _holdReach = 0.45f;
+        [Min(0f)][SerializeField] private float _holdReach = 0.35f;
 
         [Tooltip("Kapıya doğru en az bu hızla gelen iter (m/sn).")]
         [Min(0f)][SerializeField] private float _minApproachSpeed = 0.3f;
 
         [Tooltip("Hızlı gelen (koşan, fırlatılan) için itme mesafesine eklenen süre payı (sn).")]
-        [Min(0f)][SerializeField] private float _lookAheadSeconds = 0.12f;
+        [Min(0f)][SerializeField] private float _lookAheadSeconds = 0f;
 
         [Tooltip("İtme mesafesinin üst sınırı (m).")]
-        [Min(0.1f)][SerializeField] private float _maxReach = 2.5f;
+        [Min(0.1f)][SerializeField] private float _maxReach = 0.6f;
 
         [Header("Ağ")]
         [Tooltip("Host açıyı en az bu kadar değişince yollar (derece).")]
