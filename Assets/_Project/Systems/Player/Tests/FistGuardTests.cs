@@ -27,6 +27,15 @@ namespace MrWashee.Player.Tests
         }
 
         [Test]
+        public void Lowered_OnlyWhenHandHasNothingToDo()
+        {
+            Assert.AreEqual(1f, FistGuard.Lowered(0f, 0f, 0f));
+            Assert.AreEqual(0f, FistGuard.Lowered(1f, 0f, 0f));
+            Assert.AreEqual(0f, FistGuard.Lowered(0f, 1f, 0f));
+            Assert.AreEqual(0f, FistGuard.Lowered(0f, 0f, 1f));
+        }
+
+        [Test]
         public void Reach_GoesOutAndComesBack()
         {
             var guard = new FistGuard();

@@ -64,9 +64,9 @@ namespace MrWashee.Player
         [Tooltip("Vururken yumruğun içe dönmesi (derece).")]
         [SerializeField] private float _punchRoll = 35f;
 
-        [Tooltip("Boşta ellerin garddan aşağı / geri kayması (m) ve öne düşmesi (derece).")]
-        [SerializeField] private Vector3 _handLowOffset = new Vector3(0.01f, -0.075f, -0.04f);
-        [SerializeField] private float _handLowTilt = 16f;
+        [Tooltip("Boşta ellerin garddan ekranın altına inmesi (m) ve öne düşmesi (derece). En geniş görüş açısında bile ekranın dışında kalmalı.")]
+        [SerializeField] private Vector3 _handLowOffset = new Vector3(0.02f, -0.34f, -0.18f);
+        [SerializeField] private float _handLowTilt = 35f;
         [Tooltip("Vurduktan sonra gardda kalma, garda çıkma ve inme süreleri (sn).")]
         [SerializeField, Min(0f)] private float _guardSeconds = 2.5f;
         [SerializeField, Min(0f)] private float _guardRaiseSeconds = 0.1f;

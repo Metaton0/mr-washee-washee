@@ -3,8 +3,8 @@ using UnityEngine;
 namespace MrWashee.Player
 {
     /// <summary>
-    /// Ekrandaki ellerin duruşu (#159): boşta aşağıda durur, vururken gard alır, bir süre sonra iner. E'ye basınca sağ el
-    /// uzanır. Yalnızca görsel. Düz C#, test edilir.
+    /// Ekrandaki ellerin duruşu (#159): boşta ekranın altındadır ve görünmez, vururken gard alır, bir süre sonra iner.
+    /// E'ye basınca sağ el uzanır. Yalnızca görsel. Düz C#, test edilir.
     /// </summary>
     public sealed class FistGuard
     {
@@ -18,6 +18,10 @@ namespace MrWashee.Player
 
         /// <summary>Uzanan elin ilerlemesi: 0 → 1 → 0.</summary>
         public float Reach { get; private set; }
+
+        /// <summary>Elin ekranın altına inme payı: 0 = işte (gard, uzanma ya da taşıma), 1 = tamamen aşağıda, görünmez.</summary>
+        public static float Lowered(float guard, float reach, float carry) =>
+            (1f - Mathf.Clamp01(guard)) * (1f - Mathf.Clamp01(reach)) * (1f - Mathf.Clamp01(carry));
 
         public void Raise(float seconds) => _hold = Mathf.Max(_hold, seconds);
 

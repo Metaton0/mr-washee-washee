@@ -38,6 +38,8 @@ Her oyuncu dövüşebilir; **kavgacı** rolü bunda belirgin şekilde daha iyidi
 
 > **Karar (daha güçlü fırlatma, oyun testi, Efe 2026-12-27; sayılar öneri):** Fırlatma hızı 12 yerine 17 m/sn; ağır eşya da en az hızın %55'iyle gider (eskiden %35). İki işi olan eşyada (paket) E'ye kısa basınca açılır, basılı tutunca ele alınır. Sayılar `PlayerConfig`'te.
 
+> **Karar (boşta el görünmez, Ferhat 2027-01-01):** Oyuncunun kendi ekranında, işi olmayan el görünmez. Vururken ve iterken iki el gelir ve kısa süre gardda kalır; eşyayı yalnızca tutan el, E'yi yalnızca uzanan sağ el gösterir. Öteki oyuncuların gördüğü karakter değişmez.
+
 ### Durumlar
 
 ```
