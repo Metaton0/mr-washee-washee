@@ -114,6 +114,44 @@ namespace MrWashee.OldMan.Tests
         }
 
         [Test]
+        public void KeyVisit_HoldsTheOpening_UntilHeLeaves()
+        {
+            var director = Director(Keys());
+            Assert.IsFalse(director.HoldsOpening);
+
+            _bus.Publish(new DayStarted(1));
+            Assert.IsTrue(director.HoldsOpening, "Kimse konuşmadı.");
+
+            director.Talk(Player);
+            Assert.IsTrue(director.HoldsOpening, "Son cümleyi söyledi ama daha gitmedi.");
+
+            director.Talk(Player);
+            Assert.IsFalse(director.IsVisiting);
+            Assert.IsTrue(director.HoldsOpening, "Anahtarları verdi, kapıya yürüyor.");
+
+            director.ReportGone();
+            Assert.IsFalse(director.HoldsOpening);
+        }
+
+        [Test]
+        public void OpeningHold_EndsWithTheDay_AndHintsOrFinishedVisitsNeverHold()
+        {
+            var director = Director(Keys(), Hint(day: 2, eventId: null));
+            _bus.Publish(new DayStarted(1));
+            _bus.Publish(new DayEnded(1));
+            Assert.IsFalse(director.HoldsOpening);
+
+            _bus.Publish(new DayStarted(2));
+            Assert.IsTrue(director.IsVisiting);
+            Assert.IsFalse(director.HoldsOpening, "İpucu ziyareti günü bekletmez.");
+
+            director.Restore(new[] { "day1_keys", "day3_hint" }, null);
+            _bus.Publish(new DayEnded(2));
+            _bus.Publish(new DayStarted(1));
+            Assert.IsFalse(director.HoldsOpening, "Kayıtta anahtarlar alınmış.");
+        }
+
+        [Test]
         public void Talk_WithoutVisit_ReturnsFalse()
         {
             var director = Director(Keys());

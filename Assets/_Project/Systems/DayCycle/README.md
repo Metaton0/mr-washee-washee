@@ -30,9 +30,9 @@ Tasarım: [docs/05](../../../../docs/05-demo-gunler.md) "1. gün", sayılar [doc
 | Perde arkasında 2 masa açık (3. masa 1. gün sonu geliştirmesi, docs/10) | Tables `TableConfig` (`startingTables: 2`), BackRoom `TableSlot_1..3` |
 | Şifre tezgâhın altında; eski müşteriler şifreyle gelir (10 çamaşır, 6 eski müşteri, 1 ısrarcı) | Entry `EntryDesk` (`PasswordNote`), Customers `CustomerArrivalConfig` 1. gün |
 
-Akış: oyuncular mekâna gelir → gün düğmesi (E) → yaşlı adam gelir, konuşma bitince anahtarları verir → müşteriler gelir (çamaşırcılar yalnızca çalışan makineye, eski müşteriler şifreyle masalara) → "Günü bitir" → hesap defteri.
+Akış: oyuncular mekâna gelir → gün düğmesi (E) → yaşlı adam kapıdan girer, anahtarları verip gider; o çıkana kadar gün saati ve müşteriler bekler → müşteriler gelir (çamaşırcılar yalnızca çalışan makineye, eski müşteriler şifreyle masalara) → "Günü bitir" → hesap defteri.
 
-> **Öneri:** Tasarım anahtar teslimiyle gün başlangıcının sırasını söylemiyor. En basit akış seçildi: gün düğmesiyle başlar, yaşlı adam günün başında gelir. Gün düğmesini anahtar teslimine bağlamak istenirse `DayButton` `KeysHandedOver`'ı bekleyebilir.
+> **Öneri:** Tasarım anahtar teslimiyle gün başlangıcının sırasını söylemiyor. En basit akış seçildi: gün düğmesiyle başlar, yaşlı adam günün başında gelir. Bekletme: `OldManController.HoldsOpening` → `SessionGraph.HoldOpeningWhile` (saat) ve `CustomerDirector.HoldArrivalsWhile` (gelişler).
 
 ## 2. gün: İlk sorunlar (#27)
 

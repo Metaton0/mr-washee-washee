@@ -160,7 +160,10 @@ namespace MrWashee.Customers
 
         public int DayNumber { get; private set; }
 
-        /// <summary>Gün başından beri geçen süre (sn).</summary>
+        /// <summary>Gelişler bekletiliyor: geliş saati ilerlemez, içerideki müşteriler normal sürer.</summary>
+        public bool ArrivalsHeld { get; set; }
+
+        /// <summary>Gün başından beri geçen süre (sn); <see cref="ArrivalsHeld"/> iken ilerlemez.</summary>
         public float Elapsed { get; private set; }
 
         public IReadOnlyList<Customer> Customers => _customers;
@@ -270,7 +273,7 @@ namespace MrWashee.Customers
                 throw new ArgumentOutOfRangeException(nameof(deltaTime));
             }
 
-            if (DayRunning)
+            if (DayRunning && !ArrivalsHeld)
             {
                 Elapsed += deltaTime;
                 while (_nextArrival < _plan.Count && _plan[_nextArrival].Time <= Elapsed)

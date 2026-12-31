@@ -40,6 +40,8 @@ başında ve hesap onayında yazar; lobiden gelindiyse `LobbyController.AttachSa
 
 İstemcinin basışı mevcut etkileşim yolundan (`PlayerInteractor` → ServerRpc) host'a gider; oyun durumunu yalnızca host değiştirir.
 
+**1. gün:** yaşlı adam anahtarları verip gidene kadar `SessionGraph.OpeningHeld` doğrudur; gün saati, gün olayları ve müşteri gelişleri bekler (docs/05). "Günü bitir" çalışır.
+
 ## İçerik
 
 | Dosya | Ne işe yarar |
