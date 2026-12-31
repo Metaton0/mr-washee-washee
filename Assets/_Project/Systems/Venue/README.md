@@ -22,7 +22,7 @@ Mekanın greybox yerleşimi: önde çamaşırhane, arkasında depo, deponun perd
 
 ### Yaylı giriş kapısı (#199)
 
-- `Runtime/SpringDoor.cs` (`NetworkBehaviour`): çamaşırhane girişinde menteşeli kanat (`HingeJoint` + yay). Üstüne yürüyenin önünden öbür yana açılır, kapı ağzı boşalınca yay geri getirir ve kapı sönerek sallanır. Kimin hangi yöne ittiği düz C#'ta: `Layout/SpringDoorLogic.cs`.
+- `Runtime/SpringDoor.cs` (`NetworkBehaviour`): çamaşırhane girişinde menteşeli kanat (`HingeJoint` + yay). Yalnızca kanada değen (merkezi kanat düzlemine 0,5 m) karakter iter, kapı onun önünden öbür yana açılır, kapı ağzı boşalınca yay geri getirir ve kapı sönerek sallanır. Kimin hangi yöne ittiği düz C#'ta: `Layout/SpringDoorLogic.cs`.
 - Fizik yalnızca host'ta; açı `SyncVar` ile gider, istemcide kanat kinematiktir ve açıyı yumuşatarak izler.
 - Oyuncu, müşteri ve ragdoll kanada takılmaz, kapıyı yaklaşınca iter: müşteri yolu ve kapıdan atılan NPC'nin "dışarı atıldı" sayılması ([docs/13](../../../../docs/13-kavga-fizik.md)) değişmez. Fırlatılan eşya kanada gerçekten çarpar.
 - Sahne: `Venue` içinde `Door_Entrance` (ağ nesnesi, NavMesh saymaz). Kasa `Laundromat` prefab'ında `Ext_DoorFrame`. Modeller `Art/Kit/~Source/kit_door.py` ile `Ext_Door`'dan ayrıldı.

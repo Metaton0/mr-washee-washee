@@ -18,10 +18,10 @@ MonoBehaviour:
   _returnDamper: 5
   _pushSpring: 400
   _pushDamper: 30
-  _pushReach: 0.9
-  _holdReach: 0.45
+  _pushReach: 0.5
+  _holdReach: 0.35
   _minApproachSpeed: 0.3
-  _lookAheadSeconds: 0.12
-  _maxReach: 2.5
+  _lookAheadSeconds: 0
+  _maxReach: 0.6
   _syncStep: 1
   _clientFollow: 18
