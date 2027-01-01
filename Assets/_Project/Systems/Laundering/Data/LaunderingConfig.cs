@@ -50,6 +50,24 @@ namespace MrWashee.Laundering
         [Tooltip("Makinenin camındaki köpük.")]
         [SerializeField] private Material _foamMaterial;
 
+        [Header("Makine kapağı (yalnızca görünüş)")]
+        [Tooltip("Çamaşır makinesi modellerinin kapaksız gövdesi ve kapağı (Venue/Art/Kit/~Source/kit_washer_door.py).")]
+        [SerializeField] private WasherDoorModel[] _washerDoors = new WasherDoorModel[0];
+
+        [Tooltip("Açık kapağın açısı (derece).")]
+        [Range(10f, 170f)] [SerializeField] private float _doorOpenAngle = 110f;
+
+        [Tooltip("Kapağın açılma ve kapanma süresi (sn).")]
+        [Min(0.01f)] [SerializeField] private float _doorSeconds = 0.25f;
+
+        [Tooltip("Para çuvalı boş makineye bu kadar yaklaşınca kapak açılır (m).")]
+        [Min(0f)] [SerializeField] private float _doorOpenDistance = 2.5f;
+
+        public System.Collections.Generic.IReadOnlyList<WasherDoorModel> WasherDoors => _washerDoors;
+        public float DoorOpenAngle => _doorOpenAngle;
+        public float DoorSeconds => _doorSeconds;
+        public float DoorOpenDistance => _doorOpenDistance;
+
         public MoneySack SackPrefab => _sackPrefab;
         public float SackFillSeconds => _sackFillSeconds;
         public float SackIntakeDistance => _sackIntakeDistance;

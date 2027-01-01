@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Machines;
 using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
@@ -43,6 +45,23 @@ namespace MrWashee.Laundering
         private bool _goesIn;
         private bool _carrying;
 
+        private static readonly List<MoneySack> All = new List<MoneySack>();
+
+        /// <summary>Bu makineye bir çuval giriyor ya da makine boşken yakınında dolu bir çuval var (kapak açılsın). Her makinede.</summary>
+        public static bool IsComing(LaundryMachineInteractable machine, float distance)
+        {
+            foreach (var sack in All)
+            {
+                if (sack.IsGoingIn ? sack._into.Value == machine.MachineIndex && sack._goingFor < sack._goInSeconds
+                    : sack._full && machine.IsFree && Vector3.Distance(sack.transform.position, machine.transform.position) <= distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Yerel oyuncu şu an bir çuval taşıyor: boş makineler kendini belli eder (<see cref="MoneySpin"/>).</summary>
         public static bool CarriedLocally { get; private set; }
 
@@ -57,10 +76,15 @@ namespace MrWashee.Laundering
             _controller != null ? _controller : _controller = FindFirstObjectByType<LaunderingController>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => CarriedLocally = false;
+        private static void ResetStatics()
+        {
+            CarriedLocally = false;
+            All.Clear();
+        }
 
         private void Awake()
         {
+            All.Add(this);
             _grab = _grab != null ? _grab : GetComponent<GrabbableBody>();
             _colliders = GetComponentsInChildren<Collider>();
             foreach (var body in _colliders)
@@ -234,6 +258,7 @@ namespace MrWashee.Laundering
 
         private void OnDestroy()
         {
+            All.Remove(this);
             if (_carrying)
             {
                 CarriedLocally = false;

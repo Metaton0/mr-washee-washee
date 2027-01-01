@@ -25,3 +25,31 @@ MonoBehaviour:
   _copSeeDistance: 4
   _noteMaterial: {fileID: 2100000, guid: 78521fecefaecb24687bed6e2df2045f, type: 2}
   _foamMaterial: {fileID: 2100000, guid: e1e691fa82def5b4aa7541d97fd535e7, type: 2}
+  _washerDoors:
+  - Whole: {fileID: 919132149155446097, guid: 308b4f8fbc508a5418ece83801d7520c, type: 3}
+    Body: {fileID: 919132149155446097, guid: d7c03e21456d42c4b199850eb47309ba, type: 3}
+    Door: {fileID: 919132149155446097, guid: 82171bcaae7949edadb3b95ee5059305, type: 3}
+    Hinge: {x: -0.234, y: 0.428, z: 0.331}
+  - Whole: {fileID: 919132149155446097, guid: ac8e18777809aa24aaca9b19e3484428, type: 3}
+    Body: {fileID: 919132149155446097, guid: fc9c3fe2913f4dfeba43ac9508df586d, type: 3}
+    Door: {fileID: 919132149155446097, guid: 16eeb614aa1b44438b462302220b5216, type: 3}
+    Hinge: {x: -0.243, y: 0.428, z: 0.331}
+  - Whole: {fileID: 919132149155446097, guid: b9663c90114ded44cbea529acdd7854c, type: 3}
+    Body: {fileID: 919132149155446097, guid: 5d84b1b88eee445cae512cfc3b2807c2, type: 3}
+    Door: {fileID: 919132149155446097, guid: 182d1176bc5546448c0e31430f635967, type: 3}
+    Hinge: {x: -0.24, y: 0.428, z: 0.324}
+  - Whole: {fileID: 919132149155446097, guid: 0f326026e4757cb44beb526fd8458ef6, type: 3}
+    Body: {fileID: 919132149155446097, guid: 10852e58a5ae4e1a9fa19cf51ff8bb69, type: 3}
+    Door: {fileID: 919132149155446097, guid: a98a7206241a48ff898be0659fca54bf, type: 3}
+    Hinge: {x: -0.24, y: 0.428, z: 0.324}
+  - Whole: {fileID: 919132149155446097, guid: 5689dc0f467241d42b5b538001b52126, type: 3}
+    Body: {fileID: 919132149155446097, guid: d254163f74e44e68811e38fbbc05995e, type: 3}
+    Door: {fileID: 919132149155446097, guid: 17fdd076454f4f31a86d2882b62edd9a, type: 3}
+    Hinge: {x: -0.24, y: 0.428, z: 0.324}
+  - Whole: {fileID: 919132149155446097, guid: 604f56a0c09e1f24e8baed184fd10476, type: 3}
+    Body: {fileID: 919132149155446097, guid: 0c2276f82fd742f0b34cdd6a50d4e82b, type: 3}
+    Door: {fileID: 919132149155446097, guid: 541692ff0c1f4277beed735502ded22a, type: 3}
+    Hinge: {x: -0.24, y: 0.428, z: 0.324}
+  _doorOpenAngle: 110
+  _doorSeconds: 0.25
+  _doorOpenDistance: 2.5

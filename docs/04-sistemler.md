@@ -63,9 +63,9 @@ Kod: `Systems/Laundering`. Elde çuval yokken boş makineye E basmak artık para
 >
 > 1. **Al:** Kasada E. Kısa bir doldurma hareketinden sonra çuval iki elde durur. Aynı E bekleyen fişleri de bozar, kasada ikinci bir iş yoktur. Kasiyer çuvalı daha hızlı doldurur.
 > 2. **At:** Çuval eldeyken boş makineye E. Çuval elden bırakılabilir ve arkadaşa atılabilir; bu zaten olan tut / fırlattır.
-> 3. **Gerisi kendiliğinden:** Banknotlar camda döner, bitince "ding" sesiyle kapaktan birkaç temiz banknot saçılır ve temiz para **kendiliğinden** kasaya geçer. Temiz desteyi elle toplama adımı, öğrenilecek iş artmasın diye çıkarıldı.
+> 3. **Gerisi kendiliğinden:** Banknotlar camda döner, bitince "ding" sesiyle kapak açılır, birkaç temiz banknot saçılır ve temiz para **kendiliğinden** kasaya geçer. Temiz desteyi elle toplama adımı, öğrenilecek iş artmasın diye çıkarıldı.
 >
-> - **Anlatım:** Çuval eldeyken boş makinelerin önünde içeri uçan bir banknot yeri gösterir. Elinde çuval yokken makineye bakana ipucu "önce kasadan çuval al" der.
+> - **Anlatım:** Çuval eldeyken boş makinelerin önünde içeri uçan bir banknot yeri gösterir, yaklaşınca makinenin kapağı kendiliğinden açılır. Elinde çuval yokken makineye bakana ipucu "önce kasadan çuval al" der.
 > - **Polis:** Tek kural "polis varken para ortada olmasın". Bugünkü "polis yakındayken aklama" cezası eldeki ve yerdeki çuval için de geçerli olur. Aynı çuval aynı polisten bir kez ceza alır, makineye girince ikinci kez yazılmaz.
 > - **Unutulan çuval:** Gün bitince içindeki para kirli olarak kasada kalır, kaybolmaz. Para makineye girene kadar zaten kasada sayılır; çete ya da polis o sırada kirli parayı alırsa çuval boşalır.
 > - Yük tutarı, yıkama süresi ve güvenli yük sayısı değişmez ([10](10-denge.md#çamaşır-makineleri-ve-aklama-machineconfig-launderingconfig)).

@@ -17,6 +17,7 @@ Kasiyerin işi: gazinodan çıkan müşterinin fişini nakite çevirmek ve kirli
 | `Runtime/MoneySpin.cs` | Makinenin camında dönen banknot ve köpük, bitince saçılan banknotlar, çuval taşırken yer gösteren banknot. Çalışırken kurulur, sahnede nesnesi yok. |
 | `Runtime/CashRegisterInteractable.cs` | Yazar kasadaki `IInteractable` (`NetworkBehaviour`): E fişleri nakite çevirir ve para çuvalı doldurur. Bekleyen fiş sayısı `SyncVar` ile herkese gider. |
 | `Editor/LaunderingSetup.cs` | Kurulum scripti (docs/17): `MrWashee/Kurulum/Laundering` ya da `-executeMethod MrWashee.Laundering.Editor.LaunderingSetup.Run`. Venue'ye `Laundering_Logic` ve perde geçidinin gazino tarafına greybox yazar kasa kurar. |
+| `Runtime/MachineDoor.cs` | Çamaşır makinesi modelini oyun başlayınca gövde + menteşeli kapağa çevirir. Modeller `LaunderingConfig`'te; kapak modelleri `Venue/Art/Kit/~Source/kit_washer_door.py` ile ayrılır, makine modeli değişince yeniden çalıştırılır. |
 | `Editor/MoneySackSetup.cs` | Çuval prefab'ı, ayar bağlantısı ve ağ prefab listesi: `MrWashee/Kurulum/Para Cuvali`. Sahneye dokunmaz. |
 | `Tests/` | EditMode testleri. |
 

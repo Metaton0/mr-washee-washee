@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MrWashee.Machines;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ namespace MrWashee.Laundering
 {
     /// <summary>
     /// Makinenin camında dönen kirli para (docs/04 "Para çuvalı"): banknotlar köpükle savrulur, yük bitince kapaktan birkaç
-    /// temiz banknot saçılır. Yerel oyuncu çuval taşırken boş makinenin önünde içeri uçan bir banknot yeri gösterir.
+    /// temiz banknot saçılır. Para çuvalı boş makineye yaklaşınca ve yük bitince kapak açılır (<see cref="MachineDoor"/>). Yerel oyuncu çuval taşırken boş makinenin önünde içeri uçan bir banknot yeri gösterir.
     /// Yalnızca görünüş; durumu <see cref="LaundryMachineInteractable"/>'dan okur, her makinede kendi başına çalışır.
     /// </summary>
     public sealed class MoneySpin : MonoBehaviour
@@ -22,8 +23,15 @@ namespace MrWashee.Laundering
         private static readonly Vector3 NoteSize = new Vector3(0.003f, 0.034f, 0.07f);
         private const float TurnsPerSecond = 0.55f;
         private const float BurstSeconds = 0.9f;
+
+        /// <summary>Makinenin modeli, makine nesnesine yatayda en fazla bu kadar uzaktadır (m); makineler 1 m arayladır.</summary>
+        private const float ModelDistance = 0.45f;
+        private const float DoorSearchSeconds = 1f;
         private const float HintSeconds = 1f;
 
+        private readonly List<MachineDoor> _doors = new List<MachineDoor>();
+        private LaunderingConfig _config;
+        private float _doorSearchIn;
         private LaundryMachineInteractable _machine;
         private GameObject _drum;
         private Transform[] _notes;
@@ -53,6 +61,7 @@ namespace MrWashee.Laundering
         private void Build(LaundryMachineInteractable machine, LaunderingConfig config)
         {
             _machine = machine;
+            _config = config;
             _drum = new GameObject("Drum");
             _drum.transform.SetParent(transform, false);
             _drum.transform.localPosition = Glass + Vector3.right * (DrumDepth / 2f + 0.03f);
@@ -122,6 +131,54 @@ namespace MrWashee.Laundering
             }
 
             ShowHint(MoneySack.CarriedLocally && _machine.IsFree);
+            MoveDoors();
+        }
+
+        /// <summary>Çuval yaklaşınca ve içeri girerken açık, para dönerken kapalı, temiz para saçılırken yine açık.</summary>
+        private void MoveDoors()
+        {
+            if (_doors.Count == 0 && !FindDoors())
+            {
+                return;
+            }
+
+            var open = _burstAge < BurstSeconds || MoneySack.IsComing(_machine, _config.DoorOpenDistance);
+            foreach (var door in _doors)
+            {
+                if (door != null)
+                {
+                    door.Open = open;
+                }
+            }
+        }
+
+        /// <summary>Modeller başka sahnededir ve sonradan gelebilir: bulunana kadar arada bir aranır. Her seviyenin modeli ayrıdır.</summary>
+        private bool FindDoors()
+        {
+            _doorSearchIn -= Time.deltaTime;
+            if (_doorSearchIn > 0f)
+            {
+                return false;
+            }
+
+            _doorSearchIn = DoorSearchSeconds;
+            foreach (var model in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var way = model.transform.position - _machine.transform.position;
+                way.y = 0f;
+                if (way.magnitude > ModelDistance)
+                {
+                    continue;
+                }
+
+                var door = MachineDoor.Attach(model, _config);
+                if (door != null)
+                {
+                    _doors.Add(door);
+                }
+            }
+
+            return _doors.Count > 0;
         }
 
         private void Spin()
