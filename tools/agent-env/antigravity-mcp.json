@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "mcpforunityserver==10.3.0",
+        "mcpforunityserver==10.4.1",
         "mcp-for-unity",
         "--transport",
         "stdio"
