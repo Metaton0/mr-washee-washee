@@ -36,6 +36,8 @@ namespace MrWashee.Player
         private float _walked;
         private float _swayWeight;
         private float _readyAt;
+        private bool _holdsTool;
+        private HandGrip _toolGrip;
         private readonly PunchBuffer _punch = new PunchBuffer();
 
         /// <summary>Yumruk atıldı (yerel). Değer dolum oranı, 0-1 (1 = tam dolu güçlü yumruk).</summary>
@@ -45,6 +47,9 @@ namespace MrWashee.Player
 
         /// <summary>Sağ elde küçük bir eşya (içki) var: el açık ve önde durur.</summary>
         public bool CarriesItem { get; set; }
+
+        /// <summary>Elindeki alet (makine tamirinde İngiliz anahtarı); sağ el sapını tutar.</summary>
+        public ToolWorkView Tool { get; set; }
 
         /// <summary>Vuruş anı donması (hit-stop, docs/13: 50-70 ms): el değdiği yerde kısa süre kalır.</summary>
         public void Freeze(float seconds)
@@ -147,6 +152,9 @@ namespace MrWashee.Player
         {
             var settings = _config.Fists;
             var held = _grabber != null ? _grabber.Held : null;
+            var free = !_motion.IsCharging && !_motion.IsLunging && !_motion.IsShoving;
+            _toolGrip = default;
+            _holdsTool = Tool != null && Tool.TryHoldOwn(transform, free, out _toolGrip);
             Place(_right, held, settings);
             Place(_left, held, settings);
             TrackWalk();
@@ -190,15 +198,23 @@ namespace MrWashee.Player
             arm.Show(cup ? HandShape.Cup : grips || reaching || _motion.IsShoving ? HandShape.Open : HandShape.Fist);
         }
 
-        /// <summary>Bu el tutulan eşyayı tutuyorsa bileğin yeri: avuç, eşyanın çizilen yerindeki tutma noktasında.</summary>
+        /// <summary>Bu el tutulan eşyayı ya da aleti tutuyorsa bileğin yeri: avuç, çizilen yerindeki tutma noktasında.</summary>
         private bool GripHand(Arm arm, GrabbableBody held)
         {
-            if (held == null || !HoldRules.TryGetGrip(held.Shape, arm.Right, _config.Hold, out var grip))
+            HandGrip world;
+            if (held != null && HoldRules.TryGetGrip(held.Shape, arm.Right, _config.Hold, out var grip))
+            {
+                world = grip.At(held.ShownPose);
+            }
+            else if (held == null && arm.Right && _holdsTool)
+            {
+                world = _toolGrip;
+            }
+            else
             {
                 return false;
             }
 
-            var world = grip.At(held.ShownPose);
             var local = new HandGrip(transform.InverseTransformPoint(world.Point), transform.InverseTransformDirection(world.Thumb));
             arm.Grip = HoldRules.Wrist(local, arm.Right, Mirror(_config.Shoulder, arm.Side), _config.Palm);
             return true;

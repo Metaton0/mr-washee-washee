@@ -42,8 +42,13 @@ namespace MrWashee.Player
         [SerializeField, Min(0f)] private float _dropPush = 1.1f;
 
         private bool _shown;
+        private ToolWorkView _tool;
 
-        private void Awake() => Show(false);
+        private void Awake()
+        {
+            _tool = GetComponent<ToolWorkView>();
+            Show(false);
+        }
 
         private void OnEnable() => HandItems.Dropped += OnDropped;
 
@@ -82,7 +87,8 @@ namespace MrWashee.Player
 
         private void LateUpdate()
         {
-            var carries = _avatar != null && HandItems.Of(_avatar.Id.Value) == HandItems.Drink;
+            var carries = _avatar != null && HandItems.Of(_avatar.Id.Value) == HandItems.Drink
+                && (_tool == null || !_tool.IsWorking); // Tamir ederken elde anahtar var.
             if (carries != _shown)
             {
                 Show(carries);

@@ -19,7 +19,7 @@ Görev: #24.
 3. Cümle başının üstündeki altyazı balonunda görünür. Metin `OldMan` tablosundan gelir ve her oyuncu kendi dilinde okur.
 4. Bir oyuncu ona bakıp **E**'ye bastığında bir sonraki cümleye geçilir.
 5. Son cümleden sonra **E**'ye basılınca ziyaret biter. Sırasıyla şunlar olur:
-   - Ziyaret anahtar veriyorsa `KeysHandedOver(oyuncu)` yayınlanır.
+   - Ziyaret anahtar veriyorsa `KeysHandedOver(oyuncu)` yayınlanır. Yaşlı adam o oyuncuya döner, sağ elini uzatır (`OldManNpc.HandOver`), elini indirince yürür (#218).
    - Ziyaretin notu varsa deftere yazılır (`OldManNoteAdded`).
    - `OldManLeft` yayınlanır; yaşlı adam kapıdan çıkar, sokakta kaldırılır.
 6. Biten ziyaret bir daha gelmez. Bu bilgi kayıtta tutulur.

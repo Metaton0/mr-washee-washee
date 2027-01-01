@@ -968,6 +968,48 @@
       "durum": "hazir"
     },
     {
+      "id": "ingiliz_anahtari",
+      "ad": "İngiliz anahtarı",
+      "oda": "camasirhane",
+      "olcu": "0,3 m",
+      "etkilesim": "Yalnızca görünüş: tamir edenin elinde belirir, cıvatayı çevirir",
+      "gun": 1,
+      "prefab": "Systems/Player/Art/Tool_Wrench.fbx",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "sersem_ordek",
+      "ad": "Sersemlik ördeği",
+      "oda": "hepsi",
+      "olcu": "0,08 m",
+      "etkilesim": "Yalnızca görünüş: sersem NPC'nin başında döner",
+      "gun": 2,
+      "prefab": "Systems/Combat/Art/Dizzy_Duck.fbx",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
+      "id": "donen_camasir",
+      "ad": "Makinede dönen çamaşır",
+      "oda": "camasirhane",
+      "olcu": "0,1 m parçalar",
+      "etkilesim": "Yalnızca görünüş: yıkayan makinenin camında döner",
+      "gun": 1,
+      "prefab": "Systems/Machines/Art/Laundry_Tumble.fbx",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "polis_torbasi",
       "ad": "Sarkık torba (polis işareti)",
       "oda": "camasirhane",

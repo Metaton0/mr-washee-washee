@@ -67,6 +67,9 @@ namespace MrWashee.Player.Editor
                 var carried = root.GetComponent<CarriedItemView>();
                 carried = carried != null ? carried : root.AddComponent<CarriedItemView>();
                 carried.EditorSetup(root.GetComponent<PlayerMovement>(), character);
+                var tool = root.GetComponent<ToolWorkView>();
+                tool = tool != null ? tool : root.AddComponent<ToolWorkView>();
+                tool.EditorSetup(root.GetComponent<PlayerMovement>(), root.GetComponent<PlayerAvatar>(), root.GetComponentInChildren<FistsView>(true), character);
             });
             AssetDatabase.SaveAssets();
             Debug.Log("[HandsSetup] Tamam");
