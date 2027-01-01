@@ -14,7 +14,8 @@ namespace MrWashee.Suspicion
     /// <see cref="SuspicionIncidentKind.UnauthorizedCasinoEntry"/>. Tezgah konuşması görülmeyen ya da kendiliğinden
     /// (self servis) yönlendirilen müşteri sayılmaz.</item>
     /// <item>Sivil polis çamaşırhanedeyken aklama yükü çalışıyor → <see cref="SuspicionIncidentKind.LaunderingNearCop"/>,
-    /// polis başına yük başına bir kez.</item>
+    /// polis başına yük başına bir kez. Polisin gördüğü para çuvalı da aynı olaydır; o çuval makineye girince ikinci kez
+    /// sayılmaz (docs/04 "Para çuvalı").</item>
     /// </list>
     /// </summary>
     /// <remarks>
@@ -30,6 +31,7 @@ namespace MrWashee.Suspicion
         private readonly HashSet<int> _inCasino = new HashSet<int>();
         private readonly Dictionary<int, int> _loadByMachine = new Dictionary<int, int>();
         private readonly HashSet<long> _counted = new HashSet<long>();
+        private readonly HashSet<long> _seenSacks = new HashSet<long>();
         private int _nextLoad;
 
         public IncidentWatch(EventBus bus)
@@ -42,6 +44,7 @@ namespace MrWashee.Suspicion
             _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnRouted));
             _subscriptions.Add(_bus.Subscribe<CustomerLeft>(OnLeft));
             _subscriptions.Add(_bus.Subscribe<LaunderLoadStarted>(OnLoadStarted));
+            _subscriptions.Add(_bus.Subscribe<MoneySackSeen>(OnSackSeen));
             _subscriptions.Add(_bus.Subscribe<LaunderLoadFinished>(e => _loadByMachine.Remove(e.MachineIndex)));
         }
 
@@ -62,6 +65,7 @@ namespace MrWashee.Suspicion
             _inCasino.Clear();
             _loadByMachine.Clear();
             _counted.Clear();
+            _seenSacks.Clear();
         }
 
         private void OnSpoke(CustomerSpoke e) => _saidPassword[e.CustomerId] = e.SaysPassword;
@@ -119,17 +123,34 @@ namespace MrWashee.Suspicion
             _loadByMachine[e.MachineIndex] = load;
             foreach (var cop in _copsInLaundromat)
             {
-                CountNearCop(cop, load);
+                if (e.SackId != 0 && _seenSacks.Contains(Pair(cop, e.SackId)))
+                {
+                    _counted.Add(Pair(cop, load)); // Aynı parayı çuvaldayken görmüştü.
+                }
+                else
+                {
+                    CountNearCop(cop, load);
+                }
+            }
+        }
+
+        private void OnSackSeen(MoneySackSeen e)
+        {
+            if (_seenSacks.Add(Pair(e.CopId, e.SackId)))
+            {
+                Publish(SuspicionIncidentKind.LaunderingNearCop);
             }
         }
 
         private void CountNearCop(int copId, int load)
         {
-            if (_counted.Add(((long)copId << 32) | (uint)load))
+            if (_counted.Add(Pair(copId, load)))
             {
                 Publish(SuspicionIncidentKind.LaunderingNearCop);
             }
         }
+
+        private static long Pair(int copId, int other) => ((long)copId << 32) | (uint)other;
 
         private void Publish(SuspicionIncidentKind kind) => _bus.Publish(new SuspicionIncident(kind));
 

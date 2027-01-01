@@ -50,6 +50,7 @@ Onaylı yön: kutu kutu kart arayüzü yok, bilgi oyunun dünyasındaki nesneler
 ### Yazar kasa
 
 - Kasiyerin tezgahında. E ile kullanılır; ekranda tutar, tuşlar ve "nakite çevir" düğmesi. Para miktarı **kasanın ekranında** görünür, HUD'da değil.
+- Kirli para buradan **çuvalla** alınır (karar, Ferhat 2027-01-01). Akış: [04](04-sistemler.md#para-çuvalı).
 
 ### Diğer nesneler
 

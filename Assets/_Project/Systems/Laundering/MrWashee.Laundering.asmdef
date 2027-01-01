@@ -4,6 +4,9 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.Economy",
+        "MrWashee.Machines",
+        "MrWashee.Customers",
+        "MrWashee.Player",
         "FishNet.Runtime"
     ],
     "includePlatforms": [],

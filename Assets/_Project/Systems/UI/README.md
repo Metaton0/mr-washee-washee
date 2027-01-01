@@ -80,6 +80,7 @@ Tasarım: docs/27.
 
 `Hud/HudView.cs` (`Prefabs/PlayerHud.prefab`, `Venue` sahnesinde) yerel oyuncuyu okur: `PlayerInteractor.Focused`, `PlayerGrabber.Target` / `Held`. Neyin yazılacağına `HudPrompt` (düz C#) karar verir; sıra oyunun tuş önceliğiyle aynı: eldeki eşya, tutma, etkileşim.
 
+- Eldeki eşya `Shared.IHeldPrompt` ile E'nin ne yapacağını söyleyebilir (ör. çuval: "Makineye at"). `.info` ile biten anahtar yalnızca bilgidir, tuş kutucuğu çıkmaz.
 - Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
 - Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
 - `Hud/HudChoiceView.cs`: açık seçenek listesi (`PlayerInteractor.Menu`); kapalı satır soluk yazılır ve nedenini söyler.

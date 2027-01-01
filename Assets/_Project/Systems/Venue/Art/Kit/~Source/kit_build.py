@@ -3885,6 +3885,37 @@ def fuse_lever():
     return "Power_FuseLever", p
 
 
+@asset
+def dev_money_sack():
+    # Para çuvalı (docs/04): büzgülü bez çuval, boynu iple bağlı, ağzından banknotlar taşar. Köken gövdenin ortası, 0,50 x 0,40 x 0,62 m.
+    n = 36
+    rings = []
+    # (yükseklik, yarı en, yarı kalınlık, büzgü): dibi oturmuş, karnı şişkin, boynu sıkılı, ağzı açık
+    for z, w, d, fold in ((-0.310, 0.120, 0.095, 0.0), (-0.300, 0.190, 0.150, 0.003), (-0.255, 0.236, 0.186, 0.005), (-0.160, 0.250, 0.200, 0.005),
+                          (-0.050, 0.240, 0.192, 0.006), (0.050, 0.196, 0.158, 0.010), (0.120, 0.120, 0.100, 0.014), (0.158, 0.064, 0.056, 0.010),
+                          (0.180, 0.058, 0.051, 0.008), (0.205, 0.080, 0.070, 0.013), (0.245, 0.112, 0.094, 0.018), (0.262, 0.118, 0.100, 0.019),
+                          (0.256, 0.104, 0.086, 0.017), (0.215, 0.070, 0.060, 0.010)):
+        ring = []
+        for j in range(n):
+            t = 2 * math.pi * j / n
+            r = fold * math.sin(9 * t) + 0.004 * math.sin(4 * t + z * 30)
+            ring.append(((w + r) * math.cos(t), (d + r) * math.sin(t), z))
+        rings.append(ring)
+    p = [loft("sack", rings, bag_canvas)]
+    for k, z in enumerate((0.160, 0.172, 0.184)):
+        p.append(pipe("rope", [((0.072 + 0.002 * k) * math.cos(a), (0.064 + 0.002 * k) * math.sin(a), z) for a in [2 * math.pi * i / 12 for i in range(12)]], 0.0075, wood_dark, closed=True))
+    for s_ in (-1, 1):
+        p.append(pipe("end", [(s_ * 0.012, -0.068, 0.172), (s_ * 0.035, -0.100, 0.150), (s_ * 0.045, -0.135, 0.085), (s_ * 0.050, -0.172, 0.020)], 0.0065, wood_dark))
+    # Ağızdan taşan banknotlar
+    for x, y, z, rx, ry, rz in ((-0.045, -0.02, 0.262, 74, 12, 20), (0.040, -0.03, 0.272, 68, -18, -25), (0.0, 0.030, 0.285, 84, 6, 70), (0.055, 0.035, 0.255, 62, 24, 110), (-0.050, 0.038, 0.262, 70, -20, 150)):
+        p.append(B("note", (x, y, z), (0.070, 0.140, 0.0035), money, bevel=0.001, rot=(rx, ry, rz)))
+        p.append(B("print", (x, y, z), (0.030, 0.050, 0.0050), chip_g, bevel=0.001, rot=(rx, ry, rz)))
+    # Karnındaki yeşil yama: uzaktan "para" diye okunur
+    p.append(mw.cyl("patch", (0, -0.198, -0.110), 0.085, 0.016, money, rot=(90, 0, 0), verts=28, bevel=0.004))
+    p.append(mw.cyl("coin", (0, -0.207, -0.110), 0.052, 0.010, chip_g, rot=(90, 0, 0), verts=24, bevel=0.003))
+    return "Dev_MoneySack", p
+
+
 # Yenilenen eşyalar (#194): biçimi kit_yeni.py'de, dokusu pisir.py'de pişer.
 for _yol in ("pisir.py", "kit_yeni.py", "kit_e2.py", "kit_e3.py", "kit_e4.py", "kit_e5.py", "kit_e6.py"):
     if os.path.exists(os.path.join(HERE, _yol)):

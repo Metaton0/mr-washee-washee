@@ -372,11 +372,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669953
-    m_Key: machines.prompt.launder
+    m_Key: machines.launder.info
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669954
     m_Key: laundering.prompt.cash_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669955
+    m_Key: laundering.prompt.load
     m_Metadata:
       m_Items: []
   - m_Id: 806701912530944
