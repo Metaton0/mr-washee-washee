@@ -74,6 +74,25 @@ namespace MrWashee.Combat
         [Tooltip("Gövde, düştüğü yerin bu kadar altına inerse dünyadan düşmüş sayılır ve geri getirilir (m).")]
         [SerializeField, Min(0.5f)] private float _lostDrop = 3f;
 
+        [Header("Baş dönmesi (görsel)")]
+        [Tooltip("Yere serilen NPC'nin başında dönen plastik ördekler ve silik sarı çizgi.")]
+        [SerializeField] private DizzySettings _dizzy = new DizzySettings
+        {
+            Count = 3,
+            DuckScale = 0.5f,
+            Radius = 0.25f,
+            Height = 0.3f,
+            Speed = 200f,
+            Bob = 0.02f,
+            Tilt = 10f,
+            LineArc = 95f,
+            LineWidth = 0.02f,
+            LineColor = new Color(1f, 0.82f, 0.2f, 0.45f),
+            ShowSeconds = 0.25f,
+            HideSeconds = 0.4f,
+            CarriedScale = 0.6f
+        };
+
         [Header("His (yalnızca yerel)")]
         [Tooltip("Vuruş anı donması (sn). docs/13: 50-70 ms.")]
         [SerializeField, Min(0f)] private float _hitStopSeconds = 0.06f;
@@ -102,6 +121,7 @@ namespace MrWashee.Combat
         public float RagdollMaxSpeed => _ragdollMaxSpeed;
         public float RagdollMaxPushOut => _ragdollMaxPushOut;
         public float LostDrop => _lostDrop;
+        public DizzySettings Dizzy => _dizzy;
         public float PersonBehindProp => _personBehindProp;
 
         public PropHitSettings PropHits => new PropHitSettings(_propPunchSpeed, _propChargedSpeed, _propItemSpeed, _propShoveSpeed);

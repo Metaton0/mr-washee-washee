@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FishNet;
 using FishNet.Managing;
+using MrWashee.Player;
 using MrWashee.Shared;
 using UnityEngine;
 
@@ -56,6 +57,7 @@ namespace MrWashee.OldMan
             Saveable = new OldManSaveable(Director);
             _subscriptions.Add(bus.Subscribe<OldManArrived>(_ => Spawn()));
             _subscriptions.Add(bus.Subscribe<OldManSpoke>(e => _npc?.SetLine(e.LineKey)));
+            _subscriptions.Add(bus.Subscribe<KeysHandedOver>(HandOver));
             _subscriptions.Add(bus.Subscribe<OldManLeft>(_ => WalkOut()));
         }
 
@@ -88,6 +90,24 @@ namespace MrWashee.OldMan
 
             var inward = Vector3.ProjectOnPlane(door.Value.forward, Vector3.up).normalized;
             return new Pose(door.Value.position - inward * _config.StreetDistance, Quaternion.LookRotation(inward));
+        }
+
+        /// <summary>Anahtarı, konuşmayı bitiren oyuncuya elini uzatarak verir. Gün kapanırken bırakılan anahtarda kimse yoktur.</summary>
+        private void HandOver(KeysHandedOver keys)
+        {
+            if (_npc == null || !keys.FromConversation)
+            {
+                return;
+            }
+
+            foreach (var avatar in FindObjectsByType<PlayerAvatar>(FindObjectsSortMode.None))
+            {
+                if (avatar.Id.Value == keys.Receiver.Value)
+                {
+                    _npc.HandOver(avatar.transform.position);
+                    return;
+                }
+            }
         }
 
         private void WalkOut()

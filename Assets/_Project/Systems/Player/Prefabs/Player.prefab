@@ -1236,6 +1236,7 @@ GameObject:
   - component: {fileID: 3167267718508029816}
   - component: {fileID: 8886946441050042057}
   - component: {fileID: 6531325439765543097}
+  - component: {fileID: 7318264950172638451}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1538,6 +1539,22 @@ MonoBehaviour:
     Lean: 0
     Nod: 0
     Turn: 0
+--- !u!114 &7318264950172638451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6734420715272888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afa46c39a86048a3afdfe8caa9ea7429, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MrWashee.Player::MrWashee.Player.ToolWorkView
+  _movement: {fileID: 5569338804320286621}
+  _avatar: {fileID: 7722959469112346527}
+  _fists: {fileID: 5274891906637184931}
+  _character: {fileID: 3167267718508029816}
 --- !u!114 &6531325439765543097
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -47,3 +47,19 @@ MonoBehaviour:
   _propItemSpeed: 6
   _propShoveSpeed: 2.5
   _personBehindProp: 0.6
+  _dizzy:
+    Duck: {fileID: 919132149155446097, guid: f922ab73b51843bead47ed2314b303ae, type: 3}
+    Line: {fileID: 2100000, guid: 75c837e6796644c0a77df896e604f0e8, type: 2}
+    Count: 3
+    DuckScale: 0.5
+    Radius: 0.25
+    Height: 0.3
+    Speed: 200
+    Bob: 0.02
+    Tilt: 10
+    LineArc: 95
+    LineWidth: 0.02
+    LineColor: {r: 1, g: 0.82, b: 0.2, a: 0.45}
+    ShowSeconds: 0.25
+    HideSeconds: 0.4
+    CarriedScale: 0.6

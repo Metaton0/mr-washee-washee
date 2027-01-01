@@ -34,6 +34,13 @@ namespace MrWashee.Machines
         [Tooltip("Makine bozukken görünen işaret (greybox: kırmızı levha). Herkeste SyncVar'la açılır/kapanır.")]
         [SerializeField] private GameObject _brokenIndicator;
 
+        [Tooltip("Tamirde İngiliz anahtarının oturduğu vida ve baktığı yön (makineye göre).")]
+        [SerializeField] private Vector3 _boltPoint = new Vector3(-0.325f, 0.23f, -0.27f);
+        [SerializeField] private Vector3 _boltNormal = Vector3.left;
+
+        /// <summary>Tamir eden oyuncu; yoksa -1. Ellerindeki anahtar herkeste buna göre görünür (<see cref="HandWork"/>).</summary>
+        private readonly SyncVar<int> _repairer = new SyncVar<int>(-1);
+        private readonly SyncVar<LaundryLoad> _laundry = new SyncVar<LaundryLoad>(LaundryLoad.None);
         private readonly SyncVar<bool> _canRepair = new SyncVar<bool>();
         private readonly SyncVar<bool> _isFree = new SyncVar<bool>();
         private readonly SyncVar<bool> _isLaundering = new SyncVar<bool>();
@@ -54,7 +61,32 @@ namespace MrWashee.Machines
         private void Awake()
         {
             _canRepair.OnChange += (_, next, __) => ShowBroken(next);
+            _repairer.OnChange += (_, next, __) => ShowRepairer(next);
             ShowBroken(false);
+        }
+
+        private void Start()
+        {
+            if (_controller != null && _controller.Config != null)
+            {
+                LaundrySpin.Attach(this, _controller.Config.Tumble);
+            }
+        }
+
+        private void OnDisable() => HandWork.End(this);
+
+        /// <summary>Host'tan gelen durum: camda görünen çamaşır.</summary>
+        public LaundryLoad Laundry => _laundry.Value;
+
+        private void ShowRepairer(int player)
+        {
+            if (player < 0)
+            {
+                HandWork.End(this);
+                return;
+            }
+
+            HandWork.Begin(this, player, new HandJob(HandWork.Wrench, transform.TransformPoint(_boltPoint), transform.TransformDirection(_boltNormal)));
         }
 
         private void ShowBroken(bool broken)
@@ -112,6 +144,18 @@ namespace MrWashee.Machines
             if (_canRepair.Value != canRepair)
             {
                 _canRepair.Value = canRepair;
+            }
+
+            var repairer = valid ? machines.GetRepairer(_machineIndex)?.Value ?? -1 : -1;
+            if (_repairer.Value != repairer)
+            {
+                _repairer.Value = repairer;
+            }
+
+            var laundry = valid ? machines.GetLaundry(_machineIndex) : LaundryLoad.None;
+            if (_laundry.Value != laundry)
+            {
+                _laundry.Value = laundry;
             }
 
             var isFree = valid && machines.IsFree(_machineIndex);
