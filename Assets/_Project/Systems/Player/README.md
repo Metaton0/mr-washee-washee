@@ -33,6 +33,8 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `View/CarriedItemView.cs` | Karakterin kolları tutulan eşyada: öteki oyuncuların gördüğü (ve kendi gölgen). |
 | `Editor/HandsSetup.cs` | Kurulum: `MrWashee/Kurulum/Eller`. Sopa ve şişenin sapını, kişilerin yakasını işaretler, `CarriedItemView`'ı oyuncuya bağlar. Tekrar çalıştırılabilir. |
 | `View/HandItemView.cs` | Elde görünen küçük eşya (barmenin bardağı, #168): kendi ekranında sağ elde, başkalarında karakterin elinde. `HandItems`'ı okur; modelleri `Kurulum/Bar görünüşü` bağlar. |
+| `View/ToolWorkView.cs`, `Logic/WrenchTurn.cs` | Aletle çalışma (#218): `HandWork`'te iş varken elde İngiliz anahtarı belirir ve cıvatayı çevirir. Kendi ekranında sağ elde (`FistsView`), başkalarında karakterin elinde. Uzaklaşınca, arkasını dönünce ya da yumruk atınca görünmez. Yalnızca görünüş; sayılar `PlayerConfig` > `Tool`. |
+| `Art/Tool_Wrench.fbx` | İngiliz anahtarı; `Art/~Source/ingiliz_anahtari.py` ile üretildi. |
 | `Testing/TestInteractableCube.cs` | Deneme küpü: E → host rengini değiştirir, herkes aynı rengi görür. Oyunun parçası değil. |
 | `Testing/GrabbableCube.prefab` | Tutulup fırlatılabilen greybox deneme küpü (5 kg). |
 | `Spawning/PlayerSpawner.cs` | `Venue` sahnesinde. Yalnızca host'ta: bir bağlantı mekanı yükleyince (FishNet `OnClientPresenceChangeEnd`) `Player` prefab'ını o bağlantıya doğurur, `PlayerAvatar.AssignPlayerId` ile oturum kimliğini verir, çamaşırhanedeki `PlayerSpawn_1..5` noktasına koyar. Ayrılan oyuncunun karakterini FishNet kaldırır; dönen yeniden doğar. |

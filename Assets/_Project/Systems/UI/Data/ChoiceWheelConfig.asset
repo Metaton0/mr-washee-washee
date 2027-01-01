@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c235105546b34fa3acbd45013185e151, type: 3}
+  m_Name: ChoiceWheelConfig
+  m_EditorClassIdentifier: MrWashee.UI::MrWashee.UI.ChoiceWheelConfig
+  _red: {fileID: 2100000, guid: 7dc7f23381ed4ba1921bc4bfb3cf1b02, type: 2}
+  _black: {fileID: 2100000, guid: f91c10295dd94774a4129f3dabbb3fa6, type: 2}
+  _wood: {fileID: 2100000, guid: 8d7a2b6e784e4c18b3530f4821e7a8c1, type: 2}
+  _dark: {fileID: 2100000, guid: a638e9c7715c46e3883d94abee6f889c, type: 2}
+  _gold: {fileID: 2100000, guid: 645e2a1b885e4a409f08277872117e72, type: 2}
+  _ball: {fileID: 2100000, guid: 03b1fcc3858840a2817ad9f29c4d9741, type: 2}
+  _font: {fileID: 11400000, guid: 5ce2f249f1caa164ca289e1d6b3f6b9f, type: 2}
+  _textColor: {r: 1, g: 0.95, b: 0.86, a: 1}
+  _textDisabled: {r: 1, g: 0.95, b: 0.86, a: 0.5}
+  _standingHeight: 1.47
+  _seatedHeight: 1.3
+  _behind: 0.25
+  _fullSizeDistance: 2.4
+  _maxScale: 1.5
+  _momentRange: 9
+  _textSize: 1.05
+  _keySize: 0.6
+  _textTilt: 0.4
+  _openSeconds: 0.28
+  _closeSeconds: 0.12
+  _spinDegrees: 420
+  _spinSeconds: 0.7
+  _ballSpeed: 1100
+  _selectedOut: 0.05
+  _selectSpeed: 14

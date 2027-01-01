@@ -26,6 +26,9 @@ namespace MrWashee.Tables
         // Teknik ayar (oyun sayısı değil): müşteri listesini en sık ne kadar tazeler.
         private const float RefreshCooldownSeconds = 0.5f;
 
+        // Teknik ayar: ekrandaki süre biraz erken biter ki son anda basan, ağ gecikmesi yüzünden kaçırmasın.
+        private const float NetworkMarginSeconds = 0.2f;
+
         private readonly List<int> _activeSigns = new List<int>();
         private readonly Dictionary<int, CheatSuspect> _suspects = new Dictionary<int, CheatSuspect>();
         private readonly List<System.IDisposable> _subscriptions = new List<System.IDisposable>();
@@ -63,6 +66,10 @@ namespace MrWashee.Tables
         /// <summary>Host: müşterideki suçlama noktasından gelen istek.</summary>
         public CheatAccusationResult Accuse(PlayerId accuser, int customerId) =>
             Cheating != null ? Cheating.Accuse(accuser, customerId) : CheatAccusationResult.NotAllowed;
+
+        /// <summary>Host: oyuncu işareti gördü ya da kişi kameradan işaretli; E yakalamadır.</summary>
+        public bool CanCatch(PlayerId player, int customerId) =>
+            Cheating != null && (Cheating.CanCatch(player, customerId) || Cheating.IsMarked(customerId));
 
         /// <summary>
         /// Host: bir CCTV kamerası (konum + bakış yönü) işareti açık hilecileri görüyor mu (#23, docs/11). Görülenler
@@ -139,7 +146,10 @@ namespace MrWashee.Tables
 
                     if (CheatSight.CanSee(movement.EyePosition, movement.LookDirection, target, rules.SightRange, rules.SightHalfAngle))
                     {
-                        Cheating.ReportSighting(avatar.Id, customerId);
+                        if (Cheating.ReportSighting(avatar.Id, customerId))
+                        {
+                            suspect.OfferCatch(avatar.Owner, Cheating.CatchSecondsFor(avatar.Id) - NetworkMarginSeconds);
+                        }
                     }
                 }
             }

@@ -59,6 +59,9 @@ namespace MrWashee.UI
         /// <summary>Basılı tutulan tuşun kutucuğu; <c>{0}</c> = tuş.</summary>
         public const string HoldFormatKey = "player.key.hold";
 
+        /// <summary>Bu sonla biten anahtar yalnızca bilgidir: basılacak tuş gösterilmez (ör. "Önce kasadan çuval al").</summary>
+        public const string InfoSuffix = ".info";
+
         private const char Separator = '\u00B7';
         private readonly List<HudHint> _hints = new List<HudHint>(2);
 
@@ -100,6 +103,9 @@ namespace MrWashee.UI
             _hints.Clear();
             switch (situation)
             {
+                case HudSituation.Interact when promptKey != null && promptKey.EndsWith(InfoSuffix, StringComparison.Ordinal):
+                    Note = text(promptKey);
+                    break;
                 case HudSituation.Interact:
                     Split(text(promptKey), out var note, out var action);
                     Note = note;
@@ -119,7 +125,7 @@ namespace MrWashee.UI
                     break;
                 case HudSituation.Holding:
                 case HudSituation.HoldingMelee:
-                    _hints.Add(new HudHint(interactLabel, text(DropKey)));
+                    _hints.Add(new HudHint(interactLabel, text(promptKey ?? DropKey))); // Eldeki eşya kendi işini söyleyebilir (IHeldPrompt).
                     _hints.Add(new HudHint(punchLabel, text(situation == HudSituation.HoldingMelee ? SwingKey : ThrowKey)));
                     break;
             }

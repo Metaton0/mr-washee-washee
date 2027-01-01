@@ -49,6 +49,7 @@ Ayakta → (vuruş) → Sendeliyor → (vuruş sayısı doldu ya da güçlü yum
 
 - **Sendeliyor:** kısa bir geri itme ve animasyon, kontrol kısa süre kaybolur. Video 0:26.
 - **Yerde (sersem):** tam ragdoll, sonra birkaç saniye baş dönmesi. Bu sırada **tutulabilir**.
+- **Sersemliğin görünüşü (karar, Ferhat 2027-01-01):** NPC'nin başının etrafında plastik ördekler ve belli belirsiz sarı bir çizgi döner (klasik çizgi film bayılması).
 - **Kalkıyor:** ragdoll'dan kalkış animasyonuna yumuşak geçiş. Kalkan NPC tekrar saldırabilir (video: hayalet hep geri geliyor).
 - Ölüm yok, kan yok. Kavganın sonu "dışarı atmak"tır.
 

@@ -55,10 +55,13 @@ Para birimi: **₺** (oyun içi). Süreler gerçek saniye.
 | Mutluluk (başlangıç) | 50 / 100 | `baseMood` |
 | İçki alınca | Mutluluk +30, oynama süresi +%30 (en fazla 2 içki etkili) | `drinkMoodGain`, `drinkPlayTimeBonus` |
 | Sırada / tezgahta bekleme | Her 10 sn −5 mutluluk | `waitMoodLossPer10s` |
+| Tezgahta seçim süresi dolunca (öneri) | 8 sn, çamaşırhaneci 12 sn; her dolduğunda −3 mutluluk | `CustomerFlowConfig` `_greetSeconds*`, `_greetMissMoodLoss` |
 | Masada yakalanmamış hileci varken | Aynı masadakiler −10 | `cheaterTableMoodLoss` |
 | Mutluluk 0'a inerse | Müşteri oyunu bırakıp çıkar | — |
 
 > **Öneri:** Barmen içkiyi tek tek taşır; masaya bırakılan içkiyi o masada en az içki almış müşteri alır. 3. içki satılır ama etkisi yoktur. İçki sayıları `BarConfig`'te (Bar sistemi), etkiyi Customers uygular.
+
+> **Öneri (#220):** İçki isteği. Masada biri varken her 25-45 sn'de bir, etkili içki hakkı kalan bir müşteri içki ister ve 20 sn bekler. Yetişilen içki +15 ₺ kirli fazladan kazandırır (15 yerine 30 ₺); kaçırılırsa ceza yok. Masaya bırakılan içki önce isteyene gider. `BarConfig` > `_wish*`. Denge simülasyonuna henüz girmedi.
 
 > **Öneri (#159):** Obur misafir ([11-npc.md](11-npc.md#müşteri-tipleri)). İkram başına 12 ₺, keyif +15, süre +%5, ilk 10 ikram etkili (`BarConfig` > `_appetites`). Masa gelirindeki payı 0,1 (`TableConfig` > `_playShares`). Başlangıç keyfi 60, masada her 10 sn −4, kalış 150-200 sn, günde 1 kişi (`GluttonCustomer.asset`, `CustomerArrivalConfig`). Denge simülasyonuna henüz girmedi.
 
@@ -75,6 +78,9 @@ Ortalama eski müşteri ≈ 45-60 ₺ kirli bırakır (içki, bahşiş ve bakıl
 | Bir aklama yükü | En fazla 150 ₺ kirli → 150 ₺ temiz, 60 sn | `maxLoadAmount` |
 | Güvenli aklama | Aynı anda en fazla 2 makinede aklama | `safeConcurrentLoads = 2` |
 | Eşik üstü | Eşik üstündeki her yeni yük: şüphe +4 | `overLimitSuspicion` |
+| **Öneri:** Para çuvalını doldurma | Kasiyer 0,8 sn, başkası ×1,5 | `sackFillSeconds`, `standInSlowdown` |
+| **Öneri:** Çuvalın makineye girmesi | Elden çıkınca 2 sn içinde, boş makineye en fazla 1,2 m | `sackThrowSeconds`, `sackIntakeDistance` |
+| Polisin çuvalı görmesi | 4 m, arada duvar yoksa | `copSeeDistance` |
 | Aklama yapan makine | O sırada çamaşır müşterisine verilemez | — |
 
 > **Öneri:** Kasa (nakite çevirme): gazinodan memnun çıkan müşterinin fişi kasada 30 sn bekler (`cashOutTicketSeconds`); kasiyer nakite çevirince fiş başına 10 ₺ kirli komisyon (`cashOutCommission`). Süre dolarsa müşteri kendi çıkar. Gün bittiğinde dönen aklama yükleri o an biter.

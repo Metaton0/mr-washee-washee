@@ -24,6 +24,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Interaction/IHittable.cs`           | Yumrukla ya da eldeki eşyayla vurulabilen nesne (docs/13). Vuranı `Combat` bulur, hasara nesne (`Props`) karar verir. |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
 | `Players/HandItems.cs`               | Oyuncunun elinde görünen küçük eşya, bu makinede (yalnızca görünüş).   |
+| `Players/HandWork.cs`                | Oyuncunun elinde aletle yaptığı iş (alet, çalıştığı nokta), bu makinede (yalnızca görünüş, #218). |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
 | `Players/ISessionDirectoryProvider.cs` | Rehberi veren sahne nesnesi (`LobbyController`) ve `SessionDirectoryLookup` (bul; bilinmeyen bağlantıda bağlantı numarasına düş). Player ve Roles kullanır. Test: `Tests/SessionDirectoryLookupTests.cs`. |
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |
@@ -45,8 +46,13 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
 | `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
 | `Interaction/LocalInteractables.cs`  | Ağda olmayan, yalnızca bu makinede görünen hedefler (yayalar) için kaynak listesi: `ILocalInteractionSource`. |
+| `Interaction/ITimedChoices.cs`        | Süresi olan seçenekler: süre oyuncuya göre değişebilir, dolunca host'a haber gider ve tur baştan başlar. |
+| `Interaction/NpcMoments.cs`           | NPC'nin etrafında kısa süre kendiliğinden beliren seçenek ("Yakala!", "İçki istiyor"); yalnızca görünüş, UI çizer. |
+| `Players/LocalPlayerInfo.cs`          | Bu makinedeki oyuncunun numarası ve sahnedeki rol servisi (yalnızca görünüş için). |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Events/BarEvents.cs`                | `DrinkServed` (Bar → Customers: mutluluk ve oynama süresi), `TipLeft`. #21. |
+| `Interaction/IHeldPrompt.cs`         | Eldeki eşya, E'nin ne yapacağını ekrana söyler (para çuvalı). |
+| `Events/MoneySackEvents.cs`         | `MoneySackSeen { SackId, CopId }`: polis çuvalı gördü. Yayıncı `Laundering`. |
 | `Machines/ILaunderingMachines.cs`   | Aklama yükü alabilen makineler (`Machines` uygular) ve makinedeki aklama eylemi `ILaunderAction` (`Laundering` uygular). #20. |
 | `Machines/IKnockableMachines.cs`   | Devrilebilen makineler: `TryKnockOver` (`Machines` uygular, `Gang` kavgada çağırır). #132. |
 | `Events/LaunderingEvents.cs`         | `LaunderLoadStarted`, `MoneyLaundered`, `CashOutQueueChanged` (yayıncı `Laundering`). `MachineEvents.cs`'e `LaunderLoadFinished` eklendi. |

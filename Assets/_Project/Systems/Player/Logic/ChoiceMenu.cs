@@ -12,6 +12,7 @@ namespace MrWashee.Player
     {
         private readonly List<InteractionChoice> _choices = new List<InteractionChoice>();
         private float _openedAt;
+        private float _roundStart;
 
         public bool IsOpen { get; private set; }
 
@@ -20,11 +21,18 @@ namespace MrWashee.Player
         /// <summary>Üstünde durulan satır; seçilebilir satır yoksa -1.</summary>
         public int Highlighted { get; private set; } = -1;
 
+        /// <summary>Bir turun süresi (sn); 0 = süre yok.</summary>
+        public float Seconds { get; private set; }
+
+        /// <summary>Kaçıncı tur: süre her dolduğunda bir artar.</summary>
+        public int Round { get; private set; }
+
         /// <summary>Listenin görünen hali değişti (açıldı, kapandı, satır değişti).</summary>
         public event Action Changed;
 
         /// <summary>Listeyi açar; seçenek yoksa açılmaz.</summary>
-        public bool Open(IReadOnlyList<InteractionChoice> choices, float now)
+        /// <param name="seconds">Seçmek için süre (sn); 0 = süre yok.</param>
+        public bool Open(IReadOnlyList<InteractionChoice> choices, float now, float seconds = 0f)
         {
             if (choices == null || choices.Count == 0)
             {
@@ -32,6 +40,9 @@ namespace MrWashee.Player
             }
 
             _openedAt = now;
+            _roundStart = now;
+            Seconds = Math.Max(0f, seconds);
+            Round = 0;
             IsOpen = true;
             Highlighted = -1;
             Fill(choices);
@@ -50,6 +61,24 @@ namespace MrWashee.Player
             _choices.Clear();
             Highlighted = -1;
             Changed?.Invoke();
+        }
+
+        /// <summary>Kalan sürenin oranı (1 → 0); süre yoksa 1.</summary>
+        public float TimeLeft(float now) =>
+            Seconds > 0f ? Math.Max(0f, Math.Min(1f, 1f - ((now - _roundStart) / Seconds))) : 1f;
+
+        /// <summary>Süre dolduysa <c>true</c> döner ve yeni tur başlar; liste açık kalır.</summary>
+        public bool TryExpire(float now)
+        {
+            if (!IsOpen || Seconds <= 0f || now - _roundStart < Seconds)
+            {
+                return false;
+            }
+
+            _roundStart = now;
+            Round++;
+            Changed?.Invoke();
+            return true;
         }
 
         /// <summary>Açıkken seçenekler değişebilir (ör. makine boşaldı); liste boşalırsa kapanır.</summary>

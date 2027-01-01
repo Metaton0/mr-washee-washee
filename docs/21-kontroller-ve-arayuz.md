@@ -12,7 +12,7 @@
 | Eğil | Sol Ctrl (basılı) | Tezgah altı, masa altı bakmak |
 | Bak | Fare | |
 | Etkileşim / tut | E | Bakılan nesne. Tutarken tekrar E = bırak. Karar (oyun testi, Efe 2026-12-27): pakette kısa bas = aç, basılı tut = ele al; elindeki içkiyi boşluğa bakıp E ile bırakırsın |
-| Seçenek listesi | 1 / 2 / 3, fare tekerleği + E | Karar (oyun testi, Efe 2026-12-27): müşteriye E → liste; başka yere bakınca kapanır |
+| Seçenek çarkı | 1 / 2 / 3, fare tekerleği + E | Karar (oyun testi, Efe 2026-12-27): müşteriye E → seçenekler; başka yere bakınca kapanır. Görünüşü: [NPC seçenekleri](#npc-seçenekleri) |
 | Yumruk / fırlat | Sol tık | Basılı tut = güçlü yumruk (bkz. [13-kavga-fizik.md](13-kavga-fizik.md#eylemler-öneri)) |
 | İtme | Sağ tık | |
 | Defter | Tab | Eline defteri alır, tekrar Tab kapatır |
@@ -23,6 +23,16 @@
 - Kodda tuş adı yazılmaz; her zaman action adı (`Interact`, `Punch`). Ekrandaki tuş ipucu da action'dan okunur.
 - Tüm tuşlar **ayarlardan değiştirilebilir** (Input System rebinding), kayıt `PlayerPrefs`'te.
 - **Gamepad:** demoda yok, ama action'lar gamepad eklenebilecek şekilde tanımlanır (yön için `Vector2`, buton isimleri genel). Steam Deck tam sürümde düşünülür.
+
+## NPC seçenekleri
+
+**Karar (Ferhat, 2027-01-01):** Seçenekler masadaki düğmelerde ya da düz listede değil, NPC'nin arkasında duran 3 boyutlu ahşap bir **rulet çarkında** çıkar (Persona 5 gibi kişinin etrafında). Cepler gerçek rulet gibi **kırmızı siyah**; **top seçili cepte** durur. Altın halka kalan süredir.
+
+- Çarkı yalnızca o oyuncu görür, ortası açıktır: kişinin yüzü, elindeki ve arkasındakiler kapanmaz.
+- Tuşlar değişmez, öğrenecek yeni bir şey yoktur.
+- Uzmanı seçeneği **daha uzun görür**: çamaşırhaneci karşılamada, hile tespitçisi hilede. Herkes yapabilir (rol kilidi yok, [02](02-roller.md)).
+
+> **Öneri:** Süreler. Karşılama 8 sn, çamaşırhaneci 12 sn; dolunca müşteri gitmez, keyfi biraz kaçar, çark baştan döner ([10](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition)). Hilecide "Yakala!" yalnızca işareti görenin ekranında kendiliğinden belirir ([11](11-npc.md#yakalama-kuralı)). İçki isteyen müşterinin çarkını barmen ve elinde içki olan görür. Kendiliğinden beliren çarkta top, ancak yaklaşıp kişiye bakınca (E işe yarayacakken) cebe düşer.
 
 ## Oyun içinde duran arayüz (diegetic)
 
@@ -50,6 +60,7 @@ Onaylı yön: kutu kutu kart arayüzü yok, bilgi oyunun dünyasındaki nesneler
 ### Yazar kasa
 
 - Kasiyerin tezgahında. E ile kullanılır; ekranda tutar, tuşlar ve "nakite çevir" düğmesi. Para miktarı **kasanın ekranında** görünür, HUD'da değil.
+- Kirli para buradan **çuvalla** alınır (karar, Ferhat 2027-01-01). Akış: [04](04-sistemler.md#para-çuvalı).
 
 ### Diğer nesneler
 

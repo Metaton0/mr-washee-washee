@@ -23,6 +23,10 @@ MonoBehaviour:
   _barWaitIncome: 2
   _barWaitSeconds: 10
   _crateDrinkBonus: 20
+  _wishSeconds: 20
+  _wishGapMin: 25
+  _wishGapMax: 45
+  _wishBonus: 15
   _appetites:
   - TypeId: glutton
     Price: 12

@@ -21,6 +21,7 @@ namespace MrWashee.Shared
             Items.Clear();
             PutDownAsked = null;
             Dropped = null;
+            Giver = null;
         }
 
         /// <summary>Yerel oyuncu elindekini bırakmak istiyor. Eşyanın sahibi olan sistem dinler ve host'a sorar.</summary>
@@ -28,6 +29,12 @@ namespace MrWashee.Shared
 
         /// <summary>Oyuncu (numarası) elindekini yere bıraktı, her makinede: eldeki görüntü düşer.</summary>
         public static event Action<int> Dropped;
+
+        /// <summary>Host: oyuncu (ilk sayı) elindekini müşteriye (ikinci sayı) uzattı; verildiyse true. Eşyanın sahibi olan sistem yazar.</summary>
+        public static Func<int, int, bool> Giver { get; set; }
+
+        /// <summary>Host: oyuncu elindekini müşteriye verir; elinde bir şey yoksa ya da verilemezse false.</summary>
+        public static bool TryGive(int player, int customerId) => Of(player).Length > 0 && Giver != null && Giver(player, customerId);
 
         public static void AskPutDown() => PutDownAsked?.Invoke();
 

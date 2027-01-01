@@ -35,6 +35,7 @@ Oyun **5 rol** üzerine kurulu, her rol bir oyuncuya. Her rolün kendi "anı" va
 ## 5. Barmen / garson
 
 - Masalara **içki taşır**.
+- **Karar (Ferhat, 2027-01-01):** İstediği an servis yapıp kazanabilir; içki isteyen müşteriye **süresinde yetişirse daha çok** kazanır. Sayılar: [10](10-denge.md#masalar-ve-müşteri-mutluluğu-tableconfig-customertypedefinition).
 - İçki alan, mutlu müşteri **daha çok oynar** ve **bahşiş** bırakır.
 - Gerektiğinde **boş kalan bir rolün yerine** geçebilir. (Rol kilidi kalktığı için artık herkes geçebilir; barmene özel bir üstünlük kalıp kalmayacağı açık soru: [07](07-acik-sorular.md).)
 

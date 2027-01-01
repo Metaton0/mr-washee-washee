@@ -380,11 +380,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669953
-    m_Localized: "E \xB7 Akla"
+    m_Localized: "\xD6nce kasadan para \xE7uval\u0131 al"
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669954
-    m_Localized: "E \xB7 Nakite \xE7evir"
+    m_Localized: "E \xB7 Para \xE7uval\u0131n\u0131 doldur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669955
+    m_Localized: "Makineye at"
     m_Metadata:
       m_Items: []
   - m_Id: 806701912530944
@@ -1227,7 +1231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4513424317849600
-    m_Localized: "Otursun, makine bo\u015Fal\u0131nca ge\xE7sin"
+    m_Localized: Otursun beklesin
     m_Metadata:
       m_Items: []
   - m_Id: 4514912905699328
@@ -1276,6 +1280,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514913394991113
     m_Localized: "Masalarda s\u0131radaki {0} el daha \u00e7ok kazand\u0131r\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996321
+    m_Localized: "\u0130\u00e7ki istiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996322
+    m_Localized: "\u0130\u00e7ki ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996323
+    m_Localized: Yakala!
     m_Metadata:
       m_Items: []
   references:

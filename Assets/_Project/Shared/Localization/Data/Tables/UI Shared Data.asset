@@ -372,11 +372,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669953
-    m_Key: machines.prompt.launder
+    m_Key: machines.launder.info
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669954
     m_Key: laundering.prompt.cash_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669955
+    m_Key: laundering.prompt.load
     m_Metadata:
       m_Items: []
   - m_Id: 806701912530944
@@ -1257,6 +1261,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514913394991113
     m_Key: orders.effect.chip_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996321
+    m_Key: bar.moment.wants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996322
+    m_Key: bar.moment.serve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996323
+    m_Key: tables.moment.catch
     m_Metadata:
       m_Items: []
   m_Metadata:

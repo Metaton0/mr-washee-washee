@@ -3,6 +3,8 @@
     "rootNamespace": "MrWashee.OldMan",
     "references": [
         "MrWashee.Shared",
+        "MrWashee.Characters",
+        "MrWashee.Player",
         "FishNet.Runtime",
         "Unity.TextMeshPro"
     ],

@@ -24,6 +24,7 @@ namespace MrWashee.Combat
         [SerializeField] private CustomerAgent _agent;
 
         private CharacterView _view;
+        private DizzyRing _dizzy;
         private readonly SyncVar<CombatState> _state = new SyncVar<CombatState>(CombatState.Standing);
 
         private readonly Combatant _logic = new Combatant();
@@ -61,6 +62,45 @@ namespace MrWashee.Combat
                 _grab.GrabEnabled = false;
                 _grab.LetGo += OnLetGo;
             }
+        }
+
+        private void OnEnable()
+        {
+            if (_view != null)
+            {
+                _view.Posed += ShowDizzy;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_view != null)
+            {
+                _view.Posed -= ShowDizzy;
+            }
+
+            if (_dizzy != null)
+            {
+                Destroy(_dizzy.gameObject);
+                _dizzy = null;
+            }
+        }
+
+        /// <summary>Yerdeyken ve kalkarken başında ördekler döner (docs/13 "baş dönmesi"). Yalnızca görünüş, her makinede.</summary>
+        private void ShowDizzy()
+        {
+            var dizzy = DizzyOrbit.IsDizzy(_state.Value);
+            if (_dizzy == null)
+            {
+                if (!dizzy || _config == null || _config.Dizzy.Duck == null)
+                {
+                    return;
+                }
+
+                _dizzy = DizzyRing.Create(_view, _config.Dizzy);
+            }
+
+            _dizzy.Tick(dizzy, _grab != null && _grab.IsHeldLocally, Time.deltaTime);
         }
 
         private void OnDestroy()

@@ -20,6 +20,8 @@ Barmenin işi: bardan içki alıp masadaki müşteriye götürmek; içki alan m�
 
 - Barmen bar tezgahına bakıp E'ye basar, eline bir içki alır (tek seferde bir).
 - Masaya bakıp E'ye basar: içki o masada oturan ve en az içki almış müşteriye gider (eşitse küçük koltuk sırası). Kasaya 15 ₺ kirli (`drink`) girer, `DrinkServed` yayınlanır.
+- Müşteriye bakıp E'ye basınca da içki ona gider (`HandItems.Giver` → `ServeTo`).
+- **İçki isteği (öneri, [docs/10](../../../../docs/10-denge.md)):** arada bir masadaki biri içki ister (`DrinkWished`); `_wishSeconds` içinde getiren `_wishBonus` fazla kazanır, biter (`DrinkWishEnded`).
 - **Customers** `DrinkServed`'i dinler (`CustomerFlow.ApplyDrink`): mutluluk +30 (en fazla 100), oynama süresi hizmet süresinin %30'u kadar uzar; müşteri henüz oturmadıysa oturunca eklenir. 3. ve sonraki içkiler satılır ama etkisizdir.
 - Gazinoda oyununu bitirip (`Served`) mutluluğu ≥ 70 çıkan müşteri 10-25 ₺ kirli bahşiş bırakır (`tip`, `TipLeft`). Başlangıç mutluluğu 50 olduğu için bahşiş pratikte içkiyle gelir.
 - Elindeki içkiyi tezgaha E ile geri koyar; boşluğa bakıp E'ye basınca da bırakır (oyun testi, Efe 2026-12-27).

@@ -14,11 +14,15 @@ namespace MrWashee.Shared
         /// <summary>Güvenli eşiğin üstünde mi başladı (şüphe getirdi mi)?</summary>
         public bool OverThreshold { get; }
 
-        public LaunderLoadStarted(int machineIndex, int amount, bool overThreshold)
+        /// <summary>Yükün geldiği para çuvalı; çuvalsız yükte 0.</summary>
+        public int SackId { get; }
+
+        public LaunderLoadStarted(int machineIndex, int amount, bool overThreshold, int sackId = 0)
         {
             MachineIndex = machineIndex;
             Amount = amount;
             OverThreshold = overThreshold;
+            SackId = sackId;
         }
     }
 

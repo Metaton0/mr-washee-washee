@@ -15,6 +15,9 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | `Data/MachineConfig.cs`+`.asset`        | Sayılar (docs/10): 3 makine (geliştirmeyle en fazla 4), 1. gün 2'si bozuk, yıkama 60 sn, bozulma %8, tamir 8 sn (çamaşırhanecinin yerine barmen tamir ederse ×1,5 = 12 sn, `StandInRepairScale`, docs/10). Ücret `EconomyConfig.LaundryFee`. |
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
 | `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (herkes; çamaşırhaneci olmayan ×1,5 sürede, rol kilidi yok: docs/02); boş makineye herkes E → aklama yükü (`MachinesController.LaunderAction`, #20). "Tamir edilebilir" ve "boş" durumları host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
+| ↳ tamir görünüşü (#218)                 | Tamir edeni host `SyncVar` ile herkese yazar; makine, tamir sürerken onu ve cıvatanın yerini `HandWork`'e (Shared) bildirir. Anahtarı `Player` gösterir. |
+| `Runtime/LaundrySpin.cs`, `DrumTumble.cs` | Yıkayan makinenin camında dönen çamaşır ve köpük (#218): `LaundromatMachines.GetLaundry` → `SyncVar`. Elektrik gidince durur, aklama yükünde görünmez (dönen parayı `Laundering` gösterir). Makine kıpırdamaz (karar, Ferhat 2027-01-01). Yalnızca görünüş; sayılar `MachineConfig` > `Tumble`. |
+| `Art/Laundry_Tumble.fbx`                | Çamaşır ve köpük parçaları; `Art/~Source/donen_camasir.py` ile üretildi. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
 
 ## Sahnede (#26)
@@ -39,7 +42,7 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Aklama yükü (#20)
 
-`Laundering` boş ve çalışan makineye `TryStartLaunderLoad(index, loadId, durationScale)` ile yük koyar. Yük dönerken makine `Washing` durumundadır ve çamaşır müşterisine verilmez; süre yıkama süresi × `durationScale` (barmen yerine geçince ×1,5). Bitince ücret alınmaz, `LaundryWashed` yerine `LaunderLoadFinished` yayınlanır; bozulma zarı yine atılır. `EndLaunderLoad` yükü olaysız bitirir (gün sonu). İpucu `machines.prompt.launder` ("E · Akla").
+`Laundering` boş ve çalışan makineye `TryStartLaunderLoad(index, loadId, durationScale)` ile yük koyar. Yük dönerken makine `Washing` durumundadır ve çamaşır müşterisine verilmez; süre yıkama süresi × `durationScale` (barmen yerine geçince ×1,5). Bitince ücret alınmaz, `LaundryWashed` yerine `LaunderLoadFinished` yayınlanır; bozulma zarı yine atılır. `EndLaunderLoad` yükü olaysız bitirir (gün sonu). Para makineye çuvalla girer (`Laundering`); eli boş bakana ipucu `machines.launder.info` ("Önce kasadan para çuvalı al"). `IsFree` / `IsLaundering` her makinede okunur.
 
 **Devirme (#132, docs/11 "Çete"):** `TryKnockOver(index)` (Shared `IKnockableMachines`) çalışan makineyi bozar, `MachineBroke` yayınlar; çamaşırhaneci normal tamir eder. Bozuk ya da tamirdeki makine devrilmez. Çete kavgasında Gang çağırır.
 

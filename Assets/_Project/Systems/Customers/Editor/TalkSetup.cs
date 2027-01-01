@@ -21,6 +21,8 @@ namespace MrWashee.Customers.Editor
         private static readonly string[][] Prompts =
         {
             new[] { "customers.prompt.talk", "Konuş", "Talk" },
+            new[] { "bar.moment.wants", "İçki istiyor", "Wants a drink" },
+            new[] { "bar.moment.serve", "İçki ver", "Serve drink" },
             new[] { "street.prompt.greet", "Selam ver", "Say hi" },
             new[] { "entry.prompt.machine.full", "Boş makine yok", "No free machine" },
             new[] { "entry.prompt.casino.full", "Boş koltuk yok", "No free seat" }
@@ -112,11 +114,16 @@ namespace MrWashee.Customers.Editor
             var root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
             {
-                if (root.GetComponent<CustomerTalk>() == null)
+                var talk = root.GetComponent<CustomerTalk>();
+                if (talk == null)
                 {
-                    root.AddComponent<CustomerTalk>();
-                    PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                    talk = root.AddComponent<CustomerTalk>();
                 }
+
+                var link = new SerializedObject(talk);
+                link.FindProperty("_config").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CustomerFlowConfig>(FlowPath);
+                link.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
             finally
             {

@@ -28,7 +28,9 @@ namespace MrWashee.Bar
         private readonly Dictionary<int, int> _drinks = new Dictionary<int, int>();
         private readonly HashSet<PlayerId> _carrying = new HashSet<PlayerId>();
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
+        private readonly List<int> _wishCandidates = new List<int>();
         private float _barTimer;
+        private float _wishTimer;
 
         /// <param name="roles">Rol servisi; <c>null</c> ise (test sahnesi) herkes barmenlik yapabilir.</param>
         public BarService(BarRules rules, EventBus bus, Treasury treasury, IRoleService roles, Random random)
@@ -38,6 +40,7 @@ namespace MrWashee.Bar
             _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _roles = roles;
+            _wishTimer = NextWishGap();
 
             _subscriptions.Add(_bus.Subscribe<CustomerRouted>(OnRouted));
             _subscriptions.Add(_bus.Subscribe<CustomerLeft>(OnLeft));
@@ -121,6 +124,7 @@ namespace MrWashee.Bar
         /// </summary>
         public void Tick(float deltaSeconds)
         {
+            TickWish(deltaSeconds);
             if (_atBar.Count == 0 || _rules.BarWaitIncome <= 0 || !(deltaSeconds > 0f))
             {
                 _barTimer = _atBar.Count == 0 ? 0f : _barTimer;
@@ -132,6 +136,76 @@ namespace MrWashee.Bar
             {
                 _barTimer -= _rules.BarWaitSeconds;
                 _treasury.Earn(MoneyKind.Dirty, _atBar.Count * _rules.BarWaitIncome, MoneyCategories.Drink);
+            }
+        }
+
+        /// <summary>Şu an içki bekleyen müşteri; yoksa 0.</summary>
+        public int WishingCustomer { get; private set; }
+
+        /// <summary>Arada bir masadakilerden biri içki ister; masada kimse yokken sayaç durur.</summary>
+        private void TickWish(float deltaSeconds)
+        {
+            if (_rules.WishSeconds <= 0f || !(deltaSeconds > 0f) || _seatOf.Count == 0)
+            {
+                return;
+            }
+
+            _wishTimer -= deltaSeconds;
+            if (_wishTimer > 0f)
+            {
+                return;
+            }
+
+            if (WishingCustomer != 0)
+            {
+                EndWish(false);
+                return;
+            }
+
+            _wishCandidates.Clear();
+            foreach (var customer in _seatOf.Keys)
+            {
+                if (DrinksOf(customer) < AppetiteOf(customer).MaxEffective)
+                {
+                    _wishCandidates.Add(customer);
+                }
+            }
+
+            if (_wishCandidates.Count == 0)
+            {
+                _wishTimer = NextWishGap();
+                return;
+            }
+
+            _wishCandidates.Sort(); // Aynı tohum aynı kişiyi seçsin.
+            WishingCustomer = _wishCandidates[_random.Next(_wishCandidates.Count)];
+            _wishTimer = _rules.WishSeconds;
+            _bus.Publish(new DrinkWished(WishingCustomer, _rules.WishSeconds));
+        }
+
+        private void EndWish(bool inTime)
+        {
+            if (WishingCustomer == 0)
+            {
+                return;
+            }
+
+            var customer = WishingCustomer;
+            WishingCustomer = 0;
+            _wishTimer = NextWishGap();
+            _bus.Publish(new DrinkWishEnded(customer, inTime));
+        }
+
+        private float NextWishGap() => _rules.WishSeconds <= 0f
+            ? 0f
+            : _rules.WishGapMin + ((float)_random.NextDouble() * (_rules.WishGapMax - _rules.WishGapMin));
+
+        private void Unseat(int customerId)
+        {
+            _seatOf.Remove(customerId);
+            if (customerId == WishingCustomer)
+            {
+                EndWish(false);
             }
         }
 
@@ -182,9 +256,20 @@ namespace MrWashee.Bar
                 }
             }
 
-            if (target == 0)
+            if (WishingCustomer != 0 && _seatOf[WishingCustomer] / _rules.SeatsPerTable == tableIndex)
             {
-                return 0;
+                target = WishingCustomer; // İsteyen varken içki ona gider.
+            }
+
+            return target != 0 && ServeTo(actor, target) ? target : 0;
+        }
+
+        /// <summary>Host: barmenin elindeki içkiyi masada oturan bu müşteriye verir.</summary>
+        public bool ServeTo(PlayerId actor, int target)
+        {
+            if (!_carrying.Contains(actor) || !_seatOf.ContainsKey(target))
+            {
+                return false;
             }
 
             _carrying.Remove(actor);
@@ -197,6 +282,12 @@ namespace MrWashee.Bar
                 price += _supplies.Use(SupplyIds.DrinksCrate, 1) * _rules.CrateDrinkBonus;
             }
 
+            var inTime = target == WishingCustomer;
+            if (inTime)
+            {
+                price += _rules.WishBonus;
+            }
+
             if (price > 0)
             {
                 _treasury.Earn(MoneyKind.Dirty, price, MoneyCategories.Drink);
@@ -205,8 +296,13 @@ namespace MrWashee.Bar
             var effective = number <= appetite.MaxEffective;
             _bus.Publish(new DrinkServed(target, number, effective ? appetite.MoodGain : 0f,
                 effective ? appetite.PlayTimeBonus : 0f));
+            if (inTime)
+            {
+                EndWish(true);
+            }
+
             CarryingChanged?.Invoke();
-            return target;
+            return true;
         }
 
         private BarAppetite AppetiteOf(int customerId) =>
@@ -235,20 +331,22 @@ namespace MrWashee.Bar
             }
             else
             {
-                _seatOf.Remove(e.CustomerId); // Gazinoya bakıp çamaşırına dönen artık masada değil.
+                Unseat(e.CustomerId); // Gazinoya bakıp çamaşırına dönen artık masada değil.
             }
         }
 
         private void OnPlaceChanged(CustomerPlaceChanged e)
         {
-            _seatOf.Remove(e.CustomerId);
             _atBar.Remove(e.CustomerId);
             _types[e.CustomerId] = e.TypeId;
             if (e.Place == CasinoPlace.Table && e.SeatIndex >= 0)
             {
                 _seatOf[e.CustomerId] = e.SeatIndex;
+                return;
             }
-            else if (e.Place == CasinoPlace.Bar)
+
+            Unseat(e.CustomerId);
+            if (e.Place == CasinoPlace.Bar)
             {
                 _atBar.Add(e.CustomerId);
             }
@@ -256,7 +354,8 @@ namespace MrWashee.Bar
 
         private void OnLeft(CustomerLeft e)
         {
-            var wasSeated = _seatOf.Remove(e.CustomerId) | _atBar.Remove(e.CustomerId);
+            var wasSeated = _seatOf.ContainsKey(e.CustomerId) | _atBar.Remove(e.CustomerId);
+            Unseat(e.CustomerId);
             _drinks.Remove(e.CustomerId);
             _types.Remove(e.CustomerId);
             if (!wasSeated || e.Reason != CustomerLeaveReason.Served || e.Mood < _rules.TipMoodThreshold || !HasBartender())
@@ -276,6 +375,8 @@ namespace MrWashee.Bar
 
         private void ClearDay()
         {
+            EndWish(false);
+            _wishTimer = NextWishGap();
             _seatOf.Clear();
             _atBar.Clear();
             _barTimer = 0f;

@@ -56,6 +56,17 @@ namespace MrWashee.Machines.Tests
             Assert.AreEqual(MachineStatus.Idle, _machines.GetStatus(1));
         }
 
+        [Test]
+        public void Repairer_IsKnown_OnlyWhileRepairing()
+        {
+            Assert.IsNull(_machines.GetRepairer(0));
+            _machines.TryStartRepair(0, Bartender);
+            Assert.AreEqual(Bartender, _machines.GetRepairer(0));
+            Assert.IsNull(_machines.GetRepairer(1));
+            _machines.Tick(Repair);
+            Assert.IsNull(_machines.GetRepairer(0));
+        }
+
         private sealed class Roles : IRoleService
         {
             private readonly Dictionary<PlayerId, RoleId> _roles = new Dictionary<PlayerId, RoleId>();

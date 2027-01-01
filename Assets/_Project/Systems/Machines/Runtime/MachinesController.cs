@@ -13,6 +13,8 @@ namespace MrWashee.Machines
         [SerializeField] private MachineConfig _config;
         [SerializeField] private EconomyConfig _economy;
 
+        public MachineConfig Config => _config;
+
         public LaundromatMachines Machines { get; private set; }
 
         /// <summary>Çamaşırhaneci kontrolü için; boşsa herkes tamir edebilir.</summary>

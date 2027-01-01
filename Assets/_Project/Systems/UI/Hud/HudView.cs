@@ -24,7 +24,6 @@ namespace MrWashee.UI
         [SerializeField] private RectTransform _promptBody;
         [SerializeField] private TMP_Text _note;
         [SerializeField] private HudHintView[] _hints = new HudHintView[0];
-        [SerializeField] private HudChoiceView _choices;
 
         private readonly HudPrompt _model = new HudPrompt();
         private PlayerInteractor _interactor;
@@ -33,6 +32,10 @@ namespace MrWashee.UI
         private HudSituation _situation;
         private string _promptKey;
         private bool _stale = true;
+        private bool _wheelsStale;
+        private ChoiceWheels _wheels;
+        private System.Func<int, string> _slotLabel;
+        private System.Func<string> _interactLabel;
         private float _searchIn;
 
         /// <summary>Şu anda gösterilen durum (test ve deneme için).</summary>
@@ -42,13 +45,18 @@ namespace MrWashee.UI
         {
             _prompt.alpha = 0f;
             _reticle.enabled = false;
+            _slotLabel = i => Label(_input.SlotAction(i));
+            _interactLabel = () => Label(_input.InteractAction);
+            _wheels = new ChoiceWheels(_config.Wheel);
         }
+
+        private void OnDestroy() => _wheels?.Dispose();
 
         private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
         private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
 
-        private void OnLocaleChanged(Locale locale) => _stale = true;
+        private void OnLocaleChanged(Locale locale) => _stale = _wheelsStale = true;
 
         private void LateUpdate()
         {
@@ -60,13 +68,11 @@ namespace MrWashee.UI
                     _grabber.Target != null && !PlayerGrabber.CarriesByHold(_grabber.Target), focused != null,
                     _interactor.CarryTarget != null, _interactor.CanPutDown, _interactor.Menu.IsOpen)
                 : HudSituation.None;
-            var key = next == HudSituation.Interact || next == HudSituation.UseOrCarry ? focused.PromptKey : null;
-            if (_choices != null)
-            {
-                _choices.Show(next == HudSituation.Choosing ? _interactor.Menu : null, i => Label(_input.SlotAction(i)), _stale);
-            }
-
-            var hint = next != HudSituation.None && next != HudSituation.Choosing;
+            var key = next == HudSituation.Interact || next == HudSituation.UseOrCarry ? focused.PromptKey
+                : next == HudSituation.Holding && held.TryGetComponent<IHeldPrompt>(out var heldPrompt) ? heldPrompt.HeldPromptKey : null;
+            _wheels.Tick(visible ? _interactor : null, _slotLabel, _interactLabel, _wheelsStale);
+            _wheelsStale = false;
+            var hint = next != HudSituation.None && next != HudSituation.Choosing && !(next == HudSituation.Interact && _wheels.OffersFocused);
             if (hint && (_stale || next != _situation || key != _promptKey))
             {
                 Draw(next, key);

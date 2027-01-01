@@ -44,6 +44,22 @@ namespace MrWashee.Machines
         [Tooltip("Siparişle gelen deterjanla yapılan yıkamanın ek temiz ücreti (₺; öneri). Kutuda kaç yıkama olduğu OrdersConfig'te.")]
         [Min(0)] [SerializeField] private int _detergentBonus = 8;
 
+        [Header("Camda dönen çamaşır (yalnızca görünüş)")]
+        [SerializeField] private TumbleSettings _tumble = new TumbleSettings
+        {
+            Center = new Vector3(-0.17f, -0.03f, 0f),
+            ClothRadius = 0.09f,
+            FoamRadius = 0.145f,
+            Depth = 0.1f,
+            Scale = 1.3f,
+            TurnsPerSecond = 0.55f,
+            Fall = 0.65f,
+            SpinUpSeconds = 1.2f
+        };
+
+        /// <summary>Camda dönen çamaşır.</summary>
+        public TumbleSettings Tumble => _tumble;
+
         public int MachineCount => _machineCount;
         public int MaxMachines => Mathf.Max(_machineCount, _maxMachines);
         public int BrokenOnFirstDay => _brokenOnFirstDay;

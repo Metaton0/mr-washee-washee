@@ -120,6 +120,7 @@ Onaylı: hile yöntemleri her oyunda rastgele değişir, hile tespitçisi yakala
 
 - Hileci işaretini aralıklarla gösterir: her **8-15 sn**'de bir, **1,5 sn** boyunca.
 - Hile tespitçisi işaretli kişiye **6 m** içinden bakarken işareti görür. Gördükten sonraki **4 sn** içinde etkileşime basarsa yakalar → `CheaterCaught`, +50 ₺ el konan para, kavgacı (ya da kendisi) dışarı çıkarır.
+- **Karar (Ferhat, 2027-01-01):** İşareti görünce hilecinin etrafında "Yakala!" seçeneği çıkar; hile tespitçisi onu daha uzun görür. **Öneri:** tespitçi **6 sn**, ötekiler 4 sn (`CheatingConfig`). Görünüşü: [21](21-kontroller-ve-arayuz.md#npc-seçenekleri).
 - **Öneri (oyun testi):** Yakalanan hileci söylenip kendisi de kalkar gider; kavgacı isterse yine dışarı atar. Suçlanan her müşteri balonla cevap verir (inkar, küsme, itiraf), sonuç anlaşılır.
 - **Hileci ama işaret görülmeden suçlandıysa:** İnkar eder, bir şey olmaz; ama dikkatlenir (işaret aralığı iki katına çıkar).
 - **Masumsa:** Haksız suçlama: müşteri kırılıp çıkar, aynı masadakiler −10 mutluluk, +2 şüphe.

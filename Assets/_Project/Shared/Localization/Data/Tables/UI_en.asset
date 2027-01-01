@@ -377,11 +377,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669953
-    m_Localized: "E \xB7 Launder"
+    m_Localized: "Grab a money sack from the register first"
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669954
-    m_Localized: "E \xB7 Cash out"
+    m_Localized: "E \xB7 Fill the money sack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669955
+    m_Localized: "Throw it in the machine"
     m_Metadata:
       m_Items: []
   - m_Id: 806701912530944
@@ -1219,7 +1223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4513424317849600
-    m_Localized: Seat them until a machine is free
+    m_Localized: Have them wait
     m_Metadata:
       m_Items: []
   - m_Id: 4514912905699328
@@ -1268,6 +1272,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514913394991113
     m_Localized: "The next {0} hands at the tables earn more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996321
+    m_Localized: Wants a drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996322
+    m_Localized: Serve drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996323
+    m_Localized: Catch!
     m_Metadata:
       m_Items: []
   references:
