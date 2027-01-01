@@ -11,7 +11,8 @@ namespace MrWashee.UI.Tests
         {
             ["day"] = "E \u00B7 Günü başlat", ["cabinet"] = "Dolabı çevir", ["approve"] = "Arkadaşın bitirmek istiyor\nE \u00B7 Onayla",
             [HudPrompt.GrabKey] = "Tut", [HudPrompt.DropKey] = "Bırak", [HudPrompt.ThrowKey] = "Fırlat", [HudPrompt.SwingKey] = "Vur",
-            [HudPrompt.CarryKey] = "Taşı", [HudPrompt.PutDownKey] = "İçkiyi bırak", [HudPrompt.HoldFormatKey] = "{0} basılı tut", ["open"] = "E \u00B7 Paketi aç"
+            [HudPrompt.CarryKey] = "Taşı", [HudPrompt.PutDownKey] = "İçkiyi bırak", [HudPrompt.HoldFormatKey] = "{0} basılı tut", ["open"] = "E \u00B7 Paketi aç",
+            ["sack"] = "Makineye at", ["launder.info"] = "Önce kasadan çuval al"
         };
 
         [TestCase(false, false, false, false, HudSituation.None)]
@@ -49,6 +50,21 @@ namespace MrWashee.UI.Tests
             Assert.AreEqual(note, prompt.Note);
             Assert.AreEqual("E", prompt.Hints.Single().Key);
             Assert.AreEqual(action, prompt.Hints.Single().Text);
+        }
+
+        [Test]
+        public void HeldItem_CanSayWhatDropDoes()
+        {
+            CollectionAssert.AreEqual(new[] { "Makineye at", "Fırlat" }, Fill(HudSituation.Holding, "sack").Hints.Select(h => h.Text));
+        }
+
+        [Test]
+        public void Info_ShowsTextWithoutAKey()
+        {
+            var prompt = Fill(HudSituation.Interact, "launder.info");
+
+            Assert.AreEqual("Önce kasadan çuval al", prompt.Note);
+            Assert.IsEmpty(prompt.Hints);
         }
 
         [TestCase(HudSituation.Holding, "Fırlat")]

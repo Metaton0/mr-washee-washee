@@ -17,6 +17,17 @@ Arkadaşlarınla bir çamaşırhaneyi işletiyormuş gibi yapıp, perdenin arkas
 - **Yayıncı dostu:** kaotik anlar, kavgalar, "sepette para mı var çamaşır mı?" sürprizleri izleyiciye keyif verir.
 - Öncelikli hedef: Türkiye'deki co-op oyun trendi.
 
+## Sadelik ilkesi
+
+**Karar (Ferhat, 2027-01-01):** Bu oyun, oyuncunun kafasını dolu dolu kullanmasını gerektiren bir oyun değil. Akış ve yapılacak iş **çok basitçe anlaşılır**. Biraz karmaşa varsa **çok iyi anlatılır**. Oyuncunun öğrenmesi gereken iş sayısı artırılmaz, oyuncu zorlanmaz.
+
+> **Öneri:** Yeni bir mekanik eklerken ya da eskisini değiştirirken şunlara bak:
+>
+> - Tek cümleyle anlatılabiliyor mu? ("Çuvalı makineye at.") Anlatılamıyorsa sadeleştir.
+> - Yeni bir adım, tuş ya da ekran getiriyorsa bir başkasını kaldırıyor mu? Yeni tuş yerine oyuncunun bildiği **E** ve **tut / fırlat** kullanılır.
+> - Sıradaki adım nesneye bakınca belli mi? Açıklama menüde değil, nesnenin üstünde ve etkileşim ipucunda durur.
+> - Oyuncu bir adımı unutursa kalıcı bir şey kaybediyor mu? Etmesin.
+
 ## Sözlük
 
 | Terim | Anlamı |

@@ -9,7 +9,7 @@ namespace MrWashee.Laundering
     public sealed class LaunderingRules
     {
         public LaunderingRules(int maxLoadAmount, int safeConcurrentLoads, float standInSlowdown, float autoLaunderShare,
-            int cashOutCommission, float cashOutTicketSeconds)
+            int cashOutCommission, float cashOutTicketSeconds, float sackFillSeconds = 1f)
         {
             if (maxLoadAmount < 1)
             {
@@ -41,12 +41,18 @@ namespace MrWashee.Laundering
                 throw new ArgumentOutOfRangeException(nameof(cashOutTicketSeconds), "Fiş bekleme süresi pozitif olmalı.");
             }
 
+            if (!(sackFillSeconds > 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(sackFillSeconds), "Çuval doldurma süresi pozitif olmalı.");
+            }
+
             MaxLoadAmount = maxLoadAmount;
             SafeConcurrentLoads = safeConcurrentLoads;
             StandInSlowdown = standInSlowdown;
             AutoLaunderShare = autoLaunderShare;
             CashOutCommission = cashOutCommission;
             CashOutTicketSeconds = cashOutTicketSeconds;
+            SackFillSeconds = sackFillSeconds;
         }
 
         /// <summary>Bir aklama yükünün en fazla tutarı (₺). docs/10: 150.</summary>
@@ -66,5 +72,8 @@ namespace MrWashee.Laundering
 
         /// <summary>Öneri: çıkan müşterinin fişi kasada kaç saniye bekler; süre dolarsa müşteri kendi çıkar (komisyon yok).</summary>
         public float CashOutTicketSeconds { get; }
+
+        /// <summary>Öneri: kasiyerin para çuvalını doldurma süresi (sn); başkası <see cref="StandInSlowdown"/> kat uzun doldurur.</summary>
+        public float SackFillSeconds { get; }
     }
 }

@@ -68,7 +68,8 @@ namespace MrWashee.UI
                     _grabber.Target != null && !PlayerGrabber.CarriesByHold(_grabber.Target), focused != null,
                     _interactor.CarryTarget != null, _interactor.CanPutDown, _interactor.Menu.IsOpen)
                 : HudSituation.None;
-            var key = next == HudSituation.Interact || next == HudSituation.UseOrCarry ? focused.PromptKey : null;
+            var key = next == HudSituation.Interact || next == HudSituation.UseOrCarry ? focused.PromptKey
+                : next == HudSituation.Holding && held.TryGetComponent<IHeldPrompt>(out var heldPrompt) ? heldPrompt.HeldPromptKey : null;
             _wheels.Tick(visible ? _interactor : null, _slotLabel, _interactLabel, _wheelsStale);
             _wheelsStale = false;
             var hint = next != HudSituation.None && next != HudSituation.Choosing && !(next == HudSituation.Interact && _wheels.OffersFocused);

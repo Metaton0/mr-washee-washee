@@ -9,7 +9,7 @@ namespace MrWashee.Laundering
     /// Para aklama, düz C# ([docs/02](../../../../docs/02-roller.md#4-kasiyer-aklayıcı),
     /// [docs/04](../../../../docs/04-sistemler.md#para-aklama-yıkama),
     /// [docs/10](../../../../docs/10-denge.md#çamaşır-makineleri-ve-aklama-machineconfig-launderingconfig)).
-    /// Kasiyer boş bir makineye en fazla <see cref="LaunderingRules.MaxLoadAmount"/> kirli para koyar; yük bitince aynı
+    /// Para makineye çuvalla gelir (<see cref="MoneySacks"/>): boş bir makine en fazla <see cref="LaunderingRules.MaxLoadAmount"/> kirli para alır; yük bitince aynı
     /// tutar temiz olarak kasaya döner. Aynı anda <see cref="LaunderingRules.SafeConcurrentLoads"/>'tan fazla yük dönerken
     /// başlayan her yeni yük şüphe getirir. Yalnızca host değiştirir; istemci yalnızca <see cref="CanLaunder"/> sorar.
     /// </summary>
@@ -67,7 +67,13 @@ namespace MrWashee.Laundering
 
         public bool CanLaunder(PlayerId actor) => _treasury.DirtyBalance > 0 && LaunderingRoles.CanAct(_roles, actor);
 
-        public bool TryLaunder(PlayerId actor, int machineIndex)
+        /// <summary>Elde çuval yokken makineye E: hiçbir şey olmaz, ipucu kasayı söyler (docs/04 "Para çuvalı").</summary>
+        bool ILaunderAction.TryLaunder(PlayerId actor, int machineIndex) => false;
+
+        public bool TryLaunder(PlayerId actor, int machineIndex) => TryLaunder(actor, machineIndex, _rules.MaxLoadAmount, sackId: 0);
+
+        /// <summary>Host: çuvaldaki parayı makineye koyar. Kasada o kadar kirli para kalmadıysa kalanı yıkanır.</summary>
+        public bool TryLaunder(PlayerId actor, int machineIndex, int sackAmount, int sackId)
         {
             RequireAuthority();
             if (machineIndex < 0 || machineIndex >= _machines.Count || !_machines.IsFree(machineIndex) || !CanLaunder(actor))
@@ -75,7 +81,12 @@ namespace MrWashee.Laundering
                 return false;
             }
 
-            var amount = Math.Min(_rules.MaxLoadAmount, _treasury.DirtyBalance);
+            var amount = Math.Min(Math.Min(_rules.MaxLoadAmount, sackAmount), _treasury.DirtyBalance);
+            if (amount <= 0)
+            {
+                return false;
+            }
+
             var overThreshold = _machines.LaunderLoadCount >= _rules.SafeConcurrentLoads;
             var scale = LaunderingRoles.IsStandIn(_roles, actor) ? _rules.StandInSlowdown : 1f;
             var loadId = ++_nextLoadId;
@@ -90,7 +101,7 @@ namespace MrWashee.Laundering
             var marked = Math.Min(MarkedMoney, amount);
             MarkedMoney -= marked;
 
-            _bus.Publish(new LaunderLoadStarted(machineIndex, amount, overThreshold));
+            _bus.Publish(new LaunderLoadStarted(machineIndex, amount, overThreshold, sackId));
             if (overThreshold)
             {
                 _bus.Publish(new SuspicionIncident(SuspicionIncidentKind.LaunderingOverThreshold));

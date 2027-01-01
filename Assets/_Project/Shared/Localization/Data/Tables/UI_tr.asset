@@ -380,11 +380,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669953
-    m_Localized: "E \xB7 Akla"
+    m_Localized: "\xD6nce kasadan para \xE7uval\u0131 al"
     m_Metadata:
       m_Items: []
   - m_Id: 871843964669954
-    m_Localized: "E \xB7 Nakite \xE7evir"
+    m_Localized: "E \xB7 Para \xE7uval\u0131n\u0131 doldur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 871843964669955
+    m_Localized: "Makineye at"
     m_Metadata:
       m_Items: []
   - m_Id: 806701912530944

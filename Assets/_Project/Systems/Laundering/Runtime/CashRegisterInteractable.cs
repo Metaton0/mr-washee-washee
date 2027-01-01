@@ -6,7 +6,8 @@ using UnityEngine;
 namespace MrWashee.Laundering
 {
     /// <summary>
-    /// Kasiyerin yazar kasası (docs/21): bekleyen fiş varken kasiyer E'ye basınca fişler nakite çevrilir. Bekleyen fiş
+    /// Yazar kasa (docs/21, docs/04 "Para çuvalı"): E bekleyen fişleri nakite çevirir ve kirli parayı bir çuvala doldurur;
+    /// oyuncunun bilmesi gereken tek iş budur. Kasada ne fiş ne kirli para varsa ipucu çıkmaz. Bekleyen fiş
     /// sayısı herkese <see cref="SyncVar{T}"/> ile gider; kasanın ekranı (<see cref="_pendingDisplay"/>) bunu gösterir.
     /// </summary>
     /// <remarks>
@@ -25,6 +26,7 @@ namespace MrWashee.Laundering
         [SerializeField] private GameObject _pendingDisplay;
 
         private readonly SyncVar<int> _pending = new SyncVar<int>();
+        private readonly SyncVar<bool> _hasMoney = new SyncVar<bool>();
 
         public string PromptKey => _promptKey;
 
@@ -48,12 +50,7 @@ namespace MrWashee.Laundering
 
         public bool CanInteract(PlayerId actor)
         {
-            if (_pending.Value <= 0)
-            {
-                return false;
-            }
-
-            return true; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
+            return _pending.Value > 0 || _hasMoney.Value; // Rol kilidi yok (docs/02, karar Ferhat 2026-12-19): herkes yapabilir.
         }
 
         public void Interact(PlayerId actor)
@@ -65,6 +62,7 @@ namespace MrWashee.Laundering
             }
 
             register.CashOut(actor);
+            _controller.GiveSack(actor, transform);
             SyncState();
         }
 
@@ -83,6 +81,12 @@ namespace MrWashee.Laundering
             if (_pending.Value != pending)
             {
                 _pending.Value = pending;
+            }
+
+            var hasMoney = register != null && _controller.Sacks.Available > 0;
+            if (_hasMoney.Value != hasMoney)
+            {
+                _hasMoney.Value = hasMoney;
             }
         }
     }

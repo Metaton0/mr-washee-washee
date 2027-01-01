@@ -4,6 +4,7 @@
     "references": [
         "MrWashee.Shared",
         "MrWashee.Laundering",
+        "MrWashee.Player",
         "FishNet.Runtime"
     ],
     "includePlatforms": [

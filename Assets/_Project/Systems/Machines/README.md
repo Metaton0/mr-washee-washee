@@ -39,7 +39,7 @@ Yayınlanan (`Shared/Events/MachineEvents.cs`): `LaundryWashed { MachineIndex, C
 
 ## Aklama yükü (#20)
 
-`Laundering` boş ve çalışan makineye `TryStartLaunderLoad(index, loadId, durationScale)` ile yük koyar. Yük dönerken makine `Washing` durumundadır ve çamaşır müşterisine verilmez; süre yıkama süresi × `durationScale` (barmen yerine geçince ×1,5). Bitince ücret alınmaz, `LaundryWashed` yerine `LaunderLoadFinished` yayınlanır; bozulma zarı yine atılır. `EndLaunderLoad` yükü olaysız bitirir (gün sonu). İpucu `machines.prompt.launder` ("E · Akla").
+`Laundering` boş ve çalışan makineye `TryStartLaunderLoad(index, loadId, durationScale)` ile yük koyar. Yük dönerken makine `Washing` durumundadır ve çamaşır müşterisine verilmez; süre yıkama süresi × `durationScale` (barmen yerine geçince ×1,5). Bitince ücret alınmaz, `LaundryWashed` yerine `LaunderLoadFinished` yayınlanır; bozulma zarı yine atılır. `EndLaunderLoad` yükü olaysız bitirir (gün sonu). Para makineye çuvalla girer (`Laundering`); eli boş bakana ipucu `machines.launder.info` ("Önce kasadan para çuvalı al"). `IsFree` / `IsLaundering` her makinede okunur.
 
 **Devirme (#132, docs/11 "Çete"):** `TryKnockOver(index)` (Shared `IKnockableMachines`) çalışan makineyi bozar, `MachineBroke` yayınlar; çamaşırhaneci normal tamir eder. Bozuk ya da tamirdeki makine devrilmez. Çete kavgasında Gang çağırır.
 
