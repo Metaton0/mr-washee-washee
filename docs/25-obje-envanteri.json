@@ -184,6 +184,20 @@
       "durum": "hazir"
     },
     {
+      "id": "money_sack",
+      "ad": "Para çuvalı (aklama)",
+      "oda": "her_yer",
+      "olcu": "0,5 × 0,6 × 0,4 m",
+      "etkilesim": "E: kasadan alınır, iki elle taşınır, boş makineye atılır",
+      "gun": 1,
+      "prefab": "Systems/Laundering/Prefabs/MoneySack.prefab",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "eksik"
+    },
+    {
       "id": "bar_counter",
       "ad": "Bar tezgahı (içki)",
       "oda": "bar",

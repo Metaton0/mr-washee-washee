@@ -53,6 +53,23 @@ Sayılar: [10-denge.md](10-denge.md). NPC tipleri, polis işaretleri, hile yönt
 - **Aynı anda çok fazla para yıkanırsa şüphe artar.** Kasiyer acele etmekle dikkat çekmemek arasında denge kurar.
 - Makineler hem paravan çamaşırhanenin hem aklamanın aracı olduğu için kasiyer, çamaşırhaneci ile aynı makineleri paylaşır.
 
+### Para çuvalı
+
+**Karar (Ferhat, 2027-01-01):** Kirli para elle taşınan bir **çuvaldır**. Oyuncu çuvalı gazinodaki kasadan alır, perdeden geçirip makineye atar. Para camın arkasında köpükle döner. Polis çuvalı görürse şüphe artar. Oyuncunun öğreneceği adım artmaz ([sadelik ilkesi](01-vizyon.md#sadelik-ilkesi)).
+
+Henüz kodda yok. Bugün boş makineye bakıp E'ye basmak parayı doğrudan yıkatıyor; çuval gelince bu yol kalkar.
+
+> **Öneri (akışın ayrıntısı):** Oyuncunun bilmesi gereken tek cümle: **"Çuvalı makineye at."**
+>
+> 1. **Al:** Kasada E. Kısa bir doldurma hareketinden sonra çuval iki elde durur. Aynı E bekleyen fişleri de bozar, kasada ikinci bir iş yoktur. Kasiyer çuvalı daha hızlı doldurur.
+> 2. **At:** Çuval eldeyken boş makineye E. Çuval elden bırakılabilir ve arkadaşa atılabilir; bu zaten olan tut / fırlattır.
+> 3. **Gerisi kendiliğinden:** Banknotlar camda döner, bitince "ding" sesiyle kapak açılır ve temiz para **kendiliğinden** kasaya geçer. Temiz desteyi elle toplama adımı, öğrenilecek iş artmasın diye çıkarıldı.
+>
+> - **Anlatım:** Çuval eldeyken boş makineler belli olur. Elinde çuval yokken makineye bakana ipucu "önce kasadan çuval al" der.
+> - **Polis:** Tek kural "polis varken para ortada olmasın". Bugünkü "polis yakındayken aklama" cezası eldeki ve yerdeki çuval için de geçerli olur. Aynı çuval aynı polisten bir kez ceza alır, makineye girince ikinci kez yazılmaz.
+> - **Unutulan çuval:** Gün bitince içindeki para kirli olarak kasaya döner, kaybolmaz.
+> - Yük tutarı, yıkama süresi ve güvenli yük sayısı değişmez ([10](10-denge.md#çamaşır-makineleri-ve-aklama-machineconfig-launderingconfig)).
+
 ## Çete ve haraç
 
 - Mahallenin çetesi **koruma parası (haraç)** ister.
