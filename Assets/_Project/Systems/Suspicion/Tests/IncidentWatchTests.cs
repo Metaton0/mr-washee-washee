@@ -67,6 +67,20 @@ namespace MrWashee.Suspicion.Tests
         }
 
         [Test]
+        public void MoneySack_SeenByCop_CountsOnce_EvenAfterItGoesIntoAMachine()
+        {
+            _bus.Publish(new CustomerArrived(7, CustomerTypeIds.Cop));
+            _bus.Publish(new MoneySackSeen(3, 7));
+            _bus.Publish(new MoneySackSeen(3, 7));
+            _bus.Publish(new LaunderLoadStarted(0, 150, false, sackId: 3));
+
+            Assert.AreEqual(1, Count(SuspicionIncidentKind.LaunderingNearCop));
+
+            _bus.Publish(new LaunderLoadStarted(1, 150, false, sackId: 4));
+            Assert.AreEqual(2, Count(SuspicionIncidentKind.LaunderingNearCop), "Görmediği çuval makinede yine sayılır.");
+        }
+
+        [Test]
         public void CopLedIntoCasino_IsNotAlsoUnauthorizedEntry()
         {
             _bus.Publish(new CustomerSpoke(7, CustomerTypeIds.Cop, "line", "decoy", false));

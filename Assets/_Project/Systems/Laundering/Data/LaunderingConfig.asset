@@ -18,3 +18,10 @@ MonoBehaviour:
   _autoLaunderShare: 0.85
   _cashOutCommission: 10
   _cashOutTicketSeconds: 30
+  _sackPrefab: {fileID: 6797298224910800572, guid: 6dbc3b790cc74854823c6a9522249390, type: 3}
+  _sackFillSeconds: 0.8
+  _sackIntakeDistance: 1.2
+  _sackThrowSeconds: 2
+  _copSeeDistance: 4
+  _noteMaterial: {fileID: 2100000, guid: 78521fecefaecb24687bed6e2df2045f, type: 2}
+  _foamMaterial: {fileID: 2100000, guid: e1e691fa82def5b4aa7541d97fd535e7, type: 2}

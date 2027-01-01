@@ -75,6 +75,9 @@ Ortalama eski müşteri ≈ 45-60 ₺ kirli bırakır (içki, bahşiş ve bakıl
 | Bir aklama yükü | En fazla 150 ₺ kirli → 150 ₺ temiz, 60 sn | `maxLoadAmount` |
 | Güvenli aklama | Aynı anda en fazla 2 makinede aklama | `safeConcurrentLoads = 2` |
 | Eşik üstü | Eşik üstündeki her yeni yük: şüphe +4 | `overLimitSuspicion` |
+| **Öneri:** Para çuvalını doldurma | Kasiyer 0,8 sn, başkası ×1,5 | `sackFillSeconds`, `standInSlowdown` |
+| **Öneri:** Çuvalın makineye girmesi | Elden çıkınca 2 sn içinde, boş makineye en fazla 1,2 m | `sackThrowSeconds`, `sackIntakeDistance` |
+| Polisin çuvalı görmesi | 4 m, arada duvar yoksa | `copSeeDistance` |
 | Aklama yapan makine | O sırada çamaşır müşterisine verilemez | — |
 
 > **Öneri:** Kasa (nakite çevirme): gazinodan memnun çıkan müşterinin fişi kasada 30 sn bekler (`cashOutTicketSeconds`); kasiyer nakite çevirince fiş başına 10 ₺ kirli komisyon (`cashOutCommission`). Süre dolarsa müşteri kendi çıkar. Gün bittiğinde dönen aklama yükleri o an biter.
