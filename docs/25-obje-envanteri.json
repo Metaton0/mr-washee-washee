@@ -982,6 +982,20 @@
       "durum": "hazir"
     },
     {
+      "id": "donen_camasir",
+      "ad": "Makinede dönen çamaşır",
+      "oda": "camasirhane",
+      "olcu": "0,1 m parçalar",
+      "etkilesim": "Yalnızca görünüş: yıkayan makinenin camında döner",
+      "gun": 1,
+      "prefab": "Systems/Machines/Art/Laundry_Tumble.fbx",
+      "yerlesim": "dogar",
+      "sahneAdi": "",
+      "kirilir": false,
+      "parcaPrefab": "",
+      "durum": "hazir"
+    },
+    {
       "id": "polis_torbasi",
       "ad": "Sarkık torba (polis işareti)",
       "oda": "camasirhane",

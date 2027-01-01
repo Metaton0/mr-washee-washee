@@ -40,6 +40,7 @@ namespace MrWashee.Machines
 
         /// <summary>Tamir eden oyuncu; yoksa -1. Ellerindeki anahtar herkeste buna göre görünür (<see cref="HandWork"/>).</summary>
         private readonly SyncVar<int> _repairer = new SyncVar<int>(-1);
+        private readonly SyncVar<LaundryLoad> _laundry = new SyncVar<LaundryLoad>(LaundryLoad.None);
         private readonly SyncVar<bool> _canRepair = new SyncVar<bool>();
         private readonly SyncVar<bool> _isFree = new SyncVar<bool>();
 
@@ -57,7 +58,18 @@ namespace MrWashee.Machines
             ShowBroken(false);
         }
 
+        private void Start()
+        {
+            if (_controller != null && _controller.Config != null)
+            {
+                LaundrySpin.Attach(this, _controller.Config.Tumble);
+            }
+        }
+
         private void OnDisable() => HandWork.End(this);
+
+        /// <summary>Host'tan gelen durum: camda görünen çamaşır.</summary>
+        public LaundryLoad Laundry => _laundry.Value;
 
         private void ShowRepairer(int player)
         {
@@ -131,6 +143,12 @@ namespace MrWashee.Machines
             if (_repairer.Value != repairer)
             {
                 _repairer.Value = repairer;
+            }
+
+            var laundry = valid ? machines.GetLaundry(_machineIndex) : LaundryLoad.None;
+            if (_laundry.Value != laundry)
+            {
+                _laundry.Value = laundry;
             }
 
             var isFree = valid && machines.IsFree(_machineIndex);

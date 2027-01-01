@@ -133,6 +133,18 @@ namespace MrWashee.Machines
             return machine.Status == MachineStatus.Repairing ? machine.Repairer : (PlayerId?)null;
         }
 
+        /// <summary>Camda görünen çamaşır; aklama yükünde çamaşır yoktur.</summary>
+        public LaundryLoad GetLaundry(int machineIndex)
+        {
+            var machine = Get(machineIndex);
+            if (machine.Status != MachineStatus.Washing || machine.LoadId != 0)
+            {
+                return LaundryLoad.None;
+            }
+
+            return HasPower ? LaundryLoad.Turning : LaundryLoad.Stopped;
+        }
+
         public bool IsFree(int machineIndex) => Get(machineIndex).Status == MachineStatus.Idle;
 
         public bool IsLaundering(int machineIndex)

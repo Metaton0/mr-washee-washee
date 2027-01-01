@@ -16,6 +16,8 @@ Paravan çamaşırhanenin çamaşır makineleri: çalışma / bozulma / tamir ve
 | `Runtime/MachinesController.cs`         | Oturuma bağlar (`Bind(bus, treasury, isHost, seed, roles)`), host'ta `Tick`.                                                  |
 | `Runtime/LaundryMachineInteractable.cs` | Makinedeki `IInteractable` (`NetworkBehaviour`): bozuk makineye E → tamir (herkes; çamaşırhaneci olmayan ×1,5 sürede, rol kilidi yok: docs/02); boş makineye herkes E → aklama yükü (`MachinesController.LaunderAction`, #20). "Tamir edilebilir" ve "boş" durumları host'tan `SyncVar` ile gelir; istemci ipucunu buna göre gösterir. |
 | ↳ tamir görünüşü (#218)                 | Tamir edeni host `SyncVar` ile herkese yazar; makine, tamir sürerken onu ve cıvatanın yerini `HandWork`'e (Shared) bildirir. Anahtarı `Player` gösterir. |
+| `Runtime/LaundrySpin.cs`, `DrumTumble.cs` | Yıkayan makinenin camında dönen çamaşır ve köpük (#218): `LaundromatMachines.GetLaundry` → `SyncVar`. Elektrik gidince durur, aklama yükünde görünmez (dönen parayı `Laundering` gösterir). Makine kıpırdamaz (karar, Ferhat 2027-01-01). Yalnızca görünüş; sayılar `MachineConfig` > `Tumble`. |
+| `Art/Laundry_Tumble.fbx`                | Çamaşır ve köpük parçaları; `Art/~Source/donen_camasir.py` ile üretildi. |
 | `Tests/`                                | EditMode testleri.                                                                                                            |
 
 ## Sahnede (#26)

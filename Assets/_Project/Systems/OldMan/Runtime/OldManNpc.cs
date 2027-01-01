@@ -1,6 +1,7 @@
 using System;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using MrWashee.Characters;
 using MrWashee.Shared;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace MrWashee.OldMan
     /// dilinde görür. <b>E</b> ile konuşulur; karar <see cref="OldManDirector"/>'da (host).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
+    [DefaultExecutionOrder(-10)] // El duruşu CharacterView.LateUpdate'ten önce verilir.
     public sealed class OldManNpc : NetworkBehaviour, IInteractable
     {
         private enum Phase
@@ -30,6 +32,19 @@ namespace MrWashee.OldMan
         [SerializeField] private TMP_Text _bubble;
         [SerializeField] private string _promptKey = "player.prompt.use";
 
+        [Header("Anahtarı verirken uzanan sağ el")]
+        [Tooltip("El bu kadar uzanık kalır, sonra yürür (sn).")]
+        [SerializeField, Min(0f)] private float _giveSeconds = 1.2f;
+
+        [Tooltip("Açık avucun yeri, sağ omza göre (x sağ, y yukarı, z öne; m).")]
+        [SerializeField] private Vector3 _givePalm = new Vector3(-0.06f, -0.14f, 0.38f);
+
+        [Tooltip("Parmakların kapanması.")]
+        [SerializeField, Range(0f, 1f)] private float _giveCurl = 0.2f;
+
+        [Tooltip("Öne eğilme (derece).")]
+        [SerializeField] private float _giveLean = 6f;
+
         private readonly SyncVar<string> _lineKey = new SyncVar<string>(string.Empty);
         private Func<PlayerId, bool> _talk;
         private Camera _camera;
@@ -40,6 +55,12 @@ namespace MrWashee.OldMan
         private string _line = string.Empty;
         private float _walked;
         private Action _gone;
+        private CharacterView _view;
+        private Quaternion _giveFacing;
+        private float _giving;
+        private float _handOut;
+        private bool _leaving;
+        private Vector3? _street;
 
         public string PromptKey => _promptKey;
 
@@ -49,6 +70,7 @@ namespace MrWashee.OldMan
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>(); // Prefab'da kapalı; yalnızca host'ta yürürken açılır.
+            _view = GetComponent<CharacterView>();
             _lineKey.OnChange += OnLineChanged;
         }
 
@@ -75,6 +97,8 @@ namespace MrWashee.OldMan
         {
             _stand = stand;
             _gone = null;
+            _leaving = false;
+            _giving = 0f;
             _phase = Phase.WalkingIn;
             if (!TryWalk(stand.position))
             {
@@ -82,15 +106,41 @@ namespace MrWashee.OldMan
             }
         }
 
-        /// <summary>Host: susar, sokağa yürür, varınca <paramref name="gone"/> çağrılır. Yol yoksa hemen.</summary>
+        /// <summary>Host: oyuncuya döner ve elini uzatır (anahtar). Gitmesi istenirse elini indirince yürür.</summary>
+        public void HandOver(Vector3 receiver)
+        {
+            var way = receiver - transform.position;
+            way.y = 0f;
+            _giveFacing = way.sqrMagnitude > 0.01f ? Quaternion.LookRotation(way) : transform.rotation;
+            _giving = _giveSeconds;
+            RpcHandOver();
+        }
+
+        [ObserversRpc(RunLocally = true)]
+        private void RpcHandOver() => _handOut = _giveSeconds;
+
+        /// <summary>Host: susar, sokağa yürür, varınca <paramref name="gone"/> çağrılır. Yol yoksa hemen. Anahtar veriyorsa önce onu bitirir.</summary>
         public void WalkOut(Vector3? street, Action gone)
         {
             SetLine(string.Empty);
             _gone = gone;
-            _phase = Phase.WalkingOut;
-            if (street == null || !TryWalk(street.Value))
+            _street = street;
+            if (_giving > 0f && _phase == Phase.Standing)
             {
-                gone();
+                _leaving = true;
+                return;
+            }
+
+            StartOut();
+        }
+
+        private void StartOut()
+        {
+            _leaving = false;
+            _phase = Phase.WalkingOut;
+            if (_street == null || !TryWalk(_street.Value))
+            {
+                _gone();
             }
         }
 
@@ -159,7 +209,14 @@ namespace MrWashee.OldMan
 
             if (_phase == Phase.Standing)
             {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, _stand.rotation, _config.TurnSpeed * Time.deltaTime);
+                var facing = _giving > 0f ? _giveFacing : _stand.rotation;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, _config.TurnSpeed * Time.deltaTime);
+                _giving -= Time.deltaTime;
+                if (_leaving && _giving <= 0f)
+                {
+                    StartOut();
+                }
+
                 return;
             }
 
@@ -192,6 +249,7 @@ namespace MrWashee.OldMan
 
         private void LateUpdate()
         {
+            ReachOut();
             if (_bubble == null)
             {
                 return;
@@ -201,6 +259,26 @@ namespace MrWashee.OldMan
             if (_camera != null)
             {
                 _bubble.transform.rotation = Quaternion.LookRotation(_bubble.transform.position - _camera.transform.position);
+            }
+        }
+
+        /// <summary>Her makinede: süre dolana kadar sağ avuç açık, önde.</summary>
+        private void ReachOut()
+        {
+            if (_handOut <= 0f || _view == null)
+            {
+                return;
+            }
+
+            _handOut -= Time.deltaTime;
+            if (_handOut > 0f && _view.TryGetShoulder(false, out var shoulder))
+            {
+                var palm = CarryPoses.Touch(shoulder + _givePalm, Vector3.up, shoulder, _giveCurl);
+                _view.SetHandling(new SeatActing { Right = palm, Lean = _giveLean }, false);
+            }
+            else
+            {
+                _view.ClearHandling();
             }
         }
 
