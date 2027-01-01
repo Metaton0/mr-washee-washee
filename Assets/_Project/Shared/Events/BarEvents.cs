@@ -28,6 +28,38 @@ namespace MrWashee.Shared
         }
     }
 
+    /// <summary>
+    /// Masadaki bir müşteri içki istedi (docs/10, öneri): <see cref="Seconds"/> içinde getiren daha çok kazanır.
+    /// Yayıncı: <c>Bar</c> (yalnızca host). <c>Customers</c> dinler: istek müşterinin etrafında görünür.
+    /// </summary>
+    public readonly struct DrinkWished : IGameEvent
+    {
+        public int CustomerId { get; }
+
+        public float Seconds { get; }
+
+        public DrinkWished(int customerId, float seconds)
+        {
+            CustomerId = customerId;
+            Seconds = seconds;
+        }
+    }
+
+    /// <summary>İçki isteği bitti: içkisi geldi, süresi doldu ya da müşteri masadan kalktı. Yayıncı: <c>Bar</c> (yalnızca host).</summary>
+    public readonly struct DrinkWishEnded : IGameEvent
+    {
+        public int CustomerId { get; }
+
+        /// <summary>Süresi dolmadan içkisi geldi mi.</summary>
+        public bool InTime { get; }
+
+        public DrinkWishEnded(int customerId, bool inTime)
+        {
+            CustomerId = customerId;
+            InTime = inTime;
+        }
+    }
+
     /// <summary>Müşteri çıkarken bahşiş bıraktı. Yayıncı: <c>Bar</c> (yalnızca host); para kasaya (kirli, <c>tip</c>) girdi.</summary>
     public readonly struct TipLeft : IGameEvent
     {

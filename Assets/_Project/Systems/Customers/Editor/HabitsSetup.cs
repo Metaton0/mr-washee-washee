@@ -123,7 +123,7 @@ namespace MrWashee.Customers.Editor
         [MenuItem("MrWashee/Kurulum/Müşteri Alışkanlıkları")]
         public static void Run()
         {
-            TalkSetup.AddText(LocTables.UI, "entry.choice.wait", "Otursun, makine boşalınca geçsin", "Seat them until a machine is free");
+            TalkSetup.AddText(LocTables.UI, "entry.choice.wait", "Otursun beklesin", "Have them wait");
             SetUpFlow();
             SetUpTypes();
             PlaceAnchors("Laundromat", VenueAnchors.WaitingChairPrefix, IslandSeats());

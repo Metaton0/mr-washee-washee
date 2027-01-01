@@ -82,7 +82,7 @@ Tasarım: docs/27.
 
 - Metin `IInteractable.PromptKey`'in `UI` tablosundaki karşılığıdır. Son satır yapılacak iş, önceki satırlar açıklama; baştaki "E · " atılır, tuş adı action'dan kutucuğa yazılır.
 - Fare serbestken (defter, bilgisayar, Esc) ve oyuncu yerdeyken HUD gizlidir.
-- `Hud/HudChoiceView.cs`: açık seçenek listesi (`PlayerInteractor.Menu`); kapalı satır soluk yazılır ve nedenini söyler.
+- `Wheel/`: NPC'nin arkasında açılan rulet çarkı ([docs/21](../../../../docs/21-kontroller-ve-arayuz.md#npc-seçenekleri)). `ChoiceWheels` hangi çarkların açık olduğunu tutar: E ile açılan seçenekler (`PlayerInteractor.Menu`) ve kendiliğinden belirenler (`NpcMoments`). `ChoiceWheelView` çizer, parçaları `WheelParts` + `WheelShape` çalışırken kurar (model dosyası yok), yerler ve hareket `WheelLayout`. Malzemeler `Art/Wheel/`, ayar `Data/ChoiceWheelConfig.asset` (`HudConfig` bağlar). Seçilemeyen seçenek soluk yazılır ve nedenini söyler.
 - Sayılar ve renkler: `Data/HudConfig.asset`. Kurulum: `MrWashee/Kurulum/HUD`.
 
 ## Duraklat, ayarlar ve defter (#191)

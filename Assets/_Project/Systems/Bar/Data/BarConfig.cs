@@ -44,6 +44,19 @@ namespace MrWashee.Bar
         [Tooltip("Siparişle gelen içki kasasından verilen içkinin ek kirli geliri (₺; öneri). Kasada kaç içki olduğu OrdersConfig'te.")]
         [Min(0)] [SerializeField] private int _crateDrinkBonus = 20;
 
+        [Header("İçki isteği (docs/10, öneri)")]
+        [Tooltip("Masadaki biri içki isteyince kaç saniye bekler. 0 = istek olmaz.")]
+        [Min(0f)] [SerializeField] private float _wishSeconds = 20f;
+
+        [Tooltip("İki istek arası en az süre (sn).")]
+        [Min(0f)] [SerializeField] private float _wishGapMin = 25f;
+
+        [Tooltip("İki istek arası en çok süre (sn).")]
+        [Min(0f)] [SerializeField] private float _wishGapMax = 45f;
+
+        [Tooltip("İsteğe süresinde yetişilen içkinin ek kirli geliri (₺).")]
+        [Min(0)] [SerializeField] private int _wishBonus = 15;
+
         /// <summary>Bir müşteri tipinin ikram satırı.</summary>
         [Serializable]
         public struct AppetiteRow
@@ -79,6 +92,7 @@ namespace MrWashee.Bar
         }
 
         public BarRules CreateRules() => new BarRules(_drinkPrice, _drinkMoodGain, _drinkPlayTimeBonus, _maxEffectiveDrinks,
-            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable, Appetites(), _barWaitIncome, _barWaitSeconds, _crateDrinkBonus);
+            _tipMin, _tipMax, _tipMoodThreshold, _seatsPerTable, Appetites(), _barWaitIncome, _barWaitSeconds, _crateDrinkBonus,
+            _wishSeconds, _wishGapMin, Mathf.Max(_wishGapMin, _wishGapMax), _wishBonus);
     }
 }

@@ -56,6 +56,8 @@ namespace MrWashee.Customers
         /// <summary>Sepetlilerin müşteri numaraları buradan başlar (akıştakilerle çakışmaz).</summary>
         private const int CarrierFirstId = 100000;
         private IDisposable _drinkServed;
+        private IDisposable _drinkWished;
+        private IDisposable _drinkWishEnded;
         private IDisposable _cheatAccused;
         private IDisposable _alarmStarted;
         private IDisposable _alarmEnded;
@@ -231,6 +233,8 @@ namespace MrWashee.Customers
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
+            _drinkWished = _bus.Subscribe<DrinkWished>(e => SetWish(e.CustomerId, e.Seconds));
+            _drinkWishEnded = _bus.Subscribe<DrinkWishEnded>(e => SetWish(e.CustomerId, 0f));
             _cheatAccused = _bus.Subscribe<CheatAccused>(OnCheatAccused);
             _alarmStarted = _bus.Subscribe<AlarmStarted>(_ => _alarm = true);
             _alarmEnded = _bus.Subscribe<AlarmEnded>(OnAlarmEnded);
@@ -388,6 +392,8 @@ namespace MrWashee.Customers
             _dayEnded = _bus.Subscribe<DayEnded>(_ => EndDay());
             _dayEvent = _bus.Subscribe<DayEventTriggered>(OnDayEvent);
             _drinkServed = _bus.Subscribe<DrinkServed>(OnDrinkServed);
+            _drinkWished = _bus.Subscribe<DrinkWished>(e => SetWish(e.CustomerId, e.Seconds));
+            _drinkWishEnded = _bus.Subscribe<DrinkWishEnded>(e => SetWish(e.CustomerId, 0f));
         }
 
         /// <summary>
@@ -420,6 +426,8 @@ namespace MrWashee.Customers
             _dayEnded?.Dispose();
             _dayEvent?.Dispose();
             _drinkServed?.Dispose();
+            _drinkWished?.Dispose();
+            _drinkWishEnded?.Dispose();
             _cheatAccused?.Dispose();
             _cheatAccused = null;
             _alarmStarted?.Dispose();
@@ -431,6 +439,8 @@ namespace MrWashee.Customers
             _alarmEnded = null;
             _powerChanged = null;
             _drinkServed = null;
+            _drinkWished = null;
+            _drinkWishEnded = null;
             _dayStarted = null;
             _dayEnded = null;
             _dayEvent = null;
@@ -682,7 +692,7 @@ namespace MrWashee.Customers
             _agents[customer.Id] = agent;
             if (agent.TryGetComponent<CustomerTalk>(out var talk))
             {
-                talk.Bind(OnTalk, OnRouteAsked);
+                talk.Bind(OnTalk, OnRouteAsked, OnGreetMissed);
             }
         }
 
@@ -818,6 +828,24 @@ namespace MrWashee.Customers
                 {
                     agent.Say(string.Empty);
                 }
+            }
+        }
+
+        /// <summary>Tezgahta süresinde karşılanmayan müşteri gitmez, keyfi biraz kaçar (öneri, docs/10).</summary>
+        private void OnGreetMissed(int customerId)
+        {
+            var waiting = _flow?.WaitingCustomer;
+            if (waiting != null && waiting.Id == customerId)
+            {
+                _flow.Annoy(customerId, _config.GreetMissMoodLoss);
+            }
+        }
+
+        private void SetWish(int customerId, float seconds)
+        {
+            if (_agents.TryGetValue(customerId, out var agent) && agent != null && agent.TryGetComponent<CustomerTalk>(out var talk))
+            {
+                talk.SetWish(seconds);
             }
         }
 

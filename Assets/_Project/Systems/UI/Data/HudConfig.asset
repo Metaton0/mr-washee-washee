@@ -18,3 +18,4 @@ MonoBehaviour:
   _reticleActiveColor: {r: 1, g: 0.86, b: 0.45, a: 0.95}
   _fadeSpeed: 12
   _popFrom: 0.86
+  _wheel: {fileID: 11400000, guid: 6bc1e9f0e80e441b801333ceaaedd379, type: 2}

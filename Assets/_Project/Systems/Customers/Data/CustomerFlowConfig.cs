@@ -1,6 +1,7 @@
 using MrWashee.DayCycle;
 using MrWashee.Roles;
 using System;
+using MrWashee.Shared;
 using UnityEngine;
 
 namespace MrWashee.Customers
@@ -110,6 +111,16 @@ namespace MrWashee.Customers
         [Tooltip("Sepeti bırakırken söylediği cümle (Customers tablosu).")]
         [SerializeField] private string _carrierLineKey = "basket.carrier.line1";
 
+        [Header("Karşılama süresi (docs/10, öneri)")]
+        [Tooltip("Tezgahtaki müşteride seçenek çarkının bir turu (sn). 0 = süre yok.")]
+        [SerializeField, Min(0f)] private float _greetSeconds = 8f;
+
+        [Tooltip("Aynı süre, çamaşırhaneci için (sn).")]
+        [SerializeField, Min(0f)] private float _greetSecondsLaundromat = 12f;
+
+        [Tooltip("Tur seçim yapılmadan dolunca müşterinin mutluluk kaybı.")]
+        [SerializeField, Range(0f, 100f)] private float _greetMissMoodLoss = 3f;
+
         [Header("Hile suçlaması (docs/11)")]
         [Tooltip("Masum biri hileci diye suçlanınca aynı masadakilerin mutluluk kaybı.")]
         [SerializeField, Range(0f, 100f)] private float _falseAccusationMoodLoss = 10f;
@@ -208,6 +219,11 @@ namespace MrWashee.Customers
         public CustomerAgent CustomerPrefab => _customerPrefab;
 
         public PlayerScalingConfig PlayerScaling => _playerScaling;
+
+        public float GreetMissMoodLoss => _greetMissMoodLoss;
+
+        /// <summary>Bu roldeki oyuncu karşılama seçeneklerini kaç saniye görür.</summary>
+        public float GreetSecondsFor(RoleId role) => role == RoleId.Laundromat ? _greetSecondsLaundromat : _greetSeconds;
 
         public float FalseAccusationMoodLoss => _falseAccusationMoodLoss;
 

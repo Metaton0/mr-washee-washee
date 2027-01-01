@@ -51,6 +51,9 @@ namespace MrWashee.Tables
         [Tooltip("İşareti gördükten sonra yakalama süresi (sn, docs/11: 4).")]
         [Min(0f)] [SerializeField] private float _catchWindowSeconds = 4f;
 
+        [Tooltip("Aynı süre, hile tespitçisi için (sn). Öneri: 6.")]
+        [Min(0f)] [SerializeField] private float _spotterCatchWindowSeconds = 6f;
+
         [Tooltip("İşareti görme mesafesi (m, docs/11: 6).")]
         [Min(0.1f)] [SerializeField] private float _sightRange = 6f;
 
@@ -83,7 +86,8 @@ namespace MrWashee.Tables
                 _scriptedEventId, _signIntervalMin, _signIntervalMax, _signDuration, _tutorialIntervalMultiplier,
                 _deniedIntervalMultiplier, _catchWindowSeconds, _sightRange, _sightHalfAngle,
                 economy != null ? economy.CaughtCheaterBounty : 0,
-                economy != null ? economy.UncaughtCheaterPenalty : 0);
+                economy != null ? economy.UncaughtCheaterPenalty : 0,
+                _spotterCatchWindowSeconds);
         }
 
         public TableCheating CreateCheating(EconomyConfig economy, EventBus bus, CasinoTables tables, Treasury treasury, IRoleService roles, RunSeed seed) =>

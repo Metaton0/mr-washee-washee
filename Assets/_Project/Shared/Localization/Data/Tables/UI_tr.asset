@@ -1227,7 +1227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4513424317849600
-    m_Localized: "Otursun, makine bo\u015Fal\u0131nca ge\xE7sin"
+    m_Localized: Otursun beklesin
     m_Metadata:
       m_Items: []
   - m_Id: 4514912905699328
@@ -1276,6 +1276,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4514913394991113
     m_Localized: "Masalarda s\u0131radaki {0} el daha \u00e7ok kazand\u0131r\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996321
+    m_Localized: "\u0130\u00e7ki istiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996322
+    m_Localized: "\u0130\u00e7ki ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514913394996323
+    m_Localized: Yakala!
     m_Metadata:
       m_Items: []
   references:

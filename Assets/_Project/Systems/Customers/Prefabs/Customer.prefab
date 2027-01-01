@@ -1340,6 +1340,7 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 1748005782278901400}
   _networkObjectCache: {fileID: 0}
   _promptKey: customers.prompt.talk
+  _config: {fileID: 11400000, guid: c7325e8eb6710804c98b9d9db4c30154, type: 2}
 --- !u!1 &4898775118989318402
 GameObject:
   m_ObjectHideFlags: 0
