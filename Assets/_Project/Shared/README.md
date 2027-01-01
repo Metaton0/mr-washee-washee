@@ -24,6 +24,7 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Interaction/IHittable.cs`           | Yumrukla ya da eldeki eşyayla vurulabilen nesne (docs/13). Vuranı `Combat` bulur, hasara nesne (`Props`) karar verir. |
 | `Players/PlayerId.cs`                | Oturum içi oyuncu kimliği (değeri `Networking` verir).                 |
 | `Players/HandItems.cs`               | Oyuncunun elinde görünen küçük eşya, bu makinede (yalnızca görünüş).   |
+| `Players/HandWork.cs`                | Oyuncunun elinde aletle yaptığı iş (alet, çalıştığı nokta), bu makinede (yalnızca görünüş, #218). |
 | `Players/ISessionDirectory.cs`      | Host: FishNet bağlantı numarası → `PlayerId` (uygulama `Networking`).  |
 | `Players/ISessionDirectoryProvider.cs` | Rehberi veren sahne nesnesi (`LobbyController`) ve `SessionDirectoryLookup` (bul; bilinmeyen bağlantıda bağlantı numarasına düş). Player ve Roles kullanır. Test: `Tests/SessionDirectoryLookupTests.cs`. |
 | `Events/NetworkEvents.cs`            | `PlayerJoined`, `PlayerLeft`, `HostDisconnected` olayları.             |

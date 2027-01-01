@@ -126,6 +126,13 @@ namespace MrWashee.Machines
             return status == MachineStatus.Idle || status == MachineStatus.Washing;
         }
 
+        /// <summary>Makineyi şu an tamir eden oyuncu; tamirde değilse <c>null</c>.</summary>
+        public PlayerId? GetRepairer(int machineIndex)
+        {
+            var machine = Get(machineIndex);
+            return machine.Status == MachineStatus.Repairing ? machine.Repairer : (PlayerId?)null;
+        }
+
         public bool IsFree(int machineIndex) => Get(machineIndex).Status == MachineStatus.Idle;
 
         public bool IsLaundering(int machineIndex)

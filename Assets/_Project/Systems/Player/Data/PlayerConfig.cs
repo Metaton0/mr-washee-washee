@@ -126,6 +126,26 @@ namespace MrWashee.Player
             StrikeTurn = new Vector3(70f, 0f, 30f)
         };
 
+        [Tooltip("Makine tamirinde eldeki İngiliz anahtarı (yalnızca görünüş).")]
+        [SerializeField] private ToolSettings _tool = new ToolSettings
+        {
+            Grip = 0.23f,
+            StrokeSeconds = 0.9f,
+            PullShare = 0.62f,
+            Angles = new Vector2(60f, 140f),
+            Lift = 0.025f,
+            ShowSeconds = 0.15f,
+            MaxDistance = 2.2f,
+            MaxTurn = 75f,
+            OwnDistance = 0.6f,
+            OwnAngle = 16f,
+            OwnFacing = 0.55f,
+            OwnScale = 1.25f,
+            ArmDistance = 0.8f,
+            Squat = 0.25f,
+            Lean = 14f
+        };
+
         [Header("Tut / fırlat (öneri, oyun testinde ayarlanır)")]
         [Tooltip("Eşyayı tutmak için gözden en fazla uzaklık (m).")]
         [SerializeField, Min(0.1f)] private float _grabRange = 2.2f;
@@ -227,6 +247,9 @@ namespace MrWashee.Player
 
         /// <summary>Tutulan eşya elde nasıl durur.</summary>
         public HoldSettings Hold => _hold;
+
+        /// <summary>Makine tamirinde eldeki alet.</summary>
+        public ToolSettings Tool => _tool;
 
         /// <summary>Elde sopa / şişe nasıl sallanır.</summary>
         public SwingSettings Swing => _swing;
