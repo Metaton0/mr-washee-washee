@@ -17,7 +17,7 @@ namespace MrWashee.Player
         [SerializeField] private PlayerInputReader _input;
         [SerializeField] private Transform _rightFist;
         [SerializeField] private Transform _leftFist;
-        [Tooltip("Yumruk biçimindeki eller (sağ, sol): boşken görünür.")]
+        [Tooltip("Yumruk biçimindeki eller (sağ, sol): vururken görünür; boşta eller ekranda yoktur.")]
         [SerializeField] private GameObject[] _fistModels = new GameObject[0];
         [Tooltip("Tutan eller (sağ, sol): eşya taşırken görünür.")]
         [SerializeField] private GameObject[] _gripModels = new GameObject[0];
@@ -94,10 +94,15 @@ namespace MrWashee.Player
 
             _motion.Tick(settings, Time.deltaTime);
             var holding = _grabber != null && _grabber.IsHolding;
-            if (_motion.IsCharging || _motion.IsLunging || holding)
+            if (_motion.IsCharging || _motion.IsLunging)
             {
-                _guard.Raise(holding ? 0.1f : _config.GuardSeconds);
+                _guard.Raise(_config.GuardSeconds);
             }
+
+            // Eşyayı yalnızca tutan el gösterir (GripHand); boştaki öteki el yumruk olup beklemez.
+            var carries = CarriesItem && !holding;
+            var seconds = carries ? _config.GuardRaiseSeconds : _config.GuardLowerSeconds;
+            _right.Carry = Mathf.MoveTowards(_right.Carry, carries ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, seconds));
 
             _guard.Tick(Time.deltaTime, _config.GuardRaiseSeconds, _config.GuardLowerSeconds, _config.ReachSeconds);
         }
@@ -186,7 +191,8 @@ namespace MrWashee.Player
                 return;
             }
 
-            var free = FreeHand(arm, settings, out var stretch);
+            var low = Lowered(arm);
+            var free = FreeHand(arm, settings, low, out var stretch);
             var grips = GripHand(arm, held);
             arm.Hold = Mathf.MoveTowards(arm.Hold, grips ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, _config.Hold.PullSeconds));
             var weight = Mathf.SmoothStep(0f, 1f, arm.Hold);
@@ -195,7 +201,14 @@ namespace MrWashee.Player
             arm.Fist.localScale = new Vector3(1f, 1f, Mathf.Lerp(stretch, 1f, weight));
             var reaching = arm.Right && _guard.IsReaching;
             var cup = arm.Right && CarriesItem && !grips;
-            arm.Show(cup ? HandShape.Cup : grips || reaching || _motion.IsShoving ? HandShape.Open : HandShape.Fist);
+            var letsGo = _guard.Weight <= 0f && (arm.Hold > 0f || arm.Carry > 0f); // Bırakan el açık iner, yumruk olmaz.
+            if (low >= 1f && !grips && arm.Hold <= 0f)
+            {
+                arm.Show(HandShape.None);
+                return;
+            }
+
+            arm.Show(cup ? HandShape.Cup : grips || reaching || _motion.IsShoving || letsGo ? HandShape.Open : HandShape.Fist);
         }
 
         /// <summary>Bu el tutulan eşyayı ya da aleti tutuyorsa bileğin yeri: avuç, çizilen yerindeki tutma noktasında.</summary>
@@ -220,16 +233,18 @@ namespace MrWashee.Player
             return true;
         }
 
+        /// <summary>Elin ekranın altına inme payı; 1 = görünmez.</summary>
+        private float Lowered(Arm arm) =>
+            FistGuard.Lowered(Mathf.SmoothStep(0f, 1f, _guard.Weight), arm.Right ? _guard.Reach : 0f, Mathf.SmoothStep(0f, 1f, arm.Carry));
+
         /// <summary>Boş el: gard, yürüme, yumruk, itme, E'de uzanma.</summary>
-        private Pose FreeHand(Arm arm, in FistSettings settings, out float stretch)
+        private Pose FreeHand(Arm arm, in FistSettings settings, float low, out float stretch)
         {
             var side = arm.Side;
             var rest = arm.Rest;
             var shoulder = Mirror(_config.Shoulder, side);
             var out01 = _motion.Extension(arm.Right, settings);
-            var guard = Mathf.SmoothStep(0f, 1f, _guard.Weight);
             var reach = arm.Right ? _guard.Reach : 0f;
-            var low = arm.Right && CarriesItem ? 0f : (1f - guard) * (1f - reach);
             var position = rest.position + Sway(arm.Right) + Mirror(_config.HandLowOffset, side) * low;
             if (_motion.IsCharging)
             {
@@ -315,6 +330,7 @@ namespace MrWashee.Player
 
         private enum HandShape
         {
+            None,
             Fist,
             Open,
             Cup
@@ -334,6 +350,9 @@ namespace MrWashee.Player
             /// <summary>Tutma payı: 0 = boş, 1 = eşyada.</summary>
             public float Hold;
 
+            /// <summary>Küçük eşya (içki) taşıma payı: 0 = yok, 1 = elinde.</summary>
+            public float Carry;
+
             /// <summary>Eşyadaki bileğin (son) yeri; bırakınca el oradan döner.</summary>
             public Pose Grip;
 
@@ -346,12 +365,12 @@ namespace MrWashee.Player
                 _closed = closed;
                 _open = open;
                 _cup = cup;
-                Show(HandShape.Fist);
+                Show(HandShape.None);
             }
 
             public float Side => Right ? 1f : -1f;
 
-            /// <summary>Boş elde yumruk; tutan, iten, uzanan elde açık model; içki taşırken bardak tutan el.</summary>
+            /// <summary>İşi olmayan el görünmez; vuran elde yumruk; tutan, iten, uzanan elde açık model; içki taşırken bardak tutan el.</summary>
             public void Show(HandShape shape)
             {
                 if (_shown == shape)

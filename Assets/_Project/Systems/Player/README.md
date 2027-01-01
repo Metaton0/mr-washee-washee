@@ -20,7 +20,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Logic/ArmReach.cs` | Ekrandaki elin bir hedefe uzanması: parmak ucu ya da yumruk hedefe değer, kol gerekirse esner. |
 | `Logic/ThrowMath.cs` | Fırlatma hızı (ağır eşya yavaş), elden çıkan eşyanın nişan alınan yere yönü ve host'un hız doğrulaması. |
 | `Logic/FistMotion.cs` | Yumrukların görsel hareketi: bas = geri çekil (dolum), bırak = öne atıl; sırayla sağ/sol. İtmede iki el birden. |
-| `Logic/FistGuard.cs` | Eller boşta aşağıda; vurunca/itince gard alır, birkaç saniye sonra iner. E'ye basınca sağ el uzanır. Süreler `PlayerConfig`'te. |
+| `Logic/FistGuard.cs` | Eller boşta ekranın altında ve görünmez; vurunca/itince gard alır, birkaç saniye sonra iner. E'ye basınca sağ el uzanır. Süreler `PlayerConfig`'te. |
 | `Data/PlayerConfig.cs` | Tüm ayarlanabilir sayılar (ScriptableObject). |
 | `Network/PlayerMovement.cs` | FishNet `[Replicate]`/`[Reconcile]` ile tahminli hareket (`TickNetworkBehaviour`). Girdi: hareket, koş, eğil, zıpla, yaw, pitch. Durum: konum, dikey hız, eğilme. |
 | `Logic/PunchBuffer.cs`, `Logic/PressBuffer.cs` | Erken basılan tuş kaybolmaz (#191): el dönmeden basılan bir yumruk sırada bekler; E, hedefe bakmadan hemen önce basıldıysa kısa süre geçerli kalır (`PlayerConfig`). |
@@ -29,7 +29,7 @@ Birinci şahıs oyuncu: ağ senkronlu hareket, bakış, etkileşim (E) ve ekrand
 | `Network/PlayerGrabber.cs` | Tut/fırlat (docs/13): E = tut, tutarken E = bırak, tutarken sol tık = fırlat. Tutarken E etkileşime, sol tık yumruğa gitmez. Eşyayı her fizik adımında ve her karede eldeki yerine koyar. |
 | `Network/GrabbableBody.cs` | Tutulabilir fizik eşyası (ya da ragdoll pelvisi; `GrabEnabled` / `PhysicsEnabled` kapıları, `IsMeleeWeapon`) (`NetworkObject` + `Rigidbody` + istemci yetkili `NetworkTransform`). Kim tutuyor (host yazar), fiziği kim simüle eder, sahipliğin dönüşü. Elde duruşu (`HoldStyle`, sap ya da yaka noktası) ve bu karede çizildiği yer (`ShownPose`) da burada. |
 | `Network/PlayerRaycast.cs` | Bakış ışını; oyuncunun kendi kapsülünü atlar (göz kapsülün içinde). |
-| `View/FistsView.cs` | Ekrandaki iki el (model: yumruk, eşya tutarken kavrama; yürürken sallanır). Neye değiyorsa oraya gider: tutulan eşyanın tutma yerine, yumrukta / itmede hedefe, E'de bakılan noktaya. `Characters` kurulumu bağlar. Yalnızca görsel; `PunchReleased(charge)` olayını `Combat` (#16) dinler. |
+| `View/FistsView.cs` | Ekrandaki iki el (model: vururken yumruk, eşya tutarken kavrama; işi olmayan el görünmez). Neye değiyorsa oraya gider: tutulan eşyanın tutma yerine, yumrukta / itmede hedefe, E'de bakılan noktaya. `Characters` kurulumu bağlar. Yalnızca görsel; `PunchReleased(charge)` olayını `Combat` (#16) dinler. |
 | `View/CarriedItemView.cs` | Karakterin kolları tutulan eşyada: öteki oyuncuların gördüğü (ve kendi gölgen). |
 | `Editor/HandsSetup.cs` | Kurulum: `MrWashee/Kurulum/Eller`. Sopa ve şişenin sapını, kişilerin yakasını işaretler, `CarriedItemView`'ı oyuncuya bağlar. Tekrar çalıştırılabilir. |
 | `View/HandItemView.cs` | Elde görünen küçük eşya (barmenin bardağı, #168): kendi ekranında sağ elde, başkalarında karakterin elinde. `HandItems`'ı okur; modelleri `Kurulum/Bar görünüşü` bağlar. |
