@@ -48,6 +48,8 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Interaction/LocalInteractables.cs`  | Ağda olmayan, yalnızca bu makinede görünen hedefler (yayalar) için kaynak listesi: `ILocalInteractionSource`. |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Events/BarEvents.cs`                | `DrinkServed` (Bar → Customers: mutluluk ve oynama süresi), `TipLeft`. #21. |
+| `Interaction/IHeldPrompt.cs`         | Eldeki eşya, E'nin ne yapacağını ekrana söyler (para çuvalı). |
+| `Events/MoneySackEvents.cs`         | `MoneySackSeen { SackId, CopId }`: polis çuvalı gördü. Yayıncı `Laundering`. |
 | `Machines/ILaunderingMachines.cs`   | Aklama yükü alabilen makineler (`Machines` uygular) ve makinedeki aklama eylemi `ILaunderAction` (`Laundering` uygular). #20. |
 | `Machines/IKnockableMachines.cs`   | Devrilebilen makineler: `TryKnockOver` (`Machines` uygular, `Gang` kavgada çağırır). #132. |
 | `Events/LaunderingEvents.cs`         | `LaunderLoadStarted`, `MoneyLaundered`, `CashOutQueueChanged` (yayıncı `Laundering`). `MachineEvents.cs`'e `LaunderLoadFinished` eklendi. |

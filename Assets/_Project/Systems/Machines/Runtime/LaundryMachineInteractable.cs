@@ -29,7 +29,7 @@ namespace MrWashee.Machines
         [SerializeField] private string _promptKey = "machines.prompt.repair";
 
         [Tooltip("Aklama ipucunun metin anahtarı (UI tablosu).")]
-        [SerializeField] private string _launderPromptKey = "machines.prompt.launder";
+        [SerializeField] private string _launderPromptKey = "machines.launder.info";
 
         [Tooltip("Makine bozukken görünen işaret (greybox: kırmızı levha). Herkeste SyncVar'la açılır/kapanır.")]
         [SerializeField] private GameObject _brokenIndicator;
@@ -43,6 +43,7 @@ namespace MrWashee.Machines
         private readonly SyncVar<LaundryLoad> _laundry = new SyncVar<LaundryLoad>(LaundryLoad.None);
         private readonly SyncVar<bool> _canRepair = new SyncVar<bool>();
         private readonly SyncVar<bool> _isFree = new SyncVar<bool>();
+        private readonly SyncVar<bool> _isLaundering = new SyncVar<bool>();
 
         public string PromptKey => _canRepair.Value ? _promptKey : _launderPromptKey;
 
@@ -50,6 +51,12 @@ namespace MrWashee.Machines
         public bool CanRepair => _canRepair.Value;
 
         public int MachineIndex => _machineIndex;
+
+        /// <summary>Host'tan gelen durum: makine çalışıyor ve boş (para çuvalı alabilir).</summary>
+        public bool IsFree => _isFree.Value;
+
+        /// <summary>Host'tan gelen durum: içinde para dönüyor.</summary>
+        public bool IsLaundering => _isLaundering.Value;
 
         private void Awake()
         {
@@ -155,6 +162,12 @@ namespace MrWashee.Machines
             if (_isFree.Value != isFree)
             {
                 _isFree.Value = isFree;
+            }
+
+            var isLaundering = valid && machines.IsLaundering(_machineIndex);
+            if (_isLaundering.Value != isLaundering)
+            {
+                _isLaundering.Value = isLaundering;
             }
         }
     }
