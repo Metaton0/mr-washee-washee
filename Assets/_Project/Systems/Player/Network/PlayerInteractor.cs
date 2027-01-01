@@ -41,6 +41,12 @@ namespace MrWashee.Player
         /// <summary>Açık seçenek listesi (yerel); arayüz çizer.</summary>
         public ChoiceMenu Menu { get; } = new ChoiceMenu();
 
+        /// <summary>Açık listenin sahibi; liste kapalıysa null.</summary>
+        public Transform Asked => Menu.IsOpen && _askedObject != null ? _askedObject.transform : null;
+
+        /// <summary>Bakılan etkileşimli ağ nesnesi; yoksa null.</summary>
+        public Transform FocusedObject => Focused != null && _focusedObject != null ? _focusedObject.transform : null;
+
         /// <summary>Bakılan nesnede E'yi basılı tutunca ele alınacak eşya; yoksa null.</summary>
         public GrabbableBody CarryTarget { get; private set; }
 
@@ -131,7 +137,8 @@ namespace MrWashee.Player
             }
 
             asked.GetChoices(_avatar.Id, _choices);
-            if (!Menu.Open(_choices, Time.time))
+            var seconds = asked is ITimedChoices timed ? timed.ChoiceSeconds(_avatar.Id) : 0f;
+            if (!Menu.Open(_choices, Time.time, seconds))
             {
                 return false;
             }
@@ -170,6 +177,22 @@ namespace MrWashee.Player
             {
                 Choose(_askedObject, choice);
                 CloseMenu();
+            }
+            else if (Menu.TryExpire(Time.time))
+            {
+                Expire(_askedObject);
+            }
+        }
+
+        private void Expire(NetworkObject target)
+        {
+            if (IsServerInitialized)
+            {
+                ServerExpire(target);
+            }
+            else
+            {
+                RequestExpire(target);
             }
         }
 
@@ -330,6 +353,17 @@ namespace MrWashee.Player
 
         [ServerRpc]
         private void RequestChoose(NetworkObject target, int choice) => ServerChoose(target, choice);
+
+        [ServerRpc]
+        private void RequestExpire(NetworkObject target) => ServerExpire(target);
+
+        private void ServerExpire(NetworkObject target)
+        {
+            if (CanReach(target, out _) && Usable(target, _avatar.Id) is ITimedChoices asked)
+            {
+                asked.ChoicesExpired(_avatar.Id);
+            }
+        }
 
         private void ServerChoose(NetworkObject target, int choice)
         {

@@ -11,7 +11,8 @@ namespace MrWashee.Bar
     {
         public BarRules(int drinkPrice, float drinkMoodGain, float drinkPlayTimeBonus, int maxEffectiveDrinks,
             int tipMin, int tipMax, float tipMoodThreshold, int seatsPerTable, IEnumerable<BarAppetite> appetites = null,
-            int barWaitIncome = 0, float barWaitSeconds = 10f, int crateDrinkBonus = 0)
+            int barWaitIncome = 0, float barWaitSeconds = 10f, int crateDrinkBonus = 0,
+            float wishSeconds = 0f, float wishGapMin = 0f, float wishGapMax = 0f, int wishBonus = 0)
         {
             if (drinkPrice < 0)
             {
@@ -48,6 +49,15 @@ namespace MrWashee.Bar
                 throw new ArgumentOutOfRangeException(nameof(barWaitIncome), "Barda bekleyenin geliri negatif, aralığı sıfır olamaz.");
             }
 
+            if (!(wishSeconds >= 0f) || !(wishGapMin >= 0f) || !(wishGapMax >= wishGapMin) || wishBonus < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(wishSeconds), "İçki isteğinin süresi, aralığı ve ek kazancı negatif olamaz.");
+            }
+
+            WishSeconds = wishSeconds;
+            WishGapMin = wishGapMin;
+            WishGapMax = wishGapMax;
+            WishBonus = wishBonus;
             CrateDrinkBonus = Math.Max(0, crateDrinkBonus);
             BarWaitIncome = barWaitIncome;
             BarWaitSeconds = barWaitSeconds;
@@ -83,6 +93,17 @@ namespace MrWashee.Bar
 
         /// <summary>Siparişle gelen kasadan verilen içkinin ek kirli geliri (₺; öneri).</summary>
         public int CrateDrinkBonus { get; }
+
+        /// <summary>İçki isteyen müşteri kaç saniye bekler (öneri); 0 = istek yok.</summary>
+        public float WishSeconds { get; }
+
+        /// <summary>İki istek arası en az / en çok süre (sn; öneri).</summary>
+        public float WishGapMin { get; }
+
+        public float WishGapMax { get; }
+
+        /// <summary>İsteğe süresinde yetişilen içkinin ek kirli geliri (₺; öneri).</summary>
+        public int WishBonus { get; }
 
         /// <summary>İçki başına kirli gelir (₺). docs/10: 15.</summary>
         public int DrinkPrice { get; }

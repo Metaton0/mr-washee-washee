@@ -26,7 +26,8 @@ namespace MrWashee.Tables
             float sightRange,
             float sightHalfAngle,
             int caughtBounty,
-            int uncaughtPenalty)
+            int uncaughtPenalty,
+            float spotterCatchWindowSeconds = 0f)
         {
             if (methodPool == null || methodPool.Count == 0)
             {
@@ -95,6 +96,7 @@ namespace MrWashee.Tables
             TutorialIntervalMultiplier = tutorialIntervalMultiplier;
             DeniedIntervalMultiplier = deniedIntervalMultiplier;
             CatchWindowSeconds = catchWindowSeconds;
+            SpotterCatchWindowSeconds = Math.Max(catchWindowSeconds, spotterCatchWindowSeconds);
             SightRange = sightRange;
             SightHalfAngle = sightHalfAngle;
             CaughtBounty = caughtBounty;
@@ -137,6 +139,9 @@ namespace MrWashee.Tables
 
         /// <summary>İşareti gördükten sonra yakalamak için süre (docs/11: 4 sn).</summary>
         public float CatchWindowSeconds { get; }
+
+        /// <summary>Aynı süre, hile tespitçisi için (öneri); ötekilerden kısa olamaz.</summary>
+        public float SpotterCatchWindowSeconds { get; }
 
         /// <summary>İşareti görme mesafesi (docs/11: 6 m).</summary>
         public float SightRange { get; }

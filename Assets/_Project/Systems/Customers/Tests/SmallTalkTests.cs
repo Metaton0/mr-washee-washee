@@ -81,6 +81,8 @@ namespace MrWashee.Customers.Tests
             var before = customer.Mood;
             flow.Cheer(customer.Id, 8f);
             Assert.AreEqual(before + 8f, customer.Mood, 1e-3f);
+            flow.Annoy(customer.Id, 3f);
+            Assert.AreEqual(before + 5f, customer.Mood, 1e-3f, "Tezgahta bekletildi.");
             flow.Cheer(customer.Id, 500f);
             Assert.AreEqual(100f, customer.Mood);
         }

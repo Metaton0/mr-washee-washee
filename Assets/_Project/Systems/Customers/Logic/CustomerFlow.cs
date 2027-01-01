@@ -609,6 +609,16 @@ namespace MrWashee.Customers
             }
         }
 
+        /// <summary>Müşterinin keyfini azaltır (ör. tezgahta bekletildi); 0'a inerse sabrı biter ve çıkar.</summary>
+        public void Annoy(int customerId, float amount)
+        {
+            var customer = Find(customerId);
+            if (customer != null)
+            {
+                customer.Mood = Math.Max(0f, customer.Mood - Math.Max(0f, amount));
+            }
+        }
+
         /// <summary>Gazinoda, yerinde: masada ya da barda.</summary>
         private static bool AtTable(Customer customer) =>
             customer.State == CustomerState.AtDestination && (customer.SeatSlot >= 0 || customer.StoolSlot >= 0);

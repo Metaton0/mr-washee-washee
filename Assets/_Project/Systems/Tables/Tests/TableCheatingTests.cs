@@ -597,5 +597,25 @@ namespace MrWashee.Tables.Tests
 
             Assert.IsEmpty(_cheating.MethodOf(innocent), "Masa değiştirmek yeni zar attırmaz.");
         }
+
+        [Test]
+        public void Spotter_HasLongerToCatch_OthersKeepTheUsualWindow()
+        {
+            var rules = new CheatingRules(new[] { Sleeve }, 1, new[] { "regular" }, 3, 1f, 0.5f, "cheater_arrives",
+                IntervalMin, IntervalMax, Duration, 0.5f, 2f, Window, 6f, 20f, Bounty, Penalty, spotterCatchWindowSeconds: 6f);
+            Create(rules);
+            _bus.Publish(new DayStarted(3));
+            Seat(1);
+            AdvanceUntilSign(1);
+            Assert.IsFalse(_cheating.CanCatch(Spotter, 1), "Henüz görmedi.");
+            _cheating.ReportSighting(Spotter, 1);
+            _cheating.ReportSighting(Other, 1);
+
+            _cheating.Tick(5f);
+            Assert.IsFalse(_cheating.CanCatch(Other, 1));
+            Assert.IsTrue(_cheating.CanCatch(Spotter, 1));
+            Assert.AreEqual(CheatAccusationResult.Caught, _cheating.Accuse(Spotter, 1));
+            Assert.IsFalse(_cheating.CanCatch(Spotter, 1), "Yakalandı.");
+        }
     }
 }

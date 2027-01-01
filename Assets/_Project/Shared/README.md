@@ -46,6 +46,9 @@ Tüm sistemlerin kullandığı ortak arayüzler, olaylar ve yardımcılar. Assem
 | `Events/RoleEvents.cs`               | `RoleChanged`: oyuncunun rolü değişti (yalnızca host yayınlar).       |
 | `Tests/RoleIdsTests.cs`              | Rol kimlikleri ve `RoleChanged` EditMode testleri.                     |
 | `Interaction/LocalInteractables.cs`  | Ağda olmayan, yalnızca bu makinede görünen hedefler (yayalar) için kaynak listesi: `ILocalInteractionSource`. |
+| `Interaction/ITimedChoices.cs`        | Süresi olan seçenekler: süre oyuncuya göre değişebilir, dolunca host'a haber gider ve tur baştan başlar. |
+| `Interaction/NpcMoments.cs`           | NPC'nin etrafında kısa süre kendiliğinden beliren seçenek ("Yakala!", "İçki istiyor"); yalnızca görünüş, UI çizer. |
+| `Players/LocalPlayerInfo.cs`          | Bu makinedeki oyuncunun numarası ve sahnedeki rol servisi (yalnızca görünüş için). |
 | `Interaction/IInteractable.cs`       | Bakılıp E ile kullanılan nesne: `PromptKey`, `CanInteract`, `Interact` (yalnızca host). Bkz. Player README. |
 | `Events/BarEvents.cs`                | `DrinkServed` (Bar → Customers: mutluluk ve oynama süresi), `TipLeft`. #21. |
 | `Interaction/IHeldPrompt.cs`         | Eldeki eşya, E'nin ne yapacağını ekrana söyler (para çuvalı). |

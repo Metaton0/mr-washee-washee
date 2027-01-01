@@ -125,6 +125,7 @@ namespace MrWashee.Bar
         /// <inheritdoc />
         public override void OnStopServer()
         {
+            HandItems.Giver = null;
             if (_service != null)
             {
                 _service.CarryingChanged -= SyncState;
@@ -183,10 +184,14 @@ namespace MrWashee.Bar
             if (_service != null)
             {
                 _service.CarryingChanged += SyncState;
+                HandItems.Giver = Give;
             }
 
             SyncState();
         }
+
+        /// <summary>Host: oyuncu elindeki içkiyle masadaki müşteriye bakıp E'ye bastı.</summary>
+        private bool Give(int player, int customerId) => _service != null && _service.ServeTo(new PlayerId(player), customerId);
 
         private void SyncState()
         {

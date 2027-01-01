@@ -31,6 +31,7 @@ MonoBehaviour:
   _tutorialIntervalMultiplier: 0.5
   _deniedIntervalMultiplier: 2
   _catchWindowSeconds: 4
+  _spotterCatchWindowSeconds: 6
   _sightRange: 6
   _sightHalfAngle: 20
   _sightCheckSeconds: 0.1

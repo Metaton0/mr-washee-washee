@@ -15,6 +15,7 @@ Müşteri NPC'leri: gün boyu kapıdan gelir, tezgah önünde sıraya girer, yö
 | `Logic/SeatSips.cs` | İçki alan müşterinin yudumları (#168): önündeki bardak yudum yudum azalır, yeni içki doldurur. İçki sayısı host'tan (`CustomerAgent.SetDrinks`), hareket `SeatMoves.Sip`. Yalnızca görünüş. |
 | `Logic/CustomerState.cs` | Durumlar (`InQueue`, `ToDestination`, `AtDestination`, `Leaving`, `Gone`) ve hedef (`QueueSlot`, `Machine`, `Seat`, `Exit`). |
 | `Logic/CustomerTypeSpec.cs` | Mantığın kullandığı tip değerleri. |
+| `Runtime/CustomerTalk.cs` (içki isteği) | `DrinkWished` / `DrinkWishEnded` (Bar) gelince masadaki müşterinin etrafında "İçki istiyor" görünür; barmen ve elinde içki olan görür. |
 | `Logic/SmallTalk.cs`, `Runtime/CustomerTalk.cs`, `Data/SmallTalkConfig` | Laf atma (öneri, #191): sıradaki ve bekleyen müşteriye E. Konu yalnızca görünen duruma bakar, tipi ele vermez; ilk konuşmada keyif bir kez artar. Host karar verir. Kurulum: menü `MrWashee/Kurulum/Konuşma`. |
 | `Logic/SlotPool.cs` | Makine / koltuk doluluğu. |
 | `Logic/CustomerSpots.cs` | Hedeflerin dünya konumu (Venue yer işaretlerinden): sıra (`queueRow` kişide bir geri kıvrılır), makine önü ve makinenin ön yüzü, koltuklar, masanın kenarında oturulacak yer, tezgahın üstü. |
@@ -52,7 +53,7 @@ Yeni müşteri tipi: kod değil, yeni bir `CustomerTypeDefinition` (`Assets > Cr
 1. `DayStarted` gelince plan üretilir. Müşteri kapı dışında (sokak) doğar, sıranın sonuna yürür.
 2. Sırada ve tezgahta beklerken mutluluk her 10 sn'de `waitMoodLossPer10s` (5) düşer; 0 olunca çıkar (`Impatient`). Önündeki çıkınca/yönlendirilince bir yer öne geçer.
 3. Sıranın başı tezgaha varınca yönlendirilmeyi bekler (`ICustomerDesk.TryGetWaitingCustomer`).
-4. Tezgahta oyuncu müşteriye E ile seçenek verir (`CustomerTalk`, `IChoiceInteractable`); seçim `UseRouting` ile Entry'ye gider. Makine için yalnızca kurulu ve boş yer seçilir. `table_3` alındığında veya kayıttan yüklendiğinde üçüncü masanın koltukları açılır. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
+4. Tezgahta oyuncu müşteriye E ile seçenek verir (`CustomerTalk`, `ITimedChoices`; süre role göre `CustomerFlowConfig`'te, dolunca `CustomerFlow.Annoy`); seçim `UseRouting` ile Entry'ye gider. Makine için yalnızca kurulu ve boş yer seçilir. `table_3` alındığında veya kayıttan yüklendiğinde üçüncü masanın koltukları açılır. Doğru hedefte yer ayrılır (makine önü / masa koltuğu), oraya yürür, hizmet süresi kadar bekler, çıkar (`Served`).
 5. `DayEnded` gelince içerideki herkes çıkar ve kaldırılır (`DayEnded`).
 
 ## Olaylar (Shared)

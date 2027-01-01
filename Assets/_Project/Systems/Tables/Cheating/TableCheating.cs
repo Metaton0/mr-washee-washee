@@ -247,6 +247,15 @@ namespace MrWashee.Tables
             return true;
         }
 
+        /// <summary>İşareti gören bu oyuncunun yakalamak için süresi (sn): hile tespitçisi daha uzun görür (docs/11, öneri).</summary>
+        public float CatchSecondsFor(PlayerId player) =>
+            _roles != null && _roles.GetRole(player) == RoleId.CheatSpotter ? _rules.SpotterCatchWindowSeconds : _rules.CatchWindowSeconds;
+
+        /// <summary>Oyuncu bu hilecinin işaretini gördü ve yakalama süresi sürüyor.</summary>
+        public bool CanCatch(PlayerId player, int customerId) =>
+            _cheaters.TryGetValue(customerId, out var cheater) && !cheater.Caught && !cheater.Gone
+            && cheater.SeenAt.TryGetValue(player, out var seenAt) && _time - seenAt <= CatchSecondsFor(player);
+
         /// <summary>Host: oyuncu masadaki müşteriyi hileci diye suçladı (etkileşim).</summary>
         public CheatAccusationResult Accuse(PlayerId accuser, int customerId)
         {
@@ -274,9 +283,7 @@ namespace MrWashee.Tables
                 return CheatAccusationResult.AlreadyCaught;
             }
 
-            var seen = marked
-                       || (cheater.SeenAt.TryGetValue(accuser, out var seenAt) && _time - seenAt <= _rules.CatchWindowSeconds);
-            if (!seen)
+            if (!marked && !CanCatch(accuser, customerId))
             {
                 cheater.Group.Wary = true;
                 _bus.Publish(new CheatAccused(customerId, table, accuser, CheatAccusationResult.Denied, cheater.Method.Id));

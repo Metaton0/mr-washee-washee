@@ -88,5 +88,22 @@ namespace MrWashee.Player.Tests
             Assert.AreEqual(PressKind.Hold, press.Tick(true, 2.31f, 0.3f));
             Assert.AreEqual(PressKind.None, press.Tick(false, 2.4f, 0.3f), "Bırakınca bir de açmaz.");
         }
+
+        [Test]
+        public void TimeRunsOut_StartsANewRound_AndStaysOpen()
+        {
+            var menu = new ChoiceMenu();
+            menu.Open(Desk(), 10f, 8f);
+            Assert.AreEqual(0.5f, menu.TimeLeft(14f), 0.001f);
+            Assert.IsFalse(menu.TryExpire(17f));
+            Assert.IsTrue(menu.TryExpire(18f));
+            Assert.IsTrue(menu.IsOpen);
+            Assert.AreEqual(1, menu.Round);
+            Assert.AreEqual(1f, menu.TimeLeft(18f), 0.001f);
+
+            menu.Open(Desk(), 0f);
+            Assert.IsFalse(menu.TryExpire(1000f), "Süresi olmayan liste bitmez.");
+            Assert.AreEqual(1f, menu.TimeLeft(1000f));
+        }
     }
 }

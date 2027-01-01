@@ -20,6 +20,11 @@ namespace MrWashee.UI
         [Tooltip("Belirirken başladığı büyüklük oranı.")]
         [SerializeField, Range(0.5f, 1f)] private float _popFrom = 0.86f;
 
+        [Header("Seçenekler")]
+        [Tooltip("NPC'nin arkasında açılan rulet çarkı.")]
+        [SerializeField] private ChoiceWheelConfig _wheel;
+
+        public ChoiceWheelConfig Wheel => _wheel;
         public float ReticleSize => _reticleSize;
         public float ReticleActiveSize => _reticleActiveSize;
         public Color ReticleColor => _reticleColor;

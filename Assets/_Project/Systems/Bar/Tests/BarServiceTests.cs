@@ -289,6 +289,76 @@ namespace MrWashee.Bar.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new BarRules(15, 30f, 0.3f, 2, 10, 25, 170f, 4));
             Assert.Throws<ArgumentOutOfRangeException>(() => new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 0));
         }
+
+        // ---- İçki isteği ----
+
+        private BarService CreateWishing(List<DrinkWished> wished, List<DrinkWishEnded> ended)
+        {
+            _bus.Subscribe<DrinkWished>(wished.Add);
+            _bus.Subscribe<DrinkWishEnded>(ended.Add);
+            return _bar = new BarService(new BarRules(15, 30f, 0.3f, 2, 10, 25, 70f, 4, wishSeconds: 20f, wishGapMin: 30f, wishGapMax: 30f, wishBonus: 15),
+                _bus, _treasury, WithBartender(), new Random(3));
+        }
+
+        [Test]
+        public void Wish_ServedInTime_PaysMore_AndGoesToTheOneWhoAsked()
+        {
+            var wished = new List<DrinkWished>();
+            var ended = new List<DrinkWishEnded>();
+            CreateWishing(wished, ended);
+            _bar.Tick(100f);
+            CollectionAssert.IsEmpty(wished, "Masada kimse yok.");
+
+            Seat(8, 0);
+            Seat(9, 1);
+            _bar.Tick(29f);
+            CollectionAssert.IsEmpty(wished);
+            _bar.Tick(2f);
+            Assert.AreEqual(1, wished.Count);
+            Assert.AreEqual(20f, wished[0].Seconds);
+            Assert.AreEqual(wished[0].CustomerId, _bar.WishingCustomer);
+
+            _bar.TakeDrink(Cashier);
+            Assert.AreEqual(wished[0].CustomerId, _bar.Serve(Cashier, 0), "Masaya bırakılan içki isteyene gider.");
+            Assert.AreEqual(30, _treasury.DirtyBalance, "15 + 15; rol kilidi yok.");
+            Assert.IsTrue(ended[0].InTime);
+            Assert.AreEqual(0, _bar.WishingCustomer);
+        }
+
+        [Test]
+        public void Wish_Missed_DrinkStillSellsAtTheUsualPrice()
+        {
+            var wished = new List<DrinkWished>();
+            var ended = new List<DrinkWishEnded>();
+            CreateWishing(wished, ended);
+            Seat(8, 0);
+            _bar.Tick(30f);
+            _bar.Tick(20f);
+            Assert.IsFalse(ended[0].InTime);
+
+            _bar.TakeDrink(Bartender);
+            Assert.IsTrue(_bar.ServeTo(Bartender, 8));
+            Assert.AreEqual(15, _treasury.DirtyBalance);
+            Assert.IsFalse(_bar.ServeTo(Bartender, 8), "Elinde içki kalmadı.");
+        }
+
+        [Test]
+        public void Wish_EndsWhenTheCustomerLeaves_OrTheDayEnds()
+        {
+            var wished = new List<DrinkWished>();
+            var ended = new List<DrinkWishEnded>();
+            CreateWishing(wished, ended);
+            Seat(8, 0);
+            _bar.Tick(30f);
+            _bus.Publish(new CustomerLeft(8, "regular", CustomerLeaveReason.Served, 0f));
+            Assert.AreEqual(1, ended.Count);
+
+            Seat(9, 0);
+            _bar.Tick(30f);
+            _bus.Publish(new DayEnded(1));
+            Assert.AreEqual(2, ended.Count);
+            Assert.AreEqual(0, _bar.WishingCustomer);
+        }
     }
 
     internal sealed class FakeRoles : IRoleService
